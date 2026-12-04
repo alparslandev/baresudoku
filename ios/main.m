@@ -79,6 +79,7 @@ static NSString *dailyDate = @"";
 static BOOL dailyMenu;
 static BOOL showTimer = YES;
 static BOOL recorded;
+static BOOL pricesFetched;
 static BOOL supporter;
 static int theme;
 static NSString *dailyDay = @"";
@@ -228,6 +229,14 @@ static void recordSolved(int level, int seconds, NSString *day, BOOL archive) {
     if (a[level * 4 + 3] == 0 || seconds < a[level * 4 + 3]) a[level * 4 + 3] = seconds;
     storeStats(a);
     if (day.length) logDay(archive ? @"dx" : @"dl", day);
+}
+
+static const int PRICE_FETCH_CELLS_LEFT = 10;
+
+static int cellsLeft(void) {
+    int left = 0;
+    for (int i = 0; i < game.size; i++) if (!game.value[i]) left++;
+    return left;
 }
 
 static const int REVIEW_EVERY = 2;
@@ -868,6 +877,9 @@ static NSString *priceOf(NSString *identifier) {
             if (!variant) recordSolved(game.level, (int)(game_time(&game, now) / 1000), dailyDate, dailyArchive);
             if (![self requestReviewIfDue]) [self offerSupportSoon];
         }
+    } else if (game.active && !pricesFetched && cellsLeft() <= PRICE_FETCH_CELLS_LEFT) {
+        pricesFetched = YES;
+        [store load];
     }
     if (changed) saveGame();
     [self setNeedsDisplay];
@@ -1313,10 +1325,14 @@ static NSString *priceOf(NSString *identifier) {
 #endif
 }
 
+- (void)offerSupport {
+    if (game.active && game.solved && pendingLevel < 0 && !statsOpen && !supportOpen) [self openSupport];
+}
+
 - (void)offerSupportSoon {
     [store load];
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        if (products[SUPPORTER_PRODUCT] && game.active && game.solved && pendingLevel < 0 && !statsOpen && !supportOpen) [self openSupport];
+        [self offerSupport];
     });
 }
 
@@ -1574,6 +1590,7 @@ static NSString *priceOf(NSString *identifier) {
             dailyDate = day;
             dailyArchive = archive;
             recorded = NO;
+            pricesFetched = NO;
             if (!shaped) recordStart(level);
             saveGame();
             pendingLevel = -1;
