@@ -80,6 +80,8 @@ static BOOL dailyMenu;
 static BOOL showTimer = YES;
 static BOOL recorded;
 static BOOL pricesFetched;
+static BOOL reviewWatched, reviewInterrupted;
+static __weak UIWindow *reviewWindow;
 static BOOL supporter;
 static int theme;
 static NSString *dailyDay = @"";
@@ -1319,7 +1321,14 @@ static NSString *priceOf(NSString *identifier) {
     if (!reviewDue(total)) return NO;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         UIWindowScene *scene = self.window.windowScene;
+        reviewWindow = nil;
+        reviewInterrupted = NO;
+        reviewWatched = YES;
         if (scene) [SKStoreReviewController requestReviewInScene:scene];
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            reviewWatched = NO;
+            if (!reviewInterrupted && (!reviewWindow || reviewWindow.hidden)) [self offerSupport];
+        });
     });
     return YES;
 #endif
@@ -2154,6 +2163,7 @@ static NSString *priceOf(NSString *identifier) {
 #endif
 }
 - (void)sceneWillResignActive:(UIScene *)scene {
+    if (reviewWatched) reviewInterrupted = YES;
     [current hidden];
     saveGame();
 }
@@ -2185,7 +2195,13 @@ static NSString *priceOf(NSString *identifier) {
     [[SKPaymentQueue defaultQueue] addTransactionObserver:store];
     recorded = game.solved;
     if (game.active && !variant) game.rating = sudoku_rate(&engine, game.given);
-    [[NSNotificationCenter defaultCenter] addObserverForName:UIWindowDidResignKeyNotification object:nil queue:nil usingBlock:^(NSNotification *note) { [current focusChanged:NO]; }];
+    [[NSNotificationCenter defaultCenter] addObserverForName:UIWindowDidBecomeVisibleNotification object:nil queue:nil usingBlock:^(NSNotification *note) {
+        if (reviewWatched && note.object != current.window) reviewWindow = note.object;
+    }];
+    [[NSNotificationCenter defaultCenter] addObserverForName:UIWindowDidResignKeyNotification object:nil queue:nil usingBlock:^(NSNotification *note) {
+        if (reviewWatched && note.object == current.window) reviewInterrupted = YES;
+        [current focusChanged:NO];
+    }];
     [[NSNotificationCenter defaultCenter] addObserverForName:UIWindowDidBecomeKeyNotification object:nil queue:nil usingBlock:^(NSNotification *note) { [current focusChanged:YES]; }];
     return YES;
 }
