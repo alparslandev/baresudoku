@@ -21,7 +21,7 @@ Soru: iOS (ve aynı kayıttaki macOS, tvOS, visionOS) tek seferlik X dolara sat�
 - Tek trafik kaynağı baresudoku.com: satış = web trafiği × tıklama × satın alma.
 - Ücretli kullanıcı beklentisi: "4 cihazda oynuyorum, ilerleme neden senkron olmuyor?" ilk şikayet olur. iCloud key-value senkronu (kendi sunucu yok) gizlilik vaadini bozmadan yapılabilir; yol haritasında dursun.
 - Erişilebilirlik (VoiceOver, Dynamic Type) ücretli uygulamada yorumlara yansır; elle çizilen arayüzde durumu kontrol et.
-- MIT lisans: kodun ücretsiz klonu App Store'a konabilir. Guideline 4.1 ve isim/ikon kısmen korur. Hobi ölçeğinde küçük risk.
+- Lisans 2026-12-05'ten beri GPL-3.0 (öncesi MIT, o sürümler serbest kalır): klon yayınlanabilir ama değiştirdiği kodu açmak zorunda, kapalı ticari kopya yapılamaz. Guideline 4.1 ve isim/ikon kısmen korur. Hobi ölçeğinde küçük risk.
 - Ücretli uygulamanın yorumu az olur, ilk 5-10 yorum belirleyici; ilk sürüm kusursuz olmalı.
 
 ## Gelir beklentisi (varsayımlar açık)
