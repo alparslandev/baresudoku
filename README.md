@@ -55,4 +55,4 @@ First-time store setup: `bun scripts/asc.js metadata <version> [ios|mac|tv|visio
 
 ## License
 
-MIT
+GPL-3.0, see LICENSE. Releases published before 2026-12-05 were licensed under MIT.
