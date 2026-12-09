@@ -3,6 +3,7 @@ package com.baresudoku;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -24,6 +25,7 @@ public class MainActivity extends Activity implements Runnable {
     static int theme;
     static boolean recorded;
     static boolean reviewOffered;
+    static boolean questBuild;
 
     BoardView view;
     boolean resumed;
@@ -38,11 +40,21 @@ public class MainActivity extends Activity implements Runnable {
             showTimer = !"0".equals(prefs.getString("t", "1"));
             theme = Math.max(0, Math.min(BoardView.THEMES - 1, prefs.getInt("th", 0)));
             recorded = game.solved;
+            questBuild = builtForQuest();
             if (game.active) rateSaved();
         }
         view = new BoardView(this);
         current = view;
         setContentView(view);
+    }
+
+    boolean builtForQuest() {
+        try {
+            Bundle meta = getPackageManager().getApplicationInfo(getPackageName(), PackageManager.GET_META_DATA).metaData;
+            return meta != null && meta.containsKey("com.oculus.supportedDevices");
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
     }
 
     protected void onResume() {
@@ -186,6 +198,7 @@ public class MainActivity extends Activity implements Runnable {
     static final int REVIEW_EVERY = 2;
 
     static boolean reviewDue() {
+        if (questBuild) return false;
         int[] a = stats();
         int total = 0;
         for (int level = 0; level < Sudoku.LEVELS; level++) total += a[level * 4 + 1];
