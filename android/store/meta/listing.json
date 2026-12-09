@@ -1,0 +1,32 @@
+{
+  "en-US": {
+    "name": "Bare Sudoku",
+    "short": "Classic 9x9 Sudoku in a clean window. No ads, no account, works offline. Five levels, a daily puzzle and hints that explain the logic.",
+    "long": "Bare Sudoku is classic 9x9 Sudoku with nothing in the way. No ads, no account, no tracking. It works offline. Open the window and play, next to anything else you are doing.\n\nFIVE LEVELS\nEasy, Medium, Hard, Expert and Master. Every puzzle has exactly one solution and can be solved by logic alone; you never have to guess. The difficulty rating is shown next to the level name.\n\nDAILY SUDOKU\nA new daily puzzle for each level every day. Build a streak and follow your solved count, best time and average time in the statistics.\n\nHINTS THAT TEACH\nA hint points to the next cell you can fill and names the technique: single candidates, hidden singles, locked candidates, pairs and triples, X-Wing and Y-Wing, and at Master level chains and forcing nets. Select it again to place the digit, or open the step by step explanation.\n\nFAST INPUT\nSelect a cell then a digit, or select a digit twice to lock it and fill several cells in a row. Center and corner notes, cell colors, undo, erase, fill all notes at once, mistake marking you can turn off, a timer you can hide.\n\nSMALL AND HONEST\nThe whole app is about 50 KB and asks for no permissions. Your game is saved and continues where you left off. Dark mode, four color themes, English and Turkish. Open source under the GPL-3.0 license.",
+    "keywords": [
+      "sudoku",
+      "puzzle",
+      "logic",
+      "number",
+      "brain",
+      "daily puzzle",
+      "offline",
+      "classic"
+    ]
+  },
+  "tr-TR": {
+    "name": "Bare Sudoku",
+    "short": "Sade bir pencerede klasik 9x9 sudoku. Reklamsız, hesapsız, internetsiz. Beş seviye, günlük bulmaca ve mantığı anlatan ipuçları.",
+    "long": "Bare Sudoku, önünde hiçbir engel olmayan klasik 9x9 sudoku. Reklam yok, hesap yok, takip yok. İnternetsiz çalışır. Pencereyi aç ve oyna, yaptığın başka her şeyin yanında.\n\nBEŞ SEVİYE\nKolay, Orta, Zor, Uzman ve Usta. Her bulmacanın tek çözümü vardır ve yalnızca mantıkla çözülür; tahmin etmen gerekmez. Zorluk derecesi seviye adının yanında gösterilir.\n\nGÜNLÜK SUDOKU\nHer gün her seviye için yeni bir bulmaca. Serini sürdür; çözdüğün bulmaca sayısını, en iyi ve ortalama süreni istatistiklerde gör.\n\nÖĞRETEN İPUÇLARI\nİpucu doldurabileceğin sonraki hücreyi gösterir ve tekniği söyler: tek aday, gizli tekli, kilitli adaylar, çift ve üçlüler, X-Wing ve Y-Wing, Usta seviyesinde zincirler ve zorlama ağları. Tekrar seç, rakam yerleşsin; ya da adım adım açıklamayı aç.\n\nHIZLI GİRİŞ\nÖnce hücre sonra rakam seç, ya da rakamı iki kez seçip kilitle ve art arda hücreleri doldur. Ortaya ya da köşeye not, hücre renkleri, geri al, sil, tek seferde tüm notlar, kapatılabilir hata işareti, gizlenebilir süre sayacı.\n\nKÜÇÜK VE DÜRÜST\nUygulamanın tamamı yaklaşık 50 KB ve hiçbir izin istemez. Oyunun kaydedilir, kaldığın yerden devam edersin. Koyu tema, dört renk teması, Türkçe ve İngilizce. GPL-3.0 lisansıyla açık kaynak.",
+    "keywords": [
+      "sudoku",
+      "bulmaca",
+      "mantık",
+      "sayı",
+      "zeka",
+      "günlük bulmaca",
+      "internetsiz",
+      "klasik"
+    ]
+  }
+}
