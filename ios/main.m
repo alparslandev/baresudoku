@@ -20,6 +20,8 @@ static const uint32_t THEME_LIGHT[THEMES][4] = {{0xFF1A73E8, 0xFFD2E3FC, 0xFFAEC
     {0xFF8430CE, 0xFFE9D2FD, 0xFFD7AEFB, 0xFFF6EEFC}, {0xFF00796B, 0xFFC8EBE7, 0xFF9ED9D1, 0xFFEDF7F6}};
 static const uint32_t THEME_DARK[THEMES][4] = {{0xFF8AB4F8, 0xFF2B3A55, 0xFF3B5A8A, 0xFF1E2430}, {0xFF81C995, 0xFF24402E, 0xFF2F5E3F, 0xFF1C2620},
     {0xFFC58AF9, 0xFF3A2B55, 0xFF553B8A, 0xFF241E30}, {0xFF6FD3C6, 0xFF1F4541, 0xFF2A615B, 0xFF1A2726}};
+static const uint32_t ACCENT_HC_LIGHT[THEMES] = {0xFF1353A7, 0xFF13662D, 0xFF6C27A9, 0xFF006358};
+static const uint32_t ACCENT_HC_DARK[THEMES] = {0xFFB9D2FB, 0xFF9ED5AD, 0xFFD4A7FA, 0xFF8FDDD3};
 static const int VARIANT_ORDER[3] = {VARIANT_KIND_KILLER, VARIANT_KIND_DIAGONAL, VARIANT_KIND_MINI};
 static NSString *const SUPPORTER_PRODUCT = @"com.baresudoku.supporter";
 static NSString *const TIP_PRODUCTS[TIPS] = {@"com.baresudoku.tip.small", @"com.baresudoku.tip.medium", @"com.baresudoku.tip.large"};
@@ -322,7 +324,7 @@ static void strokeSetup(CGContextRef c, UIColor *color, CGFloat width) {
 
 @interface BoardView : UIView {
     NSString *const *text;
-    BOOL dark;
+    BOOL dark, highContrast;
     UIColor *cBg, *cLine, *cThick, *cGiven, *cEntered, *cWrong, *cNote, *cUnit, *cSame, *cSelected, *cKey, *cKeyText, *cMuted, *cPanel, *cDim, *cAccent, *cCorner, *cDiag;
     UIColor *palette[7];
     CGFloat insetL, insetT, insetR, insetB;
@@ -504,8 +506,19 @@ static NSString *priceOf(NSString *identifier) {
         cWrong = rgb(0xFFD93025); cNote = rgb(0xFF5F6368); cKey = rgb(0xFFF1F3F4); cKeyText = rgb(0xFF202124);
         cMuted = rgb(0xFF9AA0A6); cPanel = rgb(0xFFFFFFFF); cDim = rgb(0x66000000); cCorner = rgb(0xFFC2410C); cDiag = rgb(0xFFF3F0FB);
     }
-    const uint32_t *tone = dark ? THEME_DARK[supporter ? theme : 0] : THEME_LIGHT[supporter ? theme : 0];
+    int toneIndex = supporter ? theme : 0;
+    const uint32_t *tone = dark ? THEME_DARK[toneIndex] : THEME_LIGHT[toneIndex];
     cEntered = cAccent = rgb(tone[0]);
+    highContrast = self.traitCollection.accessibilityContrast == UIAccessibilityContrastHigh;
+    if (highContrast && dark) {
+        cLine = rgb(0xFF636363); cThick = rgb(0xFFE0E0E0); cGiven = cKeyText = rgb(0xFFFFFFFF);
+        cWrong = rgb(0xFFF8C4BF); cNote = rgb(0xFFD0D0D0); cMuted = rgb(0xFFB2B2B2); cCorner = rgb(0xFFFFC49B);
+        cEntered = cAccent = rgb(ACCENT_HC_DARK[toneIndex]);
+    } else if (highContrast) {
+        cLine = rgb(0xFF929292); cThick = rgb(0xFF000000); cGiven = cKeyText = rgb(0xFF000000);
+        cWrong = rgb(0xFF942119); cNote = rgb(0xFF4B4E52); cMuted = rgb(0xFF5B5E62); cCorner = rgb(0xFF8A2E09);
+        cEntered = cAccent = rgb(ACCENT_HC_LIGHT[toneIndex]);
+    }
     cSame = rgb(tone[1]);
     cSelected = rgb(tone[2]);
     cUnit = rgb(tone[3]);
@@ -658,8 +671,9 @@ static NSString *priceOf(NSString *identifier) {
         int v = game.value[i];
         if (v != 0) {
             BOOL given = game.given[i] != 0;
-            UIColor *color = game_conflict(&game, i) || game_wrong(&game, i) ? cWrong : given ? cGiven : cEntered;
-            drawText(DIGITS[v], x0 + cell / 2, y0 + cell / 2, cell * 0.62, color, given ? 1 : 0);
+            BOOL wrong = game_conflict(&game, i) || game_wrong(&game, i);
+            drawText(DIGITS[v], x0 + cell / 2, y0 + cell / 2, cell * 0.62, wrong ? cWrong : given ? cGiven : cEntered, given ? 1 : 0);
+            if (wrong) fillRect(x0 + cell * 0.3, y0 + cell * 0.84, x0 + cell * 0.7, y0 + cell * 0.9, cWrong, cell * 0.03);
         } else if ((game.notes[i] | game.corner[i]) != 0) {
             for (int d = 1; d <= n; d++) {
                 int b = sudoku_bit(d);
@@ -692,6 +706,12 @@ static NSString *priceOf(NSString *identifier) {
             }
         }
         CGContextStrokePath(c);
+    }
+    if (highContrast && sel >= 0) {
+        CGFloat w = cell * 0.08;
+        CGContextSetStrokeColorWithColor(c, cAccent.CGColor);
+        CGContextSetLineWidth(c, w);
+        CGContextStrokeRect(c, CGRectMake(boardX + (sel % n) * cell + w / 2, boardY + (sel / n) * cell + w / 2, cell - w, cell - w));
     }
 }
 
@@ -1051,8 +1071,9 @@ static NSString *priceOf(NSString *identifier) {
         CGFloat x = toolX[i];
         BOOL on = (i == 2 && game.noteMode) || (i == 4 && game.active && game_hint_active(&game) && game.hintKind == HINT_PLACE) || (i == 5 && colorMode);
         BOOL enabled = playable && (i != 0 || game.histCount > 0);
-        fillRect(x + inset, toolY + inset, x + toolW - inset, toolY + toolH - inset, on ? cSame : cKey, toolW * 0.15);
-        UIColor *color = !enabled ? cMuted : i == 2 && game.cornerMode ? cCorner : on ? cAccent : cKeyText;
+        BOOL filled = on && highContrast;
+        fillRect(x + inset, toolY + inset, x + toolW - inset, toolY + toolH - inset, filled ? cAccent : on ? cSame : cKey, toolW * 0.15);
+        UIColor *color = filled ? cBg : !enabled ? cMuted : i == 2 && game.cornerMode ? cCorner : on ? cAccent : cKeyText;
         [self drawIcon:i cx:x + toolW / 2 cy:toolY + toolH * 0.38 size:toolH * 0.3 color:color];
         NSString *label = [self toolLabel:i];
         drawText(label, x + toolW / 2, toolY + toolH * 0.78, fit(label, toolH * 0.17, toolW * 0.88), color, 0);
@@ -1069,7 +1090,7 @@ static NSString *priceOf(NSString *identifier) {
     }
     if (game.active && !generating && showTimer) {
         BOOL paused = !game.running && !game.solved && ![self overlay];
-        drawText([self clockString:game_time(&game, nowMs())], topX + topW / 2, cy, size, paused ? [cMuted colorWithAlphaComponent:0.4] : cMuted, 2);
+        drawText([self clockString:game_time(&game, nowMs())], topX + topW / 2, cy, size, highContrast ? (paused ? cMuted : cKeyText) : paused ? [cMuted colorWithAlphaComponent:0.4] : cMuted, 2);
     }
     CGFloat mx = topX + topW - topH * 0.45;
     CGContextRef c = UIGraphicsGetCurrentContext();
