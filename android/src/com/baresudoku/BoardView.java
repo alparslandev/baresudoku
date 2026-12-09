@@ -1,5 +1,6 @@
 package com.baresudoku;
 
+import android.app.UiModeManager;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
@@ -66,6 +67,8 @@ final class BoardView extends View implements Runnable {
         {0xFF8430CE, 0xFFE9D2FD, 0xFFD7AEFB, 0xFFF6EEFC}, {0xFF00796B, 0xFFC8EBE7, 0xFF9ED9D1, 0xFFEDF7F6}};
     static final int[][] THEME_DARK = {{0xFF8AB4F8, 0xFF2B3A55, 0xFF3B5A8A, 0xFF1E2430}, {0xFF81C995, 0xFF24402E, 0xFF2F5E3F, 0xFF1C2620},
         {0xFFC58AF9, 0xFF3A2B55, 0xFF553B8A, 0xFF241E30}, {0xFF6FD3C6, 0xFF1F4541, 0xFF2A615B, 0xFF1A2726}};
+    static final int[] ACCENT_HC_LIGHT = {0xFF1353A7, 0xFF13662D, 0xFF6C27A9, 0xFF006358};
+    static final int[] ACCENT_HC_DARK = {0xFFB9D2FB, 0xFF9ED5AD, 0xFFD4A7FA, 0xFF8FDDD3};
     static final int[] PALETTE_LIGHT = {0, 0xFFFFF1A8, 0xFFC8EFC4, 0xFFC4E0FF, 0xFFFFD0E6, 0xFFFFD6AC, 0xFFDDD0FF};
     static final int[] PALETTE_DARK = {0, 0xFF4D4418, 0xFF1F4526, 0xFF1D3A59, 0xFF55223D, 0xFF573616, 0xFF3A2C59};
     static final int TOOLS = 6;
@@ -160,6 +163,7 @@ final class BoardView extends View implements Runnable {
     long lastInput = SystemClock.elapsedRealtime();
     int downTarget = -1;
     BoardNodes nodes;
+    boolean highContrast;
     int hovered = -1;
     String axLastMessage;
 
@@ -198,6 +202,24 @@ final class BoardView extends View implements Runnable {
             cCorner = 0xFFC2410C;
             palette = PALETTE_LIGHT;
         }
+        highContrast = Build.VERSION.SDK_INT >= 34 && ((UiModeManager) activity.getSystemService(Context.UI_MODE_SERVICE)).getContrast() > 0f;
+        if (highContrast && dark) {
+            cLine = 0xFF636363;
+            cThick = 0xFFE0E0E0;
+            cGiven = cKeyText = 0xFFFFFFFF;
+            cWrong = 0xFFF8C4BF;
+            cNote = 0xFFD0D0D0;
+            cMuted = 0xFFB2B2B2;
+            cCorner = 0xFFFFC49B;
+        } else if (highContrast) {
+            cLine = 0xFF929292;
+            cThick = 0xFF000000;
+            cGiven = cKeyText = 0xFF000000;
+            cWrong = 0xFF942119;
+            cNote = 0xFF4B4E52;
+            cMuted = 0xFF5B5E62;
+            cCorner = 0xFF8A2E09;
+        }
         applyTheme();
         menuOpen = !game.active && MainActivity.pendingLevel < 0;
         wasGenerating = MainActivity.pendingLevel >= 0;
@@ -205,7 +227,7 @@ final class BoardView extends View implements Runnable {
 
     void applyTheme() {
         int[] tone = (dark ? THEME_DARK : THEME_LIGHT)[MainActivity.theme];
-        cEntered = cAccent = tone[0];
+        cEntered = cAccent = highContrast ? (dark ? ACCENT_HC_DARK : ACCENT_HC_LIGHT)[MainActivity.theme] : tone[0];
         cSame = tone[1];
         cSelected = tone[2];
         cUnit = tone[3];
@@ -352,8 +374,9 @@ final class BoardView extends View implements Runnable {
             int v = game.value[i];
             if (v != 0) {
                 boolean given = game.given[i] != 0;
-                int color = game.conflict(i) || game.wrong(i) ? cWrong : given ? cGiven : cEntered;
-                drawText(c, DIGITS[v], cx, cy, cell * 0.62f, color, given ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+                boolean wrong = game.conflict(i) || game.wrong(i);
+                drawText(c, DIGITS[v], cx, cy, cell * 0.62f, wrong ? cWrong : given ? cGiven : cEntered, given ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+                if (wrong) fillRect(c, cx - cell * 0.2f, cy + cell * 0.34f, cx + cell * 0.2f, cy + cell * 0.4f, cWrong, cell * 0.03f);
             } else if ((game.notes[i] | game.corner[i]) != 0) {
                 float x0 = boardX + Sudoku.COL[i] * cell;
                 float y0 = boardY + Sudoku.ROW[i] * cell;
@@ -377,6 +400,14 @@ final class BoardView extends View implements Runnable {
             float p = k * cell;
             c.drawLine(boardX, boardY + p, boardX + boardSize, boardY + p, paint);
             c.drawLine(boardX + p, boardY, boardX + p, boardY + boardSize, paint);
+        }
+        if (highContrast && sel >= 0) {
+            float w = cell * 0.08f;
+            float x = boardX + Sudoku.COL[sel] * cell;
+            float y = boardY + Sudoku.ROW[sel] * cell;
+            paint.setColor(cAccent);
+            paint.setStrokeWidth(w);
+            c.drawRect(x + w / 2, y + w / 2, x + cell - w / 2, y + cell - w / 2, paint);
         }
     }
 
@@ -666,8 +697,9 @@ final class BoardView extends View implements Runnable {
             float x = toolX[i];
             boolean on = (i == 2 && game.noteMode) || (i == 4 && game.active && game.hintActive() && game.hintKind == Game.HINT_PLACE) || (i == 5 && colorMode);
             boolean enabled = playable && (i != 0 || !game.history.isEmpty());
-            fillRect(c, x + inset, toolY + inset, x + toolW - inset, toolY + toolH - inset, on ? cSame : cKey, toolW * 0.15f);
-            int color = !enabled ? cMuted : i == 2 && game.cornerMode ? cCorner : on ? cAccent : cKeyText;
+            boolean filled = on && highContrast;
+            fillRect(c, x + inset, toolY + inset, x + toolW - inset, toolY + toolH - inset, filled ? cAccent : on ? cSame : cKey, toolW * 0.15f);
+            int color = filled ? cBg : !enabled ? cMuted : i == 2 && game.cornerMode ? cCorner : on ? cAccent : cKeyText;
             drawIcon(c, i, x + toolW / 2, toolY + toolH * 0.38f, toolH * 0.3f, color);
             String label = toolLabel(i);
             drawText(c, label, x + toolW / 2, toolY + toolH * 0.78f, fit(label, toolH * 0.17f, toolW * 0.88f), color, Typeface.DEFAULT);
@@ -707,7 +739,7 @@ final class BoardView extends View implements Runnable {
         }
         if (game.active && !generating && MainActivity.showTimer) {
             boolean paused = !game.running && !game.solved && !overlay();
-            drawText(c, clock(game.time(SystemClock.elapsedRealtime())), topX + topW / 2, cy, size, paused ? (cMuted & 0x00FFFFFF) | 0x66000000 : cMuted, Typeface.MONOSPACE);
+            drawText(c, clock(game.time(SystemClock.elapsedRealtime())), topX + topW / 2, cy, size, highContrast ? (paused ? cMuted : cKeyText) : paused ? (cMuted & 0x00FFFFFF) | 0x66000000 : cMuted, Typeface.MONOSPACE);
         }
         float mx = topX + topW - topH * 0.45f;
         paint.setStyle(Paint.Style.STROKE);
