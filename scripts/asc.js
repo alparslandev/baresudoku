@@ -39,6 +39,8 @@ const SHOP = [
     texts: { "en-US": { name: "Large Tip", description: "A huge thank you for Bare Sudoku." }, tr: { name: "Büyük Bahşiş", description: "Bare Sudoku'ya kocaman bir teşekkür." } },
   },
 ];
+const A11Y_FEATURES = ["supportsVoiceover", "supportsVoiceControl", "supportsLargerText", "supportsDarkInterface", "supportsDifferentiateWithoutColorAlone", "supportsSufficientContrast", "supportsReducedMotion", "supportsCaptions", "supportsAudioDescriptions"];
+const A11Y_NOT_ON = { MAC: ["supportsLargerText"], APPLE_TV: ["supportsVoiceControl"] };
 const SHOP_BASE = "USA";
 const SHOP_LIMITS = { name: 30, description: 45 };
 const SHOP_SHOT = "inAppPurchaseAppStoreReviewScreenshots";
@@ -462,6 +464,33 @@ async function attachShop(app) {
   return true;
 }
 
+async function accessibility() {
+  const app = await appId();
+  const wanted = JSON.parse(readFileSync(new URL("accessibility.json", STORE), "utf8"));
+  const existing = (await api("GET", `/apps/${app}/accessibilityDeclarations?limit=50`)).data;
+  for (const [deviceFamily, features] of Object.entries(wanted)) {
+    const attributes = Object.fromEntries(A11Y_FEATURES.filter(f => !(A11Y_NOT_ON[deviceFamily] || []).includes(f)).map(f => [f, features.includes(f)]));
+    const unknown = features.filter(f => !A11Y_FEATURES.includes(f));
+    if (unknown.length) throw new Error(`${deviceFamily}: bilinmeyen ozellik ${unknown.join(", ")}`);
+    const mine = existing.filter(d => d.attributes.deviceFamily === deviceFamily);
+    const live = mine.find(d => d.attributes.state === "PUBLISHED");
+    if (live && Object.keys(attributes).every(f => !!live.attributes[f] === attributes[f])) {
+      console.log(`${deviceFamily}: yayindaki beyan ayni`);
+      continue;
+    }
+    let draft = mine.find(d => d.attributes.state === "DRAFT");
+    if (draft) {
+      await api("PATCH", `/accessibilityDeclarations/${draft.id}`, { data: { type: "accessibilityDeclarations", id: draft.id, attributes } });
+    } else {
+      draft = (await api("POST", "/accessibilityDeclarations", {
+        data: { type: "accessibilityDeclarations", attributes: { deviceFamily, ...attributes }, relationships: { app: { data: { type: "apps", id: app } } } },
+      })).data;
+    }
+    await api("PATCH", `/accessibilityDeclarations/${draft.id}`, { data: { type: "accessibilityDeclarations", id: draft.id, attributes: { publish: true } } });
+    console.log(`${deviceFamily}: yayinlandi (${features.join(", ") || "hicbiri"})`);
+  }
+}
+
 const [cmd, ...args] = process.argv.slice(2);
 const platform = PLATFORM[args[cmd === "submit" ? 2 : 1] || "ios"];
 if (cmd === "submit" && args.length >= 2 && platform) await submit(args[0], args[1], platform);
@@ -470,7 +499,8 @@ else if (cmd === "review" && args.length >= 1 && platform) await review(args[0],
 else if (cmd === "shop" && args[0] === "open") await openShop();
 else if (cmd === "shop" && args[0] === "shots" && args[1]) await shopShots(args[1]);
 else if (cmd === "shop" && !args.length) await shop();
+else if (cmd === "a11y" && !args.length) await accessibility();
 else {
-  console.error("kullanim: bun scripts/asc.js submit <surum> <derleme> [ios|mac|tv|vision] | metadata <surum> [ios|mac|tv|vision] | review <surum> [ios|mac|tv|vision] | shop [open | shots <png>]");
+  console.error("kullanim: bun scripts/asc.js submit <surum> <derleme> [ios|mac|tv|vision] | metadata <surum> [ios|mac|tv|vision] | review <surum> [ios|mac|tv|vision] | shop [open | shots <png>] | a11y");
   process.exit(1);
 }

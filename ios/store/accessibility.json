@@ -1,0 +1,7 @@
+{
+  "IPHONE": ["supportsVoiceover", "supportsVoiceControl", "supportsDarkInterface", "supportsReducedMotion"],
+  "IPAD": ["supportsVoiceover", "supportsVoiceControl", "supportsDarkInterface", "supportsReducedMotion"],
+  "VISION": ["supportsVoiceover", "supportsVoiceControl", "supportsDarkInterface", "supportsReducedMotion"],
+  "MAC": ["supportsDarkInterface", "supportsReducedMotion"],
+  "APPLE_TV": ["supportsDarkInterface", "supportsReducedMotion"]
+}
