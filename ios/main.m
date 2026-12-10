@@ -423,7 +423,7 @@ static void strokeSetup(CGContextRef c, UIColor *color, CGFloat width) {
     CGFloat boardX, boardY, boardSize, cell;
     CGFloat topX, topY, topW, topH;
     CGFloat msgX, msgY, msgW, msgH;
-    CGFloat toolX[TOOLS], toolY, toolW, toolH;
+    CGFloat toolX[TOOLS], toolY, toolW, toolH, toolInset;
     CGFloat keyX[9], keyY[9], keyW, keyH;
     CGFloat keyDigit, keyCount, keySlopTop, keySlopBottom, keySlopSide;
     BOOL menuOpen, wasGenerating, statsOpen, idle, colorMode, variantsOpen;
@@ -670,7 +670,7 @@ static NSString *priceOf(NSString *identifier) {
         CGFloat pw = left + cw - pad - px;
         topX = px; topW = pw; topY = boardY; topH = boardSize * 0.11;
         msgX = px; msgW = pw; msgY = topY + topH + pad; msgH = boardSize * 0.11;
-        toolW = pw / TOOLS; toolH = boardSize * 0.2; toolY = msgY + msgH + pad;
+        toolW = pw / TOOLS; toolH = boardSize * 0.2; toolY = msgY + msgH + pad; toolInset = toolW * 0.06;
         for (int i = 0; i < TOOLS; i++) toolX[i] = px + i * toolW;
         CGFloat ky = toolY + toolH + pad;
         keyW = pw / 3;
@@ -692,17 +692,20 @@ static NSString *priceOf(NSString *identifier) {
         boardX = left + (cw - boardSize) / 2;
         topX = boardX; topW = boardSize; topY = top + pad + spare / 3;
         boardY = topY + topH + pad;
-        msgX = boardX; msgW = boardSize; msgY = boardY + boardSize + pad / 2;
-        toolY = msgY + msgH + pad / 2;
-        toolW = boardSize / TOOLS;
-        for (int i = 0; i < TOOLS; i++) toolX[i] = boardX + i * toolW;
-        keyW = boardSize / n;
+        toolY = boardY + boardSize + pad * 2;
+        msgX = boardX; msgW = boardSize; msgY = toolY + toolH;
+        CGFloat edge = boardSize * 0.27 / (n * n);
+        CGFloat rowX = boardX - edge, rowW = boardSize + edge * 2;
+        keyW = rowW / (n - 0.12);
+        toolInset = keyW * 0.06;
+        toolW = (rowW + toolInset * 2) / TOOLS;
+        for (int i = 0; i < TOOLS; i++) toolX[i] = rowX - toolInset + i * toolW;
         for (int i = 0; i < n; i++) {
-            keyX[i] = boardX + i * keyW;
-            keyY[i] = toolY + toolH + pad;
+            keyX[i] = rowX - toolInset + i * keyW;
+            keyY[i] = msgY + msgH;
         }
-        keyDigit = MIN(keyH * 0.5, keyW * 0.9); keyCount = MIN(keyH * 0.2, keyW * 0.36);
-        keySlopTop = pad; keySlopBottom = MIN(keyH * 0.3, pad + spare * 2 / 3); keySlopSide = (cw - boardSize) / 2;
+        keyDigit = MIN(keyH * 0.5, keyW * 1.05); keyCount = MIN(keyH * 0.2, keyW * 0.36);
+        keySlopTop = pad / 2; keySlopBottom = MIN(keyH * 0.3, pad + spare * 2 / 3); keySlopSide = (cw - boardSize) / 2;
     }
     cell = boardSize / n;
 }
@@ -1173,7 +1176,7 @@ static NSString *priceOf(NSString *identifier) {
 }
 
 - (void)drawTools {
-    CGFloat inset = toolW * 0.06;
+    CGFloat inset = toolInset;
     BOOL playable = game.active && !game.solved;
     if (!playable) colorMode = NO;
     for (int i = 0; i < TOOLS; i++) {
