@@ -28,6 +28,10 @@
 	<array>
 		<string>en</string>
 		<string>tr</string>
+		<string>az</string>
+		<string>kk</string>
+		<string>ky</string>
+		<string>uz</string>
 	</array>
 	<key>CFBundleName</key>
 	<string>Bare Sudoku</string>

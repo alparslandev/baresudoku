@@ -6,7 +6,7 @@
 #include "Game.h"
 #include "Variant.h"
 
-enum { THEMES = 4, TIPS = 3 };
+enum { THEMES = 4, TIPS = 3, LANGS = 5 };
 enum { S_UNDO = 4, S_ERASE, S_NOTE, S_FILL, S_HINT, S_NEW, S_ERRORS, S_ON, S_OFF, S_CANCEL, S_SOLVED, S_PREPARING,
     S_WRONG, S_NAKED, S_ROW, S_COL, S_BOX, S_AGAIN, S_TECH, S_TITLE = 28, S_RESTART = 29, S_ROWLABEL = 30, S_COLLABEL = 31, S_LEFT = 32, S_TECH_EXTRA = 33,
     S_MASTER = S_TECH_EXTRA + SUDOKU_TECH_COUNT - 7, S_DAILY, S_SHARE, S_PLAY, S_STATS, S_PLAYED, S_BEST, S_AVERAGE, S_STREAK,
@@ -70,6 +70,96 @@ static NSString *const TR[] = {@"Kolay", @"Orta", @"Zor", @"Uzman", @"Geri al", 
     @"App Store'a ulaşılamıyor", @"Geri yüklenecek satın alma yok", @"Tema", @"Mavi", @"Yeşil", @"Mor", @"Turkuaz",
     @"\u2039 Önceki gün", @"Sonraki gün \u203a", @"Varyantlar", @"Bu köşegende # için tek yer", @"Bu hücre #",
     @"Kafes toplamı: #", @"Diagonal Sudoku", @"Killer Sudoku", @"Mini Sudoku 6\u00d76"};
+static NSString *const AZ[] = {@"Asan", @"Orta", @"Çətin", @"Ekspert", @"Geri qaytar", @"Sil", @"Qeyd",
+    @"Doldur", @"Kömək", @"Yeni oyun", @"Səhvləri göstər", @"Açıq", @"Bağlı", @"Ləğv et", @"Təbriklər!",
+    @"Hazırlanır…", @"Bu rəqəm səhvdir", @"Bu xanada yeganə namizəd: #", @"Bu sətirdə # üçün yeganə yer",
+    @"Bu sütunda # üçün yeganə yer", @"Bu blokda # üçün yeganə yer", @"Yerləşdirmək üçün Köməyə yenidən toxunun",
+    @"Kilidlənmiş namizədlər", @"Cüt və ya üçlük", @"X-Wing", @"Y-Wing", @"Swordfish", @"XYZ-Wing", @"Bare Sudoku",
+    @"Yenidən başla", @"Sətir", @"Sütun", @"# qaldı", @"Skyscraper", @"2-String Kite", @"W-Wing",
+    @"Unique Rectangle", @"Naked Quad", @"Hidden Quad", @"Jellyfish", @"Finned X-Wing", @"Finned Swordfish",
+    @"Finned Jellyfish", @"Empty Rectangle", @"Remote Pair", @"WXYZ-Wing", @"Unique Rectangle Type 2",
+    @"Unique Rectangle Type 3", @"Unique Rectangle Type 4", @"Unique Rectangle Type 5", @"Unique Rectangle Type 6",
+    @"Hidden Rectangle", @"BUG+1", @"X-Chain", @"XY-Chain", @"Continuous Nice Loop", @"AIC", @"Grouped AIC",
+    @"Sue de Coq", @"ALS-XZ", @"ALS-XY-Wing", @"Death Blossom", @"ALS Chain", @"Nishio Forcing Chain",
+    @"Cell Forcing Chain", @"Unit Forcing Chain", @"Dynamic Forcing Net", @"Nested Forcing Net", @"Sashimi X-Wing",
+    @"Sashimi Swordfish", @"Sashimi Jellyfish", @"Usta", @"Gündəlik Sudoku", @"Paylaş", @"Sudoku oyna",
+    @"Statistika", @"Həll edilən", @"Ən yaxşı vaxt", @"Orta vaxt", @"Gündəlik seriya", @"İzah et", @"Taymeri göstər",
+    @"Rəng", @"Künc", @"★ Bare Sudoku-nu qiymətləndir", @"♥ Bare Sudoku-ya dəstək ol", @"♥ Dəstəkçi",
+    @"Bare Sudoku pulsuz və reklamsız qalır.",
+    @"Dəstəkçilər üçün Killer, Diagonal, Mini\u00a06×6, temalar və gündəlik arxiv açılır.", @"Dəstəkçi ol",
+    @"Bəxşiş", @"Alışları bərpa et", @"Dəstəyiniz üçün təşəkkürlər!", @"App Store gözlənilir…", @"Alış baş tutmadı",
+    @"App Store-a qoşulmaq mümkün deyil", @"Bərpa ediləcək alış yoxdur", @"Tema", @"Mavi", @"Yaşıl", @"Bənövşəyi",
+    @"Firuzəyi", @"‹ Əvvəlki gün", @"Növbəti gün ›", @"Variantlar", @"Bu diaqonalda # üçün yeganə yer",
+    @"Bu xanada #", @"Qəfəs cəmi: #", @"Diagonal Sudoku", @"Killer Sudoku", @"Mini Sudoku 6\u00d76"};
+static NSString *const KK[] = {@"Оңай", @"Орташа", @"Қиын", @"Сарапшы", @"Қайтару", @"Өшіру", @"Белгі",
+    @"Толтыру", @"Кеңес", @"Жаңа ойын", @"Қателерді көрсету", @"Қосулы", @"Өшірулі", @"Бас тарту",
+    @"Құттықтаймыз!", @"Дайындалуда…", @"Бұл цифр қате", @"Бұл ұяшықта жалғыз үміткер: #",
+    @"Бұл жолда # үшін жалғыз орын", @"Бұл бағанда # үшін жалғыз орын", @"Бұл блокта # үшін жалғыз орын",
+    @"Қою үшін кеңесті қайта басыңыз", @"Бекітілген үміткерлер", @"Жұп немесе үштік", @"X-Wing", @"Y-Wing",
+    @"Swordfish", @"XYZ-Wing", @"Bare Sudoku", @"Қайта бастау", @"Жол", @"Баған", @"# қалды", @"Skyscraper",
+    @"2-String Kite", @"W-Wing", @"Unique Rectangle", @"Naked Quad", @"Hidden Quad", @"Jellyfish", @"Finned X-Wing",
+    @"Finned Swordfish", @"Finned Jellyfish", @"Empty Rectangle", @"Remote Pair", @"WXYZ-Wing",
+    @"Unique Rectangle Type 2", @"Unique Rectangle Type 3", @"Unique Rectangle Type 4", @"Unique Rectangle Type 5",
+    @"Unique Rectangle Type 6", @"Hidden Rectangle", @"BUG+1", @"X-Chain", @"XY-Chain", @"Continuous Nice Loop",
+    @"AIC", @"Grouped AIC", @"Sue de Coq", @"ALS-XZ", @"ALS-XY-Wing", @"Death Blossom", @"ALS Chain",
+    @"Nishio Forcing Chain", @"Cell Forcing Chain", @"Unit Forcing Chain", @"Dynamic Forcing Net",
+    @"Nested Forcing Net", @"Sashimi X-Wing", @"Sashimi Swordfish", @"Sashimi Jellyfish", @"Шебер",
+    @"Күнделікті судоку", @"Бөлісу", @"Судоку ойнау", @"Статистика", @"Шешілген", @"Ең жақсы уақыт", @"Орташа уақыт",
+    @"Күнделікті серия", @"Түсіндіру", @"Таймерді көрсету", @"Түс", @"Бұрыш", @"★ Bare Sudoku-ды бағалау",
+    @"♥ Bare Sudoku-ды қолдау", @"♥ Демеуші", @"Bare Sudoku тегін әрі жарнамасыз қалады.",
+    @"Демеушілерге Killer, Diagonal, Mini\u00a06×6, тақырыптар және күнделікті мұрағат ашылады.", @"Демеуші болу",
+    @"Шайпұл", @"Сатып алуларды қалпына келтіру", @"Қолдауыңызға рахмет!", @"App Store күтілуде…",
+    @"Сатып алу орындалмады", @"App Store-ға қосылу мүмкін емес", @"Қалпына келтіретін сатып алу жоқ", @"Тақырып",
+    @"Көк", @"Жасыл", @"Күлгін", @"Бирюза", @"‹ Алдыңғы күн", @"Келесі күн ›", @"Нұсқалар",
+    @"Бұл диагональда # үшін жалғыз орын", @"Бұл ұяшықта #", @"Тор қосындысы: #", @"Diagonal Sudoku",
+    @"Killer Sudoku", @"Mini Sudoku 6\u00d76"};
+static NSString *const KY[] = {@"Жеңил", @"Орточо", @"Кыйын", @"Эксперт", @"Кайтаруу", @"Өчүрүү", @"Белги",
+    @"Толтуруу", @"Кеңеш", @"Жаңы оюн", @"Каталарды көрсөтүү", @"Күйүк", @"Өчүк", @"Жокко чыгаруу",
+    @"Куттуктайбыз!", @"Даярдалууда…", @"Бул цифра туура эмес", @"Бул уячада жалгыз талапкер: #",
+    @"Бул сапта # үчүн жалгыз орун", @"Бул тилкеде # үчүн жалгыз орун", @"Бул блокто # үчүн жалгыз орун",
+    @"Коюу үчүн кеңешти кайра басыңыз", @"Бекитилген талапкерлер", @"Жуп же үчтүк", @"X-Wing", @"Y-Wing",
+    @"Swordfish", @"XYZ-Wing", @"Bare Sudoku", @"Кайра баштоо", @"Сап", @"Тилке", @"# калды", @"Skyscraper",
+    @"2-String Kite", @"W-Wing", @"Unique Rectangle", @"Naked Quad", @"Hidden Quad", @"Jellyfish", @"Finned X-Wing",
+    @"Finned Swordfish", @"Finned Jellyfish", @"Empty Rectangle", @"Remote Pair", @"WXYZ-Wing",
+    @"Unique Rectangle Type 2", @"Unique Rectangle Type 3", @"Unique Rectangle Type 4", @"Unique Rectangle Type 5",
+    @"Unique Rectangle Type 6", @"Hidden Rectangle", @"BUG+1", @"X-Chain", @"XY-Chain", @"Continuous Nice Loop",
+    @"AIC", @"Grouped AIC", @"Sue de Coq", @"ALS-XZ", @"ALS-XY-Wing", @"Death Blossom", @"ALS Chain",
+    @"Nishio Forcing Chain", @"Cell Forcing Chain", @"Unit Forcing Chain", @"Dynamic Forcing Net",
+    @"Nested Forcing Net", @"Sashimi X-Wing", @"Sashimi Swordfish", @"Sashimi Jellyfish", @"Чебер",
+    @"Күнүмдүк судоку", @"Бөлүшүү", @"Судоку ойноо", @"Статистика", @"Чечилген", @"Эң мыкты убакыт",
+    @"Орточо убакыт", @"Күнүмдүк серия", @"Түшүндүрүү", @"Таймерди көрсөтүү", @"Түс", @"Бурч",
+    @"★ Bare Sudoku-ну баалоо", @"♥ Bare Sudoku-ну колдоо", @"♥ Демөөрчү",
+    @"Bare Sudoku акысыз жана жарнамасыз бойдон калат.",
+    @"Демөөрчүлөргө Killer, Diagonal, Mini\u00a06×6, темалар жана күнүмдүк архив ачылат.", @"Демөөрчү болуу",
+    @"Чайпул", @"Сатып алууларды калыбына келтирүү", @"Колдооңуз үчүн рахмат!", @"App Store күтүлүүдө…",
+    @"Сатып алуу ишке ашкан жок", @"App Store-го туташуу мүмкүн эмес", @"Калыбына келтире турган сатып алуу жок",
+    @"Тема", @"Көк", @"Жашыл", @"Кызгылт көк", @"Бирюза", @"‹ Мурунку күн", @"Кийинки күн ›", @"Варианттар",
+    @"Бул диагоналда # үчүн жалгыз орун", @"Бул уячада #", @"Тор суммасы: #", @"Diagonal Sudoku", @"Killer Sudoku",
+    @"Mini Sudoku 6\u00d76"};
+static NSString *const UZ[] = {@"Oson", @"Oʻrtacha", @"Qiyin", @"Ekspert", @"Orqaga", @"Oʻchirish", @"Qayd",
+    @"Toʻldirish", @"Maslahat", @"Yangi oʻyin", @"Xatolarni koʻrsatish", @"Yoniq", @"Oʻchiq",
+    @"Bekor qilish", @"Tabriklaymiz!", @"Tayyorlanmoqda…", @"Bu raqam notoʻgʻri", @"Bu katakda yagona nomzod: #",
+    @"Bu qatorda # uchun yagona joy", @"Bu ustunda # uchun yagona joy", @"Bu blokda # uchun yagona joy",
+    @"Qoʻyish uchun maslahatni yana bosing", @"Qulflangan nomzodlar", @"Juftlik yoki uchlik", @"X-Wing", @"Y-Wing",
+    @"Swordfish", @"XYZ-Wing", @"Bare Sudoku", @"Qaytadan boshlash", @"Qator", @"Ustun", @"# qoldi", @"Skyscraper",
+    @"2-String Kite", @"W-Wing", @"Unique Rectangle", @"Naked Quad", @"Hidden Quad", @"Jellyfish", @"Finned X-Wing",
+    @"Finned Swordfish", @"Finned Jellyfish", @"Empty Rectangle", @"Remote Pair", @"WXYZ-Wing",
+    @"Unique Rectangle Type 2", @"Unique Rectangle Type 3", @"Unique Rectangle Type 4", @"Unique Rectangle Type 5",
+    @"Unique Rectangle Type 6", @"Hidden Rectangle", @"BUG+1", @"X-Chain", @"XY-Chain", @"Continuous Nice Loop",
+    @"AIC", @"Grouped AIC", @"Sue de Coq", @"ALS-XZ", @"ALS-XY-Wing", @"Death Blossom", @"ALS Chain",
+    @"Nishio Forcing Chain", @"Cell Forcing Chain", @"Unit Forcing Chain", @"Dynamic Forcing Net",
+    @"Nested Forcing Net", @"Sashimi X-Wing", @"Sashimi Swordfish", @"Sashimi Jellyfish", @"Usta", @"Kunlik Sudoku",
+    @"Ulashish", @"Sudoku oʻynash", @"Statistika", @"Yechilgan", @"Eng yaxshi vaqt", @"Oʻrtacha vaqt",
+    @"Kunlik seriya", @"Tushuntirish", @"Taymerni koʻrsatish", @"Rang", @"Burchak", @"★ Bare Sudoku’ni baholash",
+    @"♥ Bare Sudoku’ni qoʻllab-quvvatlash", @"♥ Homiy", @"Bare Sudoku bepul va reklamasiz qoladi.",
+    @"Homiylarga Killer, Diagonal, Mini\u00a06×6, mavzular va kunlik arxiv ochiladi.", @"Homiy boʻlish",
+    @"Choychaqa", @"Xaridlarni tiklash", @"Qoʻllab-quvvatlaganingiz uchun rahmat!", @"App Store kutilmoqda…",
+    @"Xarid amalga oshmadi", @"App Store’ga ulanib boʻlmadi", @"Tiklanadigan xarid yoʻq", @"Mavzu", @"Koʻk",
+    @"Yashil", @"Binafsha", @"Firuza", @"‹ Oldingi kun", @"Keyingi kun ›", @"Variantlar",
+    @"Bu diagonalda # uchun yagona joy", @"Bu katakda #", @"Kafas yigʻindisi: #", @"Diagonal Sudoku",
+    @"Killer Sudoku", @"Mini Sudoku 6\u00d76"};
+static NSString *const LANG_CODES[LANGS] = {@"tr", @"az", @"kk", @"ky", @"uz"};
+static NSString *const *const LANG_TEXTS[LANGS] = {TR, AZ, KK, KY, UZ};
 static NSString *const DIGITS[] = {@"", @"1", @"2", @"3", @"4", @"5", @"6", @"7", @"8", @"9"};
 
 static Game game;
@@ -324,6 +414,7 @@ static void strokeSetup(CGContextRef c, UIColor *color, CGFloat width) {
 
 @interface BoardView : UIView {
     NSString *const *text;
+    NSString *langCode;
     BOOL dark, highContrast;
     UIColor *cBg, *cLine, *cThick, *cGiven, *cEntered, *cWrong, *cNote, *cUnit, *cSame, *cSelected, *cKey, *cKeyText, *cMuted, *cPanel, *cDim, *cAccent, *cCorner, *cDiag;
     UIColor *palette[7];
@@ -473,7 +564,14 @@ static NSString *priceOf(NSString *identifier) {
 
 - (instancetype)initWithFrame:(CGRect)frame {
     self = [super initWithFrame:frame];
-    text = [[[NSLocale preferredLanguages] firstObject] hasPrefix:@"tr"] ? TR : EN;
+    text = EN;
+    langCode = nil;
+    NSString *preferred = [[[[NSLocale preferredLanguages] firstObject] componentsSeparatedByString:@"-"] firstObject];
+    for (int i = 0; i < LANGS; i++) {
+        if (![preferred isEqualToString:LANG_CODES[i]]) continue;
+        text = LANG_TEXTS[i];
+        langCode = LANG_CODES[i];
+    }
     downTarget = -1;
     cursor = 40;
     menuOpen = !game.active && pendingLevel < 0;
@@ -797,7 +895,7 @@ static NSString *priceOf(NSString *identifier) {
 }
 
 - (NSString *)langPath {
-    return text == TR ? @"tr/" : @"";
+    return langCode ? [langCode stringByAppendingString:@"/"] : @"";
 }
 
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
