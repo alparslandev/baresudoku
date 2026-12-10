@@ -425,6 +425,7 @@ static void strokeSetup(CGContextRef c, UIColor *color, CGFloat width) {
     CGFloat msgX, msgY, msgW, msgH;
     CGFloat toolX[TOOLS], toolY, toolW, toolH;
     CGFloat keyX[9], keyY[9], keyW, keyH;
+    CGFloat keyDigit, keyCount, keySlopTop, keySlopBottom, keySlopSide;
     BOOL menuOpen, wasGenerating, statsOpen, idle, colorMode, variantsOpen;
     int layoutN;
     int64_t lastInput;
@@ -678,25 +679,30 @@ static NSString *priceOf(NSString *identifier) {
             keyX[i] = px + (i % 3) * keyW;
             keyY[i] = ky + (i / 3) * keyH;
         }
+        keyDigit = keyH * 0.5; keyCount = keyH * 0.2;
+        keySlopTop = 0; keySlopBottom = 0; keySlopSide = 0;
     } else {
-        topH = cw * 0.10; msgH = cw * 0.09; toolH = cw * 0.17; keyH = cw * 0.15;
-        CGFloat fixed = topH + msgH + toolH + keyH;
-        boardSize = MIN(cw - 2 * pad, ch - 2 * pad - fixed - 4 * pad);
-        CGFloat gap = MIN((ch - 2 * pad - fixed - boardSize) / 4, pad * 3);
-        if (gap < 0) gap = 0;
-        CGFloat y = top + pad + (ch - 2 * pad - fixed - boardSize - 4 * gap) / 2;
+        topH = cw * 0.10; msgH = cw * 0.09; toolH = cw * 0.17;
+        CGFloat keyMin = cw * 0.15, keyMax = cw * 0.22;
+        CGFloat fixed = topH + msgH + toolH + keyMin;
+        boardSize = MIN(cw - 2 * pad, ch - 2 * pad - fixed - 3 * pad);
+        CGFloat spare = ch - 2 * pad - fixed - 3 * pad - boardSize;
+        keyH = keyMin + MIN(spare, keyMax - keyMin);
+        spare -= keyH - keyMin;
         boardX = left + (cw - boardSize) / 2;
-        topX = boardX; topW = boardSize; topY = y;
-        boardY = topY + topH + gap;
-        msgX = boardX; msgW = boardSize; msgY = boardY + boardSize + gap;
-        toolY = msgY + msgH + gap;
+        topX = boardX; topW = boardSize; topY = top + pad + spare / 3;
+        boardY = topY + topH + pad;
+        msgX = boardX; msgW = boardSize; msgY = boardY + boardSize + pad / 2;
+        toolY = msgY + msgH + pad / 2;
         toolW = boardSize / TOOLS;
         for (int i = 0; i < TOOLS; i++) toolX[i] = boardX + i * toolW;
         keyW = boardSize / n;
         for (int i = 0; i < n; i++) {
             keyX[i] = boardX + i * keyW;
-            keyY[i] = toolY + toolH + gap;
+            keyY[i] = toolY + toolH + pad;
         }
+        keyDigit = MIN(keyH * 0.5, keyW * 0.9); keyCount = MIN(keyH * 0.2, keyW * 0.36);
+        keySlopTop = pad; keySlopBottom = MIN(keyH * 0.3, pad + spare * 2 / 3); keySlopSide = (cw - boardSize) / 2;
     }
     cell = boardSize / n;
 }
@@ -857,14 +863,14 @@ static NSString *priceOf(NSString *identifier) {
         if (colorMode) {
             BOOL usable = d <= 7 && game.selected >= 0;
             fillRect(x + inset, y + inset, x + keyW - inset, y + keyH - inset, d <= 6 ? palette[d] : d == 7 ? cKey : cBg, keyW * 0.15);
-            if (d <= 7) drawText(d <= 6 ? DIGITS[d] : @"\u00d7", x + keyW / 2, y + keyH / 2, keyH * 0.42, usable ? cKeyText : cMuted, 0);
+            if (d <= 7) drawText(d <= 6 ? DIGITS[d] : @"\u00d7", x + keyW / 2, y + keyH / 2, keyDigit * 0.84, usable ? cKeyText : cMuted, 0);
             continue;
         }
         BOOL on = d == game.sticky;
         fillRect(x + inset, y + inset, x + keyW - inset, y + keyH - inset, on ? cAccent : cKey, keyW * 0.15);
         int left = game.active ? MAX(0, game_remaining(&game, d)) : game.n;
-        drawText(DIGITS[d], x + keyW / 2, y + keyH * 0.42, keyH * 0.5, on ? cBg : left > 0 ? cKeyText : cMuted, 0);
-        if (left > 0) drawText(DIGITS[left], x + keyW / 2, y + keyH * 0.8, keyH * 0.2, on ? cBg : cMuted, 0);
+        drawText(DIGITS[d], x + keyW / 2, y + keyH * 0.42, keyDigit, on ? cBg : left > 0 ? cKeyText : cMuted, 0);
+        if (left > 0) drawText(DIGITS[left], x + keyW / 2, y + keyH * 0.8, keyCount, on ? cBg : cMuted, 0);
     }
 }
 
@@ -876,7 +882,9 @@ static NSString *priceOf(NSString *identifier) {
         return MIN(n - 1, (int)((y - boardY) / cell)) * n + MIN(n - 1, (int)((x - boardX) / cell));
     }
     for (int i = 0; i < n; i++) {
-        if (x >= keyX[i] && x < keyX[i] + keyW && y >= keyY[i] && y < keyY[i] + keyH) return 100 + i;
+        CGFloat keyLeft = keyX[i] - (i == 0 ? keySlopSide : 0);
+        CGFloat keyRight = keyX[i] + keyW + (i == n - 1 ? keySlopSide : 0);
+        if (x >= keyLeft && x < keyRight && y >= keyY[i] - keySlopTop && y < keyY[i] + keyH + keySlopBottom) return 100 + i;
     }
     for (int i = 0; i < TOOLS; i++) {
         if (x >= toolX[i] && x < toolX[i] + toolW && y >= toolY && y < toolY + toolH) return 200 + i;
