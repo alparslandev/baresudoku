@@ -861,9 +861,11 @@ static NSString *priceOf(NSString *identifier) {
         CGFloat x = keyX[d - 1];
         CGFloat y = keyY[d - 1];
         if (colorMode) {
-            BOOL usable = d <= 7 && game.selected >= 0;
-            fillRect(x + inset, y + inset, x + keyW - inset, y + keyH - inset, d <= 6 ? palette[d] : d == 7 ? cKey : cBg, keyW * 0.15);
-            if (d <= 7) drawText(d <= 6 ? DIGITS[d] : @"\u00d7", x + keyW / 2, y + keyH / 2, keyDigit * 0.84, usable ? cKeyText : cMuted, 0);
+            BOOL locked = d <= 7 && game.brush == (d <= 6 ? d : 0);
+            CGFloat ring = locked ? keyW * 0.08 : 0;
+            if (locked) fillRect(x + inset, y + inset, x + keyW - inset, y + keyH - inset, cAccent, keyW * 0.15);
+            fillRect(x + inset + ring, y + inset + ring, x + keyW - inset - ring, y + keyH - inset - ring, d <= 6 ? palette[d] : d == 7 ? cKey : cBg, keyW * 0.15 - ring);
+            if (d <= 7) drawText(d <= 6 ? DIGITS[d] : @"\u00d7", x + keyW / 2, y + keyH / 2, keyDigit * 0.84, cKeyText, 0);
             continue;
         }
         BOOL on = d == game.sticky;
@@ -978,6 +980,7 @@ static NSString *priceOf(NSString *identifier) {
     } else if (t == 205) {
         colorMode = !colorMode;
         game.sticky = 0;
+        game.brush = GAME_NONE;
         changed = YES;
     }
     else if (t == 203) changed = game_fill_notes(&game);
@@ -2073,7 +2076,8 @@ static NSString *priceOf(NSString *identifier) {
     for (int d = 1; d <= game.n; d++) {
         if (colorMode) {
             UIAccessibilityTraits traits = UIAccessibilityTraitButton;
-            if (!playable || d > 7 || game.selected < 0) traits |= UIAccessibilityTraitNotEnabled;
+            if (d <= 7 && game.brush == (d <= 6 ? d : 0)) traits |= UIAccessibilityTraitSelected;
+            if (!playable || d > 7) traits |= UIAccessibilityTraitNotEnabled;
             NSString *label = d <= 6 ? [NSString stringWithFormat:@"%@ %d", text[S_COLOR], d] : d == 7 ? text[S_ERASE] : @"";
             [list addObject:[self axElement:99 + d frame:[self targetRect:99 + d] label:label value:nil traits:traits]];
             continue;
@@ -2235,6 +2239,23 @@ static NSString *priceOf(NSString *identifier) {
     [self axDump:step];
     if (step < 19) [self performSelector:@selector(demo:) withObject:@(step + 1) afterDelay:1.5];
 }
+
+- (void)colorTest:(NSNumber *)stepNumber {
+    int step = stepNumber.intValue;
+    int empty[3] = {0, 0, 0}, found = 0;
+    for (int i = 0; i < game.size && found < 3; i++) if (game.value[i] == 0) empty[found++] = i;
+    CGPoint tool = CGPointMake(toolX[5] + toolW / 2, toolY + toolH / 2);
+    CGPoint green = CGPointMake(keyX[1] + keyW / 2, keyY[1] + keyH / 2);
+    CGPoint pink = CGPointMake(keyX[3] + keyW / 2, keyY[3] + keyH / 2);
+    if (step == 0) { if (!game.active) [self press:[self menuPointOf:402]]; }
+    else if (step == 1) { if (game.selected >= 0) [self press:[self cellPoint:game.selected]]; [self press:tool]; [self press:green]; [self snapshot:@"color-1-lock"]; }
+    else if (step == 2) { [self press:[self cellPoint:empty[0]]]; [self press:[self cellPoint:empty[1]]]; [self snapshot:@"color-2-brush"]; }
+    else if (step == 3) { [self press:green]; [self press:[self cellPoint:empty[2]]]; [self press:pink]; [self snapshot:@"color-3-selected"]; }
+    else if (step == 4) { [self press:[self cellPoint:empty[0]]]; [self snapshot:@"color-4-moved"]; }
+    NSLog(@"color %d: sel=%d brush=%d paint=%d,%d,%d", step, game.selected, game.brush, game.color[empty[0]], game.color[empty[1]], game.color[empty[2]]);
+    [self axDump:step];
+    if (step < 4) [self performSelector:@selector(colorTest:) withObject:@(step + 1) afterDelay:1.5];
+}
 #endif
 
 @end
@@ -2284,7 +2305,7 @@ static NSString *priceOf(NSString *identifier) {
     if (getenv("BARESUDOKU_SELFTEST") && !started) {
         started = YES;
         const char *mode = getenv("BARESUDOKU_SELFTEST");
-        SEL run = strcmp(mode, "demo") == 0 ? @selector(demo:) : strcmp(mode, "solve") == 0 ? @selector(solveTest:) : strcmp(mode, "support") == 0 ? @selector(supportTest:) : strcmp(mode, "variants") == 0 ? @selector(variants:) : @selector(selftest:);
+        SEL run = strcmp(mode, "demo") == 0 ? @selector(demo:) : strcmp(mode, "solve") == 0 ? @selector(solveTest:) : strcmp(mode, "support") == 0 ? @selector(supportTest:) : strcmp(mode, "variants") == 0 ? @selector(variants:) : strcmp(mode, "color") == 0 ? @selector(colorTest:) : @selector(selftest:);
         [current performSelector:run withObject:@0 afterDelay:1.5];
     }
 #endif

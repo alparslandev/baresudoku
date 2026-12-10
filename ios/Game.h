@@ -35,6 +35,7 @@ typedef struct Game {
     int rating;
     int selected;
     int sticky;
+    int brush;
     int64_t elapsed;
     int64_t runningSince;
     int running;

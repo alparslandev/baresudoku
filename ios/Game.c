@@ -7,6 +7,7 @@ void game_init(Game *g) {
     memset(g, 0, sizeof(*g));
     g->showErrors = 1;
     g->selected = GAME_NONE;
+    g->brush = GAME_NONE;
     g->hintCell = GAME_NONE;
     game_set_shape(g, NULL);
 }
@@ -72,6 +73,7 @@ void game_restart(Game *g) {
     g->cornerMode = 0;
     g->selected = GAME_NONE;
     g->sticky = 0;
+    g->brush = GAME_NONE;
     g->elapsed = 0;
     g->running = 0;
     g->hintKind = HINT_NONE;
@@ -93,7 +95,7 @@ int game_can_edit(const Game *g) {
 }
 
 void game_select(Game *g, int cell) {
-    if (g->sticky == 0) g->selected = cell;
+    if (g->sticky == 0 && g->brush == GAME_NONE) g->selected = cell;
 }
 
 static void touch(Game *g, int cell) {
@@ -183,6 +185,10 @@ int game_key(Game *g, int d) {
 
 int game_tap(Game *g, int cell) {
     if (!g->active || g->solved) return 0;
+    if (g->brush != GAME_NONE) {
+        g->color[cell] = g->color[cell] == g->brush ? 0 : g->brush;
+        return 1;
+    }
     if (g->sticky == 0) {
         g->selected = cell == g->selected ? GAME_NONE : cell;
         return 0;
@@ -212,7 +218,11 @@ void game_cycle_notes(Game *g) {
 }
 
 int game_paint(Game *g, int k) {
-    if (!g->active || g->solved || g->selected < 0) return 0;
+    if (!g->active || g->solved) return 0;
+    if (g->selected < 0) {
+        g->brush = g->brush == k ? GAME_NONE : k;
+        return 0;
+    }
     g->color[g->selected] = g->color[g->selected] == k ? 0 : k;
     return 1;
 }
@@ -258,7 +268,7 @@ int game_undo(Game *g) {
         g->notes[r[i]] = r[i + 2];
         g->corner[r[i]] = r[i + 3];
     }
-    if (g->sticky == 0) g->selected = r[0];
+    if (g->sticky == 0 && g->brush == GAME_NONE) g->selected = r[0];
     g->histLen = start;
     g->histCount--;
     return 1;
@@ -293,6 +303,7 @@ int game_hint_active(const Game *g) {
 static int hintBeforeSolver(Game *g) {
     if (!g->active || g->solved) return 0;
     g->sticky = 0;
+    g->brush = GAME_NONE;
     if (game_hint_active(g) && g->hintKind == HINT_PLACE && g->value[g->hintCell] == 0) {
         g->noteMode = 0;
         g->cornerMode = 0;
@@ -488,6 +499,7 @@ int game_decode(Game *g, const char *text) {
     g->cornerMode = g->noteMode && g->cornerMode;
     g->selected = sel;
     g->sticky = 0;
+    g->brush = GAME_NONE;
     g->elapsed = time;
     g->running = 0;
     g->hintKind = HINT_NONE;

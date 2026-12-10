@@ -241,6 +241,7 @@ final class BoardView extends View implements Runnable {
         super(activity);
         host = activity;
         game = MainActivity.game;
+        game.brush = Game.NONE;
         dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         String language = Locale.getDefault().getLanguage();
         String[] chosen = EN;
@@ -507,10 +508,12 @@ final class BoardView extends View implements Runnable {
             float x = keyX[d - 1];
             float y = keyY[d - 1];
             if (colorMode) {
-                boolean usable = d <= 7 && game.selected >= 0;
-                int fill = d <= 6 ? palette[d] : cKey;
-                fillRect(c, x + inset, y + inset, x + keyW - inset, y + keyH - inset, d <= 7 ? fill : cBg, keyW * 0.15f);
-                if (d <= 7) drawText(c, d <= 6 ? DIGITS[d] : "\u00d7", x + keyW / 2, y + keyH / 2, keyDigit * 0.84f, usable ? cKeyText : cMuted, Typeface.DEFAULT);
+                boolean locked = d <= 7 && game.brush == (d <= 6 ? d : 0);
+                int fill = d <= 6 ? palette[d] : d == 7 ? cKey : cBg;
+                float ring = locked ? keyW * 0.08f : 0;
+                if (locked) fillRect(c, x + inset, y + inset, x + keyW - inset, y + keyH - inset, cAccent, keyW * 0.15f);
+                fillRect(c, x + inset + ring, y + inset + ring, x + keyW - inset - ring, y + keyH - inset - ring, fill, keyW * 0.15f - ring);
+                if (d <= 7) drawText(c, d <= 6 ? DIGITS[d] : "\u00d7", x + keyW / 2, y + keyH / 2, keyDigit * 0.84f, cKeyText, Typeface.DEFAULT);
                 continue;
             }
             boolean on = d == game.sticky;
@@ -592,6 +595,7 @@ final class BoardView extends View implements Runnable {
         } else if (t == 205) {
             colorMode = !colorMode;
             game.sticky = 0;
+            game.brush = Game.NONE;
             changed = true;
         }
         else if (t == 203) changed = game.fillNotes();
@@ -1229,14 +1233,14 @@ final class BoardView extends View implements Runnable {
     boolean axEnabled(int id) {
         boolean playable = game.active && !game.solved;
         if (id < 81) return playable;
-        if (id < 109) return playable && (colorMode ? id - 99 <= 7 && game.selected >= 0 : game.remaining(id - 99) > 0);
+        if (id < 109) return playable && (colorMode ? id - 99 <= 7 : game.remaining(id - 99) > 0);
         if (id < 200 + TOOLS) return playable && (id != 200 || !game.history.isEmpty());
         return true;
     }
 
     boolean axSelected(int id) {
         if (id < 81) return id == game.selected;
-        if (id < 109) return !colorMode && id - 99 == game.sticky;
+        if (id < 109) return colorMode ? id - 99 <= 7 && game.brush == (id - 99 <= 6 ? id - 99 : 0) : id - 99 == game.sticky;
         if (id == 202) return game.noteMode;
         if (id == 205) return colorMode;
         if (id == 204) return game.active && game.hintActive() && game.hintKind == Game.HINT_PLACE;

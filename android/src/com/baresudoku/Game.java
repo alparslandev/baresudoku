@@ -24,6 +24,7 @@ final class Game {
     int rating;
     int selected = NONE;
     int sticky;
+    int brush = NONE;
     long elapsed;
     long runningSince;
 
@@ -48,6 +49,7 @@ final class Game {
         cornerMode = false;
         selected = NONE;
         sticky = 0;
+        brush = NONE;
         elapsed = 0;
         running = false;
         hintKind = HINT_NONE;
@@ -58,7 +60,7 @@ final class Game {
     }
 
     void select(int cell) {
-        if (sticky == 0) selected = cell;
+        if (sticky == 0 && brush == NONE) selected = cell;
     }
 
     boolean enter(int d) {
@@ -102,6 +104,10 @@ final class Game {
 
     boolean tap(int cell) {
         if (!active || solved) return false;
+        if (brush != NONE) {
+            color[cell] = color[cell] == brush ? 0 : brush;
+            return true;
+        }
         if (sticky == 0) {
             selected = cell == selected ? NONE : cell;
             return false;
@@ -131,7 +137,11 @@ final class Game {
     }
 
     boolean paint(int k) {
-        if (!active || solved || selected < 0) return false;
+        if (!active || solved) return false;
+        if (selected < 0) {
+            brush = brush == k ? NONE : k;
+            return false;
+        }
         color[selected] = color[selected] == k ? 0 : k;
         return true;
     }
@@ -200,7 +210,7 @@ final class Game {
             notes[r[i]] = r[i + 2];
             corner[r[i]] = r[i + 3];
         }
-        if (sticky == 0) selected = r[0];
+        if (sticky == 0 && brush == NONE) selected = r[0];
         return true;
     }
 
@@ -241,6 +251,7 @@ final class Game {
     boolean hint(Sudoku engine) {
         if (!active || solved) return false;
         sticky = 0;
+        brush = NONE;
         if (hintActive() && hintKind == HINT_PLACE && value[hintCell] == 0) {
             noteMode = false;
             cornerMode = false;
@@ -378,6 +389,7 @@ final class Game {
             noteMode = f[4].equals("1");
             cornerMode = noteMode && cornerMode;
             selected = sel;
+            brush = NONE;
             elapsed = time;
             running = false;
             hintKind = HINT_NONE;
