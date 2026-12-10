@@ -216,6 +216,7 @@ final class BoardView extends View implements Runnable {
     final float[] toolX = new float[TOOLS];
     float toolY;
     float toolW;
+    float toolInset;
     float toolH;
     final float[] keyX = new float[9];
     final float[] keyY = new float[9];
@@ -358,6 +359,7 @@ final class BoardView extends View implements Runnable {
             toolW = pw / TOOLS;
             toolH = boardSize * 0.2f;
             toolY = msgY + msgH + pad;
+            toolInset = toolW * 0.06f;
             for (int i = 0; i < TOOLS; i++) toolX[i] = px + i * toolW;
             float ky = toolY + toolH + pad;
             keyW = pw / 3;
@@ -387,20 +389,24 @@ final class BoardView extends View implements Runnable {
             topW = boardSize;
             topY = top + pad + spare / 3;
             boardY = topY + topH + pad;
+            toolY = boardY + boardSize + pad * 2;
             msgX = boardX;
             msgW = boardSize;
-            msgY = boardY + boardSize + pad / 2;
-            toolY = msgY + msgH + pad / 2;
-            toolW = boardSize / TOOLS;
-            for (int i = 0; i < TOOLS; i++) toolX[i] = boardX + i * toolW;
-            keyW = boardSize / 9;
+            msgY = toolY + toolH;
+            float edge = boardSize / 300;
+            float rowX = boardX - edge;
+            float rowW = boardSize + edge * 2;
+            keyW = rowW / (9 - 0.12f);
+            toolInset = keyW * 0.06f;
+            toolW = (rowW + toolInset * 2) / TOOLS;
+            for (int i = 0; i < TOOLS; i++) toolX[i] = rowX - toolInset + i * toolW;
             for (int i = 0; i < 9; i++) {
-                keyX[i] = boardX + i * keyW;
-                keyY[i] = toolY + toolH + pad;
+                keyX[i] = rowX - toolInset + i * keyW;
+                keyY[i] = msgY + msgH;
             }
-            keyDigit = Math.min(keyH * 0.5f, keyW * 0.9f);
+            keyDigit = Math.min(keyH * 0.5f, keyW * 1.05f);
             keyCount = Math.min(keyH * 0.2f, keyW * 0.36f);
-            keySlopTop = pad;
+            keySlopTop = pad / 2;
             keySlopBottom = Math.min(keyH * 0.3f, pad + spare * 2 / 3);
             keySlopSide = (cw - boardSize) / 2;
         }
@@ -787,7 +793,7 @@ final class BoardView extends View implements Runnable {
     }
 
     private void drawTools(Canvas c) {
-        float inset = toolW * 0.06f;
+        float inset = toolInset;
         boolean playable = game.active && !game.solved;
         if (!playable) colorMode = false;
         for (int i = 0; i < TOOLS; i++) {
