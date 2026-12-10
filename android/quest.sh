@@ -6,6 +6,7 @@ mkdir -p build
 perl -0pe '
 s/(<manifest\b[^>]*?)>/$1\n    android:installLocation="auto">/;
 s/android:minSdkVersion="\d+"/android:minSdkVersion="29"/;
+s/android:versionCode="(\d+)"/"android:versionCode=\"".($1+1000)."\""/e;
 s/(\n\s*<application\b)/\n    <uses-feature android:name="android.hardware.vr.headtracking" android:required="false" android:version="1"\/>$1/;
 s/(<application\b[^>]*>)/$1\n        <meta-data android:name="com.oculus.supportedDevices" android:value="quest2|questpro|quest3|quest3s"\/>/;
 s/(android:name="\.MainActivity")/$1\n            android:excludeFromRecents="true"/;
