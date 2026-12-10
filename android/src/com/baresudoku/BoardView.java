@@ -847,7 +847,7 @@ final class BoardView extends View implements Runnable {
     private int[][] buildMenuSpec() {
         boolean solved = game.active && game.solved;
         boolean rate = solved && MainActivity.reviewOffered;
-        int n = (solved ? 1 : 0) + (rate ? 1 : 0) + 8 + (cancellable() ? 2 : 0);
+        int n = (solved ? 1 : 0) + (rate ? 1 : 0) + 8 + (cancellable() ? 1 : 0);
         int[][] rows = new int[n][];
         int k = 0;
         if (rate) rows[k++] = new int[] {413};
@@ -857,8 +857,7 @@ final class BoardView extends View implements Runnable {
         rows[k++] = new int[] {409, 411};
         rows[k++] = new int[] {441};
         if (cancellable()) {
-            rows[k++] = new int[] {406};
-            rows[k++] = new int[] {407};
+            rows[k++] = new int[] {406, 407};
         }
         return rows;
     }
