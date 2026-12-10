@@ -307,10 +307,14 @@ final class BoardView extends View implements Runnable {
 
     void applyTheme() {
         int[] tone = (dark ? THEME_DARK : THEME_LIGHT)[MainActivity.theme];
-        cEntered = cAccent = highContrast ? (dark ? ACCENT_HC_DARK : ACCENT_HC_LIGHT)[MainActivity.theme] : tone[0];
+        cEntered = cAccent = themeAccent(MainActivity.theme);
         cSame = tone[1];
         cSelected = tone[2];
         cUnit = tone[3];
+    }
+
+    private int themeAccent(int theme) {
+        return highContrast ? (dark ? ACCENT_HC_DARK : ACCENT_HC_LIGHT)[theme] : (dark ? THEME_DARK : THEME_LIGHT)[theme][0];
     }
 
     static String clock(long ms) {
@@ -855,7 +859,7 @@ final class BoardView extends View implements Runnable {
         for (int level = 0; level < 5; level++) rows[k++] = new int[] {400 + level};
         rows[k++] = new int[] {405, 408};
         rows[k++] = new int[] {409, 411};
-        rows[k++] = new int[] {441};
+        rows[k++] = new int[] {441, 460, 461, 462, 463};
         if (cancellable()) {
             rows[k++] = new int[] {406, 407};
         }
@@ -888,11 +892,42 @@ final class BoardView extends View implements Runnable {
     private RectF menuItemRect(int row, int item) {
         int n = menuSpec[row].length;
         float side = menuRowH * 0.4f;
+        if (menuSpec[row][0] == 441) return themeItemRect(row, item, side);
         float gap = menuRowH * 0.12f;
         float w = (menuW - 2 * side - gap * (n - 1)) / n;
         float x = menuX + side + item * (w + gap);
         float ry = menuRowY(row);
         return new RectF(x, ry, x + w, ry + menuRowH);
+    }
+
+    private RectF themeItemRect(int row, int item, float side) {
+        float ry = menuRowY(row);
+        float right = menuX + menuW - side - menuRowH * 0.1f;
+        if (item == 0) return new RectF(menuX + side, ry, right - THEMES * menuRowH, ry + menuRowH);
+        float x = right - (THEMES - item + 1) * menuRowH;
+        return new RectF(x, ry, x + menuRowH, ry + menuRowH);
+    }
+
+    private void drawThemeRow(Canvas c, int row, float inset) {
+        float ry = menuRowY(row);
+        float side = menuRowH * 0.4f;
+        fillRect(c, menuX + side, ry + inset, menuX + menuW - side, ry + menuRowH - inset, cKey, menuRowH * 0.25f);
+        RectF label = menuItemRect(row, 0);
+        String name = text[S_THEME] + ":";
+        drawText(c, name, label.centerX(), label.centerY(), fit(name, menuRowH * 0.4f, label.width() * 0.9f), cKeyText, Typeface.DEFAULT);
+        float dot = menuRowH * 0.26f;
+        for (int theme = 0; theme < THEMES; theme++) {
+            RectF r = menuItemRect(row, theme + 1);
+            float x = r.centerX();
+            float y = r.centerY();
+            if (theme == MainActivity.theme) {
+                float ring = dot + menuRowH * 0.09f;
+                fillRect(c, x - ring, y - ring, x + ring, y + ring, cKeyText, ring);
+                ring -= menuRowH * 0.04f;
+                fillRect(c, x - ring, y - ring, x + ring, y + ring, cKey, ring);
+            }
+            fillRect(c, x - dot, y - dot, x + dot, y + dot, themeAccent(theme), dot);
+        }
     }
 
     private String dateText(String day) {
@@ -927,11 +962,15 @@ final class BoardView extends View implements Runnable {
         }
         float inset = menuRowH * 0.08f;
         for (int row = 0; row < menuRows; row++) {
+            if (menuSpec[row][0] == 441) {
+                drawThemeRow(c, row, inset);
+                continue;
+            }
             for (int item = 0; item < menuSpec[row].length; item++) {
                 RectF r = menuItemRect(row, item);
                 String label = menuLabel(menuSpec[row][item]);
                 fillRect(c, r.left, r.top + inset, r.right, r.bottom - inset, cKey, menuRowH * 0.25f);
-                drawText(c, label, r.centerX(), r.centerY(), fit(label, menuRowH * 0.4f, r.width() * 0.9f), menuSpec[row][item] == 441 ? cAccent : cKeyText, Typeface.DEFAULT);
+                drawText(c, label, r.centerX(), r.centerY(), fit(label, menuRowH * 0.4f, r.width() * 0.9f), cKeyText, Typeface.DEFAULT);
             }
         }
     }
@@ -963,8 +1002,8 @@ final class BoardView extends View implements Runnable {
             MainActivity.dailyMenu = !MainActivity.dailyMenu;
             invalidate();
             sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
-        } else if (t == 441) {
-            MainActivity.theme = (MainActivity.theme + 1) % THEMES;
+        } else if (t >= 460 && t < 460 + THEMES) {
+            MainActivity.theme = t - 460;
             MainActivity.prefs.edit().putInt("th", MainActivity.theme).apply();
             applyTheme();
             invalidate();
@@ -1119,7 +1158,8 @@ final class BoardView extends View implements Runnable {
         if (id == 411) return text[S_STATS];
         if (id == 412) return text[S_SHARE];
         if (id == 413) return text[S_RATE];
-        if (id == 441) return text[S_THEME] + ": " + text[S_THEME_NAME + MainActivity.theme];
+        if (id == 441) return text[S_THEME];
+        if (id >= 460) return text[S_THEME_NAME + id - 460];
         return text[id == 406 ? S_RESTART : S_CANCEL];
     }
 
@@ -1191,7 +1231,7 @@ final class BoardView extends View implements Runnable {
 
     boolean axClickable(int id) {
         if (id == 302) return explainable();
-        return id != 301 && id != 410 && id != 420 && id != 430;
+        return id != 301 && id != 410 && id != 420 && id != 430 && id != 441;
     }
 
     String axLabel(int id) {
@@ -1243,6 +1283,7 @@ final class BoardView extends View implements Runnable {
         if (id == 202) return game.noteMode;
         if (id == 205) return colorMode;
         if (id == 204) return game.active && game.hintActive() && game.hintKind == Game.HINT_PLACE;
+        if (id >= 460 && id < 460 + THEMES) return id - 460 == MainActivity.theme;
         return false;
     }
 
