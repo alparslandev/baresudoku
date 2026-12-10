@@ -13,4 +13,4 @@ FAST INPUT
 Tap a cell then a digit, or tap a digit twice to lock it and fill several cells in a row. Notes in the center or the corner, cell colors, undo, erase, fill all notes with one tap, mistake marking you can turn off, a timer you can hide, and highlights for the row, column, box and same digits.
 
 SMALL AND HONEST
-The whole app is about 50 KB, smaller than a single photo. No permissions at all. Your game is saved on the device and continues where you left off. Dark mode, four color themes, landscape, English and Turkish. Open source under the GPL-3.0 license: github.com/alparslandev/baresudoku
+The whole app is about 60 KB, smaller than a single photo. No permissions at all. Your game is saved on the device and continues where you left off. Dark mode, four color themes, landscape, and six languages: English, Turkish, Azerbaijani, Kazakh, Kyrgyz and Uzbek. Open source under the GPL-3.0 license: github.com/alparslandev/baresudoku

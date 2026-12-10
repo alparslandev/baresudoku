@@ -1,0 +1,16 @@
+Bare Sudoku heç bir maneəsi olmayan klassik 9x9 sudokudur. Reklam yoxdur, hesab yoxdur, izləmə yoxdur, internet icazəsi yoxdur. İnternetsiz, oflayn işləyir. Aç və oyna.
+
+BEŞ SƏVIYYƏ
+Asan, Orta, Çətin, Ekspert və Usta. Hər tapmacanın tam olaraq bir həlli var və yalnız məntiqlə həll olunur; təxmin etməyə ehtiyac yoxdur. Tapmacanın çətinlik dərəcəsi səviyyə adının yanında göstərilir.
+
+GÜNDƏLIK SUDOKU
+Hər gün hər səviyyə üçün yeni tapmaca. Gündəlik seriyanı davam etdir, nəticəni paylaş; həll etdiyin tapmacaların sayını, ən yaxşı və orta vaxtını statistikada gör.
+
+ÖYRƏDƏN KÖMƏKLƏR
+Kömək doldura biləcəyin növbəti xananı göstərir və texnikanın adını deyir: yeganə namizəd, sətir, sütun və ya blokda rəqəm üçün yeganə yer, kilidlənmiş namizədlər, cütlər və üçlüklər, X-Wing və Y-Wing kimi balıq və qanad nümunələri, Usta səviyyəsində isə zəncirlər, demək olar ki, kilidlənmiş çoxluqlar və məcburi şəbəkələr. Yenidən toxun, rəqəm yerləşsin.
+
+SÜRƏTLI DAXILETMƏ
+Əvvəl xanaya, sonra rəqəmə toxun, ya da rəqəmə iki dəfə toxunub onu kilidlə və ardıcıl xanaları doldur. Mərkəzdə və ya küncdə qeydlər, xana rəngləri, geri qaytarma, silmə, bir toxunuşla bütün qeydlər, söndürülə bilən səhv işarəsi, gizlədilə bilən taymer; sətir, sütun, blok və eyni rəqəmlər vurğulanır.
+
+KIÇIK VƏ DÜRÜST
+Tətbiqin hamısı təxminən 60 KB-dır, bir fotodan da kiçikdir. Heç bir icazə istəmir. Oyunun cihazda saxlanılır, qaldığın yerdən davam edirsən. Qaranlıq rejim, dörd rəng mövzusu, üfüqi ekran və altı dil: Azərbaycan, türk, ingilis, qazax, qırğız və özbək dilləri. GPL-3.0 lisenziyası ilə açıq mənbə: github.com/alparslandev/baresudoku
