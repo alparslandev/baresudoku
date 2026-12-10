@@ -11,7 +11,7 @@ Build: `bun run quest` writes `android/build/quest/baresudoku.apk` (same package
 
 ## Dashboard answers
 
-- Price: paid, Alp decides the MSRP (minimum 0.99 USD).
+- Price: 4.99 USD (Alp, 10 Dec 2026).
 - Category: Games, Puzzle. Game modes: single user. Player modes: sitting, standing. Comfort: comfortable. Input: Quest Touch controllers and hand tracking (system 2D panel input).
 - Age group: TEENS_AND_ADULTS (Play target audience is 13 and over).
 - Content rating (IARC): every question No.
