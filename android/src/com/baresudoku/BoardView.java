@@ -221,6 +221,11 @@ final class BoardView extends View implements Runnable {
     final float[] keyY = new float[9];
     float keyW;
     float keyH;
+    float keyDigit;
+    float keyCount;
+    float keySlopTop;
+    float keySlopBottom;
+    float keySlopSide;
     boolean menuOpen;
     boolean statsOpen;
     boolean colorMode;
@@ -356,32 +361,43 @@ final class BoardView extends View implements Runnable {
                 keyX[i] = px + (i % 3) * keyW;
                 keyY[i] = ky + (i / 3) * keyH;
             }
+            keyDigit = keyH * 0.5f;
+            keyCount = keyH * 0.2f;
+            keySlopTop = 0;
+            keySlopBottom = 0;
+            keySlopSide = 0;
         } else {
             topH = cw * 0.10f;
             msgH = cw * 0.09f;
             toolH = cw * 0.17f;
-            keyH = cw * 0.15f;
-            float fixed = topH + msgH + toolH + keyH;
-            boardSize = Math.min(cw - 2 * pad, ch - 2 * pad - fixed - 4 * pad);
-            float gap = Math.min((ch - 2 * pad - fixed - boardSize) / 4, pad * 3);
-            if (gap < 0) gap = 0;
-            float y = top + pad + (ch - 2 * pad - fixed - boardSize - 4 * gap) / 2;
+            float keyMin = cw * 0.15f;
+            float keyMax = cw * 0.22f;
+            float fixed = topH + msgH + toolH + keyMin;
+            boardSize = Math.min(cw - 2 * pad, ch - 2 * pad - fixed - 3 * pad);
+            float spare = ch - 2 * pad - fixed - 3 * pad - boardSize;
+            keyH = keyMin + Math.min(spare, keyMax - keyMin);
+            spare -= keyH - keyMin;
             boardX = left + (cw - boardSize) / 2;
             topX = boardX;
             topW = boardSize;
-            topY = y;
-            boardY = topY + topH + gap;
+            topY = top + pad + spare / 3;
+            boardY = topY + topH + pad;
             msgX = boardX;
             msgW = boardSize;
-            msgY = boardY + boardSize + gap;
-            toolY = msgY + msgH + gap;
+            msgY = boardY + boardSize + pad / 2;
+            toolY = msgY + msgH + pad / 2;
             toolW = boardSize / TOOLS;
             for (int i = 0; i < TOOLS; i++) toolX[i] = boardX + i * toolW;
             keyW = boardSize / 9;
             for (int i = 0; i < 9; i++) {
                 keyX[i] = boardX + i * keyW;
-                keyY[i] = toolY + toolH + gap;
+                keyY[i] = toolY + toolH + pad;
             }
+            keyDigit = Math.min(keyH * 0.5f, keyW * 0.9f);
+            keyCount = Math.min(keyH * 0.2f, keyW * 0.36f);
+            keySlopTop = pad;
+            keySlopBottom = Math.min(keyH * 0.3f, pad + spare * 2 / 3);
+            keySlopSide = (cw - boardSize) / 2;
         }
         cell = boardSize / 9;
     }
@@ -494,14 +510,14 @@ final class BoardView extends View implements Runnable {
                 boolean usable = d <= 7 && game.selected >= 0;
                 int fill = d <= 6 ? palette[d] : cKey;
                 fillRect(c, x + inset, y + inset, x + keyW - inset, y + keyH - inset, d <= 7 ? fill : cBg, keyW * 0.15f);
-                if (d <= 7) drawText(c, d <= 6 ? DIGITS[d] : "\u00d7", x + keyW / 2, y + keyH / 2, keyH * 0.42f, usable ? cKeyText : cMuted, Typeface.DEFAULT);
+                if (d <= 7) drawText(c, d <= 6 ? DIGITS[d] : "\u00d7", x + keyW / 2, y + keyH / 2, keyDigit * 0.84f, usable ? cKeyText : cMuted, Typeface.DEFAULT);
                 continue;
             }
             boolean on = d == game.sticky;
             fillRect(c, x + inset, y + inset, x + keyW - inset, y + keyH - inset, on ? cAccent : cKey, keyW * 0.15f);
             int left = game.active ? Math.max(0, game.remaining(d)) : 9;
-            drawText(c, DIGITS[d], x + keyW / 2, y + keyH * 0.42f, keyH * 0.5f, on ? cBg : left > 0 ? cKeyText : cMuted, Typeface.DEFAULT);
-            if (left > 0) drawText(c, DIGITS[left], x + keyW / 2, y + keyH * 0.8f, keyH * 0.2f, on ? cBg : cMuted, Typeface.DEFAULT);
+            drawText(c, DIGITS[d], x + keyW / 2, y + keyH * 0.42f, keyDigit, on ? cBg : left > 0 ? cKeyText : cMuted, Typeface.DEFAULT);
+            if (left > 0) drawText(c, DIGITS[left], x + keyW / 2, y + keyH * 0.8f, keyCount, on ? cBg : cMuted, Typeface.DEFAULT);
         }
     }
 
@@ -510,7 +526,9 @@ final class BoardView extends View implements Runnable {
             return (int) ((y - boardY) / cell) * 9 + (int) ((x - boardX) / cell);
         }
         for (int i = 0; i < 9; i++) {
-            if (x >= keyX[i] && x < keyX[i] + keyW && y >= keyY[i] && y < keyY[i] + keyH) return 100 + i;
+            float keyLeft = keyX[i] - (i == 0 ? keySlopSide : 0);
+            float keyRight = keyX[i] + keyW + (i == 8 ? keySlopSide : 0);
+            if (x >= keyLeft && x < keyRight && y >= keyY[i] - keySlopTop && y < keyY[i] + keyH + keySlopBottom) return 100 + i;
         }
         for (int i = 0; i < TOOLS; i++) {
             if (x >= toolX[i] && x < toolX[i] + toolW && y >= toolY && y < toolY + toolH) return 200 + i;
