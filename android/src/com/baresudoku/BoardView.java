@@ -450,8 +450,8 @@ final class BoardView extends View implements Runnable {
         int selBit = selValue == 0 ? 0 : Sudoku.bit(selValue);
         for (int i = 0; i < 81; i++) {
             int color = 0;
-            if (i == sel) color = cSelected;
-            else if (game.color[i] != 0) color = palette[game.color[i]];
+            if (game.color[i] != 0) color = palette[game.color[i]];
+            else if (i == sel) color = cSelected;
             else if (selValue != 0 && (game.value[i] == selValue || (game.value[i] == 0 && ((game.notes[i] | game.corner[i]) & selBit) != 0))) color = cSame;
             else if (sel >= 0 && Sudoku.sees(i, sel)) color = cUnit;
             if (color == 0) continue;
@@ -492,7 +492,7 @@ final class BoardView extends View implements Runnable {
             c.drawLine(boardX, boardY + p, boardX + boardSize, boardY + p, paint);
             c.drawLine(boardX + p, boardY, boardX + p, boardY + boardSize, paint);
         }
-        if (highContrast && sel >= 0) {
+        if (sel >= 0 && (highContrast || game.color[sel] != 0)) {
             float w = cell * 0.08f;
             float x = boardX + Sudoku.COL[sel] * cell;
             float y = boardY + Sudoku.ROW[sel] * cell;

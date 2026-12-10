@@ -754,8 +754,8 @@ static NSString *priceOf(NSString *identifier) {
     for (int i = 0; i < game.size; i++) {
         int row = i / n, col = i % n;
         UIColor *color = nil;
-        if (i == sel) color = cSelected;
-        else if (game.color[i] != 0) color = palette[game.color[i]];
+        if (game.color[i] != 0) color = palette[game.color[i]];
+        else if (i == sel) color = cSelected;
         else if (selValue != 0 && (game.value[i] == selValue || (game.value[i] == 0 && ((game.notes[i] | game.corner[i]) & selBit) != 0))) color = cSame;
         else if (sel >= 0 && game_sees(&game, sel, i)) color = cUnit;
         else if (diagonal && (row == col || row + col == n - 1)) color = cDiag;
@@ -811,7 +811,7 @@ static NSString *priceOf(NSString *identifier) {
         }
         CGContextStrokePath(c);
     }
-    if (highContrast && sel >= 0) {
+    if (sel >= 0 && (highContrast || game.color[sel] != 0)) {
         CGFloat w = cell * 0.08;
         CGContextSetStrokeColorWithColor(c, cAccent.CGColor);
         CGContextSetLineWidth(c, w);
@@ -849,7 +849,7 @@ static NSString *priceOf(NSString *identifier) {
         CGFloat w = textWidth(sum, size, 1);
         CGFloat x = boardX + (i % n) * cell + inset * 0.5;
         CGFloat y = boardY + (i / n) * cell + inset * 0.5;
-        UIColor *back = i == game.selected ? cSelected : game.color[i] != 0 ? palette[game.color[i]] : cBg;
+        UIColor *back = game.color[i] != 0 ? palette[game.color[i]] : i == game.selected ? cSelected : cBg;
         fillRect(x, y, x + w + size * 0.3, y + size * 1.15, back, 0);
         drawText(sum, x + size * 0.15 + w / 2, y + size * 0.58, size, cGiven, 1);
     }
