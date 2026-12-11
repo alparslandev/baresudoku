@@ -218,12 +218,36 @@ public class MainActivity extends Activity implements Runnable {
         openStore();
     }
 
+    static final String APPGALLERY = "com.huawei.appmarket";
+    static final String APPGALLERY_PAGE = "appmarket://details?id=com.baresudoku";
+    static final int RATE_REQUEST = 1;
+    static final int GALLERY_RATED = 102;
+    static final int GALLERY_COMMENTED = 103;
+    static final int GALLERY_CANCELLED = 108;
+
+    boolean installedFromAppGallery() {
+        return APPGALLERY.equals(getPackageManager().getInstallerPackageName(getPackageName()));
+    }
+
     void openStore() {
+        if (installedFromAppGallery()) {
+            try {
+                startActivityForResult(new Intent(APPGALLERY + ".intent.action.guidecomment").setPackage(APPGALLERY), RATE_REQUEST);
+            } catch (RuntimeException e) {
+                open(APPGALLERY_PAGE);
+            }
+            return;
+        }
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.baresudoku")));
         } catch (RuntimeException e) {
             open("https://play.google.com/store/apps/details?id=com.baresudoku");
         }
+    }
+
+    protected void onActivityResult(int request, int result, Intent data) {
+        boolean galleryRefused = result > 100 && result != GALLERY_RATED && result != GALLERY_COMMENTED && result != GALLERY_CANCELLED;
+        if (request == RATE_REQUEST && galleryRefused) open(APPGALLERY_PAGE);
     }
 
     public void run() {
