@@ -1,0 +1,32 @@
+#!/bin/sh
+set -e
+cd "$(dirname "$0")"
+OUT="${OUT:-build}"
+CC=x86_64-w64-mingw32-gcc
+CXX=x86_64-w64-mingw32-g++
+mkdir -p "$OUT"
+git show "${TEXTS_REV:-HEAD}:ios/main.m" > "$OUT/main.m"
+{
+  awk '/^enum \{ THEMES/,/S_VARIANT_NAME \};/' "$OUT/main.m"
+  awk '/^static const uint32_t PALETTE_LIGHT/,/^static const int VARIANT_ORDER/' "$OUT/main.m"
+  awk '/^static NSString \*const EN\[\]/,/^enum \{ TEXT_TOTAL/' "$OUT/main.m" | sed -e 's/static NSString \*const/static const wchar_t *const/' -e 's/@"/L"/g'
+  awk '/^static const unsigned char TEXT_SLOTS/,/\};$/' "$OUT/main.m"
+  git show "${TEXTS_REV:-HEAD}:ios/Texts.h"
+} > "$OUT/win_texts.h"
+for size in 16 20 24 32 40 48 64 256; do
+  rsvg-convert -w $size -h $size ../ios/icon.svg -o "$OUT/icon-$size.png"
+done
+python3 -I icon.py "$OUT/app.ico" "$OUT"/icon-16.png "$OUT"/icon-20.png "$OUT"/icon-24.png "$OUT"/icon-32.png "$OUT"/icon-40.png "$OUT"/icon-48.png "$OUT"/icon-64.png "$OUT"/icon-256.png
+cp app.manifest "$OUT/app.manifest"
+cp app.rc "$OUT/app.rc"
+x86_64-w64-mingw32-windres -I "$OUT" "$OUT/app.rc" -O coff -o "$OUT/app.res"
+FLAGS="-Os -ffunction-sections -fno-asynchronous-unwind-tables -fno-unwind-tables -Wall -Wno-unused-parameter -I../ios -I$OUT $EXTRA"
+for f in Sudoku Game Variant; do
+  $CC -std=c11 -D__USE_MINGW_ANSI_STDIO=1 -Wno-builtin-declaration-mismatch -include compat.h $FLAGS -c ../ios/$f.c -o "$OUT/$f.o"
+done
+$CC -std=c11 $FLAGS -c compat.c -o "$OUT/compat.o"
+$CC -std=c11 $FLAGS -c inflate.c -o "$OUT/inflate.o"
+$CXX -std=c++17 -municode -fno-exceptions -fno-rtti $FLAGS -c main.cpp -o "$OUT/main.o"
+$CXX -municode -mwindows -static -s -Wl,--gc-sections -o "$OUT/BareSudoku.exe" "$OUT/main.o" "$OUT/Sudoku.o" "$OUT/Game.o" "$OUT/Variant.o" "$OUT/compat.o" "$OUT/inflate.o" "$OUT/app.res" \
+  -lgdiplus -ldwrite -lwindowscodecs -ldwmapi -lshell32 -lole32 -luuid -lbcrypt -ladvapi32 -luser32 -lgdi32
+printf 'exe: %s bayt\n' "$(wc -c < "$OUT/BareSudoku.exe" | tr -d ' ')"
