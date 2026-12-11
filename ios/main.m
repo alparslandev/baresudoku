@@ -425,7 +425,7 @@ static void strokeSetup(CGContextRef c, UIColor *color, CGFloat width) {
     CGFloat msgX, msgY, msgW, msgH;
     CGFloat toolX[TOOLS], toolY, toolW, toolH, toolInset;
     CGFloat keyX[9], keyY[9], keyW, keyH;
-    CGFloat keyDigit, keyCount, keySlopTop, keySlopBottom, keySlopSide;
+    CGFloat keyDigit, keyCount, keySlopTop, keySlopBottom, keySlopSide, keyInset;
     BOOL menuOpen, wasGenerating, statsOpen, idle, colorMode, variantsOpen;
     int layoutN;
     int64_t lastInput;
@@ -673,7 +673,7 @@ static NSString *priceOf(NSString *identifier) {
         toolW = pw / TOOLS; toolH = boardSize * 0.2; toolY = msgY + msgH + pad; toolInset = toolW * 0.06;
         for (int i = 0; i < TOOLS; i++) toolX[i] = px + i * toolW;
         CGFloat ky = toolY + toolH + pad;
-        keyW = pw / 3;
+        keyW = pw / 3; keyInset = keyW * 0.06;
         keyH = (boardY + boardSize - ky) / (n / 3);
         for (int i = 0; i < n; i++) {
             keyX[i] = px + (i % 3) * keyW;
@@ -696,12 +696,13 @@ static NSString *priceOf(NSString *identifier) {
         msgX = boardX; msgW = boardSize; msgY = toolY + toolH;
         CGFloat edge = boardSize * 0.27 / (n * n);
         CGFloat rowX = boardX - edge, rowW = boardSize + edge * 2;
-        keyW = rowW / (n - 0.12);
-        toolInset = keyW * 0.06;
+        keyInset = 0.5;
+        keyW = (rowW + keyInset * 2) / n;
+        toolInset = rowW / 148;
         toolW = (rowW + toolInset * 2) / TOOLS;
         for (int i = 0; i < TOOLS; i++) toolX[i] = rowX - toolInset + i * toolW;
         for (int i = 0; i < n; i++) {
-            keyX[i] = rowX - toolInset + i * keyW;
+            keyX[i] = rowX - keyInset + i * keyW;
             keyY[i] = msgY + msgH;
         }
         keyDigit = MIN(keyH * 0.5, keyW * 1.05); keyCount = MIN(keyH * 0.2, keyW * 0.36);
@@ -859,7 +860,7 @@ static NSString *priceOf(NSString *identifier) {
 }
 
 - (void)drawKeys {
-    CGFloat inset = keyW * 0.06;
+    CGFloat inset = keyInset;
     for (int d = 1; d <= game.n; d++) {
         CGFloat x = keyX[d - 1];
         CGFloat y = keyY[d - 1];
