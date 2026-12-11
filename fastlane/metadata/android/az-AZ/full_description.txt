@@ -13,4 +13,4 @@ SÜRƏTLI DAXILETMƏ
 Əvvəl xanaya, sonra rəqəmə toxun, ya da rəqəmə iki dəfə toxunub onu kilidlə və ardıcıl xanaları doldur. Mərkəzdə və ya küncdə qeydlər, xana rəngləri, geri qaytarma, silmə, bir toxunuşla bütün qeydlər, söndürülə bilən səhv işarəsi, gizlədilə bilən taymer; sətir, sütun, blok və eyni rəqəmlər vurğulanır.
 
 KIÇIK VƏ DÜRÜST
-Tətbiqin hamısı təxminən 60 KB-dır, bir fotodan da kiçikdir. Heç bir icazə istəmir. Oyunun cihazda saxlanılır, qaldığın yerdən davam edirsən. Qaranlıq rejim, dörd rəng mövzusu, üfüqi ekran və altı dil: Azərbaycan, türk, ingilis, qazax, qırğız və özbək dilləri. GPL-3.0 lisenziyası ilə açıq mənbə: github.com/alparslandev/baresudoku
+Tətbiqin hamısı təxminən 78 KB-dır, bir fotodan da kiçikdir. Heç bir icazə istəmir. Oyunun cihazda saxlanılır, qaldığın yerdən davam edirsən. Qaranlıq rejim, dörd rəng mövzusu, üfüqi ekran və 59 dil. GPL-3.0 lisenziyası ilə açıq mənbə: github.com/alparslandev/baresudoku
