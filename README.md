@@ -15,11 +15,11 @@ Play in the browser at [baresudoku.com](https://baresudoku.com) (separate projec
 - Corner notes (the notes button switches between center and corner notes) and six cell colors for marking patterns.
 - A daily puzzle, the same one as on the web, statistics per level with a daily streak, sharing a solved puzzle, and an Explain button on hints that opens the step-by-step solver at baresudoku.com with the current board.
 - A clock you can hide; it pauses after a minute without input and when the app loses focus.
-- English and Turkish, following the system language.
+- 59 languages, following the system language.
 
 ## Android (`android/`)
 
-Plain Java, no Gradle. APK about 54 KB, Android 8 and newer. Needs Android SDK build-tools 36.0.0, platform 36 and JDK 17.
+Plain Java, no Gradle. APK about 78 KB, Android 8 and newer. Needs Android SDK build-tools 36.0.0, platform 36 and JDK 17.
 
 ```sh
 android/build.sh   # android/build/baresudoku.apk, prints the size in bytes
