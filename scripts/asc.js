@@ -234,7 +234,8 @@ async function patchIfEditable(path, body, what) {
 
 async function appInfo(app, listing) {
   const infos = (await api("GET", `/apps/${app}/appInfos`)).data;
-  const info = infos.find(i => EDITABLE.has(i.attributes.state || i.attributes.appStoreState)) || infos[0];
+  const infoState = i => i.attributes.state || i.attributes.appStoreState;
+  const info = infos.find(i => EDITABLE.has(infoState(i))) || infos.find(i => !LIVE.has(infoState(i))) || infos[0];
   await patchIfEditable(`/appInfos/${info.id}`, {
     data: {
       type: "appInfos",
