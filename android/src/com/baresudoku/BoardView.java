@@ -382,7 +382,8 @@ final class BoardView extends View implements Runnable {
             float keyMin = cw * 0.15f;
             float keyMax = cw * 0.22f;
             float fixed = topH + msgH + toolH + keyMin;
-            boardSize = Math.min(cw - 2 * pad, ch - 2 * pad - fixed - 3 * pad);
+            float side = cw * 0.0135f;
+            boardSize = Math.min(cw - 2 * side, ch - 2 * pad - fixed - 3 * pad);
             float spare = ch - 2 * pad - fixed - 3 * pad - boardSize;
             keyH = keyMin + Math.min(spare, keyMax - keyMin);
             spare -= keyH - keyMin;
