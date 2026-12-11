@@ -10,6 +10,7 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.os.Build;
+import android.os.LocaleList;
 import android.os.SystemClock;
 import android.view.DisplayCutout;
 import android.view.MotionEvent;
@@ -89,85 +90,6 @@ final class BoardView extends View implements Runnable {
         "Nested Forcing Net", "Sashimi X-Wing", "Sashimi Swordfish", "Sashimi Jellyfish", "Master",
         "Daily Sudoku", "Share", "Play Sudoku", "Statistics", "Solved", "Best time", "Average time", "Daily streak",
         "Explain", "Show timer", "Color", "Corner", "★ Rate Bare Sudoku", "Theme", "Blue", "Green", "Purple", "Teal"};
-    static final String[] TR = {"Kolay", "Orta", "Zor", "Uzman", "Geri al", "Sil", "Not", "Notları doldur", "İpucu",
-        "Yeni oyun", "Yanlışları göster", "Açık", "Kapalı", "Vazgeç", "Tebrikler!", "Hazırlanıyor…", "Bu rakam yanlış",
-        "Bu hücrede tek aday: #", "Bu satırda # için tek yer", "Bu sütunda # için tek yer",
-        "Bu kutuda # için tek yer", "Yerleştirmek için ipucuna tekrar bas", "Kilitli adaylar", "Çift veya üçlü",
-        "X-Wing", "Y-Wing", "Swordfish", "XYZ-Wing", "Bare Sudoku", "Baştan başla", "Satır", "Sütun", "# kaldı",
-        "Skyscraper", "2-String Kite", "W-Wing", "Unique Rectangle",
-        "Naked Quad", "Hidden Quad", "Jellyfish", "Finned X-Wing", "Finned Swordfish", "Finned Jellyfish",
-        "Empty Rectangle", "Remote Pair", "WXYZ-Wing", "Unique Rectangle Type 2", "Unique Rectangle Type 3",
-        "Unique Rectangle Type 4", "Unique Rectangle Type 5", "Unique Rectangle Type 6", "Hidden Rectangle", "BUG+1",
-        "X-Chain", "XY-Chain", "Continuous Nice Loop", "AIC", "Grouped AIC", "Sue de Coq", "ALS-XZ", "ALS-XY-Wing",
-        "Death Blossom", "ALS Chain",
-        "Nishio Forcing Chain", "Cell Forcing Chain", "Unit Forcing Chain", "Dynamic Forcing Net",
-        "Nested Forcing Net", "Sashimi X-Wing", "Sashimi Swordfish", "Sashimi Jellyfish", "Usta",
-        "Günlük Sudoku", "Paylaş", "Sudoku oyna", "İstatistik", "Çözülen", "En iyi süre", "Ortalama süre", "Günlük seri",
-        "Açıkla", "Zamanlayıcıyı göster", "Renk", "Köşe", "★ Bare Sudoku'yu değerlendir", "Tema", "Mavi", "Yeşil", "Mor", "Camgöbeği"};
-    static final String[] AZ = {"Asan", "Orta", "Çətin", "Ekspert", "Geri qaytar", "Sil", "Qeyd", "Doldur",
-        "Kömək", "Yeni oyun", "Səhvləri göstər", "Açıq", "Bağlı", "Ləğv et", "Təbriklər!", "Hazırlanır…",
-        "Bu rəqəm səhvdir", "Bu xanada yeganə namizəd: #", "Bu sətirdə # üçün yeganə yer",
-        "Bu sütunda # üçün yeganə yer", "Bu blokda # üçün yeganə yer", "Yerləşdirmək üçün Köməyə yenidən toxunun",
-        "Kilidlənmiş namizədlər", "Cüt və ya üçlük", "X-Wing", "Y-Wing", "Swordfish", "XYZ-Wing", "Bare Sudoku",
-        "Yenidən başla", "Sətir", "Sütun", "# qaldı", "Skyscraper", "2-String Kite", "W-Wing", "Unique Rectangle",
-        "Naked Quad", "Hidden Quad", "Jellyfish", "Finned X-Wing", "Finned Swordfish", "Finned Jellyfish",
-        "Empty Rectangle", "Remote Pair", "WXYZ-Wing", "Unique Rectangle Type 2", "Unique Rectangle Type 3",
-        "Unique Rectangle Type 4", "Unique Rectangle Type 5", "Unique Rectangle Type 6", "Hidden Rectangle", "BUG+1",
-        "X-Chain", "XY-Chain", "Continuous Nice Loop", "AIC", "Grouped AIC", "Sue de Coq", "ALS-XZ", "ALS-XY-Wing",
-        "Death Blossom", "ALS Chain", "Nishio Forcing Chain", "Cell Forcing Chain", "Unit Forcing Chain",
-        "Dynamic Forcing Net", "Nested Forcing Net", "Sashimi X-Wing", "Sashimi Swordfish", "Sashimi Jellyfish",
-        "Usta", "Gündəlik Sudoku", "Paylaş", "Sudoku oyna", "Statistika", "Həll edilən", "Ən yaxşı vaxt",
-        "Orta vaxt", "Gündəlik seriya", "İzah et", "Taymeri göstər", "Rəng", "Künc", "★ Bare Sudoku-nu qiymətləndir",
-        "Tema", "Mavi", "Yaşıl", "Bənövşəyi", "Firuzəyi"};
-    static final String[] KK = {"Оңай", "Орташа", "Қиын", "Сарапшы", "Қайтару", "Өшіру", "Белгі",
-        "Толтыру", "Кеңес", "Жаңа ойын", "Қателерді көрсету", "Қосулы", "Өшірулі", "Бас тарту",
-        "Құттықтаймыз!", "Дайындалуда…", "Бұл цифр қате", "Бұл ұяшықта жалғыз үміткер: #",
-        "Бұл жолда # үшін жалғыз орын", "Бұл бағанда # үшін жалғыз орын", "Бұл блокта # үшін жалғыз орын",
-        "Қою үшін кеңесті қайта басыңыз", "Бекітілген үміткерлер", "Жұп немесе үштік", "X-Wing", "Y-Wing",
-        "Swordfish", "XYZ-Wing", "Bare Sudoku", "Қайта бастау", "Жол", "Баған", "# қалды", "Skyscraper",
-        "2-String Kite", "W-Wing", "Unique Rectangle", "Naked Quad", "Hidden Quad", "Jellyfish", "Finned X-Wing",
-        "Finned Swordfish", "Finned Jellyfish", "Empty Rectangle", "Remote Pair", "WXYZ-Wing",
-        "Unique Rectangle Type 2", "Unique Rectangle Type 3", "Unique Rectangle Type 4", "Unique Rectangle Type 5",
-        "Unique Rectangle Type 6", "Hidden Rectangle", "BUG+1", "X-Chain", "XY-Chain", "Continuous Nice Loop", "AIC",
-        "Grouped AIC", "Sue de Coq", "ALS-XZ", "ALS-XY-Wing", "Death Blossom", "ALS Chain", "Nishio Forcing Chain",
-        "Cell Forcing Chain", "Unit Forcing Chain", "Dynamic Forcing Net", "Nested Forcing Net", "Sashimi X-Wing",
-        "Sashimi Swordfish", "Sashimi Jellyfish", "Шебер", "Күнделікті судоку", "Бөлісу", "Судоку ойнау",
-        "Статистика", "Шешілген", "Ең жақсы уақыт", "Орташа уақыт", "Күнделікті серия", "Түсіндіру",
-        "Таймерді көрсету", "Түс", "Бұрыш", "★ Bare Sudoku-ды бағалау", "Тақырып", "Көк", "Жасыл", "Күлгін", "Бирюза"};
-    static final String[] KY = {"Жеңил", "Орточо", "Кыйын", "Эксперт", "Кайтаруу", "Өчүрүү", "Белги",
-        "Толтуруу", "Кеңеш", "Жаңы оюн", "Каталарды көрсөтүү", "Күйүк", "Өчүк", "Жокко чыгаруу",
-        "Куттуктайбыз!", "Даярдалууда…", "Бул цифра туура эмес", "Бул уячада жалгыз талапкер: #",
-        "Бул сапта # үчүн жалгыз орун", "Бул тилкеде # үчүн жалгыз орун", "Бул блокто # үчүн жалгыз орун",
-        "Коюу үчүн кеңешти кайра басыңыз", "Бекитилген талапкерлер", "Жуп же үчтүк", "X-Wing", "Y-Wing", "Swordfish",
-        "XYZ-Wing", "Bare Sudoku", "Кайра баштоо", "Сап", "Тилке", "# калды", "Skyscraper", "2-String Kite",
-        "W-Wing", "Unique Rectangle", "Naked Quad", "Hidden Quad", "Jellyfish", "Finned X-Wing", "Finned Swordfish",
-        "Finned Jellyfish", "Empty Rectangle", "Remote Pair", "WXYZ-Wing", "Unique Rectangle Type 2",
-        "Unique Rectangle Type 3", "Unique Rectangle Type 4", "Unique Rectangle Type 5", "Unique Rectangle Type 6",
-        "Hidden Rectangle", "BUG+1", "X-Chain", "XY-Chain", "Continuous Nice Loop", "AIC", "Grouped AIC",
-        "Sue de Coq", "ALS-XZ", "ALS-XY-Wing", "Death Blossom", "ALS Chain", "Nishio Forcing Chain",
-        "Cell Forcing Chain", "Unit Forcing Chain", "Dynamic Forcing Net", "Nested Forcing Net", "Sashimi X-Wing",
-        "Sashimi Swordfish", "Sashimi Jellyfish", "Чебер", "Күнүмдүк судоку", "Бөлүшүү", "Судоку ойноо",
-        "Статистика", "Чечилген", "Эң мыкты убакыт", "Орточо убакыт", "Күнүмдүк серия", "Түшүндүрүү",
-        "Таймерди көрсөтүү", "Түс", "Бурч", "★ Bare Sudoku-ну баалоо", "Тема", "Көк", "Жашыл", "Кызгылт көк",
-        "Бирюза"};
-    static final String[] UZ = {"Oson", "Oʻrtacha", "Qiyin", "Ekspert", "Orqaga", "Oʻchirish", "Qayd",
-        "Toʻldirish", "Maslahat", "Yangi oʻyin", "Xatolarni koʻrsatish", "Yoniq", "Oʻchiq", "Bekor qilish",
-        "Tabriklaymiz!", "Tayyorlanmoqda…", "Bu raqam notoʻgʻri", "Bu katakda yagona nomzod: #",
-        "Bu qatorda # uchun yagona joy", "Bu ustunda # uchun yagona joy", "Bu blokda # uchun yagona joy",
-        "Qoʻyish uchun maslahatni yana bosing", "Qulflangan nomzodlar", "Juftlik yoki uchlik", "X-Wing", "Y-Wing",
-        "Swordfish", "XYZ-Wing", "Bare Sudoku", "Qaytadan boshlash", "Qator", "Ustun", "# qoldi", "Skyscraper",
-        "2-String Kite", "W-Wing", "Unique Rectangle", "Naked Quad", "Hidden Quad", "Jellyfish", "Finned X-Wing",
-        "Finned Swordfish", "Finned Jellyfish", "Empty Rectangle", "Remote Pair", "WXYZ-Wing",
-        "Unique Rectangle Type 2", "Unique Rectangle Type 3", "Unique Rectangle Type 4", "Unique Rectangle Type 5",
-        "Unique Rectangle Type 6", "Hidden Rectangle", "BUG+1", "X-Chain", "XY-Chain", "Continuous Nice Loop", "AIC",
-        "Grouped AIC", "Sue de Coq", "ALS-XZ", "ALS-XY-Wing", "Death Blossom", "ALS Chain", "Nishio Forcing Chain",
-        "Cell Forcing Chain", "Unit Forcing Chain", "Dynamic Forcing Net", "Nested Forcing Net", "Sashimi X-Wing",
-        "Sashimi Swordfish", "Sashimi Jellyfish", "Usta", "Kunlik Sudoku", "Ulashish", "Sudoku oʻynash",
-        "Statistika", "Yechilgan", "Eng yaxshi vaqt", "Oʻrtacha vaqt", "Kunlik seriya", "Tushuntirish",
-        "Taymerni koʻrsatish", "Rang", "Burchak", "★ Bare Sudoku’ni baholash", "Mavzu", "Koʻk", "Yashil", "Binafsha",
-        "Firuza"};
-    static final String[] LANG_CODES = {"tr", "az", "kk", "ky", "uz"};
-    static final String[][] LANG_TEXTS = {TR, AZ, KK, KY, UZ};
     static final String[] DIGITS = {"", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
     final MainActivity host;
@@ -245,13 +167,16 @@ final class BoardView extends View implements Runnable {
         game = MainActivity.game;
         game.brush = Game.NONE;
         dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        String language = Locale.getDefault().getLanguage();
         String[] chosen = EN;
         String path = "";
-        for (int i = 0; i < LANG_CODES.length; i++) {
-            if (!LANG_CODES[i].equals(language)) continue;
-            chosen = LANG_TEXTS[i];
-            path = LANG_CODES[i] + "/";
+        LocaleList locales = LocaleList.getDefault();
+        int found = -1;
+        for (int i = 0; i < locales.size() && found == -1; i++) found = Lang.index(locales.get(i));
+        if (found >= 0) {
+            chosen = EN.clone();
+            String[] parts = Texts.PACKS[found].split("\n");
+            for (int i = 0; i < Texts.KEYS; i++) chosen[textSlot(i)] = parts[i];
+            path = Texts.CODES[found] + "/";
         }
         text = chosen;
         langPath = path;
@@ -333,6 +258,12 @@ final class BoardView extends View implements Runnable {
 
     protected void onSizeChanged(int w, int h, int oldW, int oldH) {
         layout(w, h);
+    }
+
+    static int textSlot(int key) {
+        if (key < S_TECH + 2) return key;
+        if (key < S_TECH + 6) return S_RESTART + key - S_TECH - 2;
+        return S_MASTER + key - S_TECH - 6;
     }
 
     private void layout(int w, int h) {

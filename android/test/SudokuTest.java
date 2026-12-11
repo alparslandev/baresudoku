@@ -1,6 +1,7 @@
 package com.baresudoku;
 
 import java.util.Arrays;
+import java.util.Locale;
 
 final class SudokuTest {
     static int failures;
@@ -11,6 +12,7 @@ final class SudokuTest {
         Sudoku engine = new Sudoku(20260929);
         registryTests();
         seedTests();
+        languageTests();
         for (int level = 0; level < Sudoku.LEVELS; level++) {
             long start = System.nanoTime();
             int clues = 0;
@@ -113,6 +115,26 @@ final class SudokuTest {
         int n = 0;
         for (int v : values) if (v != 0) n++;
         return n;
+    }
+
+    static void languageTests() {
+        check(Texts.CODES.length == Texts.PACKS.length, "dil kodu ve metin paketi sayisi farkli");
+        for (int i = 0; i < Texts.PACKS.length; i++) {
+            String[] parts = Texts.PACKS[i].split("\n", -1);
+            check(parts.length == Texts.KEYS, Texts.CODES[i] + " paketinde " + parts.length + " metin");
+            for (String part : parts) check(!part.isEmpty(), Texts.CODES[i] + " paketinde bos metin");
+        }
+        String[][] cases = {{"tr-TR", "tr"}, {"de-AT", "de"}, {"pt-BR", "pt"}, {"zh-CN", "zh-Hans"}, {"zh-Hans-SG", "zh-Hans"}, {"zh-TW", "zh-Hant"},
+            {"zh-HK", "zh-Hant"}, {"zh-Hant-CN", "zh-Hant"}, {"iw-IL", "he"}, {"he-IL", "he"}, {"in-ID", "id"}, {"id-ID", "id"}, {"fil-PH", "tl"},
+            {"tl-PH", "tl"}, {"nb-NO", "nb"}, {"no-NO", "nb"}, {"nn-NO", "nb"}, {"az-Arab-IR", "azb"}, {"az-AZ", "az"}, {"sr-Latn-RS", "sr"},
+            {"uz-Cyrl-UZ", "uz"}, {"ja-JP", "ja"}, {"ar-EG", "ar"}};
+        for (String[] pair : cases) {
+            Locale locale = Locale.forLanguageTag(pair[0]);
+            check(Lang.code(locale).equals(pair[1]), pair[0] + " icin dil kodu " + Lang.code(locale));
+            check(Lang.index(locale) >= 0, pair[0] + " icin metin paketi yok");
+        }
+        check(Lang.index(Locale.forLanguageTag("en-GB")) == -2, "Ingilizce temel tabloda kalmali");
+        check(Lang.index(Locale.forLanguageTag("eo")) == -1, "bilinmeyen dil sonraki tercihe gecmeli");
     }
 
     static void check(boolean ok, String what) {
