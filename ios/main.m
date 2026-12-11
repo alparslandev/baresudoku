@@ -685,7 +685,8 @@ static NSString *priceOf(NSString *identifier) {
         topH = cw * 0.10; msgH = cw * 0.09; toolH = cw * 0.17;
         CGFloat keyMin = cw * 0.15, keyMax = cw * 0.22;
         CGFloat fixed = topH + msgH + toolH + keyMin;
-        boardSize = MIN(cw - 2 * pad, ch - 2 * pad - fixed - 3 * pad);
+        CGFloat side = cw * 0.0135;
+        boardSize = MIN(cw - 2 * side, ch - 2 * pad - fixed - 3 * pad);
         CGFloat spare = ch - 2 * pad - fixed - 3 * pad - boardSize;
         keyH = keyMin + MIN(spare, keyMax - keyMin);
         spare -= keyH - keyMin;
