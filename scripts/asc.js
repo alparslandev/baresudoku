@@ -1,4 +1,4 @@
-import { readFileSync } from "fs";
+import { readFileSync, existsSync } from "fs";
 import { basename } from "path";
 import { createSign, createHash } from "crypto";
 
@@ -125,10 +125,21 @@ async function localizations(vid) {
   return (await api("GET", `/appStoreVersions/${vid}/appStoreVersionLocalizations`)).data;
 }
 
-async function setWhatsNew(vid) {
+function localNotes(version) {
+  const file = new URL("whats-new.json", STORE);
+  if (!existsSync(file)) return {};
+  const local = JSON.parse(readFileSync(file, "utf8"));
+  if (local.version === version) return local.locales;
+  console.log(`whats-new.json ${local.version} surumu icin yazilmis, ${version} icin kullanilmadi`);
+  return {};
+}
+
+async function setWhatsNew(vid, version) {
   const notes = JSON.parse(readFileSync(new URL("../release-notes.json", import.meta.url), "utf8"));
+  const local = localNotes(version);
   for (const loc of await localizations(vid)) {
-    const text = notes[loc.attributes.locale.split("-")[0]] || notes.en;
+    const locale = loc.attributes.locale;
+    const text = local[locale] || notes[locale.split("-")[0]] || notes.en;
     if (text) await api("PATCH", `/appStoreVersionLocalizations/${loc.id}`, { data: { type: "appStoreVersionLocalizations", id: loc.id, attributes: { whatsNew: text } } });
   }
 }
@@ -149,10 +160,11 @@ async function submit(version, build, platform) {
   const vid = await versionFor(app, platform, version);
   await api("PATCH", `/appStoreVersions/${vid}/relationships/build`, { data: { type: "builds", id: buildId } });
   const listing = JSON.parse(readFileSync(new URL("listing.json", STORE), "utf8"));
+  await pageTexts(vid, listing);
   await appInfo(app, listing);
   await setCopyright(vid, listing);
   await reviewDetail(vid, listing);
-  if ((await versions(app, platform)).some(v => LIVE.has(state(v)) && v.id !== vid)) await setWhatsNew(vid);
+  if ((await versions(app, platform)).some(v => LIVE.has(state(v)) && v.id !== vid)) await setWhatsNew(vid, version);
   const open = (await api("GET", `/reviewSubmissions?filter[app]=${app}&filter[platform]=${platform}&filter[state]=READY_FOR_REVIEW`)).data[0];
   if (open) for (const item of (await api("GET", `/reviewSubmissions/${open.id}/items`)).data) await api("DELETE", `/reviewSubmissionItems/${item.id}`);
   const sub = open ? open.id : (await api("POST", "/reviewSubmissions", {
@@ -236,7 +248,7 @@ async function appInfo(app, listing) {
   }, "kategori");
   const infoLocs = (await api("GET", `/appInfos/${info.id}/appInfoLocalizations`)).data;
   for (const [locale, l] of Object.entries(listing.locales)) {
-    const attributes = { name: l.name, subtitle: l.subtitle, privacyPolicyUrl: l.privacyPolicyUrl, privacyPolicyText: l.privacyPolicyText };
+    const attributes = { name: l.name, subtitle: l.subtitle, privacyPolicyUrl: l.privacyPolicyUrl, privacyPolicyText: l.privacyPolicyText || listing.locales["en-US"].privacyPolicyText };
     const existing = infoLocs.find(x => x.attributes.locale === locale);
     if (existing) await patchIfEditable(`/appInfoLocalizations/${existing.id}`, { data: { type: "appInfoLocalizations", id: existing.id, attributes } }, "ad ve alt baslik " + locale);
     else await api("POST", "/appInfoLocalizations", { data: { type: "appInfoLocalizations", attributes: { locale, ...attributes }, relationships: { appInfo: { data: { type: "appInfos", id: info.id } } } } });
@@ -282,21 +294,27 @@ async function review(version, platform) {
   console.log(`App Store ${platform}: ${version} icin inceleme iletisim bilgisi ve notu yuklendi`);
 }
 
+async function pageTexts(vid, listing) {
+  const locs = await localizations(vid);
+  const ids = {};
+  for (const [locale, l] of Object.entries(listing.locales)) {
+    const attributes = { description: l.description, keywords: l.keywords, supportUrl: l.supportUrl, marketingUrl: l.marketingUrl, promotionalText: l.promotionalText };
+    const loc = locs.find(x => x.attributes.locale === locale);
+    if (loc) await api("PATCH", `/appStoreVersionLocalizations/${loc.id}`, { data: { type: "appStoreVersionLocalizations", id: loc.id, attributes } });
+    ids[locale] = loc ? loc.id : (await api("POST", "/appStoreVersionLocalizations", { data: { type: "appStoreVersionLocalizations", attributes: { locale, ...attributes }, relationships: { appStoreVersion: { data: { type: "appStoreVersions", id: vid } } } } })).data.id;
+  }
+  return ids;
+}
+
 async function metadata(version, platform) {
   const listing = JSON.parse(readFileSync(new URL("listing.json", STORE), "utf8"));
   const app = await appId();
   await api("PATCH", `/apps/${app}`, { data: { type: "apps", id: app, attributes: { contentRightsDeclaration: "DOES_NOT_USE_THIRD_PARTY_CONTENT" } } });
   const vid = await versionFor(app, platform, version);
+  const ids = await pageTexts(vid, listing);
   await appInfo(app, listing);
   await setCopyright(vid, listing);
-  const locs = await localizations(vid);
-  for (const [locale, l] of Object.entries(listing.locales)) {
-    const attributes = { description: l.description, keywords: l.keywords, supportUrl: l.supportUrl, marketingUrl: l.marketingUrl, promotionalText: l.promotionalText };
-    let loc = locs.find(x => x.attributes.locale === locale);
-    if (loc) await api("PATCH", `/appStoreVersionLocalizations/${loc.id}`, { data: { type: "appStoreVersionLocalizations", id: loc.id, attributes } });
-    else loc = (await api("POST", "/appStoreVersionLocalizations", { data: { type: "appStoreVersionLocalizations", attributes: { locale, ...attributes }, relationships: { appStoreVersion: { data: { type: "appStoreVersions", id: vid } } } } })).data;
-    await uploadScreenshots(loc.id, DISPLAY_TYPES[platform], listing.screenshots);
-  }
+  for (const locale of listing.screenshotLocales) await uploadScreenshots(ids[locale], DISPLAY_TYPES[platform], listing.screenshots);
   await reviewDetail(vid, listing);
   console.log(`App Store ${platform}: ${version} icin metinler, kategori, yas derecesi, ekran goruntuleri ve inceleme bilgileri yuklendi. Elle kalan: App Privacy (Data Not Collected), fiyat (Free).`);
 }
