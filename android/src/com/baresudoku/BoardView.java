@@ -227,6 +227,7 @@ final class BoardView extends View implements Runnable {
     float keySlopTop;
     float keySlopBottom;
     float keySlopSide;
+    float keyInset;
     boolean menuOpen;
     boolean statsOpen;
     boolean colorMode;
@@ -363,6 +364,7 @@ final class BoardView extends View implements Runnable {
             for (int i = 0; i < TOOLS; i++) toolX[i] = px + i * toolW;
             float ky = toolY + toolH + pad;
             keyW = pw / 3;
+            keyInset = keyW * 0.06f;
             keyH = (boardY + boardSize - ky) / 3;
             for (int i = 0; i < 9; i++) {
                 keyX[i] = px + (i % 3) * keyW;
@@ -396,12 +398,13 @@ final class BoardView extends View implements Runnable {
             float edge = boardSize / 300;
             float rowX = boardX - edge;
             float rowW = boardSize + edge * 2;
-            keyW = rowW / (9 - 0.12f);
-            toolInset = keyW * 0.06f;
+            keyInset = getResources().getDisplayMetrics().density / 2;
+            keyW = (rowW + keyInset * 2) / 9;
+            toolInset = rowW / 148;
             toolW = (rowW + toolInset * 2) / TOOLS;
             for (int i = 0; i < TOOLS; i++) toolX[i] = rowX - toolInset + i * toolW;
             for (int i = 0; i < 9; i++) {
-                keyX[i] = rowX - toolInset + i * keyW;
+                keyX[i] = rowX - keyInset + i * keyW;
                 keyY[i] = msgY + msgH;
             }
             keyDigit = Math.min(keyH * 0.5f, keyW * 1.05f);
@@ -513,7 +516,7 @@ final class BoardView extends View implements Runnable {
     }
 
     private void drawKeys(Canvas c) {
-        float inset = keyW * 0.06f;
+        float inset = keyInset;
         for (int d = 1; d <= 9; d++) {
             float x = keyX[d - 1];
             float y = keyY[d - 1];
