@@ -17,9 +17,62 @@
 		<string>en</string>
 		<string>tr</string>
 		<string>az</string>
-		<string>kk</string>
+		<string>de</string>
+		<string>fr</string>
+		<string>es</string>
+		<string>pt</string>
+		<string>it</string>
+		<string>nl</string>
+		<string>pl</string>
+		<string>cs</string>
+		<string>sk</string>
+		<string>hu</string>
+		<string>ro</string>
+		<string>el</string>
+		<string>sv</string>
+		<string>da</string>
+		<string>nb</string>
+		<string>fi</string>
+		<string>ru</string>
+		<string>uk</string>
+		<string>bg</string>
+		<string>sr</string>
+		<string>hr</string>
+		<string>ar</string>
+		<string>fa</string>
+		<string>he</string>
+		<string>hi</string>
+		<string>bn</string>
+		<string>id</string>
+		<string>ms</string>
+		<string>vi</string>
+		<string>th</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>zh-Hans</string>
+		<string>zh-Hant</string>
+		<string>ur</string>
+		<string>ta</string>
+		<string>te</string>
+		<string>fil</string>
+		<string>ca</string>
+		<string>sl</string>
+		<string>lt</string>
+		<string>lv</string>
 		<string>ky</string>
+		<string>kk</string>
 		<string>uz</string>
+		<string>tk</string>
+		<string>tt</string>
+		<string>ba</string>
+		<string>ug</string>
+		<string>kaa</string>
+		<string>crh</string>
+		<string>sah</string>
+		<string>kum</string>
+		<string>azb</string>
+		<string>et</string>
+		<string>qxq</string>
 	</array>
 	<key>CFBundleName</key>
 	<string>Bare Sudoku</string>
