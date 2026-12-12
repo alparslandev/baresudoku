@@ -802,7 +802,8 @@ static void applyTitleBar() {
 }
 
 static void applyTheme() {
-    dark = forcedDark >= 0 ? forcedDark == 1 : systemDark();
+    bool paper = theme == PAPER;
+    dark = !paper && (forcedDark >= 0 ? forcedDark == 1 : systemDark());
     if (dark) {
         cBg = 0xFF121212; cLine = 0xFF3A3A3A; cThick = 0xFFB0B0B0; cGiven = 0xFFF0F0F0;
         cWrong = 0xFFF28B82; cNote = 0xFFA0A0A0; cKey = 0xFF1F1F1F; cKeyText = 0xFFF0F0F0;
@@ -811,6 +812,11 @@ static void applyTheme() {
         cBg = 0xFFFFFFFF; cLine = 0xFFD0D0D0; cThick = 0xFF303030; cGiven = 0xFF202124;
         cWrong = 0xFFD93025; cNote = 0xFF5F6368; cKey = 0xFFF1F3F4; cKeyText = 0xFF202124;
         cMuted = 0xFF9AA0A6; cPanel = 0xFFFFFFFF; cDim = 0x66000000; cCorner = 0xFFC2410C; cDiag = 0xFFF3F0FB;
+    }
+    if (paper) {
+        cBg = PAPER_BG; cLine = 0xFFCDBC99; cThick = 0xFF3E3426; cGiven = 0xFF2A2219;
+        cWrong = 0xFFB3261E; cNote = 0xFF6A5D4D; cKey = 0xFFE8DCC0; cKeyText = 0xFF2A2219;
+        cMuted = 0xFF9C8E76; cPanel = 0xFFF8F1E2; cCorner = 0xFFA33B0A; cDiag = 0xFFECE0C4;
     }
     const uint32_t *tone = dark ? THEME_DARK[theme] : THEME_LIGHT[theme];
     cEntered = cAccent = tone[0];
@@ -827,7 +833,7 @@ static void applyTheme() {
     cSame = tone[1];
     cSelected = tone[2];
     cUnit = tone[3];
-    for (int k = 1; k <= GAME_COLORS; k++) palette[k] = dark ? PALETTE_DARK[k] : PALETTE_LIGHT[k];
+    for (int k = 1; k <= GAME_COLORS; k++) palette[k] = dark ? PALETTE_DARK[k] : paper ? PALETTE_PAPER[k] : PALETTE_LIGHT[k];
     applyTitleBar();
 }
 
@@ -1347,6 +1353,7 @@ static void drawThemeRow(Box row) {
             fillCircle(x, y, ring - h * 0.04f, cKey);
         }
         fillCircle(x, y, dot, themeAccent(k));
+        if (k == PAPER) fillCircle(x, y, dot * 0.72f, PAPER_BG);
     }
 }
 
