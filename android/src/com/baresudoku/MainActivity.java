@@ -7,6 +7,9 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsetsController;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -46,6 +49,23 @@ public class MainActivity extends Activity implements Runnable {
         view = new BoardView(this);
         current = view;
         setContentView(view);
+    }
+
+    @SuppressWarnings("deprecation")
+    void applyBars(int color, boolean darkBars) {
+        Window window = getWindow();
+        window.setStatusBarColor(color);
+        window.setNavigationBarColor(color);
+        View decor = window.getDecorView();
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController bars = window.getInsetsController();
+            int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            if (bars != null) bars.setSystemBarsAppearance(darkBars ? 0 : light, light);
+        } else {
+            int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            decor.setSystemUiVisibility((decor.getSystemUiVisibility() & ~light) | (darkBars ? 0 : light));
+        }
+        decor.setBackgroundColor(color);
     }
 
     boolean builtForQuest() {

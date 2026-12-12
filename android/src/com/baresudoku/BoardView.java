@@ -63,14 +63,19 @@ final class BoardView extends View implements Runnable {
     static final int S_RATE = S_MASTER + 13;
     static final int S_THEME = S_MASTER + 14;
     static final int S_THEME_NAME = S_MASTER + 15;
-    static final int THEMES = 4;
+    static final int THEMES = 5;
+    static final int PAPER = 4;
+    static final int PAPER_BG = 0xFFF3E9D2;
     static final int[][] THEME_LIGHT = {{0xFF1A73E8, 0xFFD2E3FC, 0xFFAECBFA, 0xFFEEF3FC}, {0xFF188038, 0xFFCEEAD6, 0xFFA8DAB5, 0xFFEEF7F0},
-        {0xFF8430CE, 0xFFE9D2FD, 0xFFD7AEFB, 0xFFF6EEFC}, {0xFF00796B, 0xFFC8EBE7, 0xFF9ED9D1, 0xFFEDF7F6}};
+        {0xFF8430CE, 0xFFE9D2FD, 0xFFD7AEFB, 0xFFF6EEFC}, {0xFF00796B, 0xFFC8EBE7, 0xFF9ED9D1, 0xFFEDF7F6},
+        {0xFF8A4B14, 0xFFE3CC9C, 0xFFD4B47A, 0xFFEADCBD}};
     static final int[][] THEME_DARK = {{0xFF8AB4F8, 0xFF2B3A55, 0xFF3B5A8A, 0xFF1E2430}, {0xFF81C995, 0xFF24402E, 0xFF2F5E3F, 0xFF1C2620},
-        {0xFFC58AF9, 0xFF3A2B55, 0xFF553B8A, 0xFF241E30}, {0xFF6FD3C6, 0xFF1F4541, 0xFF2A615B, 0xFF1A2726}};
-    static final int[] ACCENT_HC_LIGHT = {0xFF1353A7, 0xFF13662D, 0xFF6C27A9, 0xFF006358};
-    static final int[] ACCENT_HC_DARK = {0xFFB9D2FB, 0xFF9ED5AD, 0xFFD4A7FA, 0xFF8FDDD3};
+        {0xFFC58AF9, 0xFF3A2B55, 0xFF553B8A, 0xFF241E30}, {0xFF6FD3C6, 0xFF1F4541, 0xFF2A615B, 0xFF1A2726},
+        {0xFF8A4B14, 0xFFE3CC9C, 0xFFD4B47A, 0xFFEADCBD}};
+    static final int[] ACCENT_HC_LIGHT = {0xFF1353A7, 0xFF13662D, 0xFF6C27A9, 0xFF006358, 0xFF6B3609};
+    static final int[] ACCENT_HC_DARK = {0xFFB9D2FB, 0xFF9ED5AD, 0xFFD4A7FA, 0xFF8FDDD3, 0xFF6B3609};
     static final int[] PALETTE_LIGHT = {0, 0xFFFFF1A8, 0xFFC8EFC4, 0xFFC4E0FF, 0xFFFFD0E6, 0xFFFFD6AC, 0xFFDDD0FF};
+    static final int[] PALETTE_PAPER = {0, 0xFFF2D46B, 0xFFBFDDB0, 0xFFBCD5EE, 0xFFF0C1D2, 0xFFF0C28E, 0xFFD2C6EE};
     static final int[] PALETTE_DARK = {0, 0xFF4D4418, 0xFF1F4526, 0xFF1D3A59, 0xFF55223D, 0xFF573616, 0xFF3A2C59};
     static final int TOOLS = 6;
     static final long IDLE_MS = 60000;
@@ -89,7 +94,7 @@ final class BoardView extends View implements Runnable {
         "Nishio Forcing Chain", "Cell Forcing Chain", "Unit Forcing Chain", "Dynamic Forcing Net",
         "Nested Forcing Net", "Sashimi X-Wing", "Sashimi Swordfish", "Sashimi Jellyfish", "Master",
         "Daily Sudoku", "Share", "Play Sudoku", "Statistics", "Solved", "Best time", "Average time", "Daily streak",
-        "Explain", "Show timer", "Color", "Corner", "★ Rate Bare Sudoku", "Theme", "Blue", "Green", "Purple", "Teal"};
+        "Explain", "Show timer", "Color", "Corner", "★ Rate Bare Sudoku", "Theme", "Blue", "Green", "Purple", "Teal", "Beige"};
     static final String[] DIGITS = {"", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
     final MainActivity host;
@@ -99,7 +104,8 @@ final class BoardView extends View implements Runnable {
     final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     final Path path = new Path();
     final RectF rect = new RectF();
-    final boolean dark;
+    final boolean systemDark;
+    boolean dark;
     int cBg;
     int cLine;
     int cThick;
@@ -166,7 +172,7 @@ final class BoardView extends View implements Runnable {
         host = activity;
         game = MainActivity.game;
         game.brush = Game.NONE;
-        dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        systemDark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         String[] chosen = EN;
         String path = "";
         LocaleList locales = LocaleList.getDefault();
@@ -180,6 +186,14 @@ final class BoardView extends View implements Runnable {
         }
         text = chosen;
         langPath = path;
+        applyColors();
+        menuOpen = !game.active && MainActivity.pendingLevel < 0;
+        wasGenerating = MainActivity.pendingLevel >= 0;
+    }
+
+    void applyColors() {
+        boolean paper = MainActivity.theme == PAPER;
+        dark = systemDark && !paper;
         if (dark) {
             cBg = 0xFF121212;
             cLine = 0xFF3A3A3A;
@@ -209,7 +223,21 @@ final class BoardView extends View implements Runnable {
             cCorner = 0xFFC2410C;
             palette = PALETTE_LIGHT;
         }
-        highContrast = Build.VERSION.SDK_INT >= 34 && ((UiModeManager) activity.getSystemService(Context.UI_MODE_SERVICE)).getContrast() > 0f;
+        if (paper) {
+            cBg = PAPER_BG;
+            cLine = 0xFFCDBC99;
+            cThick = 0xFF3E3426;
+            cGiven = 0xFF2A2219;
+            cWrong = 0xFFB3261E;
+            cNote = 0xFF6A5D4D;
+            cKey = 0xFFE8DCC0;
+            cKeyText = 0xFF2A2219;
+            cMuted = 0xFF9C8E76;
+            cPanel = 0xFFF8F1E2;
+            cCorner = 0xFFA33B0A;
+            palette = PALETTE_PAPER;
+        }
+        highContrast = Build.VERSION.SDK_INT >= 34 && ((UiModeManager) host.getSystemService(Context.UI_MODE_SERVICE)).getContrast() > 0f;
         if (highContrast && dark) {
             cLine = 0xFF636363;
             cThick = 0xFFE0E0E0;
@@ -228,8 +256,7 @@ final class BoardView extends View implements Runnable {
             cCorner = 0xFF8A2E09;
         }
         applyTheme();
-        menuOpen = !game.active && MainActivity.pendingLevel < 0;
-        wasGenerating = MainActivity.pendingLevel >= 0;
+        host.applyBars(cBg, dark);
     }
 
     void applyTheme() {
@@ -800,7 +827,7 @@ final class BoardView extends View implements Runnable {
         for (int level = 0; level < 5; level++) rows[k++] = new int[] {400 + level};
         rows[k++] = new int[] {405, 408};
         rows[k++] = new int[] {409, 411};
-        rows[k++] = new int[] {441, 460, 461, 462, 463};
+        rows[k++] = new int[] {441, 460, 461, 462, 463, 464};
         if (cancellable()) {
             rows[k++] = new int[] {406, 407};
         }
@@ -868,6 +895,10 @@ final class BoardView extends View implements Runnable {
                 fillRect(c, x - ring, y - ring, x + ring, y + ring, cKey, ring);
             }
             fillRect(c, x - dot, y - dot, x + dot, y + dot, themeAccent(theme), dot);
+            if (theme == PAPER) {
+                float paperDot = dot * 0.72f;
+                fillRect(c, x - paperDot, y - paperDot, x + paperDot, y + paperDot, PAPER_BG, paperDot);
+            }
         }
     }
 
@@ -946,7 +977,7 @@ final class BoardView extends View implements Runnable {
         } else if (t >= 460 && t < 460 + THEMES) {
             MainActivity.theme = t - 460;
             MainActivity.prefs.edit().putInt("th", MainActivity.theme).apply();
-            applyTheme();
+            applyColors();
             invalidate();
             sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
         } else if (t == 411) {
