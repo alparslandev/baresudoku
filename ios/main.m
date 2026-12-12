@@ -531,8 +531,17 @@ static NSString *loadTexts(void) {
     return self;
 }
 
+static BOOL themeOpen(int k) {
+    return supporter || k == 0 || k == PAPER;
+}
+
+static int activeTheme(void) {
+    return themeOpen(theme) ? theme : 0;
+}
+
 - (void)applyTheme {
-    BOOL paper = supporter && theme == PAPER;
+    int active = activeTheme();
+    BOOL paper = active == PAPER;
     if (paper != paperStyle && self.window) {
         paperStyle = paper;
         self.window.overrideUserInterfaceStyle = paper ? UIUserInterfaceStyleLight : UIUserInterfaceStyleUnspecified;
@@ -552,7 +561,7 @@ static NSString *loadTexts(void) {
         cWrong = rgb(0xFFB3261E); cNote = rgb(0xFF6A5D4D); cKey = rgb(0xFFE8DCC0); cKeyText = rgb(0xFF2A2219);
         cMuted = rgb(0xFF9C8E76); cPanel = rgb(0xFFF8F1E2); cCorner = rgb(0xFFA33B0A); cDiag = rgb(0xFFECE0C4);
     }
-    int toneIndex = supporter ? theme : 0;
+    int toneIndex = active;
     const uint32_t *tone = dark ? THEME_DARK[toneIndex] : THEME_LIGHT[toneIndex];
     cEntered = cAccent = rgb(tone[0]);
     highContrast = self.traitCollection.accessibilityContrast == UIAccessibilityContrastHigh;
@@ -1192,11 +1201,9 @@ static NSString *loadTexts(void) {
     for (int level = 0; level < levels; level++) { menuItems[n][0] = 400 + level; menuItemCount[n++] = 1; }
     menuItems[n][0] = 405; menuItems[n][1] = 408; menuItemCount[n++] = 2;
     menuItems[n][0] = 409; menuItems[n][1] = variants ? 417 : 411; menuItemCount[n++] = 2;
-    if (supporter) {
-        menuItems[n][0] = 441;
-        for (int k = 0; k < THEMES; k++) menuItems[n][k + 1] = 460 + k;
-        menuItemCount[n++] = THEMES + 1;
-    }
+    menuItems[n][0] = 441;
+    for (int slot = 0; slot < [self themeCount]; slot++) menuItems[n][slot + 1] = 460 + [self themeAt:slot];
+    menuItemCount[n++] = [self themeCount] + 1;
     if (supporter && !variants) { menuItems[n][0] = 417; menuItems[n][1] = 413; menuItemCount[n++] = 2; }
     else { menuItems[n][0] = 413; menuItemCount[n++] = 1; }
     if ([self cancellable]) { menuItems[n][0] = 406; menuItems[n][1] = 407; menuItemCount[n++] = 2; }
@@ -1240,10 +1247,19 @@ static NSString *loadTexts(void) {
     return CGRectMake(menuX + side, [self menuRowY:row], menuW - 2 * side, menuRowH);
 }
 
+- (int)themeCount {
+    return supporter ? THEMES : 2;
+}
+
+- (int)themeAt:(int)slot {
+    return supporter || slot == 0 ? slot : PAPER;
+}
+
 - (CGRect)themeRect:(int)item inRow:(CGRect)row {
     CGFloat h = row.size.height, right = CGRectGetMaxX(row) - h * 0.1;
-    if (item == 0) return CGRectMake(row.origin.x, row.origin.y, right - THEMES * h - row.origin.x, h);
-    return CGRectMake(right - (THEMES - item + 1) * h, row.origin.y, h, h);
+    int n = [self themeCount];
+    if (item == 0) return CGRectMake(row.origin.x, row.origin.y, right - n * h - row.origin.x, h);
+    return CGRectMake(right - (n - item + 1) * h, row.origin.y, h, h);
 }
 
 - (UIColor *)themeAccent:(int)k {
@@ -1258,10 +1274,11 @@ static NSString *loadTexts(void) {
     NSString *name = [text[S_THEME] stringByAppendingString:@":"];
     drawText(name, CGRectGetMidX(label), CGRectGetMidY(label), fit(name, h * 0.4, label.size.width * 0.9), cKeyText, 0);
     CGFloat dot = h * 0.26;
-    for (int k = 0; k < THEMES; k++) {
-        CGRect r = [self themeRect:k + 1 inRow:row];
+    for (int slot = 0; slot < [self themeCount]; slot++) {
+        int k = [self themeAt:slot];
+        CGRect r = [self themeRect:slot + 1 inRow:row];
         CGFloat x = CGRectGetMidX(r), y = CGRectGetMidY(r);
-        if (k == theme) {
+        if (k == activeTheme()) {
             CGFloat ring = dot + h * 0.09;
             fillRect(x - ring, y - ring, x + ring, y + ring, cKeyText, ring);
             ring -= h * 0.04;
@@ -1408,7 +1425,7 @@ static NSString *loadTexts(void) {
         menuCursor = 0;
         [self setNeedsDisplay];
         UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, nil);
-    } else if (t >= 460 && t < 460 + THEMES && supporter) {
+    } else if (t >= 460 && t < 460 + THEMES && themeOpen(t - 460)) {
         [self setTheme:t - 460];
     } else if (t == 411) {
         statsOpen = YES;
@@ -1694,7 +1711,7 @@ static NSString *loadTexts(void) {
 }
 
 - (void)supportAction:(int)t {
-    if (t >= 460 && t < 460 + THEMES && supporter) [self setTheme:t - 460];
+    if (t >= 460 && t < 460 + THEMES && themeOpen(t - 460)) [self setTheme:t - 460];
     else if (t == 441 && !supporter) [store buy:SUPPORTER_PRODUCT];
     else if (t >= 442 && t < 442 + TIPS) [store buy:TIP_PRODUCTS[t - 442]];
     else if (t == 445) [store restore];
@@ -2050,7 +2067,7 @@ static NSString *loadTexts(void) {
             [list addObject:[self axElement:440 frame:CGRectMake(supportX, supportTop, supportW, supportRowH * (SUPPORT_BUTTONS_TOP - 0.1)) label:info value:nil traits:UIAccessibilityTraitHeader]];
             for (NSNumber *number in [self supportTargets]) {
                 int target = number.intValue;
-                [list addObject:[self axElement:target frame:[self supportRect:target] label:[self supportLabel:target spoken:YES] value:nil traits:target == 460 + theme ? UIAccessibilityTraitButton | UIAccessibilityTraitSelected : UIAccessibilityTraitButton]];
+                [list addObject:[self axElement:target frame:[self supportRect:target] label:[self supportLabel:target spoken:YES] value:nil traits:target == 460 + activeTheme() ? UIAccessibilityTraitButton | UIAccessibilityTraitSelected : UIAccessibilityTraitButton]];
             }
             NSString *status = [self supportStatus];
             if (status) [list addObject:[self axElement:447 frame:CGRectMake(supportX, supportTop + supportRowH * (SUPPORT_BUTTONS_TOP + 3), supportW, supportRowH * 0.8) label:status value:nil traits:UIAccessibilityTraitStaticText | UIAccessibilityTraitUpdatesFrequently]];
@@ -2062,7 +2079,7 @@ static NSString *loadTexts(void) {
             for (int item = 0; item < menuItemCount[row]; item++) {
                 int target = menuItems[row][item];
                 UIAccessibilityTraits traits = target == 441 ? UIAccessibilityTraitStaticText : [self menuEnabled:target] ? UIAccessibilityTraitButton : UIAccessibilityTraitButton | UIAccessibilityTraitNotEnabled;
-                if (target == 460 + theme) traits |= UIAccessibilityTraitSelected;
+                if (target == 460 + activeTheme()) traits |= UIAccessibilityTraitSelected;
                 [list addObject:[self axElement:target frame:[self menuItemRect:row item:item] label:[self menuLabel:target] value:nil traits:traits]];
             }
         }
