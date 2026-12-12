@@ -99,22 +99,34 @@ async function release(aab, version, track) {
   throw last;
 }
 
+const PHONE_SHOTS = ["1-board.png", "2-lock.png", "3-hint.png", "4-menu.png", "5-dark.png"];
+
+async function replaceImages(tok, edit, lang, type, files) {
+  await call(tok, "DELETE", `${API}/edits/${edit}/listings/${lang}/${type}`);
+  for (const file of files) {
+    await call(tok, "POST", `${UPLOAD}/edits/${edit}/listings/${lang}/${type}?uploadType=media`, readFileSync(new URL(file, STORE)), "image/png");
+  }
+}
+
+async function shots() {
+  await withEdit(async (tok, edit) => {
+    const langs = ((await call(tok, "GET", `${API}/edits/${edit}/listings`)).listings || []).map(l => l.language);
+    for (const lang of langs) await replaceImages(tok, edit, lang, "phoneScreenshots", PHONE_SHOTS);
+    console.log(`Play: telefon ekran goruntuleri guncellendi (${langs.join(", ")})`);
+  });
+}
+
 async function listing() {
   const texts = JSON.parse(readFileSync(new URL("listing.json", STORE), "utf8"));
   const images = [
     ["icon", ["icon-512.png"]],
     ["featureGraphic", ["feature.png"]],
-    ["phoneScreenshots", ["1-board.png", "2-lock.png", "3-hint.png", "4-menu.png", "5-dark.png"]],
+    ["phoneScreenshots", PHONE_SHOTS],
   ];
   await withEdit(async (tok, edit) => {
     for (const [lang, l] of Object.entries(texts)) {
       await call(tok, "PUT", `${API}/edits/${edit}/listings/${lang}`, { language: lang, title: l.title, shortDescription: l.short, fullDescription: l.full });
-      for (const [type, files] of images) {
-        await call(tok, "DELETE", `${API}/edits/${edit}/listings/${lang}/${type}`);
-        for (const file of files) {
-          await call(tok, "POST", `${UPLOAD}/edits/${edit}/listings/${lang}/${type}?uploadType=media`, readFileSync(new URL(file, STORE)), "image/png");
-        }
-      }
+      for (const [type, files] of images) await replaceImages(tok, edit, lang, type, files);
     }
     console.log("Play: magaza metinleri ve gorseller guncellendi");
   });
@@ -123,7 +135,8 @@ async function listing() {
 const [cmd, ...args] = process.argv.slice(2);
 if (cmd === "release" && args.length >= 2) await release(args[0], args[1], args[2] || "production");
 else if (cmd === "listing") await listing();
+else if (cmd === "shots") await shots();
 else {
-  console.error("kullanim: bun scripts/play.js release <aab> <surum> [kanal] | listing");
+  console.error("kullanim: bun scripts/play.js release <aab> <surum> [kanal] | listing | shots");
   process.exit(1);
 }
