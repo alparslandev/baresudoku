@@ -9,7 +9,7 @@ SOURCE = os.path.join(ROOT, "i18n", "texts.json")
 JAVA = os.path.join(ROOT, "android", "src", "com", "baresudoku", "Texts.java")
 HEADER = os.path.join(ROOT, "ios", "Texts.h")
 PLISTS = [os.path.join(ROOT, "ios", "Info.plist"), os.path.join(ROOT, "ios", "Info-tv.plist")]
-ANDROID_LAST = "teal"
+ANDROID_LAST = "beige"
 BLOCK = "\x1e"
 BUNDLE_CODES = {"tl": "fil"}
 

@@ -7,7 +7,7 @@
 #include "Variant.h"
 #include "Texts.h"
 
-enum { THEMES = 4, TIPS = 3 };
+enum { THEMES = 5, PAPER = 4, TIPS = 3 };
 enum { S_UNDO = 4, S_ERASE, S_NOTE, S_FILL, S_HINT, S_NEW, S_ERRORS, S_ON, S_OFF, S_CANCEL, S_SOLVED, S_PREPARING,
     S_WRONG, S_NAKED, S_ROW, S_COL, S_BOX, S_AGAIN, S_TECH, S_TITLE = 28, S_RESTART = 29, S_ROWLABEL = 30, S_COLLABEL = 31, S_LEFT = 32, S_TECH_EXTRA = 33,
     S_MASTER = S_TECH_EXTRA + SUDOKU_TECH_COUNT - 7, S_DAILY, S_SHARE, S_PLAY, S_STATS, S_PLAYED, S_BEST, S_AVERAGE, S_STREAK,
@@ -18,11 +18,13 @@ enum { IDLE_MS = 60000, MENU_MAX = 12, TOOLS = 6 };
 static const uint32_t PALETTE_LIGHT[7] = {0, 0xFFFFF1A8, 0xFFC8EFC4, 0xFFC4E0FF, 0xFFFFD0E6, 0xFFFFD6AC, 0xFFDDD0FF};
 static const uint32_t PALETTE_DARK[7] = {0, 0xFF4D4418, 0xFF1F4526, 0xFF1D3A59, 0xFF55223D, 0xFF573616, 0xFF3A2C59};
 static const uint32_t THEME_LIGHT[THEMES][4] = {{0xFF1A73E8, 0xFFD2E3FC, 0xFFAECBFA, 0xFFEEF3FC}, {0xFF188038, 0xFFCEEAD6, 0xFFA8DAB5, 0xFFEEF7F0},
-    {0xFF8430CE, 0xFFE9D2FD, 0xFFD7AEFB, 0xFFF6EEFC}, {0xFF00796B, 0xFFC8EBE7, 0xFF9ED9D1, 0xFFEDF7F6}};
+    {0xFF8430CE, 0xFFE9D2FD, 0xFFD7AEFB, 0xFFF6EEFC}, {0xFF00796B, 0xFFC8EBE7, 0xFF9ED9D1, 0xFFEDF7F6}, {0xFF8A4B14, 0xFFE3CC9C, 0xFFD4B47A, 0xFFEADCBD}};
 static const uint32_t THEME_DARK[THEMES][4] = {{0xFF8AB4F8, 0xFF2B3A55, 0xFF3B5A8A, 0xFF1E2430}, {0xFF81C995, 0xFF24402E, 0xFF2F5E3F, 0xFF1C2620},
-    {0xFFC58AF9, 0xFF3A2B55, 0xFF553B8A, 0xFF241E30}, {0xFF6FD3C6, 0xFF1F4541, 0xFF2A615B, 0xFF1A2726}};
-static const uint32_t ACCENT_HC_LIGHT[THEMES] = {0xFF1353A7, 0xFF13662D, 0xFF6C27A9, 0xFF006358};
-static const uint32_t ACCENT_HC_DARK[THEMES] = {0xFFB9D2FB, 0xFF9ED5AD, 0xFFD4A7FA, 0xFF8FDDD3};
+    {0xFFC58AF9, 0xFF3A2B55, 0xFF553B8A, 0xFF241E30}, {0xFF6FD3C6, 0xFF1F4541, 0xFF2A615B, 0xFF1A2726}, {0xFF8A4B14, 0xFFE3CC9C, 0xFFD4B47A, 0xFFEADCBD}};
+static const uint32_t ACCENT_HC_LIGHT[THEMES] = {0xFF1353A7, 0xFF13662D, 0xFF6C27A9, 0xFF006358, 0xFF6B3609};
+static const uint32_t ACCENT_HC_DARK[THEMES] = {0xFFB9D2FB, 0xFF9ED5AD, 0xFFD4A7FA, 0xFF8FDDD3, 0xFF6B3609};
+static const uint32_t PALETTE_PAPER[7] = {0, 0xFFF2D46B, 0xFFBFDDB0, 0xFFBCD5EE, 0xFFF0C1D2, 0xFFF0C28E, 0xFFD2C6EE};
+static const uint32_t PAPER_BG = 0xFFF3E9D2;
 static const int VARIANT_ORDER[3] = {VARIANT_KIND_KILLER, VARIANT_KIND_DIAGONAL, VARIANT_KIND_MINI};
 static NSString *const SUPPORTER_PRODUCT = @"com.baresudoku.supporter";
 static NSString *const TIP_PRODUCTS[TIPS] = {@"com.baresudoku.tip.small", @"com.baresudoku.tip.medium", @"com.baresudoku.tip.large"};
@@ -48,14 +50,14 @@ static NSString *const EN[] = {@"Easy", @"Medium", @"Hard", @"Expert", @"Undo", 
     @"Explain", @"Show timer", @"Color", @"Corner", @"★ Rate Bare Sudoku", @"\u2665 Support Bare Sudoku", @"\u2665 Supporter",
     @"Bare Sudoku stays free, with no ads.", @"Supporters get Killer, Diagonal, Mini\u00a06\u00d76, themes and the daily archive.", @"Become a supporter",
     @"Tip", @"Restore purchases", @"Thank you for your support!", @"Waiting for the App Store\u2026", @"Purchase failed",
-    @"App Store is not available", @"No purchases to restore", @"Theme", @"Blue", @"Green", @"Purple", @"Teal",
+    @"App Store is not available", @"No purchases to restore", @"Theme", @"Blue", @"Green", @"Purple", @"Teal", @"Beige",
     @"\u2039 Previous day", @"Next day \u203a", @"Variants", @"Only place for # in this diagonal", @"This cell is #",
     @"Cage sum: #", @"Diagonal Sudoku", @"Killer Sudoku", @"Mini Sudoku 6\u00d76"};
 enum { TEXT_TOTAL = sizeof(EN) / sizeof(EN[0]) };
 static const unsigned char TEXT_SLOTS[] = {0, 1, 2, 3, S_UNDO, S_ERASE, S_NOTE, S_FILL, S_HINT, S_NEW, S_ERRORS, S_ON, S_OFF, S_CANCEL, S_SOLVED,
     S_PREPARING, S_WRONG, S_NAKED, S_ROW, S_COL, S_BOX, S_AGAIN, S_TECH, S_TECH + 1, S_RESTART, S_ROWLABEL, S_COLLABEL, S_LEFT,
     S_MASTER, S_DAILY, S_SHARE, S_PLAY, S_STATS, S_PLAYED, S_BEST, S_AVERAGE, S_STREAK, S_EXPLAIN, S_TIMER, S_COLOR, S_CORNER,
-    S_RATE, S_THEME, S_THEME_NAME, S_THEME_NAME + 1, S_THEME_NAME + 2, S_THEME_NAME + 3,
+    S_RATE, S_THEME, S_THEME_NAME, S_THEME_NAME + 1, S_THEME_NAME + 2, S_THEME_NAME + 3, S_THEME_NAME + 4,
     S_SUPPORT, S_SUPPORTER, S_SUPPORT_FREE, S_SUPPORT_PERKS, S_BECOME, S_TIP, S_RESTORE, S_THANKS, S_STORE_WAIT, S_STORE_FAIL,
     S_STORE_OFF, S_NOTHING, S_PREV_DAY, S_NEXT_DAY, S_VARIANTS, S_DIAG, S_REVEAL, S_CAGE};
 _Static_assert(sizeof(TEXT_SLOTS) == TEXT_KEYS, "TEXT_SLOTS");
@@ -315,7 +317,7 @@ static void strokeSetup(CGContextRef c, UIColor *color, CGFloat width) {
 @interface BoardView : UIView {
     NSString *const *text;
     NSString *langCode;
-    BOOL dark, highContrast;
+    BOOL dark, highContrast, paperStyle;
     UIColor *cBg, *cLine, *cThick, *cGiven, *cEntered, *cWrong, *cNote, *cUnit, *cSame, *cSelected, *cKey, *cKeyText, *cMuted, *cPanel, *cDim, *cAccent, *cCorner, *cDiag;
     UIColor *palette[7];
     CGFloat insetL, insetT, insetR, insetB;
@@ -530,7 +532,12 @@ static NSString *loadTexts(void) {
 }
 
 - (void)applyTheme {
-    dark = self.traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark;
+    BOOL paper = supporter && theme == PAPER;
+    if (paper != paperStyle && self.window) {
+        paperStyle = paper;
+        self.window.overrideUserInterfaceStyle = paper ? UIUserInterfaceStyleLight : UIUserInterfaceStyleUnspecified;
+    }
+    dark = !paper && self.traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark;
     if (dark) {
         cBg = rgb(0xFF121212); cLine = rgb(0xFF3A3A3A); cThick = rgb(0xFFB0B0B0); cGiven = rgb(0xFFF0F0F0);
         cWrong = rgb(0xFFF28B82); cNote = rgb(0xFFA0A0A0); cKey = rgb(0xFF1F1F1F); cKeyText = rgb(0xFFF0F0F0);
@@ -539,6 +546,11 @@ static NSString *loadTexts(void) {
         cBg = rgb(0xFFFFFFFF); cLine = rgb(0xFFD0D0D0); cThick = rgb(0xFF303030); cGiven = rgb(0xFF202124);
         cWrong = rgb(0xFFD93025); cNote = rgb(0xFF5F6368); cKey = rgb(0xFFF1F3F4); cKeyText = rgb(0xFF202124);
         cMuted = rgb(0xFF9AA0A6); cPanel = rgb(0xFFFFFFFF); cDim = rgb(0x66000000); cCorner = rgb(0xFFC2410C); cDiag = rgb(0xFFF3F0FB);
+    }
+    if (paper) {
+        cBg = rgb(PAPER_BG); cLine = rgb(0xFFCDBC99); cThick = rgb(0xFF3E3426); cGiven = rgb(0xFF2A2219);
+        cWrong = rgb(0xFFB3261E); cNote = rgb(0xFF6A5D4D); cKey = rgb(0xFFE8DCC0); cKeyText = rgb(0xFF2A2219);
+        cMuted = rgb(0xFF9C8E76); cPanel = rgb(0xFFF8F1E2); cCorner = rgb(0xFFA33B0A); cDiag = rgb(0xFFECE0C4);
     }
     int toneIndex = supporter ? theme : 0;
     const uint32_t *tone = dark ? THEME_DARK[toneIndex] : THEME_LIGHT[toneIndex];
@@ -556,8 +568,14 @@ static NSString *loadTexts(void) {
     cSame = rgb(tone[1]);
     cSelected = rgb(tone[2]);
     cUnit = rgb(tone[3]);
-    for (int k = 1; k <= GAME_COLORS; k++) palette[k] = rgb(dark ? PALETTE_DARK[k] : PALETTE_LIGHT[k]);
+    for (int k = 1; k <= GAME_COLORS; k++) palette[k] = rgb(dark ? PALETTE_DARK[k] : paper ? PALETTE_PAPER[k] : PALETTE_LIGHT[k]);
     self.backgroundColor = cBg;
+}
+
+- (void)didMoveToWindow {
+    [super didMoveToWindow];
+    [self applyTheme];
+    [self setNeedsDisplay];
 }
 
 - (void)traitCollectionDidChange:(UITraitCollection *)previous {
@@ -1250,6 +1268,7 @@ static NSString *loadTexts(void) {
             fillRect(x - ring, y - ring, x + ring, y + ring, cKey, ring);
         }
         fillRect(x - dot, y - dot, x + dot, y + dot, [self themeAccent:k], dot);
+        if (k == PAPER) fillRect(x - dot * 0.72, y - dot * 0.72, x + dot * 0.72, y + dot * 0.72, rgb(PAPER_BG), dot * 0.72);
     }
 }
 
@@ -1599,7 +1618,7 @@ static NSString *loadTexts(void) {
 }
 
 - (NSArray *)supportTargets {
-    if (supporter) return @[@460, @461, @462, @463, @442, @443, @444, @445, @446];
+    if (supporter) return @[@460, @461, @462, @463, @464, @442, @443, @444, @445, @446];
     return @[@441, @442, @443, @444, @445, @446];
 }
 
