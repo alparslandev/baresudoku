@@ -28,5 +28,293 @@
       "internetsiz",
       "klasik"
     ]
+  },
+  "cs-CZ": {
+    "name": "Bare Sudoku",
+    "short": "Klasické sudoku 9x9 v přehledném okně. Bez reklam a účtu, funguje offline. Pět úrovní, sudoku dne a nápověda, která vysvětluje logiku.",
+    "long": "Bare Sudoku je klasické sudoku 9x9, ve kterém vám nic nepřekáží. Žádné reklamy, žádný účet, žádné sledování. Funguje offline. Otevřete okno a hrajte, vedle čehokoli dalšího, co zrovna děláte.\n\nPĚT ÚROVNÍ\nLehká, Střední, Těžká, Expert a Mistr. Každé sudoku má právě jedno řešení a dá se vyřešit čistě logicky; nikdy nevyžaduje hádání. Hodnocení obtížnosti daného sudoku se zobrazuje vedle názvu úrovně.\n\nDENNÍ SUDOKU\nKaždý den nové sudoku dne pro každou úroveň. Budujte denní sérii a ve statistikách sledujte počet vyřešených sudoku, nejlepší a průměrný čas.\n\nNÁPOVĚDA, KTERÁ UČÍ\nNápověda ukáže na další políčko, které můžete vyplnit, a pojmenuje techniku: jediný kandidát, jediné místo pro číslici v řádku, sloupci nebo bloku, uzamčení kandidáti, dvojice a trojice, X-Wing a Y-Wing a na úrovni Mistr řetězce a vynucovací sítě. Vyberte nápovědu znovu a číslice se doplní, nebo otevřete vysvětlení krok za krokem.\n\nRYCHLÉ ZADÁVÁNÍ\nVyberte políčko a pak číslici, nebo vyberte číslici dvakrát: tím ji uzamknete a vyplníte několik políček za sebou. Poznámky uprostřed nebo v rohu, barvy políček, zpět, smazat, vyplnění všech poznámek najednou, označování chyb, které lze vypnout, stopky, které lze skrýt.\n\nMALÁ A POCTIVÁ\nCelá aplikace má asi 78 KB a nežádá o žádná oprávnění. Vaše hra se ukládá a pokračuje tam, kde jste skončili. Tmavý režim, pět barevných motivů a 59 jazyků. Open source pod licencí GPL-3.0.",
+    "keywords": [
+      "sudoku",
+      "hlavolam",
+      "logika",
+      "hádanky",
+      "offline"
+    ]
+  },
+  "da-DK": {
+    "name": "Bare Sudoku",
+    "short": "Klassisk 9x9 sudoku i et rent vindue. Ingen reklamer, ingen konto, virker offline. Fem niveauer, en daglig opgave og hints, der forklarer logikken.",
+    "long": "Bare Sudoku er klassisk 9x9 sudoku uden noget, der står i vejen. Ingen reklamer, ingen konto, ingen sporing. Det virker offline. Åbn vinduet og spil, ved siden af alt det andet, du laver.\n\nFEM NIVEAUER\nLet, Mellem, Svær, Ekspert og Mester. Hver opgave har præcis én løsning og kan løses med logik alene; det kræver aldrig gætteri. Opgavens sværhedsvurdering vises ved siden af niveauets navn.\n\nDAGLIG SUDOKU\nEn ny daglig opgave for hvert niveau hver dag. Opbyg din daglige stribe, og følg antallet af løste opgaver, din bedste tid og din gennemsnitlige tid i statistikken.\n\nHINTS, DER LÆRER FRA SIG\nEt hint peger på det næste felt, du kan udfylde, og nævner teknikken: en enkelt kandidat, den eneste plads til et tal i en række, kolonne eller boks, låste kandidater, par og tripler, X-Wing og Y-Wing, og på niveauet Mester kæder og forcing nets. Vælg hintet igen for at placere tallet, eller åbn forklaringen trin for trin.\n\nHURTIG INDTASTNING\nVælg et felt og derefter et tal, eller vælg et tal to gange for at låse det og udfylde flere felter i træk. Noter i midten eller i hjørnet, feltfarver, fortryd, slet, udfyld alle noter på én gang, fejlmarkering, der kan slås fra, en timer, du kan skjule.\n\nLILLE OG ÆRLIG\nHele appen fylder omkring 78 KB og beder ikke om nogen tilladelser. Dit spil gemmes og fortsætter, hvor du slap. Mørk tilstand, fem farvetemaer og 59 sprog. Open source under GPL-3.0-licensen.",
+    "keywords": [
+      "sudoku",
+      "hjernegymnastik",
+      "logikspil",
+      "puslespil",
+      "offline"
+    ]
+  },
+  "nl-NL": {
+    "name": "Bare Sudoku",
+    "short": "Klassieke 9x9 sudoku in een overzichtelijk venster. Geen reclame, geen account, werkt offline. Vijf niveaus, een dagpuzzel en hints die de logica uitleggen.",
+    "long": "Bare Sudoku is klassieke 9x9 sudoku zonder dat er iets in de weg zit. Geen reclame, geen account, geen tracking. Het werkt offline. Open het venster en speel, naast al het andere dat je doet.\n\nVIJF NIVEAUS\nMakkelijk, Gemiddeld, Moeilijk, Expert en Meester. Elke puzzel heeft precies één oplossing en is met alleen logica op te lossen; je hoeft nooit te gokken. De moeilijkheidsscore staat naast de niveaunaam.\n\nDAGELIJKSE SUDOKU\nElke dag een nieuwe dagpuzzel voor elk niveau. Bouw een reeks op en volg in de statistieken je opgeloste puzzels, beste tijd en gemiddelde tijd.\n\nHINTS WAAR JE VAN LEERT\nEen hint wijst het volgende in te vullen vakje aan en noemt de techniek: één enkele kandidaat, de enige plek voor een cijfer in een rij, kolom of blok, geblokkeerde kandidaten, paren en drietallen, X-Wing en Y-Wing, en op Meester ketens en forcing nets. Selecteer de hint nogmaals om het cijfer te plaatsen, of open de uitleg stap voor stap.\n\nSNEL INVOEREN\nSelecteer een vakje en dan een cijfer, of selecteer een cijfer twee keer om het vast te zetten en meer vakjes achter elkaar te vullen. Notities in het midden of in de hoek, vakjeskleuren, ongedaan maken, wissen, alle notities in één keer invullen, foutmarkering die je kunt uitzetten, een timer die je kunt verbergen.\n\nKLEIN EN EERLIJK\nDe hele app is ongeveer 78 KB en vraagt geen toestemmingen. Je spel wordt bewaard en gaat verder waar je bleef. Donkere modus, vijf kleurthema's en 59 talen. Open source onder de GPL-3.0-licentie.",
+    "keywords": [
+      "sudoku",
+      "puzzel",
+      "breinbreker",
+      "logicaspel",
+      "offline"
+    ]
+  },
+  "en-GB": {
+    "name": "Bare Sudoku",
+    "short": "Classic 9x9 Sudoku in a clean window. No ads, no account, works offline. Five levels, a daily puzzle and hints that explain the logic.",
+    "long": "Bare Sudoku is classic 9x9 Sudoku with nothing in the way. No ads, no account, no tracking. It works offline. Open the window and play, next to anything else you are doing.\n\nFIVE LEVELS\nEasy, Medium, Hard, Expert and Master. Every puzzle has exactly one solution and can be solved by logic alone; you never have to guess. The difficulty rating is shown next to the level name.\n\nDAILY SUDOKU\nA new daily puzzle for each level every day. Build a streak and follow your solved count, best time and average time in the statistics.\n\nHINTS THAT TEACH\nA hint points to the next cell you can fill and names the technique: single candidates, hidden singles, locked candidates, pairs and triples, X-Wing and Y-Wing, and at Master level chains and forcing nets. Select it again to place the digit, or open the step by step explanation.\n\nFAST INPUT\nSelect a cell then a digit, or select a digit twice to lock it and fill several cells in a row. Centre and corner notes, cell colours, undo, erase, fill all notes at once, mistake marking you can turn off, a timer you can hide.\n\nSMALL AND HONEST\nThe whole app is about 78 KB and asks for no permissions. Your game is saved and continues where you left off. Dark mode, five colour themes and 59 languages. Open source under the GPL-3.0 licence.",
+    "keywords": [
+      "sudoku",
+      "puzzle",
+      "logic",
+      "brain",
+      "offline"
+    ]
+  },
+  "fi-FI": {
+    "name": "Bare Sudoku",
+    "short": "Klassinen 9x9-sudoku siistissä ikkunassa. Ei mainoksia, ei tiliä, toimii offline-tilassa. Viisi tasoa, päivän sudoku ja logiikan selittävät vihjeet.",
+    "long": "Bare Sudoku on klassinen 9x9-sudoku, jossa mikään ei ole tiellä. Ei mainoksia, ei tiliä, ei seurantaa. Toimii offline-tilassa. Avaa ikkuna ja pelaa muun tekemisesi rinnalla.\n\nVIISI TASOA\nHelppo, Keskitaso, Vaikea, Asiantuntija ja Mestari. Jokaisella tehtävällä on täsmälleen yksi ratkaisu, ja se ratkeaa pelkällä logiikalla; arvaamista ei tarvita koskaan. Sudokun vaikeusarvo näkyy tason nimen vieressä.\n\nPÄIVITTÄINEN SUDOKU\nJoka päivä uusi päivän sudoku jokaiselle tasolle. Kasvata päivittäistä putkeasi ja seuraa tilastoista ratkaistujen sudokujen määrää, parasta aikaasi ja keskimääräistä aikaasi.\n\nVIHJEET, JOTKA OPETTAVAT\nVihje osoittaa seuraavan ruudun, jonka voit täyttää, ja nimeää tekniikan: ainoa ehdokas, numeron ainoa paikka rivillä, sarakkeessa tai lohkossa, lukitut ehdokkaat, parit ja kolmikot, X-Wing ja Y-Wing sekä Mestari-tasolla ketjut ja forcing nets. Valitse vihje uudelleen, niin numero asetetaan, tai avaa selitys vaihe vaiheelta.\n\nNOPEA SYÖTTÖ\nValitse ruutu ja sitten numero, tai valitse numero kahdesti, niin se lukittuu ja voit täyttää monta ruutua peräkkäin. Muistiinpanot keskelle tai kulmaan, ruutujen värit, kumoa, pyyhi, täytä kaikki muistiinpanot kerralla, virhemerkintä, jonka voi kytkeä pois, ajastin, jonka voi piilottaa.\n\nPIENI JA REHELLINEN\nKoko sovellus on noin 78 KB eikä se pyydä yhtään käyttöoikeutta. Pelisi tallentuu ja jatkuu siitä, mihin jäit. Tumma tila, viisi väriteemaa ja 59 kieltä. Avointa lähdekoodia GPL-3.0-lisenssillä.",
+    "keywords": [
+      "sudoku",
+      "aivopeli",
+      "logiikkapeli",
+      "pulmapeli",
+      "offline"
+    ]
+  },
+  "fr-FR": {
+    "name": "Bare Sudoku",
+    "short": "Sudoku classique 9x9 dans une fenêtre épurée. Sans pub ni compte, hors ligne. Cinq niveaux, une grille du jour et des indices qui expliquent la logique.",
+    "long": "Bare Sudoku, c'est le Sudoku classique 9x9 sans rien qui gêne. Pas de publicité, pas de compte, pas de pistage. Il fonctionne hors ligne. Ouvrez la fenêtre et jouez, à côté de tout le reste.\n\nCINQ NIVEAUX\nFacile, Moyen, Difficile, Expert et Maître. Chaque grille a exactement une solution et se résout par la seule logique ; jamais besoin de deviner. Le score de difficulté s'affiche à côté du nom du niveau.\n\nSUDOKU QUOTIDIEN\nChaque jour, une nouvelle grille pour chaque niveau. Construisez une série et suivez en statistiques vos grilles résolues, votre meilleur temps et le temps moyen.\n\nDES INDICES QUI ENSEIGNENT\nUn indice désigne la prochaine case à remplir et nomme la technique : un seul candidat, la seule place d'un chiffre dans une ligne, colonne ou bloc, candidats bloqués, paires et triplets, X-Wing et Y-Wing et, au niveau Maître, chaînes et réseaux forcés. Sélectionnez de nouveau l'indice pour placer le chiffre, ou ouvrez l'explication pas à pas.\n\nSAISIE RAPIDE\nSélectionnez une case puis un chiffre, ou sélectionnez deux fois un chiffre pour le verrouiller et remplir plusieurs cases à la suite. Notes au centre ou en coin, couleurs de case, Annuler, Effacer, remplir toutes les notes d'un coup, marquage des erreurs désactivable, chronomètre masquable.\n\nPETITE ET HONNÊTE\nL'application pèse environ 78 KB et ne demande aucune autorisation. Votre partie est enregistrée et reprend où vous en étiez. Mode sombre, cinq thèmes et 59 langues. Open source sous licence GPL-3.0.",
+    "keywords": [
+      "sudoku",
+      "réflexion",
+      "logique",
+      "énigme",
+      "puzzle"
+    ]
+  },
+  "de-DE": {
+    "name": "Bare Sudoku",
+    "short": "Klassisches 9x9-Sudoku in einem aufgeräumten Fenster. Keine Werbung, kein Konto, funktioniert offline. Fünf Stufen, ein Tagesrätsel und Tipps, die die Logik erklären.",
+    "long": "Bare Sudoku ist klassisches 9x9-Sudoku, bei dem nichts im Weg steht. Keine Werbung, kein Konto, kein Tracking. Es funktioniert offline. Öffne das Fenster und spiele, neben allem, was du sonst machst.\n\nFÜNF STUFEN\nLeicht, Mittel, Schwer, Experte und Meister. Jedes Rätsel hat genau eine Lösung und lässt sich allein durch Logik lösen; raten musst du nie. Die Schwierigkeitswertung steht neben dem Stufennamen.\n\nTÄGLICHES SUDOKU\nJeden Tag ein neues Tagesrätsel pro Stufe. Baue eine Serie auf und sieh in der Statistik gelöste Rätsel, beste und durchschnittliche Zeit.\n\nTIPPS, AUS DENEN DU LERNST\nEin Tipp zeigt das nächste ausfüllbare Feld und nennt die Technik: ein einziger Kandidat, der einzige Platz für eine Ziffer in Zeile, Spalte oder Block, blockierte Kandidaten, Paare und Tripel, X-Wing und Y-Wing und auf Stufe Meister Ketten und Erzwingungsnetze. Wähle den Tipp erneut, um die Ziffer zu setzen, oder öffne die Erklärung Schritt für Schritt.\n\nSCHNELLE EINGABE\nWähle ein Feld und dann eine Ziffer, oder wähle eine Ziffer zweimal, um sie zu fixieren und mehrere Felder nacheinander zu füllen. Notizen in der Mitte oder in der Ecke, Feldfarben, Rückgängig, Löschen, alle Notizen auf einmal füllen, abschaltbare Fehlermarkierung, ausblendbarer Timer.\n\nKLEIN UND EHRLICH\nDie ganze App ist etwa 78 KB groß und braucht keine Berechtigungen. Dein Spiel wird gespeichert und geht weiter, wo du aufgehört hast. Dunkelmodus, fünf Farbdesigns und 59 Sprachen. Open Source unter der GPL-3.0-Lizenz.",
+    "keywords": [
+      "Sudoku",
+      "Rätsel",
+      "Denksport",
+      "Logikspiel",
+      "Offline"
+    ]
+  },
+  "el-GR": {
+    "name": "Bare Sudoku",
+    "short": "Κλασικό Sudoku 9x9 σε ένα καθαρό παράθυρο. Χωρίς διαφημίσεις, χωρίς λογαριασμό, λειτουργεί χωρίς σύνδεση. Πέντε επίπεδα, παζλ ημέρας και βοήθειες που εξηγούν τη λογική.",
+    "long": "Το Bare Sudoku είναι κλασικό Sudoku 9x9 χωρίς τίποτα να μπαίνει στη μέση. Χωρίς διαφημίσεις, χωρίς λογαριασμό, χωρίς παρακολούθηση. Λειτουργεί χωρίς σύνδεση. Άνοιξε το παράθυρο και παίξε, δίπλα σε ό,τι κάνεις.\n\nΠΕΝΤΕ ΕΠΙΠΕΔΑ\nΕύκολο, Μέτριο, Δύσκολο, Ειδικός και Μάστερ. Κάθε παζλ έχει ακριβώς μία λύση και λύνεται μόνο με λογική· δεν χρειάζεται ποτέ μάντεμα. Ο βαθμός δυσκολίας εμφανίζεται δίπλα στο όνομα του επιπέδου.\n\nSUDOKU ΤΗΣ ΗΜΕΡΑΣ\nΚάθε μέρα ένα νέο παζλ για κάθε επίπεδο. Χτίσε σειρά ημερών και δες στα στατιστικά τα λυμένα παζλ, τον καλύτερο και τον μέσο χρόνο.\n\nΒΟΗΘΕΙΑ ΠΟΥ ΔΙΔΑΣΚΕΙ\nΗ βοήθεια δείχνει το επόμενο κελί προς συμπλήρωση και ονομάζει την τεχνική: ένας μόνο υποψήφιος, η μοναδική θέση για ένα ψηφίο σε γραμμή, στήλη ή κουτί, κλειδωμένοι υποψήφιοι, ζεύγη και τριάδες, X-Wing και Y-Wing, και στο επίπεδο Μάστερ αλυσίδες και δίκτυα αναγκασμού. Επίλεξε ξανά τη βοήθεια για να τοποθετήσεις το ψηφίο, ή άνοιξε την εξήγηση βήμα προς βήμα.\n\nΓΡΗΓΟΡΗ ΣΥΜΠΛΗΡΩΣΗ\nΕπίλεξε ένα κελί και μετά ένα ψηφίο, ή επίλεξε ένα ψηφίο δύο φορές για να το κλειδώσεις και να συμπληρώσεις πολλά κελιά στη σειρά. Σημειώσεις στο κέντρο ή στη γωνία, χρώματα κελιών, αναίρεση, σβήσιμο, συμπλήρωση όλων των σημειώσεων μονομιάς, σήμανση λαθών που απενεργοποιείται, χρονόμετρο που κρύβεται.\n\nΜΙΚΡΟ ΚΑΙ ΤΙΜΙΟ\nΌλη η εφαρμογή είναι περίπου 78 KB και δεν ζητά άδειες. Το παιχνίδι σου αποθηκεύεται και συνεχίζει απ' όπου έμεινες. Σκούρο θέμα, πέντε χρωματικά θέματα και 59 γλώσσες. Ανοιχτού κώδικα με άδεια GPL-3.0.",
+    "keywords": [
+      "sudoku",
+      "σουντόκου",
+      "παζλ",
+      "σπαζοκεφαλιά",
+      "λογική"
+    ]
+  },
+  "it-IT": {
+    "name": "Bare Sudoku",
+    "short": "Sudoku classico 9x9 in una finestra pulita. Senza pubblicità né account, funziona offline. Cinque livelli, lo schema del giorno e suggerimenti che spiegano la logica.",
+    "long": "Bare Sudoku è il Sudoku classico 9x9 senza niente di mezzo. Niente pubblicità, niente account, niente tracciamento. Funziona offline. Apri la finestra e gioca, accanto a tutto il resto.\n\nCINQUE LIVELLI\nFacile, Medio, Difficile, Esperto e Maestro. Ogni schema ha esattamente una soluzione e si risolve con la sola logica; non devi mai tirare a indovinare. La valutazione di difficoltà compare accanto al nome del livello.\n\nSUDOKU GIORNALIERO\nOgni giorno uno schema nuovo per ogni livello. Costruisci una serie e controlla nelle statistiche gli schemi risolti, il miglior tempo e il tempo medio.\n\nSUGGERIMENTI CHE INSEGNANO\nUn suggerimento indica la prossima casella da riempire e nomina la tecnica: un solo candidato, l'unico posto per una cifra in una riga, colonna o blocco, candidati bloccati, coppie e triple, X-Wing e Y-Wing e, al livello Maestro, catene e Forcing Nets. Seleziona di nuovo il suggerimento per inserire la cifra, oppure apri la spiegazione passo per passo.\n\nINSERIMENTO RAPIDO\nSeleziona una casella e poi una cifra, oppure seleziona due volte una cifra per bloccarla e riempire più caselle di fila. Note al centro o nell'angolo, colori delle caselle, Annulla, Cancella, riempimento di tutte le note in un colpo, segnalazione errori disattivabile, timer nascondibile.\n\nPICCOLA E ONESTA\nL'intera app pesa circa 78 KB e non chiede permessi. La partita si salva e riprende da dove l'avevi lasciata. Tema scuro, cinque temi di colore e 59 lingue. Open source con licenza GPL-3.0.",
+    "keywords": [
+      "sudoku",
+      "rompicapo",
+      "enigmi",
+      "logica",
+      "offline"
+    ]
+  },
+  "ja-JP": {
+    "name": "Bare Sudoku",
+    "short": "すっきりしたウィンドウで遊ぶクラシックな9x9ナンプレ。広告なし、アカウント不要、オフラインで動作。5つのレベル、毎日の問題、論理を教えてくれるヒント。",
+    "long": "Bare Sudokuは、余計なものが一切ないクラシックな9x9のナンプレです。広告なし、アカウント不要、トラッキングなし。オフラインで動きます。ウィンドウを開けば、ほかの作業のそばですぐに遊べます。\n\n5つのレベル\n簡単、普通、難しい、上級、達人。すべての問題は解が一つだけで、論理だけで解けます。当て推量は不要です。問題ごとの難易度の数値が、レベル名の横に表示されます。\n\n毎日ナンプレ\nレベルごとに、毎日新しい問題が登場します。連続日数を伸ばし、統計で解いた数、ベストタイム、平均時間を確認できます。\n\n教えてくれるヒント\nヒントは次に埋められるマスを示し、必要だった手法の名前を教えてくれます。候補がひとつしかないマス、行・列・ブロックの中でその数字が入る唯一の場所、ロックされた候補、ペアやトリプル、X-WingとY-Wing、さらに達人レベルではチェーンとフォーシングネット。もう一度ヒントを選ぶと数字が入ります。ステップごとの解説を開くこともできます。\n\nすばやい入力\nマスを選んでから数字を選びます。または、数字を2回選んで固定すれば、複数のマスに続けて入力できます。中央や隅へのメモ、マスの色、元に戻す、消す、全メモの一括入力、オフにできる誤りの表示、非表示にできるタイマーを備えています。\n\n小さくて、正直\nアプリ全体のサイズは約78 KBで、権限は一切不要です。ゲームは保存され、中断したところから再開できます。ダークモード、5色のカラーテーマ、59の言語に対応。GPL-3.0ライセンスのオープンソースです。",
+    "keywords": [
+      "ナンプレ",
+      "数独",
+      "パズル",
+      "脳トレ",
+      "オフライン"
+    ]
+  },
+  "ko-KR": {
+    "name": "Bare Sudoku",
+    "short": "깔끔한 창에서 즐기는 클래식 9x9 스도쿠. 광고 없음, 계정 없음, 오프라인 작동. 다섯 가지 난이도, 일일 퍼즐, 논리를 설명해 주는 힌트.",
+    "long": "Bare Sudoku는 방해하는 것이 아무것도 없는 클래식 9x9 스도쿠입니다. 광고도, 계정도, 추적도 없습니다. 오프라인으로 작동합니다. 창을 열고 다른 일을 하면서 곁에서 바로 플레이하세요.\n\n다섯 가지 난이도\n쉬움, 보통, 어려움, 전문가, 달인. 모든 퍼즐은 정답이 하나뿐이고 논리만으로 풀 수 있어서 추측이 필요 없습니다. 퍼즐의 난이도 점수는 난이도 이름 옆에 표시됩니다.\n\n일일 스도쿠\n매일 난이도별로 새로운 일일 퍼즐이 나옵니다. 연속 풀이 기록을 이어 가고, 통계에서 푼 퍼즐 수와 최고 기록, 평균 시간을 확인할 수 있습니다.\n\n가르쳐 주는 힌트\n힌트는 다음에 채울 수 있는 칸을 보여 주고 필요했던 기법의 이름을 알려 줍니다. 후보가 하나뿐인 칸, 행·열·박스에서 그 숫자가 들어갈 수 있는 유일한 자리, 잠긴 후보, 페어나 트리플, X-Wing과 Y-Wing, 그리고 달인 난이도에서는 체인과 포싱 넷까지 다룹니다. 힌트를 한 번 더 선택하면 숫자가 입력됩니다. 단계별 설명을 열 수도 있습니다.\n\n빠른 입력\n칸을 선택한 다음 숫자를 선택하거나, 숫자를 두 번 선택해 고정해 두고 여러 칸을 연달아 채울 수 있습니다. 가운데나 모서리에 적는 메모, 칸 색상, 실행 취소, 지우기, 모든 메모 한 번에 채우기, 끌 수 있는 오답 표시, 숨길 수 있는 타이머를 갖추고 있습니다.\n\n작고 정직한 앱\n앱 전체 크기가 약 78 KB이며 권한은 전혀 필요하지 않습니다. 게임은 자동 저장되어 멈춘 곳에서 이어서 할 수 있습니다. 다크 모드, 다섯 가지 색상 테마, 59개 언어를 지원합니다. GPL-3.0 라이선스의 오픈 소스입니다.",
+    "keywords": [
+      "스도쿠",
+      "퍼즐",
+      "두뇌게임",
+      "논리퍼즐",
+      "오프라인"
+    ]
+  },
+  "nb-NO": {
+    "name": "Bare Sudoku",
+    "short": "Klassisk 9x9 sudoku i et rent vindu. Uten reklame og konto, fungerer offline. Fem nivåer, et daglig brett og hint som forklarer logikken.",
+    "long": "Bare Sudoku er klassisk 9x9 sudoku uten noe som står i veien. Uten reklame, uten konto, uten sporing. Det fungerer offline. Åpne vinduet og spill, ved siden av alt annet du holder på med.\n\nFEM NIVÅER\nLett, Middels, Vanskelig, Ekspert og Mester. Hvert brett har nøyaktig én løsning og kan løses med logikk alene; det krever aldri gjetting. Brettets vanskelighetsvurdering vises ved siden av navnet på nivået.\n\nDAGLIG SUDOKU\nEt nytt daglig brett for hvert nivå hver dag. Bygg opp din daglige serie, og følg antall løste brett, beste tid og gjennomsnittlig tid i statistikken.\n\nHINT SOM LÆRER BORT\nEt hint peker på neste rute du kan fylle ut, og navngir teknikken: én enkelt kandidat, eneste plass for et tall i en rad, kolonne eller boks, låste kandidater, par og tripler, X-Wing og Y-Wing, og på nivået Mester kjeder og forcing nets. Velg hintet igjen for å plassere sifferet, eller åpne forklaringen steg for steg.\n\nRASK INNTASTING\nVelg en rute og deretter et siffer, eller velg et siffer to ganger for å låse det og fylle ut flere ruter etter hverandre. Notater i midten eller i hjørnet, rutefarger, angre, slett, fyll inn alle notater på én gang, feilmarkering som kan slås av, en tidtaker du kan skjule.\n\nLITEN OG ÆRLIG\nHele appen er på omtrent 78 KB og ber ikke om noen tillatelser. Spillet ditt lagres og fortsetter der du slapp. Mørk modus, fem fargetemaer og 59 språk. Åpen kildekode under GPL-3.0-lisensen.",
+    "keywords": [
+      "sudoku",
+      "hjernetrim",
+      "logikkspill",
+      "puslespill",
+      "offline"
+    ]
+  },
+  "pl-PL": {
+    "name": "Bare Sudoku",
+    "short": "Klasyczne sudoku 9x9 w czystym oknie. Bez reklam i konta, działa offline. Pięć poziomów, łamigłówka dnia i podpowiedzi, które wyjaśniają logikę.",
+    "long": "Bare Sudoku to klasyczne sudoku 9x9, w którym nic nie przeszkadza. Bez reklam, bez konta, bez śledzenia. Działa offline. Otwórz okno i graj, obok wszystkiego innego, co robisz.\n\nPIĘĆ POZIOMÓW\nŁatwy, Średni, Trudny, Ekspert i Mistrz. Każda łamigłówka ma dokładnie jedno rozwiązanie i da się ją rozwiązać samą logiką; nigdy nie wymaga zgadywania. Ocena trudności łamigłówki wyświetla się obok nazwy poziomu.\n\nCODZIENNE SUDOKU\nKażdego dnia nowa łamigłówka dnia na każdym poziomie. Zbieraj serię dni, a w statystykach śledź liczbę rozwiązanych łamigłówek, najlepszy czas i średni czas.\n\nPODPOWIEDZI, KTÓRE UCZĄ\nPodpowiedź wskazuje następne pole, które możesz wypełnić, i podaje nazwę techniki: jedyny kandydat, jedyne miejsce dla cyfry w wierszu, kolumnie lub bloku, zablokowani kandydaci, pary i trójki, X-Wing i Y-Wing, a na poziomie Mistrz łańcuchy i sieci wymuszające. Wybierz podpowiedź ponownie, aby wpisać cyfrę, albo otwórz wyjaśnienie krok po kroku.\n\nSZYBKIE WPISYWANIE\nWybierz pole, a potem cyfrę, albo wybierz cyfrę dwa razy, aby ją zablokować i wypełnić kilka pól po kolei. Notatki na środku lub w rogu, kolory pól, cofnij, wymaż, wypełnij wszystkie notatki naraz, zaznaczanie błędów, które można wyłączyć, zegar, który można ukryć.\n\nMAŁA I UCZCIWA\nCała aplikacja zajmuje około 78 KB i nie prosi o żadne uprawnienia. Twoja gra zapisuje się i wznawia się tam, gdzie została przerwana. Tryb ciemny, pięć motywów kolorystycznych i 59 języków. Otwarte oprogramowanie na licencji GPL-3.0.",
+    "keywords": [
+      "sudoku",
+      "łamigłówki",
+      "logika",
+      "zagadki",
+      "offline"
+    ]
+  },
+  "pt-BR": {
+    "name": "Bare Sudoku",
+    "short": "Sudoku clássico 9x9 em uma janela limpa. Sem anúncios, sem conta, funciona offline. Cinco níveis, puzzle diário e dicas que explicam a lógica.",
+    "long": "Bare Sudoku é Sudoku clássico 9x9 sem nada para atrapalhar. Sem anúncios, sem conta, sem rastreamento. Funciona offline. Abra a janela e jogue, ao lado de qualquer outra coisa que você esteja fazendo.\n\nCINCO NÍVEIS\nFácil, Médio, Difícil, Especialista e Mestre. Cada puzzle tem exatamente uma solução e pode ser resolvido só com lógica; você nunca precisa adivinhar. A pontuação de dificuldade do puzzle aparece ao lado do nome do nível.\n\nSUDOKU DIÁRIO\nUm puzzle novo por dia para cada nível. Monte uma série diária e acompanhe nas estatísticas quantos puzzles você resolveu, seu melhor tempo e seu tempo médio.\n\nDICAS QUE ENSINAM\nUma dica aponta a próxima célula que você pode preencher e diz o nome da técnica: um único candidato, o único lugar para um número em uma linha, coluna ou bloco, candidatos bloqueados, pares e trios, X-Wing e Y-Wing e, no nível Mestre, cadeias e redes forçadas. Selecione de novo para colocar o número ou abra a explicação passo a passo.\n\nPREENCHIMENTO RÁPIDO\nSelecione uma célula e depois um número, ou selecione um número duas vezes para fixá-lo e preencher várias células em sequência. Notas no centro ou no canto, cores de célula, Desfazer, Apagar, preencher todas as notas de uma vez, marcação de erros que dá para desligar e cronômetro que dá para ocultar.\n\nPEQUENO E HONESTO\nO app inteiro tem cerca de 78 KB e não pede nenhuma permissão. Seu jogo é salvo e continua de onde parou. Modo escuro, cinco temas de cor e 59 idiomas. Código aberto sob a licença GPL-3.0.",
+    "keywords": [
+      "sudoku",
+      "lógica",
+      "raciocínio",
+      "enigma",
+      "offline"
+    ]
+  },
+  "pt-PT": {
+    "name": "Bare Sudoku",
+    "short": "Sudoku clássico 9x9 numa janela limpa. Sem anúncios, sem conta, funciona offline. Cinco níveis, puzzle diário e dicas que explicam a lógica.",
+    "long": "O Bare Sudoku é Sudoku clássico 9x9 sem nada a atrapalhar. Sem anúncios, sem conta, sem rastreio. Funciona offline. Abra a janela e jogue, ao lado de tudo o resto que estiver a fazer.\n\nCINCO NÍVEIS\nFácil, Médio, Difícil, Especialista e Mestre. Cada puzzle tem exatamente uma solução e resolve-se só com lógica; nunca é preciso adivinhar. A pontuação de dificuldade do puzzle aparece ao lado do nome do nível.\n\nSUDOKU DIÁRIO\nUm puzzle novo por dia para cada nível. Crie uma série diária e acompanhe nas estatísticas quantos puzzles resolveu, o seu melhor tempo e o seu tempo médio.\n\nDICAS QUE ENSINAM\nUma dica indica a próxima célula que pode preencher e diz o nome da técnica: um único candidato, o único lugar para um número numa linha, coluna ou bloco, candidatos bloqueados, pares e trios, X-Wing e Y-Wing e, no nível Mestre, cadeias e redes forçadas. Selecione de novo para colocar o número ou abra a explicação passo a passo.\n\nPREENCHIMENTO RÁPIDO\nSelecione uma célula e depois um número, ou selecione um número duas vezes para o fixar e preencher várias células de seguida. Notas ao centro ou no canto, cores das células, Desfazer, Apagar, preencher todas as notas de uma vez, marcação de erros que pode desligar e um cronómetro que pode ocultar.\n\nPEQUENO E HONESTO\nA app inteira tem cerca de 78 KB e não pede nenhuma permissão. O seu jogo fica guardado e continua onde o deixou. Modo escuro, cinco temas de cor e 59 idiomas. Código aberto sob a licença GPL-3.0.",
+    "keywords": [
+      "sudoku",
+      "puzzle",
+      "lógica",
+      "raciocínio",
+      "offline"
+    ]
+  },
+  "ro-RO": {
+    "name": "Bare Sudoku",
+    "short": "Sudoku clasic 9x9 într-o fereastră curată. Fără reclame, fără cont, funcționează offline. Cinci niveluri, puzzle zilnic și indicii care explică logica.",
+    "long": "Bare Sudoku este Sudoku clasic 9x9, fără nimic care să-ți stea în cale. Fără reclame, fără cont, fără urmărire. Funcționează offline. Deschide fereastra și joacă, alături de orice altceva faci.\n\nCINCI NIVELURI\nUșor, Mediu, Greu, Expert și Maestru. Fiecare puzzle are exact o soluție și se rezolvă doar prin logică și nu cere niciodată ghicit. Gradul de dificultate este afișat lângă numele nivelului.\n\nSUDOKU ZILEI\nÎn fiecare zi, un puzzle nou al zilei pentru fiecare nivel. Construiește o serie și urmărește în statistici puzzle-urile rezolvate, cel mai bun timp și timpul mediu.\n\nINDICII CARE TE ÎNVAȚĂ\nUn indiciu îți arată următoarea celulă pe care o poți completa și numește tehnica: un singur candidat, singurul loc pentru o cifră într-un rând, coloană sau bloc, candidați blocați, perechi și triplete, X-Wing și Y-Wing, iar la nivelul Maestru lanțuri și rețele de forțare. Selectează-l din nou pentru a plasa cifra sau deschide explicația pas cu pas.\n\nINTRODUCERE RAPIDĂ\nSelectează o celulă, apoi o cifră, sau o cifră de două ori ca să o blochezi și să completezi mai multe celule la rând. Notițe în centru sau în colț, culori pentru celule, anulare, ștergere, toate notițele dintr-o dată, marcarea greșelilor (se poate opri) și un cronometru pe care îl poți ascunde.\n\nMIC ȘI CINSTIT\nToată aplicația are aproximativ 78 KB și nu cere nicio permisiune. Jocul se salvează și continuă de unde ai rămas. Mod întunecat, cinci teme de culori și 59 de limbi. Open source sub licența GPL-3.0.",
+    "keywords": [
+      "sudoku",
+      "puzzle",
+      "logică",
+      "creier",
+      "offline"
+    ]
+  },
+  "ru-RU": {
+    "name": "Bare Sudoku",
+    "short": "Классическое судоку 9x9 в аккуратном окне. Без рекламы и аккаунта, работает офлайн. Пять уровней, судоку дня и подсказки, которые объясняют логику.",
+    "long": "В Bare Sudoku ничто не мешает решать судоку: это классическое судоку 9x9. Без рекламы, без аккаунта, без слежки. Работает офлайн. Откройте окно и играйте рядом со всем остальным, чем вы заняты.\n\nПЯТЬ УРОВНЕЙ\nЛегко, Средне, Сложно, Эксперт и Мастер. У каждой головоломки ровно одно решение, и она решается только логикой: угадывать не нужно никогда. Оценка сложности головоломки показана рядом с названием уровня.\n\nСУДОКУ ДНЯ\nКаждый день новая головоломка для каждого уровня. Ведите серию дней и следите в статистике за числом решённых головоломок, лучшим и средним временем.\n\nПОДСКАЗКИ, КОТОРЫЕ УЧАТ\nПодсказка указывает на следующую клетку, которую можно заполнить, и называет технику: единственный кандидат, единственное место для цифры в строке, столбце или блоке, заблокированные кандидаты, пары и тройки, X-Wing и Y-Wing, а на уровне «Мастер» цепочки и форсирующие сети. Выберите её ещё раз, чтобы поставить цифру, или откройте пошаговое объяснение.\n\nБЫСТРЫЙ ВВОД\nВыберите клетку, затем цифру, или выберите цифру дважды, чтобы закрепить её и заполнить несколько клеток подряд. Заметки в центре или в углу клетки, цвета клеток, отмена, стирание, заполнение всех заметок сразу, отключаемая отметка ошибок и скрываемый таймер.\n\nМАЛЕНЬКОЕ И ЧЕСТНОЕ\nВсё приложение занимает около 78 KB и не запрашивает никаких разрешений. Игра сохраняется и продолжается с того места, где вы остановились. Тёмная тема, пять цветовых тем и 59 языков. Открытый исходный код под лицензией GPL-3.0.",
+    "keywords": [
+      "судоку",
+      "головоломка",
+      "логика",
+      "офлайн",
+      "пазл"
+    ]
+  },
+  "zh-CN": {
+    "name": "Bare Sudoku",
+    "short": "在简洁的窗口中玩经典 9x9 数独。没有广告，无需账号，可离线运行。五个难度，每日一题，还有讲解逻辑的提示。",
+    "long": "Bare Sudoku 是一款没有任何多余东西的经典 9x9 数独。没有广告，没有账号，没有跟踪。可离线运行。打开窗口就能玩，还可以和你正在做的其他事情并排进行。\n\n五个难度等级\n简单、中等、困难、专家和大师。每道题都只有一个解，仅靠逻辑即可解出，永远不需要猜。每道题目的难度评分，会显示在难度等级名称的旁边。\n\n每日数独\n每个难度每天都有一道新的每日题目。累积连续天数，并在统计中查看已解决数量、最佳时间和平均时间。\n\n会教你的提示\n提示会指出下一个可以填入数字的格子，并说明所需的技巧：这一格里只剩一个候选数；某个数字在这一行、这一列或这一宫里只有一个位置可以放；区块摒除；数对或三链数；X-Wing 和 Y-Wing；到了大师难度，还会有链和强制链网。再选择一次提示，就会把这个数字填进去，也可以打开分步讲解。\n\n快速输入\n先选择格子，再选择数字；或者连续选择两次同一个数字把它锁定，然后一口气连续填进好几个格子。支持中心笔记和角落笔记、格子颜色、撤销、擦除、一键填入全部笔记、可以关闭的错误标记，以及可以隐藏的计时器。\n\n小巧，而且诚实\n整个应用的大小只有 78 KB 左右，不需要任何权限。进度会自动保存，下次打开时可以从上次离开的地方接着玩。支持深色模式、五种主题配色，并提供 59 种语言。本应用以 GPL-3.0 许可证开源。",
+    "keywords": [
+      "数独",
+      "益智游戏",
+      "逻辑游戏",
+      "离线游戏",
+      "数字谜题"
+    ]
+  },
+  "es-LA": {
+    "name": "Bare Sudoku",
+    "short": "Sudoku clásico 9x9 en una ventana limpia. Sin anuncios, sin cuenta, funciona sin conexión. Cinco niveles, puzle diario y pistas que explican la lógica.",
+    "long": "Bare Sudoku es Sudoku clásico 9x9 sin nada que estorbe. Sin anuncios, sin cuenta, sin rastreo. Funciona sin conexión. Abre la ventana y juega, junto a todo lo demás que estés haciendo.\n\nCINCO NIVELES\nFácil, Medio, Difícil, Experto y Maestro. Cada puzle tiene exactamente una solución y se resuelve solo con lógica; nunca tienes que adivinar. La puntuación de dificultad del puzle aparece junto al nombre del nivel.\n\nSUDOKU DIARIO\nUn puzle nuevo cada día para cada nivel. Consigue una racha diaria y consulta en las estadísticas cuántos puzles has resuelto, tu mejor tiempo y tu tiempo medio.\n\nPISTAS QUE ENSEÑAN\nUna pista señala la siguiente casilla que puedes rellenar y nombra la técnica: un solo candidato, el único lugar para un número en una fila, columna o bloque, candidatos bloqueados, pares y tríos, X-Wing e Y-Wing y, en el nivel Maestro, cadenas y redes forzadas. Selecciónala de nuevo para colocar el número o abre la explicación paso a paso.\n\nENTRADA RÁPIDA\nSelecciona una casilla y luego un número, o selecciona dos veces un número para fijarlo y rellenar varias casillas seguidas. Notas en el centro o en la esquina, colores de casilla, Deshacer, Borrar, rellenar todas las notas de una vez, marcado de errores que puedes desactivar y un cronómetro que puedes ocultar.\n\nPEQUEÑO Y HONESTO\nLa app entera ocupa unos 78 KB y no pide ningún permiso. Tu partida se guarda y continúa donde la dejaste. Modo oscuro, cinco temas de color y 59 idiomas. Código abierto bajo la licencia GPL-3.0.",
+    "keywords": [
+      "sudoku",
+      "puzle",
+      "lógica",
+      "mente",
+      "offline"
+    ]
+  },
+  "es-ES": {
+    "name": "Bare Sudoku",
+    "short": "Sudoku clásico 9x9 en una ventana limpia. Sin anuncios, sin cuenta, funciona sin conexión. Cinco niveles, puzle diario y pistas que explican la lógica.",
+    "long": "Bare Sudoku es Sudoku clásico 9x9 sin nada que estorbe. Sin anuncios, sin cuenta, sin rastreo. Funciona sin conexión. Abre la ventana y juega, junto a todo lo demás que estés haciendo.\n\nCINCO NIVELES\nFácil, Medio, Difícil, Experto y Maestro. Cada puzle tiene exactamente una solución y se resuelve solo con lógica; nunca tienes que adivinar. La puntuación de dificultad del puzle aparece junto al nombre del nivel.\n\nSUDOKU DIARIO\nUn puzle nuevo cada día para cada nivel. Consigue una racha diaria y consulta en las estadísticas cuántos puzles has resuelto, tu mejor tiempo y tu tiempo medio.\n\nPISTAS QUE ENSEÑAN\nUna pista señala la siguiente casilla que puedes rellenar y nombra la técnica: un solo candidato, el único lugar para un número en una fila, columna o bloque, candidatos bloqueados, pares y tríos, X-Wing e Y-Wing y, en el nivel Maestro, cadenas y redes forzadas. Selecciónala de nuevo para colocar el número o abre la explicación paso a paso.\n\nENTRADA RÁPIDA\nSelecciona una casilla y luego un número, o selecciona dos veces un número para fijarlo y rellenar varias casillas seguidas. Notas en el centro o en la esquina, colores de casilla, Deshacer, Borrar, rellenar todas las notas de una vez, marcado de errores que puedes desactivar y un cronómetro que puedes ocultar.\n\nPEQUEÑO Y HONESTO\nLa app entera ocupa unos 78 KB y no pide ningún permiso. Tu partida se guarda y continúa donde la dejaste. Modo oscuro, cinco temas de color y 59 idiomas. Código abierto bajo la licencia GPL-3.0.",
+    "keywords": [
+      "sudoku",
+      "puzle",
+      "lógica",
+      "mente",
+      "offline"
+    ]
+  },
+  "sv-SE": {
+    "name": "Bare Sudoku",
+    "short": "Klassisk 9x9 sudoku i ett rent fönster. Utan reklam och konto, fungerar offline. Fem nivåer, ett dagligt pussel och ledtrådar som förklarar logiken.",
+    "long": "Bare Sudoku är klassisk 9x9 sudoku utan något som står i vägen. Ingen reklam, inget konto, ingen spårning. Det fungerar offline. Öppna fönstret och spela, bredvid allt annat du håller på med.\n\nFEM NIVÅER\nLätt, Medel, Svår, Expert och Mästare. Varje pussel har exakt en lösning och kan lösas med enbart logik; det kräver aldrig gissning. Pusslets svårighetsbetyg visas bredvid nivåns namn.\n\nDAGLIG SUDOKU\nEtt nytt dagligt pussel för varje nivå varje dag. Bygg upp din dagliga serie och följ antalet lösta pussel, din bästa tid och din genomsnittliga tid i statistiken.\n\nLEDTRÅDAR SOM LÄR UT\nEn ledtråd pekar ut nästa ruta du kan fylla i och namnger tekniken: en enda kandidat, enda platsen för en siffra i en rad, kolumn eller ruta, låsta kandidater, par och tripplar, X-Wing och Y-Wing, och på nivån Mästare kedjor och forcing nets. Välj ledtråden igen för att placera siffran, eller öppna förklaringen steg för steg.\n\nSNABB INMATNING\nVälj en ruta och sedan en siffra, eller välj en siffra två gånger för att låsa den och fylla i flera rutor i följd. Anteckningar i mitten eller i hörnet, rutfärger, ångra, radera, fyll i alla anteckningar på en gång, felmarkering som kan stängas av, en timer som du kan dölja.\n\nLITEN OCH ÄRLIG\nHela appen är ungefär 78 KB och ber inte om några behörigheter. Ditt spel sparas och fortsätter där du slutade. Mörkt läge, fem färgteman och 59 språk. Öppen källkod under GPL-3.0-licensen.",
+    "keywords": [
+      "sudoku",
+      "hjärngympa",
+      "logikspel",
+      "pussel",
+      "offline"
+    ]
+  },
+  "zh-HK": {
+    "name": "Bare Sudoku",
+    "short": "在簡潔的視窗中玩經典 9x9 數獨。沒有廣告，不需要帳號，可離線執行。五個難度，每日一題，還有講解邏輯的提示。",
+    "long": "Bare Sudoku 是一款沒有任何多餘東西的經典 9x9 數獨。沒有廣告，沒有帳號，沒有追蹤。可離線執行。打開視窗就能玩，還可以和你正在做的其他事情並排進行。\n\n五個難度等級\n簡單、中等、困難、專家和大師。每道題都只有一個解，僅靠邏輯即可解出，永遠不需要猜。每道題目的難度評分，會顯示在難度等級名稱的旁邊。\n\n每日數獨\n每個難度每天都有一道新的每日題目。累積連續天數，並在統計中查看已解開的數量、最佳時間和平均時間。\n\n會教你的提示\n提示會指出下一個可以填入數字的格子，並說明所需的技巧：這一格只剩一個候選數；某個數字在這一列、這一行或這一宮裡只有一個位置可以放；區塊摒除；數對或三鏈數；X-Wing 和 Y-Wing；到了大師難度，還會有鏈和強制鏈網。再選擇一次提示即可填入數字，也可以打開逐步講解。\n\n快速輸入\n先選擇格子，再選擇數字；或者連續選擇兩次同一個數字把它鎖定，然後一口氣連續填進好幾個格子。支援中央筆記和角落筆記、格子顏色、復原、擦除、一鍵填入全部筆記、可以關閉的錯誤標記，以及可以隱藏的計時器。\n\n小巧，而且誠實\n整個應用程式的大小只有 78 KB 左右，不需要任何權限。進度會自動儲存，下次打開時可以從上次離開的地方接著玩。支援深色模式、五種主題配色，並提供 59 種語言。本應用程式以 GPL-3.0 授權開源。",
+    "keywords": [
+      "數獨",
+      "益智遊戲",
+      "邏輯遊戲",
+      "離線遊戲",
+      "數字謎題"
+    ]
+  },
+  "zh-TW": {
+    "name": "Bare Sudoku",
+    "short": "在簡潔的視窗中玩經典 9x9 數獨。沒有廣告，不需要帳號，可離線執行。五個難度，每日一題，還有講解邏輯的提示。",
+    "long": "Bare Sudoku 是一款沒有任何多餘東西的經典 9x9 數獨。沒有廣告，沒有帳號，沒有追蹤。可離線執行。打開視窗就能玩，還可以和你正在做的其他事情並排進行。\n\n五個難度等級\n簡單、中等、困難、專家和大師。每道題都只有一個解，僅靠邏輯即可解出，永遠不需要猜。每道題目的難度評分，會顯示在難度等級名稱的旁邊。\n\n每日數獨\n每個難度每天都有一道新的每日題目。累積連續天數，並在統計中查看已解開的數量、最佳時間和平均時間。\n\n會教你的提示\n提示會指出下一個可以填入數字的格子，並說明所需的技巧：這一格只剩一個候選數；某個數字在這一列、這一行或這一宮裡只有一個位置可以放；區塊摒除；數對或三鏈數；X-Wing 和 Y-Wing；到了大師難度，還會有鏈和強制鏈網。再選擇一次提示即可填入數字，也可以打開逐步講解。\n\n快速輸入\n先選擇格子，再選擇數字；或者連續選擇兩次同一個數字把它鎖定，然後一口氣連續填進好幾個格子。支援中央筆記和角落筆記、格子顏色、復原、擦除、一鍵填入全部筆記、可以關閉的錯誤標記，以及可以隱藏的計時器。\n\n小巧，而且誠實\n整個應用程式的大小只有 78 KB 左右，不需要任何權限。進度會自動儲存，下次打開時可以從上次離開的地方接著玩。支援深色模式、五種主題配色，並提供 59 種語言。本應用程式以 GPL-3.0 授權開源。",
+    "keywords": [
+      "數獨",
+      "益智遊戲",
+      "邏輯遊戲",
+      "離線遊戲",
+      "數字謎題"
+    ]
+  },
+  "vi-VN": {
+    "name": "Bare Sudoku",
+    "short": "Sudoku 9x9 cổ điển trong một cửa sổ gọn gàng. Không quảng cáo, không tài khoản, chơi offline. Năm cấp độ, câu đố hằng ngày và gợi ý giải thích cách suy luận.",
+    "long": "Bare Sudoku là Sudoku cổ điển 9x9 không có gì chen ngang. Không quảng cáo, không tài khoản, không theo dõi. Chơi offline được. Mở cửa sổ lên là chơi, ngay bên cạnh bất cứ việc gì khác bạn đang làm.\n\nNĂM CẤP ĐỘ\nDễ, Trung bình, Khó, Chuyên gia và Đại sư. Mỗi câu đố có đúng một lời giải và giải được chỉ bằng logic; bạn không bao giờ cần đoán. Điểm độ khó của câu đố được hiển thị bên cạnh tên cấp độ.\n\nSUDOKU HẰNG NGÀY\nMỗi ngày có một câu đố mới cho từng cấp độ. Duy trì chuỗi hằng ngày và theo dõi số câu đã giải, thời gian tốt nhất và thời gian trung bình trong phần thống kê.\n\nGỢI Ý GIÚP BẠN HỌC\nGợi ý chỉ ra ô tiếp theo bạn có thể điền và nêu tên kỹ thuật cần dùng: ô chỉ còn một ứng viên, vị trí duy nhất cho một số trong hàng, cột hoặc khối, ứng viên bị khóa, cặp hoặc bộ ba, X-Wing và Y-Wing, và ở cấp Đại sư là chuỗi và forcing nets. Chọn lần nữa để điền số, hoặc mở phần giải thích từng bước.\n\nNHẬP NHANH\nChọn một ô rồi chọn một số, hoặc chọn một số hai lần để khóa số đó và điền liên tiếp nhiều ô. Ghi chú ở giữa hoặc ở góc, màu ô, hoàn tác, xóa, điền tất cả ghi chú cùng lúc, đánh dấu lỗi có thể tắt, bộ đếm giờ có thể ẩn.\n\nNHỎ GỌN VÀ TRUNG THỰC\nToàn bộ ứng dụng chỉ khoảng 78 KB và không yêu cầu bất kỳ quyền nào. Ván chơi được tự động lưu và tiếp tục từ chỗ bạn dừng lại. Chế độ tối, năm chủ đề màu và 59 ngôn ngữ. Mã nguồn mở theo giấy phép GPL-3.0.",
+    "keywords": [
+      "sudoku",
+      "puzzle",
+      "logic",
+      "offline",
+      "game"
+    ]
   }
 }
