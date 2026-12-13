@@ -6,6 +6,7 @@
     "ipa": "sh scripts/ipa.sh",
     "aab": "sh android/bundle.sh",
     "quest": "sh android/quest.sh",
+    "huawei": "sh android/huawei.sh",
     "fastlane": "bun scripts/fastlane.js",
     "parity": "sh scripts/parity.sh"
   }
