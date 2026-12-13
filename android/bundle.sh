@@ -8,13 +8,43 @@ BUNDLETOOL="$SDK/bundletool/bundletool.jar"
 KS="$HOME/.baresudoku/release.jks"
 ALIAS=baresudoku
 PW=$(cat "$HOME/.baresudoku/password")
+CACHE="${BILLING_CACHE:-$HOME/.baresudoku/billing}"
 OUT=build/bundle
 rm -rf "$OUT"
-mkdir -p "$OUT/classes" "$OUT/base/manifest" "$OUT/base/dex"
+mkdir -p "$CACHE" "$OUT/aar" "$OUT/classes" "$OUT/base/manifest" "$OUT/base/dex"
+LIBS=
+RULES=
+while read -r URL SUM; do
+  [ -n "$URL" ] || continue
+  FILE="$CACHE/$(basename "$URL")"
+  if [ ! -f "$FILE" ]; then
+    curl -fsSL -o "$FILE.part" "$URL"
+    mv "$FILE.part" "$FILE"
+  fi
+  ACTUAL=$(shasum -a 256 "$FILE" | cut -d ' ' -f 1)
+  if [ "$ACTUAL" != "$SUM" ]; then
+    echo "SHA-256 tutmuyor: $URL ($FILE: $ACTUAL, kilitte $SUM)" >&2
+    exit 1
+  fi
+  case "$FILE" in
+    *.jar) LIBS="$LIBS $FILE" ;;
+    *)
+      DIR="$OUT/aar/$(basename "$FILE" .aar)"
+      unzip -q -o "$FILE" -d "$DIR"
+      LIBS="$LIBS $DIR/classes.jar"
+      [ -f "$DIR/proguard.txt" ] && RULES="$RULES --pg-conf $DIR/proguard.txt"
+      ;;
+  esac
+done < play/billing.lock
+python3 -I manifest.py AndroidManifest.xml "$OUT/manifest.xml" "" "" play/AndroidManifest.xml
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
-"$BT/aapt2" link --proto-format -o "$OUT/linked.zip" -I "$JAR" --manifest AndroidManifest.xml --proguard "$OUT/aapt.pro" "$OUT/res.zip"
-javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" -d "$OUT/classes" $(find src -name '*.java')
-java -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 --release --min-api 26 --lib "$JAR" --pg-conf proguard.pro --pg-conf "$OUT/aapt.pro" --output "$OUT/base/dex" $(find "$OUT/classes" -name '*.class')
+"$BT/aapt2" link --proto-format -o "$OUT/linked.zip" -I "$JAR" --manifest "$OUT/manifest.xml" --proguard "$OUT/aapt.pro" "$OUT/res.zip"
+javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" -cp "$(echo $LIBS | tr ' ' ':')" -d "$OUT/classes" $(find src support/src play/src -name '*.java' ! -path src/com/baresudoku/Flavor.java | sort)
+if ! java -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 --release --min-api 26 --lib "$JAR" --pg-conf proguard.pro --pg-conf play/proguard.pro $RULES --pg-conf "$OUT/aapt.pro" --output "$OUT/base/dex" $(find "$OUT/classes" -name '*.class' | sort) $LIBS > "$OUT/r8.log" 2>&1; then
+  cat "$OUT/r8.log" >&2
+  exit 1
+fi
+find "$OUT/base/dex" -mindepth 1 ! -name '*.dex' -prune -exec rm -rf {} +
 unzip -q "$OUT/linked.zip" -d "$OUT/linked"
 mv "$OUT/linked/AndroidManifest.xml" "$OUT/base/manifest/"
 mv "$OUT/linked/resources.pb" "$OUT/linked/res" "$OUT/base/"

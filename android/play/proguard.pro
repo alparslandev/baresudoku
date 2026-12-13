@@ -1,0 +1,15 @@
+-dontwarn com.google.android.datatransport.**
+-dontwarn com.google.android.gms.**
+-dontwarn androidx.activity.**
+-dontwarn androidx.annotation.**
+-dontwarn androidx.collection.**
+-dontwarn androidx.lifecycle.**
+-dontwarn androidx.versionedparcelable.**
+-dontwarn androidx.interpolator.**
+-dontwarn androidx.concurrent.**
+-dontwarn androidx.tracing.**
+-dontwarn kotlin.**
+-dontwarn kotlinx.**
+-dontwarn javax.annotation.**
+-dontwarn org.checkerframework.**
+-dontwarn org.jspecify.**
