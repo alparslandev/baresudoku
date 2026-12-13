@@ -277,6 +277,61 @@ static void stickyTests(Sudoku *e) {
     printf("Rakam once testleri gecti\n");
 }
 
+static void eraseTests(Sudoku *e) {
+    int puzzle[81];
+    sudoku_generate(e, 1, puzzle);
+    Game g;
+    game_init(&g);
+    game_start(&g, puzzle, e->solution, 1);
+    int cell = firstEmpty(puzzle);
+    int right = e->solution[cell];
+    int peer = -1, guard = -1, far = -1;
+    for (int k = 0; k < 20 && peer < 0; k++) if (puzzle[SUDOKU_PEERS[cell][k]] == 0) peer = SUDOKU_PEERS[cell][k];
+    for (int k = 0; k < 20 && guard < 0; k++) if (puzzle[SUDOKU_PEERS[peer][k]] == 0 && SUDOKU_PEERS[peer][k] != cell) guard = SUDOKU_PEERS[peer][k];
+    for (int i = 0; i < 81 && far < 0; i++) if (puzzle[i] == 0 && i != cell && i != peer && i != guard) far = i;
+    int wrong = e->solution[peer];
+    int other = 1;
+    while (other == wrong || other == right) other++;
+    int own = sudoku_candidates(g.value, cell);
+    g.noteMode = 1;
+    game_select(&g, cell);
+    for (int d = 1; d <= 9; d++) if (own & sudoku_bit(d)) game_enter(&g, d);
+    game_select(&g, peer);
+    game_enter(&g, wrong);
+    g.noteMode = 0;
+    check(g.notes[cell] == own && g.notes[peer] == sudoku_bit(wrong), "sil testi notlari yazilmadi");
+    game_select(&g, cell);
+    check(game_enter(&g, wrong) && g.notes[cell] == 0 && g.notes[peer] == 0, "yanlis rakam notlari silmedi");
+    char *saved = game_encode(&g, 0);
+    Game h;
+    game_init(&h);
+    check(game_decode(&h, saved) && game_erase(&h) && h.notes[cell] == own && h.notes[peer] == sudoku_bit(wrong), "kayittan sonra sil notlari getirmedi");
+    free(saved);
+    game_free(&h);
+    game_select(&g, far);
+    check(game_enter(&g, e->solution[far]), "araya hamle girilemedi");
+    game_select(&g, cell);
+    check(game_erase(&g) && g.value[cell] == 0, "sil rakami silmedi");
+    check(g.notes[cell] == (own & sudoku_candidates(g.value, cell)), "sil karenin kendi notlarini getirmedi");
+    check(g.notes[peer] == sudoku_bit(wrong), "sil esteki notu getirmedi");
+    check(game_undo(&g) && g.value[cell] == wrong && g.notes[cell] == 0 && g.notes[peer] == 0, "silmeyi geri al rakami ve silinen notlari donmedi");
+    check(game_enter(&g, right) && g.value[cell] == right && g.notes[peer] == sudoku_bit(wrong), "ustune yazinca eski rakamin notu donmedi");
+    check(game_undo(&g) && g.value[cell] == wrong && g.notes[peer] == 0, "ustune yazmayi geri al bozuk");
+    check(game_enter(&g, other) && game_erase(&g) && g.value[cell] == 0, "ikinci yanlis silinemedi");
+    check(g.notes[cell] == (own & sudoku_candidates(g.value, cell)) && g.notes[peer] == sudoku_bit(wrong), "iki yanlistan sonra sil notlari getirmedi");
+    check(game_enter(&g, wrong) && g.notes[peer] == 0, "yanlis rakam tekrar girilemedi");
+    g.selected = GAME_NONE;
+    game_key(&g, wrong);
+    check(g.sticky == wrong && game_tap(&g, cell) && g.value[cell] == 0 && g.notes[peer] == sudoku_bit(wrong), "kilitli rakamla silince not donmedi");
+    game_key(&g, wrong);
+    check(g.sticky == 0 && game_undo(&g) && g.value[cell] == wrong && g.notes[peer] == 0, "kilitli silmeyi geri al bozuk");
+    game_select(&g, guard);
+    check(game_enter(&g, wrong), "ayni rakam ese girilemedi");
+    game_select(&g, cell);
+    check(game_erase(&g) && g.value[cell] == 0 && g.notes[peer] == 0, "satirinda duran rakamin notu geri geldi");
+    game_free(&g);
+}
+
 static int digitsEqual(const int *puzzle, const char *expected) {
     for (int i = 0; i < 81; i++) if (puzzle[i] != expected[i] - '0') return 0;
     return 1;
@@ -431,6 +486,7 @@ int main(int argc, char **argv) {
         printf("]\n");
     }
     gameTests(&engine);
+    eraseTests(&engine);
     stickyTests(&engine);
     cornerTests(&engine);
     variantTests();

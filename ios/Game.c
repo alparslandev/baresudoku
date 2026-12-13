@@ -140,6 +140,38 @@ int game_remaining(const Game *g, int d) {
     return left;
 }
 
+static const int *entryOf(const Game *g, int cell, int fromEmpty, int *length) {
+    for (int k = g->histCount - 1; k >= 0; k--) {
+        const int *r = g->hist + g->recStart[k];
+        if (r[0] != cell || (fromEmpty && r[1] != 0)) continue;
+        *length = (k + 1 < g->histCount ? g->recStart[k + 1] : g->histLen) - g->recStart[k];
+        return r;
+    }
+    return NULL;
+}
+
+static void lift(Game *g, int c) {
+    int b = sudoku_bit(g->value[c]);
+    int n = 0;
+    const int *r = entryOf(g, c, 0, &n);
+    g->value[c] = 0;
+    for (int i = 4; i < n; i += 4) {
+        int p = r[i];
+        int notes = r[i + 2] & b & ~g->notes[p];
+        int corner = r[i + 3] & b & ~g->corner[p];
+        if ((notes | corner) == 0 || g->value[p] != 0 || (game_candidates(g, p) & b) == 0) continue;
+        touch(g, p);
+        g->notes[p] |= notes;
+        g->corner[p] |= corner;
+    }
+    const int *own = entryOf(g, c, 1, &n);
+    if (own) {
+        int open = game_candidates(g, c);
+        g->notes[c] = own[2] & open;
+        g->corner[c] = own[3] & open;
+    }
+}
+
 int game_enter(Game *g, int d) {
     if (!game_can_edit(g)) return 0;
     int c = g->selected;
@@ -151,10 +183,9 @@ int game_enter(Game *g, int d) {
         return commit(g);
     }
     touch(g, c);
-    if (g->value[c] == d) {
-        g->value[c] = 0;
-        return commit(g);
-    }
+    int was = g->value[c];
+    if (was != 0) lift(g, c);
+    if (was == d) return commit(g);
     g->value[c] = d;
     g->notes[c] = 0;
     g->corner[c] = 0;
@@ -202,9 +233,11 @@ int game_tap(Game *g, int cell) {
 int game_erase(Game *g) {
     if (!game_can_edit(g) || (g->value[g->selected] == 0 && g->notes[g->selected] == 0 && g->corner[g->selected] == 0)) return 0;
     touch(g, g->selected);
-    g->value[g->selected] = 0;
-    g->notes[g->selected] = 0;
-    g->corner[g->selected] = 0;
+    if (g->value[g->selected] != 0) lift(g, g->selected);
+    else {
+        g->notes[g->selected] = 0;
+        g->corner[g->selected] = 0;
+    }
     return commit(g);
 }
 
