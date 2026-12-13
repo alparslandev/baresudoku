@@ -81,7 +81,7 @@ while read -r COORD SUM; do
     done
   fi
 done < huawei/hms.lock
-python3 -I huawei/manifest.py AndroidManifest.xml "$OUT/manifest.xml" "$HMS_APP_ID" "$HMS_IAP_KEY" $MANIFESTS
+python3 -I manifest.py AndroidManifest.xml "$OUT/manifest.xml" "$HMS_APP_ID" "$HMS_IAP_KEY" $MANIFESTS
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/linked.apk" -I "$JAR" --manifest "$OUT/manifest.xml" --proguard "$OUT/aapt.pro" --auto-add-overlay -A "$OUT/assets" $OVERLAYS -R "$OUT/res.zip"
 "$BT/aapt2" optimize -o "$OUT/optimized.apk" --shorten-resource-paths "$OUT/linked.apk"
