@@ -1,4 +1,4 @@
 {
-  "en": "Digits you enter are bolder and darker, easier to read on highlighted cells.",
-  "tr": "Girdiğin rakamlar daha kalın ve koyu, vurgulu karelerde daha kolay okunuyor."
+  "en": "When you erase a digit or write another one over it, the notes it cleared come back, in its own cell and in the same row, column and box.",
+  "tr": "Bir rakamı silince ya da üstüne başka rakam yazınca, o rakamın sildirdiği notlar kendi karesinde ve aynı satır, sütun ve kutuda geri gelir."
 }
