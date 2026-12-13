@@ -34,7 +34,7 @@ static_assert(sizeof(TEXT_SLOTS) == TEXT_KEYS, "TEXT_SLOTS");
 
 enum { IDLE_MS = 60000, MENU_MAX = 12, TOOLS = 6, TITLE_MAX = 4 };
 enum { WM_GENERATED = WM_APP + 1 };
-enum { TIMER_CLOCK = 1, TIMER_SELFTEST = 2, TIMER_STORE = 3 };
+enum { TIMER_CLOCK = 1, TIMER_SELFTEST = 2, TIMER_STORE = 3, TIMER_OFFER = 4 };
 enum { PREF_MAX = 32, LOG_MAX = 800 };
 static const int REVIEW_EVERY = 2;
 static const char ARCHIVE_FIRST[] = "2025-01-01";
@@ -2180,6 +2180,14 @@ static void moveSupportCursor(int dir) {
     invalidate();
 }
 
+static void offerSupport() {
+    if (game.active && game.solved && pendingLevel < 0 && !statsOpen && !supportOpen) openSupport();
+}
+
+static void offerSupportSoon() {
+    if (window) SetTimer(window, TIMER_OFFER, 1500, NULL);
+}
+
 static void paintAll() {
     fillAll(cBg);
     textBackdrop = cBg;
@@ -2259,6 +2267,7 @@ static void finish(bool changed) {
             if (!variant) recordSolved(game.level, (int)(game_time(&game, now) / 1000), dailyDate, dailyArchive);
             reviewOffered = reviewDue();
             storeLoad();
+            if (!reviewOffered) offerSupportSoon();
         }
     } else if (game.active && !pricesFetched && cellsLeft() <= PRICE_FETCH_CELLS_LEFT) {
         pricesFetched = true;
@@ -2917,6 +2926,8 @@ static LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             selftestRun();
         } else if (wParam == TIMER_STORE) {
             storePoll();
+        } else if (wParam == TIMER_OFFER) {
+            offerSupport();
         }
         return 0;
     case WM_ACTIVATE:
