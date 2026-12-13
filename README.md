@@ -1,17 +1,17 @@
 # Bare Sudoku
 
-Ad-free, tiny Sudoku for Android, iPhone, iPad, Mac, Apple TV and Apple Vision Pro. Zero libraries, no permissions, no tracking, no internet.
+Ad-free, tiny Sudoku for Android, iPhone, iPad, Mac, Apple TV, Apple Vision Pro, Windows and Meta Quest. Zero libraries, no permissions, no tracking, no internet.
 
-Play in the browser at [baresudoku.com](https://baresudoku.com) (separate project: [baresudoku-web](https://github.com/alparslandev/baresudoku-web)), or download the [latest Android APK](https://github.com/alparslandev/baresudoku/releases/latest/download/baresudoku.apk).
+Play in the browser at [baresudoku.com](https://baresudoku.com) (separate project: [baresudoku-web](https://github.com/alparslandev/baresudoku-web)), download the [latest Android APK](https://github.com/alparslandev/baresudoku/releases/latest/download/baresudoku.apk), or get it from the [App Store](https://apps.apple.com/app/id6817510508) (iPhone, iPad, Mac, Apple TV, Vision Pro), the [Microsoft Store](https://apps.microsoft.com/detail/9N6PCVLPMQ4F) (Windows) or the [Meta Horizon Store](https://www.meta.com/experiences/1531867130013993/) (Quest).
 
 <img src="android/screenshot.png" width="270" alt="Bare Sudoku on a phone">
 
 ## Features
 
 - Five levels (Easy, Medium, Hard, Expert, Master). Every puzzle is solvable by pure logic, no guessing; the puzzle's difficulty rating is shown next to the level name.
-- Notes, undo, erase, fill all notes (tap again to clear them), restart the same puzzle, and hints that explain the reasoning and name the technique, from singles, locked candidates, pairs and triples and the fish and wing patterns up to chains, almost locked sets and forcing nets at Master level.
+- Notes, undo, erase, fill all notes (tap again to clear them); when a digit is erased or replaced, the notes it removed come back in its own cell and in the cells it sees; restart the same puzzle, and hints that explain the reasoning and name the technique, from singles, locked candidates, pairs and triples and the fish and wing patterns up to chains, almost locked sets and forcing nets at Master level.
 - Digit-first entry: tap a digit key twice (or once with nothing selected) to lock it, then tap cells to place it. Cell-first entry works as usual.
-- Row, column, box and same-digit highlights, mistake marking (can be turned off), automatic save, dark mode, landscape layout.
+- Row, column, box and same-digit highlights, mistake marking (can be turned off), automatic save, dark mode, five color themes, landscape layout.
 - Corner notes (the notes button switches between center and corner notes) and six cell colors for marking patterns.
 - A daily puzzle, the same one as on the web, statistics per level with a daily streak, sharing a solved puzzle, and an Explain button on hints that opens the step-by-step solver at baresudoku.com with the current board.
 - A clock you can hide; it pauses after a minute without input and when the app loses focus.
@@ -25,7 +25,11 @@ Plain Java, no Gradle. APK about 78 KB, Android 8 and newer. Needs Android SDK b
 android/build.sh   # android/build/baresudoku.apk, prints the size in bytes
 android/bundle.sh  # android/build/bundle/baresudoku.aab for Google Play, needs bundletool.jar in $ANDROID_HOME/bundletool/
 android/test.sh    # generator, solver and game state tests on the desktop JVM
+android/quest.sh   # android/build/quest/baresudoku.apk for Meta Quest: same code and key, Android 10 and newer, opens as a window
+android/huawei.sh  # android/build/huawei/baresudoku.apk for Huawei AppGallery: adds Huawei in-app purchases for tips and the Supporter pack
 ```
+
+The Huawei build is the only one with a library (HMS IAP, pinned with SHA-256 in `android/huawei/hms.lock`) and the internet permission, used only to reach the store. The Play, GitHub and Quest packages stay library-free and need no permissions.
 
 The signing key lives in `~/.baresudoku`; back it up, updates are only possible with the same key.
 
@@ -41,6 +45,17 @@ bun run ipa        # archive and export a signed App Store IPA without uploading
 ```
 
 The icon is generated from `ios/icon.svg` (the site favicon); `ios/store/` holds the App Store screenshots and listing text.
+
+## Windows (`windows/`)
+
+Win32 C++ on the same C engine as the Apple apps (`ios/*.c`), drawn with GDI+ and DirectWrite, no libraries. Texts come from `ios/main.m` and `ios/Texts.h` at build time. Everything in the game is open; the Microsoft Store version also offers tips and the Supporter pack as Store add-ons.
+
+```sh
+windows/build.sh    # windows/build/BareSudoku.exe, cross-compiled with mingw-w64 (Homebrew), prints the size in bytes
+windows/package.sh  # windows/build/BareSudoku-<version>.msix for the Microsoft Store, unsigned (the Store signs it)
+```
+
+The package identity from Partner Center lives in `windows/identity.env`; store text and screenshots are in `windows/store/`.
 
 ## Releasing
 
