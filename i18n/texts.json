@@ -65,7 +65,9 @@
 "variants",
 "diag",
 "reveal",
-"cage"
+"cage",
+"storeWaitAny",
+"storeOffAny"
 ],
 "languages": {
 "en": [
@@ -134,7 +136,9 @@
 "Variants",
 "Only place for # in this diagonal",
 "This cell is #",
-"Cage sum: #"
+"Cage sum: #",
+"Waiting for the store…",
+"The store is not available"
 ],
 "tr": [
 "Kolay",
@@ -202,7 +206,9 @@
 "Varyantlar",
 "Bu köşegende # için tek yer",
 "Bu hücre #",
-"Kafes toplamı: #"
+"Kafes toplamı: #",
+"Mağaza bekleniyor…",
+"Mağazaya ulaşılamıyor"
 ],
 "az": [
 "Asan",
@@ -270,7 +276,9 @@
 "Variantlar",
 "Bu diaqonalda # üçün yeganə yer",
 "Bu xanada #",
-"Qəfəs cəmi: #"
+"Qəfəs cəmi: #",
+"Mağaza gözlənilir…",
+"Mağazaya qoşulmaq mümkün deyil"
 ],
 "de": [
 "Leicht",
@@ -338,7 +346,9 @@
 "Varianten",
 "Einziger Platz für # in dieser Diagonale",
 "In dieses Feld gehört die #",
-"Käfigsumme: #"
+"Käfigsumme: #",
+"Warten auf den Store…",
+"Der Store ist nicht erreichbar"
 ],
 "fr": [
 "Facile",
@@ -406,7 +416,9 @@
 "Variantes",
 "Seule place pour # dans cette diagonale",
 "Cette case est un #",
-"Somme de la cage : #"
+"Somme de la cage : #",
+"En attente de la boutique…",
+"La boutique n'est pas disponible"
 ],
 "es": [
 "Fácil",
@@ -474,7 +486,9 @@
 "Variantes",
 "Único lugar para # en esta diagonal",
 "Esta casilla es un #",
-"Suma de la jaula: #"
+"Suma de la jaula: #",
+"Esperando a la tienda…",
+"La tienda no está disponible"
 ],
 "pt": [
 "Fácil",
@@ -542,7 +556,9 @@
 "Variantes",
 "Único lugar para # nesta diagonal",
 "Esta célula é um #",
-"Soma da jaula: #"
+"Soma da jaula: #",
+"À espera da loja…",
+"A loja não está disponível"
 ],
 "it": [
 "Facile",
@@ -610,7 +626,9 @@
 "Varianti",
 "Unico posto per # in questa diagonale",
 "Questa casella è un #",
-"Somma della gabbia: #"
+"Somma della gabbia: #",
+"In attesa dello store…",
+"Store non disponibile"
 ],
 "nl": [
 "Makkelijk",
@@ -678,7 +696,9 @@
 "Varianten",
 "Enige plek voor # in deze diagonaal",
 "Dit vakje is een #",
-"Som van de kooi: #"
+"Som van de kooi: #",
+"Wachten op de winkel…",
+"De winkel is niet beschikbaar"
 ],
 "pl": [
 "Łatwy",
@@ -746,7 +766,9 @@
 "Warianty",
 "Jedyne miejsce dla # na tej przekątnej",
 "W tym polu jest #",
-"Suma klatki: #"
+"Suma klatki: #",
+"Oczekiwanie na sklep…",
+"Sklep jest niedostępny"
 ],
 "cs": [
 "Lehká",
@@ -814,7 +836,9 @@
 "Varianty",
 "Jediné místo pro # na této diagonále",
 "Do tohoto políčka patří #",
-"Součet v kleci: #"
+"Součet v kleci: #",
+"Čeká se na obchod…",
+"Obchod není dostupný"
 ],
 "sk": [
 "Ľahká",
@@ -882,7 +906,9 @@
 "Varianty",
 "Jediné miesto pre # na tejto diagonále",
 "Do tohto políčka patrí #",
-"Súčet v klietke: #"
+"Súčet v klietke: #",
+"Čaká sa na obchod…",
+"Obchod nie je dostupný"
 ],
 "hu": [
 "Könnyű",
@@ -950,7 +976,9 @@
 "Változatok",
 "Az egyetlen hely a # számára ebben az átlóban",
 "Ez a mező: #",
-"Ketrec összege: #"
+"Ketrec összege: #",
+"Várakozás az áruházra…",
+"Az áruház nem érhető el"
 ],
 "ro": [
 "Ușor",
@@ -1018,7 +1046,9 @@
 "Variante",
 "Singurul loc pentru # pe această diagonală",
 "Această celulă este #",
-"Suma cuștii: #"
+"Suma cuștii: #",
+"Se așteaptă magazinul…",
+"Magazinul nu este disponibil"
 ],
 "el": [
 "Εύκολο",
@@ -1086,7 +1116,9 @@
 "Παραλλαγές",
 "Μοναδική θέση για το # σε αυτή τη διαγώνιο",
 "Σε αυτό το κελί μπαίνει το #",
-"Άθροισμα κλουβιού: #"
+"Άθροισμα κλουβιού: #",
+"Αναμονή για το κατάστημα…",
+"Το κατάστημα δεν είναι διαθέσιμο"
 ],
 "sv": [
 "Lätt",
@@ -1154,7 +1186,9 @@
 "Varianter",
 "Enda platsen för # på den här diagonalen",
 "Den här cellen ska vara #",
-"Summa i buren: #"
+"Summa i buren: #",
+"Väntar på butiken…",
+"Det går inte att nå butiken"
 ],
 "da": [
 "Let",
@@ -1222,7 +1256,9 @@
 "Varianter",
 "Eneste plads til # i denne diagonal",
 "Dette felt skal være #",
-"Sum i buret: #"
+"Sum i buret: #",
+"Venter på butikken…",
+"Butikken er ikke tilgængelig"
 ],
 "nb": [
 "Lett",
@@ -1290,7 +1326,9 @@
 "Varianter",
 "Eneste plass for # i denne diagonalen",
 "Denne ruten skal være #",
-"Sum i buret: #"
+"Sum i buret: #",
+"Venter på butikken…",
+"Butikken er ikke tilgjengelig"
 ],
 "fi": [
 "Helppo",
@@ -1358,7 +1396,9 @@
 "Muunnelmat",
 "Ainoa paikka numerolle # tällä lävistäjällä",
 "Tähän ruutuun kuuluu #",
-"Häkin summa: #"
+"Häkin summa: #",
+"Odotetaan kauppaa…",
+"Kauppa ei ole käytettävissä"
 ],
 "ru": [
 "Легко",
@@ -1426,7 +1466,9 @@
 "Варианты",
 "Единственное место для # на этой диагонали",
 "В этой клетке #",
-"Сумма в группе: #"
+"Сумма в группе: #",
+"Ожидание магазина…",
+"Магазин недоступен"
 ],
 "uk": [
 "Легко",
@@ -1494,7 +1536,9 @@
 "Варіанти",
 "Єдине місце для # на цій діагоналі",
 "У цій клітинці #",
-"Сума в групі: #"
+"Сума в групі: #",
+"Очікування магазину…",
+"Магазин недоступний"
 ],
 "bg": [
 "Лесно",
@@ -1562,7 +1606,9 @@
 "Варианти",
 "Единствено място за # по този диагонал",
 "В тази клетка е #",
-"Сбор в групата: #"
+"Сбор в групата: #",
+"Изчакване на магазина…",
+"Магазинът не е достъпен"
 ],
 "sr": [
 "Lako",
@@ -1630,7 +1676,9 @@
 "Varijante",
 "Jedino mesto za # na ovoj dijagonali",
 "U ovom polju je #",
-"Zbir u kavezu: #"
+"Zbir u kavezu: #",
+"Čeka se prodavnica…",
+"Prodavnica nije dostupna"
 ],
 "hr": [
 "Lako",
@@ -1698,7 +1746,9 @@
 "Varijante",
 "Jedino mjesto za # na ovoj dijagonali",
 "U ovom polju je #",
-"Zbroj kaveza: #"
+"Zbroj kaveza: #",
+"Čeka se trgovina…",
+"Trgovina nije dostupna"
 ],
 "ar": [
 "سهل",
@@ -1766,7 +1816,9 @@
 "الأنواع",
 "المكان الوحيد للرقم # في هذا القطر",
 "رقم هذه الخانة هو #",
-"مجموع القفص: #"
+"مجموع القفص: #",
+"في انتظار المتجر…",
+"تعذّر الوصول إلى المتجر"
 ],
 "fa": [
 "آسان",
@@ -1834,7 +1886,9 @@
 "گونه‌ها",
 "تنها جای # در این قطر",
 "این خانه # است",
-"مجموع قفس: #"
+"مجموع قفس: #",
+"در انتظار فروشگاه…",
+"فروشگاه در دسترس نیست"
 ],
 "he": [
 "קל",
@@ -1902,7 +1956,9 @@
 "וריאציות",
 "המקום היחיד ל-# באלכסון הזה",
 "התא הזה הוא #",
-"סכום הכלוב: #"
+"סכום הכלוב: #",
+"ממתין לחנות…",
+"לא ניתן להתחבר לחנות"
 ],
 "hi": [
 "आसान",
@@ -1970,7 +2026,9 @@
 "वेरिएंट",
 "इस विकर्ण में # के लिए एकमात्र स्थान",
 "इस खाने में # आएगा",
-"केज का योग: #"
+"केज का योग: #",
+"स्टोर की प्रतीक्षा हो रही है…",
+"स्टोर उपलब्ध नहीं है"
 ],
 "bn": [
 "সহজ",
@@ -2038,7 +2096,9 @@
 "ভ্যারিয়েন্ট",
 "এই কর্ণে # এর একমাত্র স্থান",
 "এই ঘরে # বসবে",
-"খাঁচার যোগফল: #"
+"খাঁচার যোগফল: #",
+"স্টোরের জন্য অপেক্ষা করা হচ্ছে…",
+"স্টোর পাওয়া যাচ্ছে না"
 ],
 "id": [
 "Mudah",
@@ -2106,7 +2166,9 @@
 "Varian",
 "Satu-satunya tempat untuk # di diagonal ini",
 "Sel ini diisi #",
-"Jumlah kandang: #"
+"Jumlah kandang: #",
+"Menunggu toko…",
+"Tidak dapat terhubung ke toko"
 ],
 "ms": [
 "Mudah",
@@ -2174,7 +2236,9 @@
 "Varian",
 "Satu-satunya tempat untuk # dalam pepenjuru ini",
 "Petak ini ialah #",
-"Jumlah sangkar: #"
+"Jumlah sangkar: #",
+"Menunggu kedai…",
+"Tidak dapat menyambung ke kedai"
 ],
 "vi": [
 "Dễ",
@@ -2242,7 +2306,9 @@
 "Biến thể",
 "Vị trí duy nhất cho # trong đường chéo này",
 "Ô này là số #",
-"Tổng của lồng: #"
+"Tổng của lồng: #",
+"Đang chờ cửa hàng…",
+"Không thể kết nối với cửa hàng"
 ],
 "th": [
 "ง่าย",
@@ -2310,7 +2376,9 @@
 "รูปแบบ",
 "ที่เดียวสำหรับ # ในแนวทแยงนี้",
 "ช่องนี้คือ #",
-"ผลรวมของกรง: #"
+"ผลรวมของกรง: #",
+"กำลังรอร้านค้า…",
+"ไม่สามารถเชื่อมต่อกับร้านค้าได้"
 ],
 "ja": [
 "簡単",
@@ -2378,7 +2446,9 @@
 "バリエーション",
 "この対角線で#が入るのはここだけ",
 "このマスは#です",
-"ケージの合計は#"
+"ケージの合計は#",
+"ストアの応答を待っています…",
+"ストアに接続できません"
 ],
 "ko": [
 "쉬움",
@@ -2446,7 +2516,9 @@
 "변형 스도쿠",
 "이 대각선에서 #이 들어갈 곳은 여기뿐",
 "이 칸은 #입니다",
-"케이지 합계: #"
+"케이지 합계: #",
+"스토어 응답을 기다리는 중…",
+"스토어에 연결할 수 없습니다"
 ],
 "zh-Hans": [
 "简单",
@@ -2514,7 +2586,9 @@
 "变型数独",
 "本对角线中 # 只能放在这里",
 "这一格是 #",
-"虚线框总和：#"
+"虚线框总和：#",
+"正在等待商店…",
+"无法连接到商店"
 ],
 "zh-Hant": [
 "簡單",
@@ -2582,7 +2656,9 @@
 "變形數獨",
 "本對角線中 # 只能放在這裡",
 "這一格是 #",
-"虛線框總和：#"
+"虛線框總和：#",
+"正在等待商店…",
+"無法連線到商店"
 ],
 "ur": [
 "آسان",
@@ -2650,7 +2726,9 @@
 "اقسام",
 "اس وتر میں # کی واحد جگہ",
 "یہاں # آئے گا",
-"پنجرے کا مجموعہ: #"
+"پنجرے کا مجموعہ: #",
+"اسٹور کا انتظار ہے…",
+"اسٹور دستیاب نہیں ہے"
 ],
 "ta": [
 "எளிது",
@@ -2718,7 +2796,9 @@
 "வகைகள்",
 "இந்த மூலைவிட்டத்தில் # க்கு ஒரே இடம்",
 "இந்தக் கட்டத்தில் # வரும்",
-"கூண்டின் கூட்டுத்தொகை: #"
+"கூண்டின் கூட்டுத்தொகை: #",
+"ஸ்டோருக்காகக் காத்திருக்கிறது…",
+"ஸ்டோர் கிடைக்கவில்லை"
 ],
 "te": [
 "సులభం",
@@ -2786,7 +2866,9 @@
 "రకాలు",
 "ఈ వికర్ణంలో # కి ఒకే స్థానం",
 "ఈ గడిలో # వస్తుంది",
-"కేజ్ మొత్తం: #"
+"కేజ్ మొత్తం: #",
+"స్టోర్ కోసం వేచి ఉంది…",
+"స్టోర్ అందుబాటులో లేదు"
 ],
 "tl": [
 "Madali",
@@ -2854,7 +2936,9 @@
 "Mga variant",
 "Tanging lugar ng # sa diagonal na ito",
 "# ang sagot sa cell na ito",
-"Kabuuan ng cage: #"
+"Kabuuan ng cage: #",
+"Hinihintay ang tindahan…",
+"Hindi available ang tindahan"
 ],
 "ca": [
 "Fàcil",
@@ -2922,7 +3006,9 @@
 "Variants",
 "Únic lloc per a # en aquesta diagonal",
 "Aquesta casella és un #",
-"Suma de la gàbia: #"
+"Suma de la gàbia: #",
+"Esperant la botiga…",
+"La botiga no està disponible"
 ],
 "sl": [
 "Lahko",
@@ -2990,7 +3076,9 @@
 "Različice",
 "Edino mesto za # na tej diagonali",
 "V tem polju je #",
-"Vsota kletke: #"
+"Vsota kletke: #",
+"Čakam na trgovino…",
+"Trgovina ni na voljo"
 ],
 "lt": [
 "Lengva",
@@ -3058,7 +3146,9 @@
 "Variantai",
 "Vienintelė vieta # šioje įstrižainėje",
 "Šiame langelyje yra #",
-"Narvo suma: #"
+"Narvo suma: #",
+"Laukiama parduotuvės…",
+"Parduotuvė nepasiekiama"
 ],
 "lv": [
 "Viegli",
@@ -3126,7 +3216,9 @@
 "Varianti",
 "Vienīgā vieta # šajā diagonālē",
 "Šajā rūtiņā ir #",
-"Būra summa: #"
+"Būra summa: #",
+"Gaida veikalu…",
+"Veikals nav pieejams"
 ],
 "ky": [
 "Жеңил",
@@ -3194,7 +3286,9 @@
 "Варианттар",
 "Бул диагоналда # үчүн жалгыз орун",
 "Бул уячада #",
-"Тор суммасы: #"
+"Тор суммасы: #",
+"Дүкөн күтүлүүдө…",
+"Дүкөнгө туташуу мүмкүн эмес"
 ],
 "kk": [
 "Оңай",
@@ -3262,7 +3356,9 @@
 "Нұсқалар",
 "Бұл диагональда # үшін жалғыз орын",
 "Бұл ұяшықта #",
-"Тор қосындысы: #"
+"Тор қосындысы: #",
+"Дүкен күтілуде…",
+"Дүкенге қосылу мүмкін емес"
 ],
 "uz": [
 "Oson",
@@ -3330,7 +3426,9 @@
 "Variantlar",
 "Bu diagonalda # uchun yagona joy",
 "Bu katakda #",
-"Kafas yigʻindisi: #"
+"Kafas yigʻindisi: #",
+"Doʻkon kutilmoqda…",
+"Doʻkonga ulanib boʻlmadi"
 ],
 "tk": [
 "Aňsat",
@@ -3398,7 +3496,9 @@
 "Görnüşler",
 "Bu diagonalda # üçin ýeke-täk ýer",
 "Bu öýjük #",
-"Kapasa jemi: #"
+"Kapasa jemi: #",
+"Dükanyň jogabyna garaşylýar…",
+"Dükan elýeterli däl"
 ],
 "tt": [
 "Җиңел",
@@ -3466,7 +3566,9 @@
 "Вариантлар",
 "Бу диагональдә # өчен бердәнбер урын",
 "Бу шакмакта #",
-"Читлек суммасы: #"
+"Читлек суммасы: #",
+"Кибет көтелә…",
+"Кибет белән элемтә юк"
 ],
 "ba": [
 "Еңел",
@@ -3534,7 +3636,9 @@
 "Варианттар",
 "Был диагоналдә # өсөн берҙән-бер урын",
 "Был шаҡмаҡта #",
-"Ситлек суммаһы: #"
+"Ситлек суммаһы: #",
+"Магазин көтөлә…",
+"Магазин менән бәйләнеш юҡ"
 ],
 "ug": [
 "ئاسان",
@@ -3602,7 +3706,9 @@
 "ۋارىيانتلار",
 "بۇ دىئاگونالدا # ئۈچۈن بىردىنبىر ئورۇن",
 "بۇ يەرگە # قويۇلىدۇ",
-"قەپەس يىغىندىسى: #"
+"قەپەس يىغىندىسى: #",
+"دۇكان كۈتۈلۈۋاتىدۇ…",
+"دۇكانغا ئۇلانغىلى بولمىدى"
 ],
 "kaa": [
 "Ańsat",
@@ -3670,7 +3776,9 @@
 "Variantlar",
 "Bul diagonalda # ushın jalǵız orın",
 "Bul ketekshe #",
-"Qápes qosındısı: #"
+"Qápes qosındısı: #",
+"Dúkan kútilmekte…",
+"Dúkan qoljetimli emes"
 ],
 "crh": [
 "Qolay",
@@ -3738,7 +3846,9 @@
 "Variantlar",
 "Bu diagonalde # içün tek bir yer",
 "Bu ücre #",
-"Qafes yeküni: #"
+"Qafes yeküni: #",
+"Dükân beklene…",
+"Dükân ile bağ yoq"
 ],
 "sah": [
 "Чэпчэки",
@@ -3806,7 +3916,9 @@
 "Көрүҥнэр",
 "Бу диагональга # биир эрэ миэстэлээх",
 "Бу клеткаҕа # туруохтаах",
-"Бөлөх суумата: #"
+"Бөлөх суумата: #",
+"Маҕаһыын кэтэһиллэр…",
+"Маҕаһыын билигин үлэлээбэт"
 ],
 "kum": [
 "Енгил",
@@ -3874,7 +3986,9 @@
 "Вариантлар",
 "Бу диагональда # учун бир ер",
 "Бу клеткада #",
-"Бёлюкню жамы: #"
+"Бёлюкню жамы: #",
+"Магазин гёзлене…",
+"Магазин булан байлав ёкъ"
 ],
 "azb": [
 "آسان",
@@ -3942,7 +4056,9 @@
 "واریانتلار",
 "بو دیاقونالدا # اوچون تک یئر",
 "بو خانانین رقمی #",
-"قفس جمعی: #"
+"قفس جمعی: #",
+"مغازه گؤزلنیلیر…",
+"مغازه ایله باغلانتی یوخدور"
 ],
 "et": [
 "Lihtne",
@@ -4010,7 +4126,9 @@
 "Variandid",
 "Ainus koht # jaoks sellel diagonaalil",
 "Selles lahtris on #",
-"Puuri summa: #"
+"Puuri summa: #",
+"Poodi ootamine…",
+"Pood pole saadaval"
 ],
 "qxq": [
 "آسان",
@@ -4078,7 +4196,9 @@
 "نوعلر",
 "بو قطردا # اوچون بیرجه یئر",
 "بو خانه‌نین رقمی #",
-"قفس جمعی: #"
+"قفس جمعی: #",
+"مغازه گؤزلنیر…",
+"مغازه باغلانتیسی یوخدور"
 ]
 }
 }
