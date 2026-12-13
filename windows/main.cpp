@@ -1393,6 +1393,33 @@ static void storeCheckLicense() {
     storeBegan(STORE_LICENSE, storeContext->GetAppLicenseAsync(&storeOps[STORE_LICENSE]));
 }
 
+static void storeBuy(int k) {
+    if (storeOps[STORE_PURCHASE]) return;
+    if (!storeOpen() || !offers[k].storeId[0]) {
+        storeStatus = S_STORE_OFF_ANY;
+        storeLoad();
+        return;
+    }
+    HSTRING id = hstringOf(offers[k].storeId);
+    if (!id || !storeBegan(STORE_PURCHASE, storeContext->RequestPurchaseAsync(id, &storeOps[STORE_PURCHASE]))) {
+        storeStatus = S_STORE_FAIL;
+    } else {
+        purchasing = k;
+        storeStatus = S_STORE_WAIT_ANY;
+    }
+    if (id) hstringDelete(id);
+}
+
+static void storeRestore() {
+    if (!storeOpen()) {
+        storeStatus = S_STORE_OFF_ANY;
+        return;
+    }
+    storeCheckLicense();
+    restoring = storeOps[STORE_LICENSE] != NULL;
+    storeStatus = restoring ? S_STORE_WAIT_ANY : S_STORE_FAIL;
+}
+
 static int cellsLeft() {
     int left = 0;
     for (int i = 0; i < game.size; i++) if (!game.value[i]) left++;
@@ -1764,7 +1791,8 @@ static void buildMenu() {
     menuItems[n][0] = 441;
     for (int k = 0; k < THEMES; k++) menuItems[n][k + 1] = 460 + k;
     menuItemCount[n++] = THEMES + 1;
-    if (!variants) addMenuRow(&n, 417, -1);
+    if (variants) addMenuRow(&n, 414, -1);
+    else addMenuRow(&n, 417, 414);
     if (cancellable()) addMenuRow(&n, 406, 407);
     menuRows = n;
 }
@@ -1906,6 +1934,7 @@ static Str menuLabel(int target) {
     if (target == 411) return format(L"%ls", text[S_STATS]);
     if (target == 412) return format(shared ? L"%ls ✓" : L"%ls", text[S_SHARE]);
     if (target == 413) return format(L"%ls", text[S_RATE]);
+    if (target == 414) return format(L"%ls", text[supporter ? S_SUPPORTER : S_SUPPORT]);
     if (target == 441) return format(L"%ls", text[S_THEME]);
     if (target >= 460 && target < 460 + THEMES) return format(L"%ls", text[S_THEME_NAME + target - 460]);
     if (target == 415 || target == 416) return format(L"%ls", text[target == 415 ? S_PREV_DAY : S_NEXT_DAY]);
@@ -2019,6 +2048,138 @@ static int statsTargetAt(float px, float py) {
     return 430;
 }
 
+static const float SUPPORT_BUTTONS_TOP = 1.4f;
+static const int SUPPORT_TARGETS[] = {448, 442, 443, 444, 445, 446};
+static const wchar_t *const TIP_HEARTS[TIPS] = {L"♥", L"♥♥", L"♥♥♥"};
+static bool supportOpen;
+static float supportX, supportW, supportTop, supportRowH;
+static int supportCursor;
+
+static float supportFirstRow() {
+    return supporter ? SUPPORT_BUTTONS_TOP - 1 : SUPPORT_BUTTONS_TOP;
+}
+
+static float supportPanelRows() {
+    return supportFirstRow() + 5.2f;
+}
+
+static int supportTargetCount() {
+    return supporter ? 5 : 6;
+}
+
+static int supportTargetAtIndex(int index) {
+    return SUPPORT_TARGETS[supporter ? index + 1 : index];
+}
+
+static void layoutSupport() {
+    float base = fminf(viewW, viewH);
+    supportW = base * 0.9f;
+    supportRowH = fminf(base * 0.095f, viewH * 0.94f / supportPanelRows());
+    supportX = (viewW - supportW) / 2;
+    supportTop = (viewH - supportRowH * supportPanelRows()) / 2;
+}
+
+static Box supportRect(int target) {
+    float side = supportRowH * 0.4f, gap = supportRowH * 0.12f, full = supportW - 2 * side;
+    float first = supportFirstRow();
+    if (target >= 442 && target < 442 + TIPS) {
+        float w = (full - gap * (TIPS - 1)) / TIPS;
+        return rectOf(supportX + side + (target - 442) * (w + gap), supportTop + supportRowH * (first + 1), w, supportRowH);
+    }
+    float row = first + (target == 448 ? 0 : target == 445 ? 2 : 3.8f);
+    return rectOf(supportX + side, supportTop + supportRowH * row, full, supportRowH);
+}
+
+static Str supportLabel(int target) {
+    if (target == 448) {
+        const wchar_t *price = offers[SUPPORTER_OFFER].price;
+        return price[0] ? format(L"%ls · %ls", text[S_BECOME], price) : format(L"%ls", text[S_BECOME]);
+    }
+    if (target >= 442 && target < 442 + TIPS) {
+        int i = target - 442;
+        const wchar_t *price = offers[i + 1].price;
+        return price[0] ? format(L"%ls %ls", TIP_HEARTS[i], price) : format(L"%ls", TIP_HEARTS[i]);
+    }
+    return format(L"%ls", text[target == 445 ? S_RESTORE : S_CANCEL]);
+}
+
+static const wchar_t *supportStatus() {
+    if (storeStatus) return text[storeStatus];
+    if (storeOps[STORE_PRODUCTS]) return text[S_STORE_WAIT_ANY];
+    if (productsAsked && offerCount == 0) return text[S_STORE_OFF_ANY];
+    return NULL;
+}
+
+static int supportCursorClamped() {
+    int last = supportTargetCount() - 1;
+    return supportCursor < 0 ? 0 : supportCursor > last ? last : supportCursor;
+}
+
+static void drawSupport() {
+    fillArea(0, 0, viewW, viewH, cDim);
+    layoutSupport();
+    float h = supportRowH;
+    fillRect(supportX, supportTop, supportX + supportW, supportTop + h * supportPanelRows(), cPanel, h * 0.3f);
+    float cx = supportX + supportW / 2;
+    const wchar_t *title = text[supporter ? S_SUPPORTER : S_SUPPORT];
+    drawText(title, cx, supportTop + h * 0.75f, fit(title, h * 0.5f, supportW * 0.9f), cKeyText, 1);
+    float inset = h * 0.08f;
+    for (int i = 0; i < supportTargetCount(); i++) {
+        int target = supportTargetAtIndex(i);
+        Box r = supportRect(target);
+        bool buy = target == 448;
+        fillRect(r.x, r.y + inset, r.x + r.w, r.y + r.h - inset, buy ? cAccent : cKey, h * 0.25f);
+        Str label = supportLabel(target);
+        drawText(label.s, r.x + r.w / 2, r.y + r.h / 2, fit(label.s, h * 0.4f, r.w * 0.9f), buy ? cBg : cKeyText, buy ? 1 : 0);
+    }
+    const wchar_t *status = supportStatus();
+    if (status) drawText(status, cx, supportTop + h * (supportFirstRow() + 3.4f), fit(status, h * 0.34f, supportW * 0.9f), storeStatus == S_THANKS ? cAccent : cMuted, 0);
+    if (keyboardFocus) {
+        supportCursor = supportCursorClamped();
+        Box r = supportRect(supportTargetAtIndex(supportCursor));
+        drawRing(rectOf(r.x, r.y + inset, r.w, r.h - 2 * inset));
+    }
+}
+
+static int supportTargetAt(float px, float py) {
+    layoutSupport();
+    if (px < supportX || px > supportX + supportW || py < supportTop || py > supportTop + supportRowH * supportPanelRows()) return 446;
+    for (int i = 0; i < supportTargetCount(); i++) {
+        int target = supportTargetAtIndex(i);
+        if (contains(supportRect(target), px, py)) return target;
+    }
+    return 440;
+}
+
+static void openSupport() {
+    supportOpen = true;
+    supportCursor = 0;
+    storeStatus = 0;
+    storeLoad();
+    invalidate();
+}
+
+static void closeSupport() {
+    supportOpen = false;
+    storeStatus = 0;
+    invalidate();
+}
+
+static void supportAction(int t) {
+    if (t == 448 && !supporter) storeBuy(SUPPORTER_OFFER);
+    else if (t >= 442 && t < 442 + TIPS) storeBuy(t - 441);
+    else if (t == 445) storeRestore();
+    else if (t == 446) closeSupport();
+    invalidate();
+}
+
+static void moveSupportCursor(int dir) {
+    if (!keyboardFocus) keyboardFocus = true;
+    else supportCursor = supportCursorClamped() + (dir == 0 || dir == 2 ? -1 : 1);
+    supportCursor = supportCursorClamped();
+    invalidate();
+}
+
 static void paintAll() {
     fillAll(cBg);
     textBackdrop = cBg;
@@ -2037,6 +2198,7 @@ static void paintAll() {
     drawKeys();
     if (overlay()) {
         if (statsOpen) drawStats();
+        else if (supportOpen) drawSupport();
         else drawMenu();
     }
 }
@@ -2195,6 +2357,7 @@ static void startGame(int level) {
     if (pendingLevel >= 0) return;
     menuOpen = false;
     statsOpen = false;
+    supportOpen = false;
     idle = false;
     Job *job = (Job *)calloc(1, sizeof(Job));
     job->kind = menuKind;
@@ -2290,6 +2453,8 @@ static void menuAction(int t) {
         share();
     } else if (t == 413 && game.active && game.solved) {
         rateTapped();
+    } else if (t == 414) {
+        openSupport();
     } else if ((t == 415 || t == 416) && menuEnabled(t)) {
         memcpy(dailyDay, shiftDay(dailyDay, t == 415 ? -1 : 1).s, 11);
         invalidate();
@@ -2305,7 +2470,7 @@ static void menuAction(int t) {
 static void downAt(float x, float y) {
     input();
     if (overlay()) {
-        downTarget = statsOpen ? statsTargetAt(x, y) : menuTargetAt(x, y);
+        downTarget = statsOpen ? statsTargetAt(x, y) : supportOpen ? supportTargetAt(x, y) : menuTargetAt(x, y);
         return;
     }
     if (pendingLevel >= 0) return;
@@ -2328,9 +2493,10 @@ static void moveAt(float x, float y) {
 
 static void upAt(float x, float y) {
     if (overlay()) {
-        int t = statsOpen ? statsTargetAt(x, y) : menuTargetAt(x, y);
+        int t = statsOpen ? statsTargetAt(x, y) : supportOpen ? supportTargetAt(x, y) : menuTargetAt(x, y);
         if (t == downTarget) {
             if (statsOpen) closeStats();
+            else if (supportOpen) supportAction(downTarget);
             else menuAction(downTarget);
         }
         downTarget = -1;
@@ -2394,6 +2560,19 @@ static bool handleKey(WPARAM vk) {
             else if (dir >= 0) {
                 keyboardFocus = true;
                 invalidate();
+            }
+            return true;
+        }
+        if (supportOpen) {
+            if (dir >= 0) {
+                moveSupportCursor(dir);
+            } else if (select && !keyboardFocus) {
+                keyboardFocus = true;
+                invalidate();
+            } else if (select) {
+                supportAction(supportTargetAtIndex(supportCursorClamped()));
+            } else if (escape) {
+                closeSupport();
             }
             return true;
         }
