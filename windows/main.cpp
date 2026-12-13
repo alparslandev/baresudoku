@@ -26,6 +26,8 @@ extern "C" {
 #include "win_texts.h"
 #include "inflate.h"
 
+static_assert(sizeof(TEXT_SLOTS) == TEXT_KEYS, "TEXT_SLOTS");
+
 enum { IDLE_MS = 60000, MENU_MAX = 12, TOOLS = 6, TITLE_MAX = 4 };
 enum { WM_GENERATED = WM_APP + 1 };
 enum { TIMER_CLOCK = 1, TIMER_SELFTEST = 2 };
