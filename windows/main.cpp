@@ -2780,6 +2780,64 @@ static void selftestNext(int delayMs) {
     SetTimer(window, TIMER_SELFTEST, (UINT)delayMs, NULL);
 }
 
+static void pressSupport(int target) {
+    layoutSupport();
+    Box r = supportRect(target);
+    press(r.x + r.w / 2, r.y + r.h / 2);
+}
+
+static int supportPhase;
+
+static void supportTest() {
+    int delay = 600;
+    int phase = supportPhase;
+    if (phase == 0) {
+        snapshot("support-0-menu");
+        pressMenu(414);
+    } else if (phase == 1) {
+        snapshot("support-1-store-off");
+    } else if (phase == 2) {
+        pressSupport(448);
+        pressSupport(442);
+        pressSupport(444);
+        pressSupport(445);
+        snapshot("support-2-pressed");
+    } else if (phase == 3) {
+        handleKey(VK_DOWN);
+        handleKey(VK_DOWN);
+        snapshot("support-3-keyboard");
+    } else if (phase == 4) {
+        handleKey(VK_ESCAPE);
+        pressMenu(400);
+    } else if (phase == 5 || phase == 7) {
+        if (game.active && !game.solved) {
+            pressTool(4);
+            pressTool(4);
+            delay = 20;
+            supportPhase--;
+        } else {
+            delay = 2200;
+        }
+    } else if (phase == 6) {
+        snapshot("support-4-auto-open");
+        pressSupport(446);
+        pressMenu(400);
+    } else if (phase == 8) {
+        snapshot("support-5-rate-no-auto-open");
+        unlockSupporter();
+        pressMenu(414);
+    } else if (phase == 9) {
+        snapshot("support-6-supporter");
+        handleKey(VK_ESCAPE);
+        snapshot("support-7-supporter-menu");
+    }
+    supportPhase++;
+    const wchar_t *status = supportStatus();
+    fprintf(stderr, "supporttest %d: menu=%d support=%d supporter=%d active=%d solved=%d rate=%d prices=%d asked=%d focus=%d cursor=%d status=%ls\n", phase, menuOpen, supportOpen, supporter, game.active, game.solved, reviewOffered, pricesFetched, productsAsked, keyboardFocus, supportCursor, status ? status : L"-");
+    if (phase < 9) selftestNext(delay);
+    else PostMessageW(window, WM_CLOSE, 0, 0);
+}
+
 static void selftestRun() {
     int step = selftestStep++;
     if (pendingLevel >= 0) {
@@ -2837,6 +2895,10 @@ static void selftestRun() {
         fprintf(stderr, "variants %d: kind=%d size=%d n=%d active=%d hint=%d menu=%d variantsOpen=%d\n", step, variant ? variant->shape.kind : -1, game.size, game.n, game.active, game.hintKind, menuOpen, variantsOpen);
         if (step < 14) selftestNext(300);
         else PostMessageW(window, WM_CLOSE, 0, 0);
+        return;
+    }
+    if (strcmp(selftestMode, "support") == 0) {
+        supportTest();
         return;
     }
     if (step == 0) pressMenu(400);
