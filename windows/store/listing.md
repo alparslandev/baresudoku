@@ -34,7 +34,7 @@ MADE FOR THE KEYBOARD AND THE MOUSE
 Arrow keys move, digits fill, N switches notes, H gives a hint, Ctrl+Z undoes, Esc opens the menu. Or click a cell and then a digit; click a digit twice to lock it and fill several cells in a row. Notes in the center or the corner, cell colors, fill all notes at once, mistake marking you can turn off, a timer you can hide, and highlights for the row, column, box and same digits.
 
 SMALL AND HONEST
-The whole download is about 150 KB. Your game is saved on your PC and continues where you left off. Dark mode follows Windows, four color themes, high contrast support, and 59 languages. Open source under the GPL-3.0 license: github.com/alparslandev/baresudoku
+The whole download is about 150 KB. Your game is saved on your PC and continues where you left off. Dark mode follows Windows, five color themes, high contrast support, and 59 languages. Open source under the GPL-3.0 license: github.com/alparslandev/baresudoku
 
 Product features:
 Five levels from Easy to Master, every puzzle solvable by logic alone
@@ -44,7 +44,7 @@ Hints that name the technique, from singles to forcing chains
 Full keyboard play
 Notes, cell colors, undo and fill all notes
 Statistics: solved count, best time, average time, daily streak
-Dark mode, four color themes, high contrast
+Dark mode, five color themes, high contrast
 No ads, no account, works offline
 About 150 KB, 59 languages
 
@@ -83,7 +83,7 @@ KLAVYEYLE DE FAREYLE DE
 Ok tuşları gezdirir, rakamlar doldurur, N not modunu açar, H ipucu verir, Ctrl+Z geri alır, Esc menüyü açar. Ya da önce hücreye sonra rakama tıkla; rakama iki kez tıklayıp kilitle ve art arda hücreleri doldur. Ortaya ya da köşeye not, hücre renkleri, tek seferde tüm notlar, kapatılabilir hata işareti, gizlenebilir süre sayacı; satır, sütun, kutu ve aynı rakam vurguları.
 
 KÜÇÜK VE DÜRÜST
-İndirmenin tamamı yaklaşık 150 KB. Oyunun bilgisayarında saklanır, kaldığın yerden devam edersin. Koyu tema Windows'u izler, dört renk teması, yüksek karşıtlık desteği ve 59 dil. GPL-3.0 lisansıyla açık kaynak: github.com/alparslandev/baresudoku
+İndirmenin tamamı yaklaşık 150 KB. Oyunun bilgisayarında saklanır, kaldığın yerden devam edersin. Koyu tema Windows'u izler, beş renk teması, yüksek karşıtlık desteği ve 59 dil. GPL-3.0 lisansıyla açık kaynak: github.com/alparslandev/baresudoku
 
 Product features:
 Kolaydan Ustaya beş seviye, her bulmaca yalnızca mantıkla çözülür
@@ -93,7 +93,7 @@ Tekniği söyleyen ipuçları, tek adaydan zorlama zincirlerine
 Tamamen klavyeyle oynanır
 Notlar, hücre renkleri, geri al ve tüm notları doldur
 İstatistik: çözülen, en iyi süre, ortalama süre, günlük seri
-Koyu tema, dört renk teması, yüksek karşıtlık
+Koyu tema, beş renk teması, yüksek karşıtlık
 Reklam yok, hesap yok, internetsiz çalışır
 Yaklaşık 150 KB, 59 dil
 
