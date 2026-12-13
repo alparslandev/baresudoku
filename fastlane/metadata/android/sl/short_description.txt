@@ -1,0 +1,1 @@
+Klasični sudoku brez oglasov in računa. Dnevni sudoku, namigi, ki učijo.

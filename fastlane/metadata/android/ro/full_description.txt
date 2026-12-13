@@ -1,0 +1,16 @@
+Bare Sudoku este Sudoku clasic 9x9, fără nimic care să-ți stea în cale. Fără reclame, fără cont, fără urmărire, fără permisiune de internet. Funcționează offline, fără wifi. Deschide-l și joacă.
+
+CINCI NIVELURI
+Ușor, Mediu, Greu, Expert și Maestru. Fiecare puzzle are exact o soluție și se rezolvă doar prin logică și nu cere niciodată ghicit. Gradul de dificultate al puzzle-ului este afișat lângă numele nivelului.
+
+SUDOKU ZILEI
+În fiecare zi, un puzzle nou al zilei pentru fiecare nivel. Construiește o serie zilnică, distribuie rezultatul și urmărește în statistici numărul de puzzle-uri rezolvate, cel mai bun timp și timpul mediu.
+
+INDICII CARE TE ÎNVAȚĂ
+Un indiciu îți arată următoarea celulă pe care o poți completa și numește tehnica: un singur candidat, singurul loc pentru o cifră pe un rând, pe o coloană sau într-un bloc, candidați blocați, perechi și triplete, modele de tip pește și aripă, precum X-Wing și Y-Wing, iar la nivelul Maestru lanțuri, seturi aproape blocate și rețele de forțare. Atinge din nou pentru a plasa cifra.
+
+INTRODUCERE RAPIDĂ
+Atinge o celulă, apoi o cifră, sau atinge o cifră de două ori ca să o blochezi și să completezi mai multe celule la rând. Notițe în centru sau în colț, culori pentru celule, anulare, ștergere, completarea tuturor notițelor cu o atingere, marcarea greșelilor, care se poate opri, un cronometru pe care îl poți ascunde și evidențierea rândului, coloanei, blocului și a aceleiași cifre.
+
+MIC ȘI CINSTIT
+Toată aplicația are aproximativ 78 KB, mai puțin decât o singură fotografie. Nicio permisiune. Jocul tău se salvează pe dispozitiv și continuă de unde ai rămas. Mod întunecat, cinci teme de culori, așezare pe orizontală și 59 de limbi. Open source sub licența GPL-3.0: github.com/alparslandev/baresudoku

@@ -1,0 +1,16 @@
+Bare Sudoku ialah Sudoku klasik 9x9 tanpa sebarang gangguan. Tiada iklan, tiada akaun, tiada penjejakan, tiada kebenaran internet. Ia berfungsi secara offline, tanpa wifi. Buka dan terus main.
+
+LIMA TAHAP
+Mudah, Sederhana, Sukar, Pakar dan Guru. Setiap teka-teki mempunyai tepat satu penyelesaian dan boleh diselesaikan dengan logik sahaja; tidak pernah perlu meneka. Penarafan kesukaran teka-teki ditunjukkan di sebelah nama tahap.
+
+SUDOKU HARIAN
+Setiap hari ada teka-teki harian baharu untuk setiap tahap. Bina rentetan harian, kongsi keputusan anda, dan jejaki bilangan yang diselesaikan, masa terbaik dan masa purata dalam statistik.
+
+PETUNJUK YANG MENGAJAR
+Petunjuk menunjukkan sel seterusnya yang boleh anda isi dan menamakan teknik yang diperlukan: calon tunggal, satu-satunya tempat untuk sesuatu digit dalam baris, lajur atau kotak, calon terkunci, pasangan atau tiga, corak fish dan wing seperti X-Wing dan Y-Wing, serta rantaian, almost locked set dan forcing net pada tahap Guru. Ketik petunjuk sekali lagi untuk meletakkan digit.
+
+INPUT PANTAS
+Ketik sel kemudian digit, atau ketik digit dua kali untuk menguncinya dan mengisi beberapa sel berturut-turut. Nota di tengah atau di sudut, warna sel, buat asal, padam, isi semua nota dengan satu ketikan, penanda kesilapan boleh dimatikan, pemasa yang boleh disembunyikan, serta sorotan baris, lajur, kotak dan digit yang sama.
+
+KECIL DAN JUJUR
+Keseluruhan aplikasi hanya kira-kira 78 KB, lebih kecil daripada sekeping foto. Tiada sebarang kebenaran diperlukan. Permainan anda disimpan secara automatik dan bersambung dari tempat anda berhenti. Mod gelap, lima tema warna, susun atur landskap dan 59 bahasa. Sumber terbuka di bawah lesen GPL-3.0: github.com/alparslandev/baresudoku

@@ -1,0 +1,16 @@
+Bare Sudoku is klassieke 9x9 sudoku zonder dat er iets in de weg zit. Geen reclame, geen account, geen tracking, geen internetrechten. Het werkt offline, zonder wifi. Openen en spelen.
+
+VIJF NIVEAUS
+Makkelijk, Gemiddeld, Moeilijk, Expert en Meester. Elke puzzel heeft precies één oplossing en is met alleen logica op te lossen; je hoeft nooit te gokken. De moeilijkheidsscore van de puzzel staat naast de naam van het niveau.
+
+DAGELIJKSE SUDOKU
+Elke dag een nieuwe dagpuzzel voor elk niveau. Bouw een dagelijkse reeks op, deel je resultaat en volg in de statistieken het aantal opgeloste puzzels, je beste tijd en je gemiddelde tijd.
+
+HINTS WAAR JE VAN LEERT
+Een hint wijst het volgende vakje aan dat je kunt invullen en noemt de techniek: één enkele kandidaat, de enige plek voor een cijfer in een rij, kolom of blok, geblokkeerde kandidaten, paren en drietallen, vis- en vleugelpatronen zoals X-Wing en Y-Wing, en op niveau Meester ook ketens, almost locked sets en forcing nets. Tik nogmaals om het cijfer te plaatsen.
+
+SNEL INVOEREN
+Tik op een vakje en dan op een cijfer, of tik twee keer op een cijfer om het vast te zetten en meerdere vakjes achter elkaar in te vullen. Notities in het midden of in de hoek, vakjeskleuren, ongedaan maken, wissen, alle notities met één tik invullen, foutmarkering die je kunt uitzetten, een timer die je kunt verbergen, en markering van de rij, de kolom, het blok en gelijke cijfers.
+
+KLEIN EN EERLIJK
+De hele app is ongeveer 78 KB, kleiner dan één enkele foto. Helemaal geen toestemmingen nodig. Je spel wordt op het apparaat bewaard en gaat verder waar je gebleven was. Donkere modus, vijf kleurthema's, liggende weergave en 59 talen. Open source onder de GPL-3.0-licentie: github.com/alparslandev/baresudoku

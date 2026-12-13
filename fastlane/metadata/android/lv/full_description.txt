@@ -1,0 +1,16 @@
+Bare Sudoku ir klasiskais 9x9 sudoku, kam nekas netraucē. Bez reklāmām, bez konta, bez izsekošanas, bez interneta atļaujas. Darbojas bezsaistē, bez wifi. Atver un spēlē.
+
+PIECI LĪMEŅI
+Viegli, Vidēji, Grūti, Eksperts un Meistars. Katrai mīklai ir tieši viens atrisinājums, un to var atrisināt tikai ar loģiku; nekad nav jāmin. Mīklas grūtības vērtējums tiek rādīts blakus līmeņa nosaukumam.
+
+IKDIENAS SUDOKU
+Katru dienu jauna mīkla katram līmenim. Veido ikdienas sēriju, dalies ar rezultātu un statistikā seko atrisināto mīklu skaitam, labākajam un vidējam laikam.
+
+MĀJIENI, KAS MĀCA
+Mājiens norāda uz nākamo rūtiņu, ko vari aizpildīt, un nosauc paņēmienu: vienīgais kandidāts, vienīgā cipara vieta rindā, kolonnā vai kvadrātā, bloķētie kandidāti, pāri un trijnieki, zivju un spārnu modeļi, piemēram, X-Wing un Y-Wing, bet Meistara līmenī ķēdes, gandrīz bloķētas kopas un piespiedu tīkli. Pieskaries vēlreiz, lai cipars tiktu ierakstīts.
+
+ĀTRA IEVADE
+Pieskaries rūtiņai, tad ciparam, vai pieskaries ciparam divreiz, lai to bloķētu un aizpildītu vairākas rūtiņas pēc kārtas. Piezīmes centrā vai stūrī, rūtiņu krāsas, atsaukt, dzēst, visu piezīmju aizpildīšana ar vienu pieskārienu, kļūdu atzīmēšana, ko var izslēgt, taimeris, ko var paslēpt, un rindas, kolonnas, kvadrāta un vienādu ciparu izcelšana.
+
+MAZA UN GODĪGA
+Visa lietotne ir apmēram 78 KB, mazāka par vienu fotogrāfiju. Nekādu atļauju. Tava spēle tiek saglabāta ierīcē un turpinās tur, kur pārtrauci. Tumšais režīms, pieci krāsu motīvi, ainavas izkārtojums un 59 valodas. Atvērtā pirmkoda ar GPL-3.0 licenci: github.com/alparslandev/baresudoku

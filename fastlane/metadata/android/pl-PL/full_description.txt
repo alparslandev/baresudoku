@@ -1,0 +1,16 @@
+Bare Sudoku to klasyczne sudoku 9x9, w którym nic nie przeszkadza. Bez reklam, bez konta, bez śledzenia, bez uprawnienia do internetu. Działa offline, bez wifi. Otwierasz i grasz.
+
+PIĘĆ POZIOMÓW
+Łatwy, Średni, Trudny, Ekspert i Mistrz. Każda łamigłówka ma dokładnie jedno rozwiązanie i da się ją rozwiązać samą logiką; nigdy nie wymaga zgadywania. Ocena trudności łamigłówki wyświetla się obok nazwy poziomu.
+
+CODZIENNE SUDOKU
+Każdego dnia nowa łamigłówka dnia na każdym poziomie. Zbieraj serię dni, udostępniaj wynik, a w statystykach śledź liczbę rozwiązanych łamigłówek, najlepszy czas i średni czas.
+
+PODPOWIEDZI, KTÓRE UCZĄ
+Podpowiedź wskazuje następne pole, które możesz wypełnić, i podaje nazwę techniki: jedyny kandydat, jedyne miejsce dla cyfry w wierszu, kolumnie lub bloku, zablokowani kandydaci, pary i trójki, układy ryb i skrzydeł, takie jak X-Wing i Y-Wing, a na poziomie Mistrz łańcuchy, prawie zablokowane zbiory (ALS) i sieci wymuszające. Dotknij podpowiedzi ponownie, aby wpisać cyfrę.
+
+SZYBKIE WPISYWANIE
+Dotknij pola, a potem cyfry, albo dotknij cyfry dwa razy, aby ją zablokować i wypełnić kilka pól po kolei. Notatki na środku lub w rogu, kolory pól, cofnij, wymaż, wypełnij wszystkie notatki jednym dotknięciem, zaznaczanie błędów, które można wyłączyć, zegar, który można ukryć, oraz podświetlanie wiersza, kolumny, bloku i tej samej cyfry.
+
+MAŁA I UCZCIWA
+Cała aplikacja zajmuje około 78 KB, mniej niż jedno zdjęcie. Żadnych uprawnień. Twoja gra zapisuje się na urządzeniu i wznawia się tam, gdzie została przerwana. Tryb ciemny, pięć motywów kolorystycznych, układ poziomy i 59 języków. Otwarte oprogramowanie na licencji GPL-3.0: github.com/alparslandev/baresudoku

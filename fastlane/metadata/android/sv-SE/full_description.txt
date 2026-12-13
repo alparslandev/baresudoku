@@ -1,0 +1,16 @@
+Bare Sudoku är klassisk sudoku 9x9 utan något som står i vägen. Ingen reklam, inget konto, ingen spårning, ingen internetbehörighet. Det fungerar offline, utan wifi. Öppna och spela.
+
+FEM NIVÅER
+Lätt, Medel, Svår, Expert och Mästare. Varje pussel har exakt en lösning och kan lösas med enbart logik; det kräver aldrig gissning. Pusslets svårighetsbetyg visas bredvid nivåns namn.
+
+DAGLIG SUDOKU
+Ett nytt dagligt pussel för varje nivå varje dag. Bygg upp din dagliga serie, dela ditt resultat och följ antalet lösta pussel, din bästa tid och din genomsnittliga tid i statistiken.
+
+LEDTRÅDAR SOM LÄR UT
+En ledtråd pekar ut nästa ruta du kan fylla i och namnger tekniken: en enda kandidat, enda platsen för en siffra i en rad, kolumn eller ruta, låsta kandidater, par och tripplar, fisk- och vingmönster som X-Wing och Y-Wing, och på nivån Mästare kedjor, almost locked sets och forcing nets. Tryck på ledtråden igen för att placera siffran.
+
+SNABB INMATNING
+Tryck på en ruta och sedan på en siffra, eller tryck två gånger på en siffra för att låsa den och fylla i flera rutor i följd. Anteckningar i mitten eller i hörnet, rutfärger, ångra, radera, fyll i alla anteckningar med ett tryck, felmarkering som kan stängas av, en timer som du kan dölja, och markering av rad, kolumn, ruta och samma siffra.
+
+LITEN OCH ÄRLIG
+Hela appen är ungefär 78 KB, mindre än ett enda foto. Inga behörigheter alls. Ditt spel sparas på enheten och fortsätter där du slutade. Mörkt läge, fem färgteman, liggande läge och 59 språk. Öppen källkod under GPL-3.0-licensen: github.com/alparslandev/baresudoku

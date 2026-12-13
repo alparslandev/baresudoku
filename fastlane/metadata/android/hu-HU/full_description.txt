@@ -1,0 +1,16 @@
+A Bare Sudoku klasszikus 9x9 sudoku, ahol semmi sincs útban. Nincs reklám, nincs fiók, nincs követés, nincs internetengedély. Offline működik, wifi nélkül. Megnyitod és játszol.
+
+ÖT SZINT
+Könnyű, Közepes, Nehéz, Szakértő és Mester. Minden feladványnak pontosan egy megoldása van, és tisztán logikával megoldható; sosem kell találgatni. A feladvány nehézségi értékelése a szint neve mellett látható.
+
+NAPI SUDOKU
+Minden nap új napi feladvány minden szinthez. Építs napi sorozatot, oszd meg az eredményed, és kövesd a megoldott feladványok számát, a legjobb és az átlagos időd a statisztikában.
+
+TIPPEK, AMELYEK TANÍTANAK
+A tipp megmutatja a következő mezőt, amelyet kitölthetsz, és megnevezi a technikát: egyetlen jelölt, egy szám egyetlen helye a sorban, oszlopban vagy blokkban, zárt jelöltek, párok és hármasok, hal- és szárnyminták, például X-Wing és Y-Wing, Mester szinten pedig láncok, majdnem zárt halmazok (ALS) és kényszerítő hálók. Érintsd meg újra a tippet a szám beírásához.
+
+GYORS BEVITEL
+Érints meg egy mezőt, majd egy számot, vagy érints meg egy számot kétszer, hogy rögzítsd, és egymás után több mezőt is kitölts vele. Jegyzetek középen vagy a sarokban, mezőszínek, visszavonás, törlés, az összes jegyzet kitöltése egy érintéssel, kikapcsolható hibajelölés, elrejthető időmérő, valamint a sor, az oszlop, a blokk és az azonos számjegy kiemelése.
+
+KICSI ÉS BECSÜLETES
+Az egész alkalmazás körülbelül 78 KB, kisebb, mint egyetlen fénykép. Egyáltalán nincs szükség engedélyekre. A játékod az eszközön tárolódik, és ott folytatódik, ahol abbahagytad. Sötét mód, öt színtéma, fekvő elrendezés és 59 nyelv. Nyílt forráskódú, GPL-3.0 licenc alatt: github.com/alparslandev/baresudoku

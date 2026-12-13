@@ -1,0 +1,16 @@
+Bare Sudoku là Sudoku cổ điển 9x9 không có gì chen ngang. Không quảng cáo, không tài khoản, không theo dõi, không có quyền truy cập internet. Chơi offline được, không cần wifi. Mở lên là chơi.
+
+NĂM CẤP ĐỘ
+Dễ, Trung bình, Khó, Chuyên gia và Đại sư. Mỗi câu đố có đúng một lời giải và giải được chỉ bằng logic; bạn không bao giờ cần đoán. Điểm độ khó của câu đố được hiển thị bên cạnh tên cấp độ.
+
+SUDOKU HẰNG NGÀY
+Mỗi ngày có một câu đố mới cho từng cấp độ. Duy trì chuỗi hằng ngày, chia sẻ kết quả, và theo dõi số câu đã giải, thời gian tốt nhất và thời gian trung bình trong phần thống kê.
+
+GỢI Ý GIÚP BẠN HỌC
+Gợi ý chỉ ra ô tiếp theo bạn có thể điền và nêu tên kỹ thuật cần dùng: ô chỉ còn một ứng viên, vị trí duy nhất cho một số trong hàng, cột hoặc ô 3×3, ứng viên bị khóa, cặp hoặc bộ ba, các mẫu fish và wing như X-Wing và Y-Wing, và ở cấp Đại sư là chuỗi, almost locked sets và forcing nets. Nhấn lần nữa để điền số.
+
+NHẬP NHANH
+Nhấn vào một ô rồi nhấn một số, hoặc nhấn một số hai lần để khóa số đó và điền liên tiếp nhiều ô. Ghi chú ở giữa hoặc ở góc, màu ô, hoàn tác, xóa, điền tất cả ghi chú chỉ bằng một chạm, đánh dấu lỗi có thể tắt, bộ đếm giờ có thể ẩn, và tô sáng hàng, cột, ô vuông và cùng chữ số.
+
+NHỎ GỌN VÀ TRUNG THỰC
+Toàn bộ ứng dụng chỉ khoảng 78 KB, nhỏ hơn một bức ảnh. Không cần bất kỳ quyền nào. Ván chơi được tự động lưu và tiếp tục từ chỗ bạn dừng lại. Chế độ tối, năm chủ đề màu, bố cục ngang và 59 ngôn ngữ. Mã nguồn mở theo giấy phép GPL-3.0: github.com/alparslandev/baresudoku

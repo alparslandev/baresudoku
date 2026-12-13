@@ -1,0 +1,16 @@
+Bare Sudoku és Sudoku clàssic 9x9 sense res que faci nosa. Sense anuncis, sense compte, sense seguiment, sense permís d'internet. Funciona sense connexió, sense wifi. Obre'l i juga.
+
+CINC NIVELLS
+Fàcil, Mitjà, Difícil, Expert i Mestre. Cada trencaclosques té exactament una solució i es resol només amb lògica; no has d'endevinar mai. La puntuació de dificultat del trencaclosques es mostra al costat del nom del nivell.
+
+SUDOKU DIARI
+Cada dia, un trencaclosques nou per a cada nivell. Aconsegueix una sèrie diària, comparteix el resultat i consulta a les estadístiques quants n'has resolt, el teu millor temps i el temps mitjà.
+
+PISTES QUE ENSENYEN
+Una pista assenyala la casella següent que pots omplir i diu el nom de la tècnica: un sol candidat, l'únic lloc per a un dígit en una fila, columna o caixa, candidats bloquejats, parelles i trios, patrons de peix i d'ala com X-Wing i Y-Wing i, al nivell Mestre, cadenes, conjunts quasi bloquejats i xarxes forçades. Toca de nou per col·locar el dígit.
+
+ENTRADA RÀPIDA
+Toca una casella i després un dígit, o toca un dígit dues vegades per fixar-lo i omplir diverses caselles seguides. Notes al centre o a la cantonada, colors de les caselles, desfés, esborra, omplir totes les notes amb un toc, marcatge d'errors que pots desactivar, un cronòmetre que pots amagar i ressaltat de la fila, la columna, la caixa i els dígits iguals.
+
+PETITA I HONESTA
+Tota l'app ocupa uns 78 KB, menys que una sola foto. Cap permís en absolut. La partida es desa al dispositiu i continua on la vas deixar. Mode fosc, cinc temes de color, disposició horitzontal i 59 idiomes. Codi obert sota la llicència GPL-3.0: github.com/alparslandev/baresudoku

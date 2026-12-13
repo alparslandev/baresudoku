@@ -1,0 +1,16 @@
+Bare Sudoku on klassinen 9x9-sudoku, jossa mikään ei ole tiellä. Ei mainoksia, ei tiliä, ei seurantaa, ei internetin käyttöoikeutta. Toimii offline-tilassa, ilman wifiä. Avaa ja pelaa.
+
+VIISI TASOA
+Helppo, Keskitaso, Vaikea, Asiantuntija ja Mestari. Jokaisella tehtävällä on täsmälleen yksi ratkaisu, ja se ratkeaa pelkällä logiikalla; arvaamista ei tarvita koskaan. Sudokun vaikeusarvo näkyy tason nimen vieressä.
+
+PÄIVITTÄINEN SUDOKU
+Joka päivä uusi päivän sudoku jokaiselle tasolle. Kasvata päivittäistä putkeasi, jaa tuloksesi ja seuraa tilastoista ratkaistujen sudokujen määrää, parasta aikaasi ja keskimääräistä aikaasi.
+
+VIHJEET, JOTKA OPETTAVAT
+Vihje osoittaa seuraavan ruudun, jonka voit täyttää, ja nimeää tekniikan: ainoa ehdokas, numeron ainoa paikka rivillä, sarakkeessa tai lohkossa, lukitut ehdokkaat, parit ja kolmikot, kala- ja siipikuviot kuten X-Wing ja Y-Wing sekä Mestari-tasolla ketjut, almost locked sets ja forcing nets. Napauta vihjettä uudelleen, niin numero asetetaan.
+
+NOPEA SYÖTTÖ
+Napauta ruutua ja sitten numeroa, tai napauta numeroa kahdesti, niin se lukittuu ja voit täyttää monta ruutua peräkkäin. Muistiinpanot keskelle tai kulmaan, ruutujen värit, kumoa, pyyhi, täytä kaikki muistiinpanot yhdellä napautuksella, virhemerkintä, jonka voi kytkeä pois, ajastin, jonka voi piilottaa, sekä rivin, sarakkeen, lohkon ja saman numeron korostus.
+
+PIENI JA REHELLINEN
+Koko sovellus on noin 78 KB, pienempi kuin yksi valokuva. Ei lainkaan käyttöoikeuksia. Pelisi tallentuu laitteelle ja jatkuu siitä, mihin jäit. Tumma tila, viisi väriteemaa, vaaka-asettelu ja 59 kieltä. Avointa lähdekoodia GPL-3.0-lisenssillä: github.com/alparslandev/baresudoku

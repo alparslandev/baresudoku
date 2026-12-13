@@ -1,0 +1,16 @@
+Bare Sudoku é Sudoku clássico 9x9 sem nada para atrapalhar. Sem anúncios, sem conta, sem rastreamento, sem permissão de internet. Funciona offline, sem wifi. É abrir e jogar.
+
+CINCO NÍVEIS
+Fácil, Médio, Difícil, Especialista e Mestre. Cada puzzle tem exatamente uma solução e pode ser resolvido só com lógica; você nunca precisa adivinhar. A pontuação de dificuldade do puzzle aparece ao lado do nome do nível.
+
+SUDOKU DIÁRIO
+Um puzzle novo por dia para cada nível. Monte uma série diária, compartilhe seu resultado e acompanhe nas estatísticas quantos puzzles você resolveu, seu melhor tempo e seu tempo médio.
+
+DICAS QUE ENSINAM
+Uma dica aponta a próxima célula que você pode preencher e diz o nome da técnica: um único candidato, o único lugar para um número em uma linha, coluna ou bloco, candidatos bloqueados, pares e trios, padrões de peixe e de asa como X-Wing e Y-Wing e, no nível Mestre, cadeias, conjuntos quase bloqueados e redes forçadas. Toque de novo para colocar o número.
+
+PREENCHIMENTO RÁPIDO
+Toque em uma célula e depois em um número, ou toque duas vezes em um número para fixá-lo e preencher várias células em sequência. Notas no centro ou no canto, cores de célula, Desfazer, Apagar, preencher todas as notas com um toque, marcação de erros que você pode desligar, um cronômetro que você pode ocultar e destaque da linha, da coluna, do bloco e dos números iguais.
+
+PEQUENO E HONESTO
+O app inteiro tem cerca de 78 KB, menos que uma única foto. Não pede nenhuma permissão. Seu jogo fica salvo no aparelho e continua de onde você parou. Modo escuro, cinco temas de cor, layout horizontal e 59 idiomas. Código aberto sob a licença GPL-3.0: github.com/alparslandev/baresudoku

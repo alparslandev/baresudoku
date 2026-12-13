@@ -1,0 +1,16 @@
+Ang Bare Sudoku ay klasikong 9x9 Sudoku na walang sagabal. Walang ads, walang account, walang tracking, walang permiso sa internet. Gumagana ito offline, kahit walang wifi. Buksan at maglaro agad.
+
+LIMANG ANTAS
+Madali, Katamtaman, Mahirap, Eksperto at Dalubhasa. Bawat puzzle ay may eksaktong isang solusyon at nalulutas sa lohika lamang; hindi mo kailangang manghula. Makikita ang rating ng hirap ng puzzle sa tabi ng pangalan ng antas.
+
+ARAW-ARAW NA SUDOKU
+Bagong puzzle araw-araw para sa bawat antas. Buuin ang sunod-sunod na araw mo, ibahagi ang resulta mo, at subaybayan sa estadistika ang bilang ng nalutas, pinakamahusay na oras at average na oras.
+
+MGA PAHIWATIG NA NAGTUTURO
+Itinuturo ng pahiwatig ang susunod na selda na maaari mong punan at pinapangalanan ang teknik: isang kandidato lang, ang tanging lugar ng isang digit sa hilera, hanay o kahon, naka-lock na kandidato, pares at tatluhan, mga fish at wing pattern tulad ng X-Wing at Y-Wing, at sa antas na Dalubhasa ay chain, almost locked set at forcing net. Pindutin muli ang pahiwatig para ilagay ang digit.
+
+MABILIS NA PAG-INPUT
+Pindutin ang selda at saka ang digit, o pindutin nang dalawang beses ang digit para i-lock ito at punan ang ilang selda nang sunud-sunod. May mga tala sa gitna o sa sulok, mga kulay ng selda, ibalik, burahin, punan ang lahat ng tala sa isang pindot, pagmamarka ng mali na puwedeng patayin, timer na puwedeng itago, at highlight ng hilera, hanay, kahon at parehong digit.
+
+MALIIT AT TAPAT
+Humigit-kumulang 78 KB ang buong app, mas maliit pa sa isang larawan. Walang kahit anong permiso. Naka-save sa device ang laro mo at nagpapatuloy sa kung saan ka huminto. Dark mode, limang kulay na tema, landscape, at 59 wika. Open source sa ilalim ng GPL-3.0 license: github.com/alparslandev/baresudoku

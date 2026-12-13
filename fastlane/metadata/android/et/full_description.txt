@@ -1,0 +1,16 @@
+Bare Sudoku on klassikaline 9x9 sudoku, mille ees pole ühtegi takistust. Reklaame pole, kontot pole, jälgimist pole, internetiõigust pole. Töötab võrguühenduseta, ilma wifita. Ava ja mängi.
+
+VIIS TASET
+Lihtne, Keskmine, Raske, Ekspert ja Meister. Igal mõistatusel on täpselt üks lahendus ja selle saab lahendada ainult loogikaga; arvata pole kunagi vaja. Mõistatuse raskusaste on näha taseme nime kõrval.
+
+PÄEVANE SUDOKU
+Iga päev uus mõistatus igale tasemele. Koo päevane jada, jaga oma tulemust ning jälgi statistikas lahendatud mõistatuste arvu, parimat ja keskmist aega.
+
+ÕPETAVAD VIHJED
+Vihje näitab järgmist lahtrit, mille saad täita, ja nimetab tehnika: üksik kandidaat, numbri ainus koht reas, veerus või ruudus, lukustatud kandidaadid, paarid ja kolmikud, kalade ja tiibade mustrid nagu X-Wing ja Y-Wing ning Meistri tasemel ahelad, peaaegu lukustatud kogumid ja sundtakistuse võrgud. Puuduta uuesti, et number sisestada.
+
+KIIRE SISESTUS
+Puuduta lahtrit ja siis numbrit või puuduta numbrit kaks korda, et see lukustada ja täita mitu lahtrit järjest. Märkmed keskele või nurka, lahtrite värvid, tagasivõtmine, kustutamine, kõigi märkmete täitmine ühe puudutusega, välja lülitatav vigade märkimine, peidetav kell ning rea, veeru, ruudu ja samade numbrite esiletõstmine.
+
+VÄIKE JA AUS
+Kogu rakendus on umbes 78 KB, väiksem kui üks foto. Mingeid õigusi ei küsita. Sinu mäng salvestatakse seadmesse ja jätkub sealt, kus pooleli jäi. Tume režiim, viis värviteemat, rõhtpaigutus ja 59 keelt. Avatud lähtekood GPL-3.0 litsentsi all: github.com/alparslandev/baresudoku

@@ -1,0 +1,16 @@
+Bare Sudoku ist klassisches 9x9-Sudoku, bei dem nichts im Weg steht. Keine Werbung, kein Konto, kein Tracking, keine Internet-Berechtigung. Es funktioniert offline, ohne WLAN. Öffnen und spielen.
+
+FÜNF STUFEN
+Leicht, Mittel, Schwer, Experte und Meister. Jedes Rätsel hat genau eine Lösung und lässt sich allein durch Logik lösen; raten musst du nie. Die Schwierigkeitswertung des Rätsels steht neben dem Namen der Stufe.
+
+TÄGLICHES SUDOKU
+Jeden Tag ein neues Tagesrätsel für jede Stufe. Baue eine Tagesserie auf, teile dein Ergebnis und verfolge in der Statistik, wie viele Rätsel du gelöst hast, dazu deine beste und deine durchschnittliche Zeit.
+
+TIPPS, AUS DENEN DU LERNST
+Ein Tipp zeigt das nächste Feld, das du ausfüllen kannst, und nennt die Technik: ein einziger Kandidat, der einzige Platz für eine Ziffer in einer Zeile, einer Spalte oder einem Block, blockierte Kandidaten, Paare und Tripel, Fisch- und Wing-Muster wie X-Wing und Y-Wing und auf der Stufe Meister auch Ketten, fast gesperrte Sets und Erzwingungsnetze. Noch einmal antippen, um die Ziffer zu setzen.
+
+SCHNELLE EINGABE
+Tippe auf ein Feld und dann auf eine Ziffer, oder tippe zweimal auf eine Ziffer, um sie zu fixieren und mehrere Felder nacheinander zu füllen. Notizen in der Mitte oder in der Ecke, Feldfarben, Rückgängig, Löschen, alle Notizen mit einem Fingertipp füllen, eine abschaltbare Fehlermarkierung, ein Timer, den du ausblenden kannst, und Hervorhebungen für Zeile, Spalte, Block und gleiche Ziffern.
+
+KLEIN UND EHRLICH
+Die ganze App ist etwa 78 KB groß, kleiner als ein einzelnes Foto. Sie braucht gar keine Berechtigungen. Dein Spiel wird auf dem Gerät gespeichert und geht dort weiter, wo du aufgehört hast. Dunkelmodus, fünf Farbdesigns, Querformat und 59 Sprachen. Open Source unter der GPL-3.0-Lizenz: github.com/alparslandev/baresudoku

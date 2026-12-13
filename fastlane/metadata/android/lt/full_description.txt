@@ -1,0 +1,16 @@
+Bare Sudoku yra klasikinis 9x9 sudoku, kuriam niekas netrukdo. Jokių reklamų, jokios paskyros, jokio sekimo, jokio interneto leidimo. Veikia neprisijungus, be wifi. Atidaryk ir žaisk.
+
+PENKI LYGIAI
+Lengva, Vidutinė, Sunku, Ekspertas ir Meistras. Kiekvienas galvosūkis turi lygiai vieną sprendimą ir išsprendžiamas vien logika; niekada nereikia spėlioti. Galvosūkio sunkumo įvertis rodomas šalia lygio pavadinimo.
+
+KASDIENIS SUDOKU
+Kiekvieną dieną naujas galvosūkis kiekvienam lygiui. Kaupk kasdienę seriją, dalinkis rezultatu ir stebėk statistikoje išspręstų galvosūkių skaičių, geriausią ir vidutinį laiką.
+
+MOKANČIOS UŽUOMINOS
+Užuomina parodo kitą langelį, kurį gali užpildyti, ir įvardija techniką: vienintelis kandidatas, vienintelė skaitmens vieta eilutėje, stulpelyje ar kvadrate, užrakinti kandidatai, poros ir trejetai, žuvų ir sparnų schemos, pavyzdžiui X-Wing ir Y-Wing, o Meistro lygyje grandinės, beveik užrakinti rinkiniai ir priverstiniai tinklai. Palieski dar kartą, kad skaitmuo būtų įrašytas.
+
+GREITAS ĮVEDIMAS
+Palieski langelį, paskui skaitmenį, arba palieski skaitmenį du kartus, kad jį užrakintum ir užpildytum kelis langelius iš eilės. Užrašai viduryje arba kampe, langelių spalvos, atšaukimas, trynimas, visų užrašų užpildymas vienu palietimu, klaidų žymėjimas, kurį galima išjungti, laikmatis, kurį galima paslėpti, ir eilutės, stulpelio, kvadrato bei tų pačių skaitmenų paryškinimas.
+
+MAŽA IR SĄŽININGA
+Visa programėlė užima apie 78 KB, mažiau nei viena nuotrauka. Jokių leidimų. Tavo žaidimas išsaugomas įrenginyje ir tęsiasi ten, kur baigei. Tamsus režimas, penkios spalvų temos, gulsčias išdėstymas ir 59 kalbos. Atviro kodo pagal GPL-3.0 licenciją: github.com/alparslandev/baresudoku

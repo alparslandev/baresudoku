@@ -1,0 +1,16 @@
+Bare Sudoku je klasični sudoku 9x9, pri katerem te nič ne moti. Brez oglasov, brez računa, brez sledenja, brez dovoljenja za internet. Deluje brez povezave, brez Wi-Fi omrežja. Odpri in igraj.
+
+PET RAVNI
+Lahko, Srednje, Težko, Strokovnjak in Mojster. Vsaka uganka ima natanko eno rešitev in jo je mogoče rešiti zgolj z logiko in nikoli ne zahteva ugibanja. Ocena težavnosti uganke je prikazana ob imenu ravni.
+
+DNEVNI SUDOKU
+Vsak dan nova uganka za vsako raven. Ohranjaj dnevni niz, deli rezultat in v statistiki spremljaj število rešenih ugank, najkrajši in povprečni čas.
+
+NAMIGI, KI UČIJO
+Namig pokaže naslednje polje, ki ga lahko izpolniš, in poimenuje tehniko: edini kandidat, edino mesto za številko v vrstici, stolpcu ali kvadratu, zaklenjeni kandidati, pari in trojice, vzorci rib in kril, kot sta X-Wing in Y-Wing, na ravni Mojster pa še verige, skoraj zaklenjene množice in prisiljene mreže. Tapni znova, da vpišeš številko.
+
+HITER VNOS
+Tapni polje in nato številko ali pa dvakrat tapni številko, da jo zakleneš in izpolniš več polj zapored. Zapiski v sredini ali v kotu polja, barve polj, razveljavitev, brisanje, izpolnitev vseh zapiskov z enim dotikom, označevanje napak, ki ga lahko izklopiš, časomer, ki ga lahko skriješ, ter poudarjanje vrstice, stolpca, kvadrata in enakih številk.
+
+MAJHNO IN POŠTENO
+Celotna aplikacija ima približno 78 KB, manj kot ena sama fotografija. Brez kakršnih koli dovoljenj. Igra se shrani v napravi in se nadaljuje tam, kjer je bila prekinjena. Temni način, pet barvnih tem, ležeča postavitev in 59 jezikov. Odprtokodna pod licenco GPL-3.0: github.com/alparslandev/baresudoku

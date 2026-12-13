@@ -1,0 +1,16 @@
+Bare Sudoku je klasické sudoku 9x9, v ktorom vám nič neprekáža. Žiadne reklamy, žiadny účet, žiadne sledovanie, žiadne oprávnenie na internet. Funguje offline, bez wifi. Otvoríte a hráte.
+
+PÄŤ ÚROVNÍ
+Ľahká, Stredná, Ťažká, Expert a Majster. Každé sudoku má práve jedno riešenie a dá sa vyriešiť čisto logicky; nikdy nevyžaduje hádanie. Hodnotenie obťažnosti daného sudoku sa zobrazuje vedľa názvu úrovne.
+
+DENNÉ SUDOKU
+Každý deň nové sudoku dňa pre každú úroveň. Budujte dennú sériu, zdieľajte svoj výsledok a v štatistikách sledujte počet vyriešených sudoku, najlepší a priemerný čas.
+
+POMÔCKY, KTORÉ UČIA
+Pomôcka ukáže na ďalšie políčko, ktoré môžete vyplniť, a pomenuje techniku: jediný kandidát, jediné miesto pre číslicu v riadku, stĺpci alebo bloku, uzamknutí kandidáti, dvojice a trojice, vzory typu ryba a krídlo, napríklad X-Wing a Y-Wing, a na úrovni Majster reťazce, takmer uzamknuté množiny (ALS) a vynucovacie siete. Ťuknite na pomôcku znova a číslica sa doplní.
+
+RÝCHLE ZADÁVANIE
+Ťuknite na políčko a potom na číslicu, alebo ťuknite na číslicu dvakrát: tým ju uzamknete a vyplníte niekoľko políčok za sebou. Poznámky v strede alebo v rohu, farby políčok, späť, vymazať, vyplnenie všetkých poznámok jedným ťuknutím, označovanie chýb, ktoré sa dá vypnúť, časovač, ktorý sa dá skryť, a zvýraznenie riadka, stĺpca, bloku a rovnakej číslice.
+
+MALÁ A POCTIVÁ
+Celá aplikácia má asi 78 KB, menej než jedna fotka. Žiadne oprávnenia. Vaša hra sa ukladá do zariadenia a pokračuje tam, kde ste skončili. Tmavý režim, päť farebných motívov, rozloženie na šírku a 59 jazykov. Open source pod licenciou GPL-3.0: github.com/alparslandev/baresudoku
