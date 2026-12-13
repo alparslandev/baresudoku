@@ -25,6 +25,7 @@ static const uint32_t ACCENT_HC_LIGHT[THEMES] = {0xFF1353A7, 0xFF13662D, 0xFF6C2
 static const uint32_t ACCENT_HC_DARK[THEMES] = {0xFFB9D2FB, 0xFF9ED5AD, 0xFFD4A7FA, 0xFF8FDDD3, 0xFF6B3609};
 static const uint32_t PALETTE_PAPER[7] = {0, 0xFFF2D46B, 0xFFBFDDB0, 0xFFBCD5EE, 0xFFF0C1D2, 0xFFF0C28E, 0xFFD2C6EE};
 static const uint32_t PAPER_BG = 0xFFF3E9D2;
+static const float ENTERED_SHADE = 0.2f;
 static const int VARIANT_ORDER[3] = {VARIANT_KIND_KILLER, VARIANT_KIND_DIAGONAL, VARIANT_KIND_MINI};
 static NSString *const SUPPORTER_PRODUCT = @"com.baresudoku.supporter";
 static NSString *const TIP_PRODUCTS[TIPS] = {@"com.baresudoku.tip.small", @"com.baresudoku.tip.medium", @"com.baresudoku.tip.large"};
@@ -271,7 +272,16 @@ static UIColor *rgb(uint32_t argb) {
 
 static UIFont *fontOf(CGFloat size, int style) {
     if (style == 2) return [UIFont monospacedDigitSystemFontOfSize:size weight:UIFontWeightRegular];
-    return [UIFont systemFontOfSize:size weight:style == 1 ? UIFontWeightBold : UIFontWeightRegular];
+    return [UIFont systemFontOfSize:size weight:style == 1 ? UIFontWeightBold : style == 3 ? UIFontWeightSemibold : UIFontWeightRegular];
+}
+
+static uint32_t shadeToward(uint32_t color, uint32_t target, float amount) {
+    uint32_t out = 0xFF000000;
+    for (int shift = 0; shift <= 16; shift += 8) {
+        float from = (color >> shift) & 255, to = (target >> shift) & 255;
+        out |= (uint32_t)lroundf(from + (to - from) * amount) << shift;
+    }
+    return out;
 }
 
 static CGFloat textWidth(NSString *s, CGFloat size, int style) {
@@ -563,7 +573,8 @@ static int activeTheme(void) {
     }
     int toneIndex = active;
     const uint32_t *tone = dark ? THEME_DARK[toneIndex] : THEME_LIGHT[toneIndex];
-    cEntered = cAccent = rgb(tone[0]);
+    cAccent = rgb(tone[0]);
+    cEntered = rgb(shadeToward(tone[0], dark ? 0xFFFFFFFF : 0xFF000000, ENTERED_SHADE));
     highContrast = self.traitCollection.accessibilityContrast == UIAccessibilityContrastHigh;
     if (highContrast && dark) {
         cLine = rgb(0xFF636363); cThick = rgb(0xFFE0E0E0); cGiven = cKeyText = rgb(0xFFFFFFFF);
@@ -743,7 +754,7 @@ static int activeTheme(void) {
         if (v != 0) {
             BOOL given = game.given[i] != 0;
             BOOL wrong = game_conflict(&game, i) || game_wrong(&game, i);
-            drawText(DIGITS[v], x0 + cell / 2, y0 + cell / 2, cell * 0.62, wrong ? cWrong : given ? cGiven : cEntered, given ? 1 : 0);
+            drawText(DIGITS[v], x0 + cell / 2, y0 + cell / 2, cell * 0.62, wrong ? cWrong : given ? cGiven : cEntered, given ? 1 : 3);
             if (wrong) fillRect(x0 + cell * 0.3, y0 + cell * 0.84, x0 + cell * 0.7, y0 + cell * 0.9, cWrong, cell * 0.03);
         } else if ((game.notes[i] | game.corner[i]) != 0) {
             for (int d = 1; d <= n; d++) {
