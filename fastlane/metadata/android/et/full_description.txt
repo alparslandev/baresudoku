@@ -7,7 +7,7 @@ PÄEVANE SUDOKU
 Iga päev uus mõistatus igale tasemele. Koo päevane jada, jaga oma tulemust ning jälgi statistikas lahendatud mõistatuste arvu, parimat ja keskmist aega.
 
 ÕPETAVAD VIHJED
-Vihje näitab järgmist lahtrit, mille saad täita, ja nimetab tehnika: üksik kandidaat, numbri ainus koht reas, veerus või ruudus, lukustatud kandidaadid, paarid ja kolmikud, kalade ja tiibade mustrid nagu X-Wing ja Y-Wing ning Meistri tasemel ahelad, peaaegu lukustatud kogumid ja sundtakistuse võrgud. Puuduta uuesti, et number sisestada.
+Vihje näitab järgmist lahtrit, mille saad täita, ja nimetab tehnika: üksik kandidaat, numbri ainus koht reas, veerus või ruudus, lukustatud kandidaadid, paarid ja kolmikud, kalade ja tiibade mustrid nagu X-Wing ja Y-Wing ning Meistri tasemel ahelad, peaaegu lukustatud kogumid ja sundvõrgud. Puuduta uuesti, et number sisestada.
 
 KIIRE SISESTUS
 Puuduta lahtrit ja siis numbrit või puuduta numbrit kaks korda, et see lukustada ja täita mitu lahtrit järjest. Märkmed keskele või nurka, lahtrite värvid, tagasivõtmine, kustutamine, kõigi märkmete täitmine ühe puudutusega, välja lülitatav vigade märkimine, peidetav kell ning rea, veeru, ruudu ja samade numbrite esiletõstmine.
