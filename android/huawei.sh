@@ -86,7 +86,7 @@ python3 -I huawei/manifest.py AndroidManifest.xml "$OUT/manifest.xml" "$HMS_APP_
 "$BT/aapt2" link -o "$OUT/linked.apk" -I "$JAR" --manifest "$OUT/manifest.xml" --proguard "$OUT/aapt.pro" --auto-add-overlay -A "$OUT/assets" $OVERLAYS -R "$OUT/res.zip"
 "$BT/aapt2" optimize -o "$OUT/optimized.apk" --shorten-resource-paths "$OUT/linked.apk"
 CLASSPATH_JARS=$(echo $LIBS | tr ' ' ':')
-javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" -cp "$CLASSPATH_JARS" -d "$OUT/classes" $(find src huawei/src -name '*.java' ! -path src/com/baresudoku/Flavor.java | sort)
+javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" -cp "$CLASSPATH_JARS" -d "$OUT/classes" $(find src support/src huawei/src -name '*.java' ! -path src/com/baresudoku/Flavor.java | sort)
 if ! java -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 --release --min-api 26 --lib "$JAR" --pg-conf huawei/proguard.pro --pg-conf "$OUT/aapt.pro" $RULES --output "$OUT/dex" $(find "$OUT/classes" -name '*.class' | sort) $LIBS > "$OUT/r8.log" 2>&1; then
   cat "$OUT/r8.log" >&2
   exit 1

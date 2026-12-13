@@ -8,8 +8,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "i18n", "texts.json")
 JAVA = os.path.join(ROOT, "android", "src", "com", "baresudoku", "Texts.java")
 HEADER = os.path.join(ROOT, "ios", "Texts.h")
-HUAWEI = os.path.join(ROOT, "android", "huawei", "src", "com", "baresudoku", "SupportTexts.java")
-HUAWEI_KEYS = ["support", "supporter", "supportFree", "become", "tip", "restore", "thanks", "storeFail", "nothing", "storeWaitAny", "storeOffAny"]
+SUPPORT = os.path.join(ROOT, "android", "support", "src", "com", "baresudoku", "SupportTexts.java")
+SUPPORT_KEYS = ["support", "supporter", "supportFree", "become", "tip", "restore", "thanks", "storeFail", "nothing", "storeWaitAny", "storeOffAny"]
 PLISTS = [os.path.join(ROOT, "ios", "Info.plist"), os.path.join(ROOT, "ios", "Info-tv.plist")]
 ANDROID_LAST = "beige"
 BLOCK = "\x1e"
@@ -56,16 +56,16 @@ def write_java(keys, languages):
     return count, len(codes)
 
 
-def write_huawei(keys, languages):
+def write_support(keys, languages):
     codes = [code for code in languages if code != "en"]
-    picked = [keys.index(key) for key in HUAWEI_KEYS]
+    picked = [keys.index(key) for key in SUPPORT_KEYS]
     lines = ["package com.baresudoku;", "", "final class SupportTexts {",
              "    static final String EN = %s;" % java_literal("\n".join(languages["en"][i] for i in picked)),
              "    static final String[] PACKS = {"]
     lines += ["        %s," % java_literal("\n".join(languages[code][i] for i in picked)) for code in codes]
     lines += ["    };", "}", ""]
-    os.makedirs(os.path.dirname(HUAWEI), exist_ok=True)
-    open(HUAWEI, "w", encoding="utf-8").write("\n".join(lines))
+    os.makedirs(os.path.dirname(SUPPORT), exist_ok=True)
+    open(SUPPORT, "w", encoding="utf-8").write("\n".join(lines))
     return len(picked)
 
 
@@ -109,9 +109,9 @@ def main():
     if "--no-plist-check" not in arguments:
         check_plists(languages)
     android_keys, android_languages = write_java(keys, languages)
-    huawei_keys = write_huawei(keys, languages)
+    support_keys = write_support(keys, languages)
     raw, packed = write_header(keys, languages)
-    print("Android: %d dil, %d metin (Huawei destek %d); iOS: %d metin, ham %d bayt, sikismis %d bayt" % (android_languages, android_keys, huawei_keys, len(keys), raw, packed))
+    print("Android: %d dil, %d metin (destek ekranı %d); iOS: %d metin, ham %d bayt, sikismis %d bayt" % (android_languages, android_keys, support_keys, len(keys), raw, packed))
 
 
 main()

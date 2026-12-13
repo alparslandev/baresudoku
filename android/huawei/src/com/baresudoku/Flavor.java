@@ -8,6 +8,6 @@ final class Flavor {
     }
 
     static void result(MainActivity host, int request, int result, Intent data) {
-        HmsStore.result(host, request, result, data);
+        Store.result(host, request, result, data);
     }
 }

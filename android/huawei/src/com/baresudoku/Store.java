@@ -36,7 +36,7 @@ import java.util.HashMap;
 import java.util.List;
 import org.json.JSONException;
 
-final class HmsStore {
+final class Store {
     static final String SUPPORTER = "com.baresudoku.supporter";
     static final String[] TIPS = {"com.baresudoku.tip.small", "com.baresudoku.tip.medium", "com.baresudoku.tip.large"};
     static final String RESTORE = "";

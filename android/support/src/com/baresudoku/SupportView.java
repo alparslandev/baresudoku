@@ -54,7 +54,7 @@ final class SupportView extends BoardView {
         for (int i = 0; i < locales.size() && found == -1; i++) found = Lang.index(locales.get(i));
         if (found >= 0) pack = SupportTexts.PACKS[found];
         words = pack.split("\n");
-        HmsStore.start(activity);
+        Store.start(activity);
     }
 
     int[][] buildMenuSpec() {
@@ -107,12 +107,12 @@ final class SupportView extends BoardView {
             pricesFetched = false;
         } else if (!pricesFetched) {
             pricesFetched = true;
-            HmsStore.load(host);
+            Store.load(host);
         }
     }
 
     void offerSupportSoon() {
-        HmsStore.load(host);
+        Store.load(host);
         removeCallbacks(offer);
         postDelayed(offer, OFFER_DELAY_MS);
     }
@@ -123,15 +123,15 @@ final class SupportView extends BoardView {
 
     void openSupport() {
         supportOpen = true;
-        HmsStore.status = NONE;
-        HmsStore.load(host);
+        Store.status = NONE;
+        Store.load(host);
         invalidate();
         sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
     }
 
     void closeSupport() {
         supportOpen = false;
-        HmsStore.status = NONE;
+        Store.status = NONE;
         invalidate();
         sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
     }
@@ -145,16 +145,16 @@ final class SupportView extends BoardView {
     }
 
     String title() {
-        return words[HmsStore.supporter() ? SUPPORTER : SUPPORT];
+        return words[Store.supporter() ? SUPPORTER : SUPPORT];
     }
 
     String supportStatus() {
-        int status = HmsStore.shownStatus();
+        int status = Store.shownStatus();
         return status == NONE ? null : words[status];
     }
 
     float tipsRow() {
-        return HmsStore.supporter() ? BUTTONS_TOP : BUTTONS_TOP + 1;
+        return Store.supporter() ? BUTTONS_TOP : BUTTONS_TOP + 1;
     }
 
     float panelRows() {
@@ -162,7 +162,7 @@ final class SupportView extends BoardView {
     }
 
     int[] buttons() {
-        if (HmsStore.supporter()) return new int[] {TIP_FIRST, TIP_FIRST + 1, TIP_FIRST + 2, RESTORE_BUTTON, CLOSE};
+        if (Store.supporter()) return new int[] {TIP_FIRST, TIP_FIRST + 1, TIP_FIRST + 2, RESTORE_BUTTON, CLOSE};
         return new int[] {BUY, TIP_FIRST, TIP_FIRST + 1, TIP_FIRST + 2, RESTORE_BUTTON, CLOSE};
     }
 
@@ -193,12 +193,12 @@ final class SupportView extends BoardView {
 
     String supportLabel(int id, boolean spoken) {
         if (id == BUY) {
-            String price = HmsStore.price(HmsStore.SUPPORTER);
+            String price = Store.price(Store.SUPPORTER);
             return price == null ? words[BECOME] : words[BECOME] + " · " + price;
         }
         if (id >= TIP_FIRST && id < TIP_FIRST + HEARTS.length) {
             int i = id - TIP_FIRST;
-            String price = HmsStore.price(HmsStore.TIPS[i]);
+            String price = Store.price(Store.TIPS[i]);
             if (spoken) return price == null ? words[TIP] + " " + (i + 1) : words[TIP] + ", " + price;
             return price == null ? HEARTS[i] : HEARTS[i] + " " + price;
         }
@@ -223,7 +223,7 @@ final class SupportView extends BoardView {
             drawText(c, label, r.centerX(), r.centerY(), fit(label, h * 0.4f, r.width() * 0.9f), buy ? cBg : cKeyText, buy ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         }
         String status = supportStatus();
-        if (status != null) drawText(c, status, cx, supportTop + h * (tipsRow() + 2.4f), fit(status, h * 0.34f, supportW * 0.9f), HmsStore.shownStatus() == THANKS ? cAccent : cMuted, Typeface.DEFAULT);
+        if (status != null) drawText(c, status, cx, supportTop + h * (tipsRow() + 2.4f), fit(status, h * 0.34f, supportW * 0.9f), Store.shownStatus() == THANKS ? cAccent : cMuted, Typeface.DEFAULT);
     }
 
     int supportTarget(float x, float y) {
@@ -234,9 +234,9 @@ final class SupportView extends BoardView {
     }
 
     void supportAction(int t) {
-        if (t == BUY && !HmsStore.supporter()) HmsStore.buy(host, HmsStore.SUPPORTER);
-        else if (t >= TIP_FIRST && t < TIP_FIRST + HEARTS.length) HmsStore.buy(host, HmsStore.TIPS[t - TIP_FIRST]);
-        else if (t == RESTORE_BUTTON) HmsStore.restore(host);
+        if (t == BUY && !Store.supporter()) Store.buy(host, Store.SUPPORTER);
+        else if (t >= TIP_FIRST && t < TIP_FIRST + HEARTS.length) Store.buy(host, Store.TIPS[t - TIP_FIRST]);
+        else if (t == RESTORE_BUTTON) Store.restore(host);
         else if (t == CLOSE || t == OUTSIDE) closeSupport();
     }
 
