@@ -1,13 +1,30 @@
 # Huawei AppGallery listing
 
-Same APK as GitHub and the Play test track: `android/build/baresudoku.apk` from `bun run deploy` (or `android/build.sh`), package com.baresudoku, signed with `~/.baresudoku/release.jks`. Huawei phones without Google services run it unchanged; the app uses no Google or Huawei library.
+Own APK, not the GitHub/Play one: `android/build/huawei/baresudoku.apk` from `bun run huawei` (`android/huawei.sh`), package com.baresudoku, signed with `~/.baresudoku/release.jks`. It adds Huawei In-App Purchases (HMS IAP SDK, versions and SHA-256 pinned in `../../huawei/hms.lock`), so it also asks for INTERNET and ACCESS_NETWORK_STATE and is about 520 KB. The GitHub, Play and Quest builds stay library free and permission free; the Huawei code lives only in `android/huawei/src` and reaches the app through `Flavor`.
+
+`huawei.sh` reads `~/.baresudoku/huawei.env`:
+
+```
+HMS_APP_ID=<AppGallery Connect app id>
+HMS_IAP_KEY=<IAP public key>
+```
+
+Without HMS_APP_ID it still builds but warns and purchases cannot work; with HMS_APP_ID but no HMS_IAP_KEY it stops, because every purchase is checked against that key.
+
+Support screen: menu row "Support Bare Sudoku" (id 414, after the theme row), Become a supporter (`com.baresudoku.supporter`, non-consumable, 19.99 USD), three tips (`com.baresudoku.tip.small` 0.99, `.medium` 4.99, `.large` 9.99 USD, consumable), Restore purchases, Cancel. Prices come from AppGallery in the buyer's currency. Supporter unlocks nothing on Android; the menu row and title then read "♥ Supporter" (stored as `sp`, restored from owned purchases at start and with Restore purchases). After a solved puzzle the screen opens by itself unless the rate row is offered. Without HMS Core, or when the store cannot be reached, it shows "The store is not available"; HMS Core's own install or update prompt appears at most once per session.
 
 Rating: when the installer is AppGallery (`com.huawei.appmarket`), the rate row opens AppGallery's in-app comment pop-up (intent `com.huawei.appmarket.intent.action.guidecomment`, no SDK). If AppGallery refuses (not released yet 101, no Huawei ID 104, conditions not met 105, comments off 106, unsupported 107) the app page `appmarket://details?id=com.baresudoku` opens instead. The pop-up only works after the app is live on AppGallery and outside the Chinese mainland.
 
 ## Account (Alp)
 
 - developer.huawei.com, individual developer, identity verification with ID and bank card. Account type and country cannot be changed later.
-- AppGallery Connect, My apps, New app: Android, package com.baresudoku, default language English.
+- AppGallery Connect, My apps, New app: Android, package com.baresudoku, default language English. Copy the App ID into `huawei.env` as HMS_APP_ID.
+- Project settings, General information: add the SHA-256 certificate fingerprint of the release key (`keytool -list -v -keystore ~/.baresudoku/release.jks`).
+- Merchant Service (Account, Merchant Service): bank account, tax and contact details; needed before paid products can go live.
+- Project settings, Manage APIs: In-App Purchases on.
+- Earn, In-App Purchases, Settings: accept the IAP agreement, copy the public key into `huawei.env` as HMS_IAP_KEY.
+- Earn, In-App Purchases, Products: create the four products above with the same ids, types and USD prices, use Convert prices for other countries, then activate each.
+- Sandbox testing: add the tester Huawei IDs under Users and permissions, Sandbox testing, and buy on a device with HMS Core before release.
 
 ## App information
 
@@ -15,8 +32,9 @@ Rating: when the installer is AppGallery (`com.huawei.appmarket`), the rate row 
 - Icon: `icon-216.png` (216 x 216, square, no transparency).
 - Screenshots: `../1-board.png` to `../5-dark.png` (1080 x 1920).
 - Category: Games, Puzzle. Website: https://baresudoku.com/ Privacy policy: https://baresudoku.com/privacy/
-- Content rating: expected 3+, no violence, no ads, no purchases, no data collection, no user interaction.
-- Price: free. In-app purchases: none (Huawei IAP needs Huawei's SDK and a merchant account, not added).
+- Content rating: expected 3+, no violence, no ads, in-app purchases yes (optional tips and Supporter), no user interaction.
+- Price: free. In-app purchases: yes, the four products above.
+- Privacy: the HMS SDK talks to Huawei for purchases; the privacy policy and the AppGallery privacy and permission forms must mention Huawei In-App Purchases and the two network permissions.
 - Countries: all except the Chinese mainland (games there need a publishing licence).
 - App signing by AppGallery: off, the APK keeps our own signature.
 - Release notes: `../../../release-notes.json`.
