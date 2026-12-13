@@ -46,7 +46,7 @@ public class MainActivity extends Activity implements Runnable {
             questBuild = builtForQuest();
             if (game.active) rateSaved();
         }
-        view = new BoardView(this);
+        view = Flavor.view(this);
         current = view;
         setContentView(view);
     }
@@ -268,6 +268,7 @@ public class MainActivity extends Activity implements Runnable {
     protected void onActivityResult(int request, int result, Intent data) {
         boolean galleryRefused = result > 100 && result != GALLERY_RATED && result != GALLERY_COMMENTED && result != GALLERY_CANCELLED;
         if (request == RATE_REQUEST && galleryRefused) open(APPGALLERY_PAGE);
+        Flavor.result(this, request, result, data);
     }
 
     public void run() {

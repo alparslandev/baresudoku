@@ -21,7 +21,7 @@ import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityNodeProvider;
 import java.util.Locale;
 
-final class BoardView extends View implements Runnable {
+class BoardView extends View implements Runnable {
     static final int S_UNDO = 4;
     static final int S_ERASE = 5;
     static final int S_NOTE = 6;
@@ -387,7 +387,7 @@ final class BoardView extends View implements Runnable {
         cell = boardSize / 9;
     }
 
-    private void drawText(Canvas c, String s, float cx, float cy, float size, int color, Typeface face) {
+    void drawText(Canvas c, String s, float cx, float cy, float size, int color, Typeface face) {
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(color);
         paint.setTextSize(size);
@@ -396,7 +396,7 @@ final class BoardView extends View implements Runnable {
         c.drawText(s, cx, cy - (paint.ascent() + paint.descent()) / 2, paint);
     }
 
-    private void fillRect(Canvas c, float l, float t, float r, float b, int color, float radius) {
+    void fillRect(Canvas c, float l, float t, float r, float b, int color, float radius) {
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(color);
         rect.set(l, t, r, b);
@@ -601,7 +601,7 @@ final class BoardView extends View implements Runnable {
         return sb.toString();
     }
 
-    private void finish(boolean changed) {
+    void finish(boolean changed) {
         if (game.solved) {
             long now = SystemClock.elapsedRealtime();
             game.pause(now);
@@ -672,7 +672,7 @@ final class BoardView extends View implements Runnable {
         postDelayed(this, 1000);
     }
 
-    private float fit(String s, float size, float maxWidth) {
+    float fit(String s, float size, float maxWidth) {
         paint.setTextSize(size);
         paint.setTypeface(Typeface.DEFAULT);
         float w = paint.measureText(s);
@@ -792,7 +792,7 @@ final class BoardView extends View implements Runnable {
     int menuRows;
     int[][] menuSpec = new int[0][];
 
-    private boolean overlay() {
+    boolean overlay() {
         return menuOpen || (game.active && game.solved);
     }
 
@@ -800,7 +800,7 @@ final class BoardView extends View implements Runnable {
         return game.active && !game.solved;
     }
 
-    private float width(String s, float size, Typeface face) {
+    float width(String s, float size, Typeface face) {
         paint.setTextSize(size);
         paint.setTypeface(face);
         return paint.measureText(s);
@@ -828,7 +828,7 @@ final class BoardView extends View implements Runnable {
         }
     }
 
-    private int[][] buildMenuSpec() {
+    int[][] buildMenuSpec() {
         boolean solved = game.active && game.solved;
         boolean rate = solved && MainActivity.reviewOffered;
         int n = (solved ? 1 : 0) + (rate ? 1 : 0) + 8 + (cancellable() ? 1 : 0);
@@ -929,7 +929,7 @@ final class BoardView extends View implements Runnable {
         return lines;
     }
 
-    private void drawMenu(Canvas c) {
+    void drawMenu(Canvas c) {
         c.drawColor(cDim);
         layoutMenu(getWidth(), getHeight());
         float bottom = menuRowY(menuRows) + menuRowH * 0.4f;
@@ -959,7 +959,7 @@ final class BoardView extends View implements Runnable {
         }
     }
 
-    private int menuTarget(float x, float y) {
+    int menuTarget(float x, float y) {
         layoutMenu(getWidth(), getHeight());
         float bottom = menuRowY(menuRows) + menuRowH * 0.4f;
         if (x < menuX || x > menuX + menuW || y < menuTop || y > bottom) return 499;
@@ -971,7 +971,7 @@ final class BoardView extends View implements Runnable {
         return -1;
     }
 
-    private void menuAction(int t) {
+    void menuAction(int t) {
         if (t >= 400 && t < 405) {
             startGame(t - 400);
         } else if (t == 405) {
@@ -1134,7 +1134,7 @@ final class BoardView extends View implements Runnable {
         return game.rating > 0 ? name + " " + String.format(Locale.getDefault(), "%.1f", game.rating / 10.0) : name;
     }
 
-    private String menuLabel(int id) {
+    String menuLabel(int id) {
         if (id < 405) return levelName(id - 400);
         if (id == 405) return text[S_ERRORS] + ": " + text[game.showErrors ? S_ON : S_OFF];
         if (id == 408) return text[S_TIMER] + ": " + text[MainActivity.showTimer ? S_ON : S_OFF];
