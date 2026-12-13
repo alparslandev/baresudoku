@@ -116,8 +116,18 @@ async function shots() {
   });
 }
 
+function playFull(lang, full, replacements) {
+  for (const [from, to] of replacements[lang] || []) {
+    if (!full.includes(from)) throw new Error(`${lang}: android/play/listing.json metni listing.json'da yok: ${from}`);
+    full = full.replace(from, to);
+  }
+  return full;
+}
+
 async function listing() {
   const texts = JSON.parse(readFileSync(new URL("listing.json", STORE), "utf8"));
+  const replacements = JSON.parse(readFileSync(new URL("../android/play/listing.json", import.meta.url), "utf8"));
+  for (const [lang, l] of Object.entries(texts)) l.full = playFull(lang, l.full, replacements);
   const images = [
     ["icon", ["icon-512.png"]],
     ["featureGraphic", ["feature.png"]],
