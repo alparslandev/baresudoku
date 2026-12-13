@@ -66,6 +66,8 @@ final class BoardView extends View implements Runnable {
     static final int THEMES = 5;
     static final int PAPER = 4;
     static final int PAPER_BG = 0xFFF3E9D2;
+    static final float ENTERED_SHADE = 0.2f;
+    static final Typeface ENTERED_FACE = Build.VERSION.SDK_INT >= 28 ? Typeface.create(Typeface.DEFAULT, 600, false) : Typeface.create("sans-serif-medium", Typeface.NORMAL);
     static final int[][] THEME_LIGHT = {{0xFF1A73E8, 0xFFD2E3FC, 0xFFAECBFA, 0xFFEEF3FC}, {0xFF188038, 0xFFCEEAD6, 0xFFA8DAB5, 0xFFEEF7F0},
         {0xFF8430CE, 0xFFE9D2FD, 0xFFD7AEFB, 0xFFF6EEFC}, {0xFF00796B, 0xFFC8EBE7, 0xFF9ED9D1, 0xFFEDF7F6},
         {0xFF8A4B14, 0xFFE3CC9C, 0xFFD4B47A, 0xFFEADCBD}};
@@ -261,10 +263,20 @@ final class BoardView extends View implements Runnable {
 
     void applyTheme() {
         int[] tone = (dark ? THEME_DARK : THEME_LIGHT)[MainActivity.theme];
-        cEntered = cAccent = themeAccent(MainActivity.theme);
+        cAccent = themeAccent(MainActivity.theme);
+        cEntered = highContrast ? cAccent : shadeToward(cAccent, dark ? 0xFFFFFFFF : 0xFF000000, ENTERED_SHADE);
         cSame = tone[1];
         cSelected = tone[2];
         cUnit = tone[3];
+    }
+
+    static int shadeToward(int color, int target, float amount) {
+        int out = 0xFF000000;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            int from = (color >> shift) & 255, to = (target >> shift) & 255;
+            out |= Math.round(from + (to - from) * amount) << shift;
+        }
+        return out;
     }
 
     private int themeAccent(int theme) {
@@ -438,7 +450,7 @@ final class BoardView extends View implements Runnable {
             if (v != 0) {
                 boolean given = game.given[i] != 0;
                 boolean wrong = game.conflict(i) || game.wrong(i);
-                drawText(c, DIGITS[v], cx, cy, cell * 0.62f, wrong ? cWrong : given ? cGiven : cEntered, given ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+                drawText(c, DIGITS[v], cx, cy, cell * 0.62f, wrong ? cWrong : given ? cGiven : cEntered, given ? Typeface.DEFAULT_BOLD : ENTERED_FACE);
                 if (wrong) fillRect(c, cx - cell * 0.2f, cy + cell * 0.34f, cx + cell * 0.2f, cy + cell * 0.4f, cWrong, cell * 0.03f);
             } else if ((game.notes[i] | game.corner[i]) != 0) {
                 float x0 = boardX + Sudoku.COL[i] * cell;
