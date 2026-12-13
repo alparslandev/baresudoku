@@ -472,6 +472,15 @@ static void loadFontMetrics() {
     fonts->Release();
 }
 
+static uint32_t shadeToward(uint32_t color, uint32_t target, float amount) {
+    uint32_t out = 0xFF000000;
+    for (int shift = 0; shift <= 16; shift += 8) {
+        float from = (float)((color >> shift) & 255), to = (float)((target >> shift) & 255);
+        out |= (uint32_t)lroundf(from + (to - from) * amount) << shift;
+    }
+    return out;
+}
+
 static IDWriteTextFormat *formatOf(float size, int style) {
     float key = roundf(size * 4) / 4;
     if (key < 1) key = 1;
@@ -480,7 +489,7 @@ static IDWriteTextFormat *formatOf(float size, int style) {
     formatNext = (formatNext + 1) % 64;
     if (e->format) e->format->Release();
     e->format = NULL;
-    dwrite->CreateTextFormat(fontFamily, NULL, style == 1 ? DWRITE_FONT_WEIGHT_BOLD : DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, key, L"", &e->format);
+    dwrite->CreateTextFormat(fontFamily, NULL, style == 1 ? DWRITE_FONT_WEIGHT_BOLD : style == 3 ? DWRITE_FONT_WEIGHT_SEMI_BOLD : DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, key, L"", &e->format);
     if (e->format) e->format->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
     e->size = key;
     e->style = style;
@@ -819,7 +828,8 @@ static void applyTheme() {
         cMuted = 0xFF9C8E76; cPanel = 0xFFF8F1E2; cCorner = 0xFFA33B0A; cDiag = 0xFFECE0C4;
     }
     const uint32_t *tone = dark ? THEME_DARK[theme] : THEME_LIGHT[theme];
-    cEntered = cAccent = tone[0];
+    cAccent = tone[0];
+    cEntered = shadeToward(tone[0], dark ? 0xFFFFFFFF : 0xFF000000, ENTERED_SHADE);
     highContrast = forcedDark < 0 && systemHighContrast();
     if (highContrast && dark) {
         cLine = 0xFF636363; cThick = 0xFFE0E0E0; cGiven = cKeyText = 0xFFFFFFFF;
@@ -1086,7 +1096,7 @@ static void drawBoard() {
         if (v != 0) {
             bool given = game.given[i] != 0;
             bool wrong = game_conflict(&game, i) || game_wrong(&game, i);
-            drawText(DIGITS[v], x0 + cell / 2, y0 + cell / 2, cell * 0.62f, wrong ? cWrong : given ? cGiven : cEntered, given ? 1 : 0);
+            drawText(DIGITS[v], x0 + cell / 2, y0 + cell / 2, cell * 0.62f, wrong ? cWrong : given ? cGiven : cEntered, given ? 1 : 3);
             if (wrong) fillRect(x0 + cell * 0.3f, y0 + cell * 0.84f, x0 + cell * 0.7f, y0 + cell * 0.9f, cWrong, cell * 0.03f);
         } else if ((game.notes[i] | game.corner[i]) != 0) {
             for (int d = 1; d <= n; d++) {
