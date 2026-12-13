@@ -23,13 +23,13 @@ Plain Java, no Gradle. APK about 78 KB, Android 8 and newer. Needs Android SDK b
 
 ```sh
 android/build.sh   # android/build/baresudoku.apk, prints the size in bytes
-android/bundle.sh  # android/build/bundle/baresudoku.aab for Google Play, needs bundletool.jar in $ANDROID_HOME/bundletool/
+android/bundle.sh  # android/build/bundle/baresudoku.aab for Google Play: adds Google Play Billing for tips and the Supporter pack, needs bundletool.jar in $ANDROID_HOME/bundletool/
 android/test.sh    # generator, solver and game state tests on the desktop JVM
 android/quest.sh   # android/build/quest/baresudoku.apk for Meta Quest: same code and key, Android 10 and newer, opens as a window
 android/huawei.sh  # android/build/huawei/baresudoku.apk for Huawei AppGallery: adds Huawei in-app purchases for tips and the Supporter pack
 ```
 
-The Huawei build is the only one with a library (HMS IAP, pinned with SHA-256 in `android/huawei/hms.lock`) and the internet permission, used only to reach the store. The Play, GitHub and Quest packages stay library-free and need no permissions.
+The Play and Huawei builds are the only ones with a library, used only for tips and the Supporter pack: Google Play Billing (`android/play/billing.lock`) and HMS IAP (`android/huawei/hms.lock`), both pinned with SHA-256 and downloaded at build time. Both share the support screen in `android/support/`. The Huawei build also needs the internet permission to reach its store. The GitHub and Quest packages stay library-free and need no permissions.
 
 The signing key lives in `~/.baresudoku`; back it up, updates are only possible with the same key.
 
