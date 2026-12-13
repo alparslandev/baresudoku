@@ -74,10 +74,9 @@ final class Game {
             return commit();
         }
         touch(c);
-        if (value[c] == d) {
-            value[c] = 0;
-            return commit();
-        }
+        int was = value[c];
+        if (was != 0) lift(c);
+        if (was == d) return commit();
         value[c] = d;
         notes[c] = 0;
         corner[c] = 0;
@@ -121,9 +120,11 @@ final class Game {
     boolean erase() {
         if (!canEdit() || (value[selected] == 0 && notes[selected] == 0 && corner[selected] == 0)) return false;
         touch(selected);
-        value[selected] = 0;
-        notes[selected] = 0;
-        corner[selected] = 0;
+        if (value[selected] != 0) lift(selected);
+        else {
+            notes[selected] = 0;
+            corner[selected] = 0;
+        }
         return commit();
     }
 
@@ -144,6 +145,35 @@ final class Game {
         }
         color[selected] = color[selected] == k ? 0 : k;
         return true;
+    }
+
+    private int[] entryOf(int cell, boolean fromEmpty) {
+        for (int k = history.size() - 1; k >= 0; k--) {
+            int[] r = history.get(k);
+            if (r[0] == cell && !(fromEmpty && r[1] != 0)) return r;
+        }
+        return null;
+    }
+
+    private void lift(int c) {
+        int b = Sudoku.bit(value[c]);
+        int[] r = entryOf(c, false);
+        value[c] = 0;
+        for (int i = 4; r != null && i < r.length; i += 4) {
+            int p = r[i];
+            int back = r[i + 2] & b & ~notes[p];
+            int backCorner = r[i + 3] & b & ~corner[p];
+            if ((back | backCorner) == 0 || value[p] != 0 || (Sudoku.candidates(value, p) & b) == 0) continue;
+            touch(p);
+            notes[p] |= back;
+            corner[p] |= backCorner;
+        }
+        int[] own = entryOf(c, true);
+        if (own != null) {
+            int open = Sudoku.candidates(value, c);
+            notes[c] = own[2] & open;
+            corner[c] = own[3] & open;
+        }
     }
 
     private void touch(int cell) {

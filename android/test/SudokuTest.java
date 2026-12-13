@@ -37,6 +37,7 @@ final class SudokuTest {
                 LEVEL_NAMES[level], n, clues / (double) n, ms / (double) n, Arrays.toString(techniques));
         }
         gameTests(engine);
+        eraseTests(engine);
         stickyTests(engine);
         cornerTests(engine);
         System.out.println(failures == 0 ? "TAMAM" : "HATA: " + failures);
@@ -141,6 +142,54 @@ final class SudokuTest {
         if (ok) return;
         failures++;
         if (failures <= 20) System.out.println("HATA: " + what);
+    }
+
+    static void eraseTests(Sudoku e) {
+        int[] puzzle = e.generate(1);
+        Game g = new Game();
+        g.start(puzzle, e.solution, 1);
+        int cell = firstEmpty(puzzle);
+        int right = e.solution[cell];
+        int peer = -1, guard = -1, far = -1;
+        for (int p : Sudoku.PEERS[cell]) if (peer < 0 && puzzle[p] == 0) peer = p;
+        for (int p : Sudoku.PEERS[peer]) if (guard < 0 && puzzle[p] == 0 && p != cell) guard = p;
+        for (int i = 0; i < 81 && far < 0; i++) if (puzzle[i] == 0 && i != cell && i != peer && i != guard) far = i;
+        int wrong = e.solution[peer];
+        int other = 1;
+        while (other == wrong || other == right) other++;
+        int own = Sudoku.candidates(g.value, cell);
+        g.noteMode = true;
+        g.select(cell);
+        for (int d = 1; d <= 9; d++) if ((own & Sudoku.bit(d)) != 0) g.enter(d);
+        g.select(peer);
+        g.enter(wrong);
+        g.noteMode = false;
+        check(g.notes[cell] == own && g.notes[peer] == Sudoku.bit(wrong), "sil testi notlari yazilmadi");
+        g.select(cell);
+        check(g.enter(wrong) && g.notes[cell] == 0 && g.notes[peer] == 0, "yanlis rakam notlari silmedi");
+        Game h = new Game();
+        check(h.decode(g.encode(0)) && h.erase() && h.notes[cell] == own && h.notes[peer] == Sudoku.bit(wrong), "kayittan sonra sil notlari getirmedi");
+        g.select(far);
+        check(g.enter(e.solution[far]), "araya hamle girilemedi");
+        g.select(cell);
+        check(g.erase() && g.value[cell] == 0, "sil rakami silmedi");
+        check(g.notes[cell] == (own & Sudoku.candidates(g.value, cell)), "sil karenin kendi notlarini getirmedi");
+        check(g.notes[peer] == Sudoku.bit(wrong), "sil esteki notu getirmedi");
+        check(g.undo() && g.value[cell] == wrong && g.notes[cell] == 0 && g.notes[peer] == 0, "silmeyi geri al rakami ve silinen notlari donmedi");
+        check(g.enter(right) && g.value[cell] == right && g.notes[peer] == Sudoku.bit(wrong), "ustune yazinca eski rakamin notu donmedi");
+        check(g.undo() && g.value[cell] == wrong && g.notes[peer] == 0, "ustune yazmayi geri al bozuk");
+        check(g.enter(other) && g.erase() && g.value[cell] == 0, "ikinci yanlis silinemedi");
+        check(g.notes[cell] == (own & Sudoku.candidates(g.value, cell)) && g.notes[peer] == Sudoku.bit(wrong), "iki yanlistan sonra sil notlari getirmedi");
+        check(g.enter(wrong) && g.notes[peer] == 0, "yanlis rakam tekrar girilemedi");
+        g.selected = Game.NONE;
+        g.key(wrong);
+        check(g.sticky == wrong && g.tap(cell) && g.value[cell] == 0 && g.notes[peer] == Sudoku.bit(wrong), "kilitli rakamla silince not donmedi");
+        g.key(wrong);
+        check(g.sticky == 0 && g.undo() && g.value[cell] == wrong && g.notes[peer] == 0, "kilitli silmeyi geri al bozuk");
+        g.select(guard);
+        check(g.enter(wrong), "ayni rakam ese girilemedi");
+        g.select(cell);
+        check(g.erase() && g.value[cell] == 0 && g.notes[peer] == 0, "satirinda duran rakamin notu geri geldi");
     }
 
     static void gameTests(Sudoku e) {
