@@ -2,6 +2,6 @@
   "IPHONE": ["supportsVoiceover", "supportsVoiceControl", "supportsDarkInterface", "supportsReducedMotion", "supportsDifferentiateWithoutColorAlone", "supportsSufficientContrast"],
   "IPAD": ["supportsVoiceover", "supportsVoiceControl", "supportsDarkInterface", "supportsReducedMotion", "supportsDifferentiateWithoutColorAlone", "supportsSufficientContrast"],
   "VISION": ["supportsVoiceover", "supportsVoiceControl", "supportsDarkInterface", "supportsReducedMotion"],
-  "MAC": ["supportsDarkInterface", "supportsReducedMotion"],
-  "APPLE_TV": ["supportsDarkInterface", "supportsReducedMotion"]
+  "MAC": ["supportsDarkInterface", "supportsReducedMotion", "supportsDifferentiateWithoutColorAlone"],
+  "APPLE_TV": ["supportsDarkInterface", "supportsReducedMotion", "supportsDifferentiateWithoutColorAlone"]
 }
