@@ -82,12 +82,15 @@ while read -r COORD SUM; do
   fi
 done < huawei/hms.lock
 python3 -I huawei/manifest.py AndroidManifest.xml "$OUT/manifest.xml" "$HMS_APP_ID" "$HMS_IAP_KEY" $MANIFESTS
+MINAPI=$(sed -n 's/.*android:minSdkVersion="\([0-9]*\)".*/\1/p' "$OUT/manifest.xml")
+V1=false
+[ "$MINAPI" -lt 24 ] && V1=true
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/linked.apk" -I "$JAR" --manifest "$OUT/manifest.xml" --proguard "$OUT/aapt.pro" --auto-add-overlay -A "$OUT/assets" $OVERLAYS -R "$OUT/res.zip"
 "$BT/aapt2" optimize -o "$OUT/optimized.apk" --shorten-resource-paths "$OUT/linked.apk"
 CLASSPATH_JARS=$(echo $LIBS | tr ' ' ':')
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" -cp "$CLASSPATH_JARS" -d "$OUT/classes" $(find src huawei/src -name '*.java' ! -path src/com/baresudoku/Flavor.java | sort)
-if ! java -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 --release --min-api 26 --lib "$JAR" --pg-conf huawei/proguard.pro --pg-conf "$OUT/aapt.pro" $RULES --output "$OUT/dex" $(find "$OUT/classes" -name '*.class' | sort) $LIBS > "$OUT/r8.log" 2>&1; then
+if ! java -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 --release --min-api "$MINAPI" --lib "$JAR" --pg-conf huawei/proguard.pro --pg-conf "$OUT/aapt.pro" $RULES --output "$OUT/dex" $(find "$OUT/classes" -name '*.class' | sort) $LIBS > "$OUT/r8.log" 2>&1; then
   cat "$OUT/r8.log" >&2
   exit 1
 fi
@@ -101,7 +104,7 @@ if [ -z "$KS" ]; then
   exit 0
 fi
 "$BT/apksigner" sign --alignment-preserved --ks "$KS" --ks-pass "pass:$PW" --ks-key-alias "$ALIAS" --key-pass "pass:$PW" \
-  --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled false --v4-signing-enabled false \
+  --v1-signing-enabled "$V1" --v2-signing-enabled true --v3-signing-enabled false --v4-signing-enabled false \
   --out "$OUT/baresudoku.apk" "$OUT/aligned.apk"
 "$BT/apksigner" verify "$OUT/baresudoku.apk"
 if [ -z "$HMS_APP_ID" ]; then

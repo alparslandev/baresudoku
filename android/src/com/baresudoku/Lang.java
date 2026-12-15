@@ -5,7 +5,7 @@ import java.util.Locale;
 final class Lang {
     static String code(Locale locale) {
         String language = locale.getLanguage();
-        String script = locale.getScript();
+        String script = script(locale);
         if (language.equals("zh")) {
             String country = locale.getCountry();
             boolean traditional = script.isEmpty() ? country.equals("TW") || country.equals("HK") || country.equals("MO") : script.equals("Hant");
@@ -17,6 +17,14 @@ final class Lang {
         if (language.equals("fil")) return "tl";
         if (language.equals("no") || language.equals("nn")) return "nb";
         return language;
+    }
+
+    static String script(Locale locale) {
+        try {
+            return locale.getScript();
+        } catch (NoSuchMethodError olderThanAndroid5) {
+            return "";
+        }
     }
 
     static int index(Locale locale) {

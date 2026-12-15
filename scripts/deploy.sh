@@ -89,7 +89,7 @@ git tag "v$VERSION"
 git push -q
 git push -q --tags
 gh release create "v$VERSION" android/build/baresudoku.apk android/build/bundle/baresudoku.aab --title "Bare Sudoku $VERSION" \
-  --notes "APK $APK_SIZE bytes, Android 8+. The AAB is the Google Play bundle."
+  --notes "APK $APK_SIZE bytes, Android 4.1+. The AAB is the Google Play bundle."
 
 if [ "$PLAY_ON" = 1 ]; then
   step "Google Play"

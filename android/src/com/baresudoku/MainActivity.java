@@ -4,7 +4,9 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
@@ -54,14 +56,16 @@ public class MainActivity extends Activity implements Runnable {
     @SuppressWarnings("deprecation")
     void applyBars(int color, boolean darkBars) {
         Window window = getWindow();
-        window.setStatusBarColor(color);
-        window.setNavigationBarColor(color);
+        if (Build.VERSION.SDK_INT >= 21) {
+            window.setStatusBarColor(darkBars || Build.VERSION.SDK_INT >= 23 ? color : Color.BLACK);
+            window.setNavigationBarColor(darkBars || Build.VERSION.SDK_INT >= 26 ? color : Color.BLACK);
+        }
         View decor = window.getDecorView();
-        if (android.os.Build.VERSION.SDK_INT >= 30) {
+        if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController bars = window.getInsetsController();
             int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
             if (bars != null) bars.setSystemBarsAppearance(darkBars ? 0 : light, light);
-        } else {
+        } else if (Build.VERSION.SDK_INT >= 23) {
             int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
             decor.setSystemUiVisibility((decor.getSystemUiVisibility() & ~light) | (darkBars ? 0 : light));
         }

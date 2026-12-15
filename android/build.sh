@@ -15,7 +15,9 @@ elif [ -f "$HOME/.android/debug.keystore" ]; then
   PW=android
 fi
 MANIFEST="${MANIFEST:-AndroidManifest.xml}"
-MINAPI="${MINAPI:-26}"
+MINAPI="${MINAPI:-$(sed -n 's/.*android:minSdkVersion="\([0-9]*\)".*/\1/p' "$MANIFEST")}"
+V1=false
+[ "$MINAPI" -lt 24 ] && V1=true
 OUT="${OUT:-build}"
 rm -rf "$OUT"
 mkdir -p "$OUT/classes" "$OUT/dex"
@@ -34,6 +36,6 @@ if [ -z "$KS" ]; then
   exit 0
 fi
 "$BT/apksigner" sign --alignment-preserved --ks "$KS" --ks-pass "pass:$PW" --ks-key-alias "$ALIAS" --key-pass "pass:$PW" \
-  --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled false --v4-signing-enabled false \
+  --v1-signing-enabled "$V1" --v2-signing-enabled true --v3-signing-enabled false --v4-signing-enabled false \
   --out "$OUT/baresudoku.apk" "$OUT/aligned.apk"
 printf 'APK: %s bayt\n' "$(wc -c < "$OUT/baresudoku.apk" | tr -d ' ')"

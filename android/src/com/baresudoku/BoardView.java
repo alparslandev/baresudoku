@@ -177,9 +177,7 @@ class BoardView extends View implements Runnable {
         systemDark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         String[] chosen = EN;
         String path = "";
-        LocaleList locales = LocaleList.getDefault();
-        int found = -1;
-        for (int i = 0; i < locales.size() && found == -1; i++) found = Lang.index(locales.get(i));
+        int found = preferredLanguage();
         if (found >= 0) {
             chosen = EN.clone();
             String[] parts = Texts.PACKS[found].split("\n");
@@ -191,6 +189,14 @@ class BoardView extends View implements Runnable {
         applyColors();
         menuOpen = !game.active && MainActivity.pendingLevel < 0;
         wasGenerating = MainActivity.pendingLevel >= 0;
+    }
+
+    static int preferredLanguage() {
+        if (Build.VERSION.SDK_INT < 24) return Lang.index(Locale.getDefault());
+        LocaleList locales = LocaleList.getDefault();
+        int found = -1;
+        for (int i = 0; i < locales.size() && found == -1; i++) found = Lang.index(locales.get(i));
+        return found;
     }
 
     void applyColors() {
@@ -1328,7 +1334,7 @@ class BoardView extends View implements Runnable {
 
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        requestApplyInsets();
+        if (Build.VERSION.SDK_INT >= 20) requestApplyInsets();
     }
 
     public WindowInsets onApplyWindowInsets(WindowInsets insets) {

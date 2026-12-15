@@ -9,12 +9,13 @@ KS="$HOME/.baresudoku/release.jks"
 ALIAS=baresudoku
 PW=$(cat "$HOME/.baresudoku/password")
 OUT=build/bundle
+MINAPI=$(sed -n 's/.*android:minSdkVersion="\([0-9]*\)".*/\1/p' AndroidManifest.xml)
 rm -rf "$OUT"
 mkdir -p "$OUT/classes" "$OUT/base/manifest" "$OUT/base/dex"
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
 "$BT/aapt2" link --proto-format -o "$OUT/linked.zip" -I "$JAR" --manifest AndroidManifest.xml --proguard "$OUT/aapt.pro" "$OUT/res.zip"
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" -d "$OUT/classes" $(find src -name '*.java')
-java -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 --release --min-api 26 --lib "$JAR" --pg-conf proguard.pro --pg-conf "$OUT/aapt.pro" --output "$OUT/base/dex" $(find "$OUT/classes" -name '*.class')
+java -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 --release --min-api "$MINAPI" --lib "$JAR" --pg-conf proguard.pro --pg-conf "$OUT/aapt.pro" --output "$OUT/base/dex" $(find "$OUT/classes" -name '*.class')
 unzip -q "$OUT/linked.zip" -d "$OUT/linked"
 mv "$OUT/linked/AndroidManifest.xml" "$OUT/base/manifest/"
 mv "$OUT/linked/resources.pb" "$OUT/linked/res" "$OUT/base/"

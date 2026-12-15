@@ -43,6 +43,7 @@ def main():
     package = app.get("package")
     application = app.find("application")
     min_sdk = int(app.find("uses-sdk").get(MIN_SDK))
+    library_min_sdk = min_sdk
     present = {flat(tidy(element, package)) for element in app if element.tag != "application"}
     named = {child.get(NAME): flat(tidy(child, package)) for child in application}
     top, queries, added, children = [], [], {}, []
@@ -50,8 +51,7 @@ def main():
         root = tidy(ET.parse(path).getroot(), package)
         for element in root:
             if element.tag == "uses-sdk":
-                if int(element.get(MIN_SDK, "1")) > min_sdk:
-                    raise SystemExit("%s: minSdkVersion %s > %d" % (path, element.get(MIN_SDK), min_sdk))
+                library_min_sdk = max(library_min_sdk, int(element.get(MIN_SDK, "1")))
             elif element.tag == "application":
                 for key, value in element.attrib.items():
                     current = application.get(key, added.get(key))
@@ -81,6 +81,7 @@ def main():
         children.append(meta("com.huawei.hms.client.appid", "appid=" + app_id))
     if iap_key:
         children.append(meta("com.baresudoku.iapkey", iap_key))
+    source = source.replace('android:minSdkVersion="%d"' % min_sdk, 'android:minSdkVersion="%d"' % library_min_sdk, 1)
     head = "".join("    %s\n" % text for text in top)
     if queries:
         head += "    <queries>\n" + "".join("        %s\n" % text for text in queries) + "    </queries>\n"
