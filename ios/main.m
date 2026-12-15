@@ -78,7 +78,7 @@ static BOOL recorded;
 static BOOL pricesFetched;
 static BOOL reviewWatched, reviewInterrupted;
 static __weak UIWindow *reviewWindow;
-static BOOL supporter;
+static BOOL supporter, tipped;
 static int theme;
 static NSString *dailyDay = @"";
 static BOOL dailyArchive;
@@ -382,6 +382,11 @@ static void unlockSupporter(void) {
     [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"sp"];
 }
 
+static void rememberTip(void) {
+    tipped = YES;
+    [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"tp"];
+}
+
 @implementation Store
 - (void)load {
     if (productsRequest || products.count > 0) return;
@@ -431,6 +436,7 @@ static void unlockSupporter(void) {
         SKPaymentTransactionState state = transaction.transactionState;
         if (state == SKPaymentTransactionStatePurchased || state == SKPaymentTransactionStateRestored) {
             if ([transaction.payment.productIdentifier isEqualToString:SUPPORTER_PRODUCT]) unlockSupporter();
+            else rememberTip();
             storeStatus = S_THANKS;
             [queue finishTransaction:transaction];
         } else if (state == SKPaymentTransactionStateFailed) {
@@ -1503,10 +1509,12 @@ static int activeTheme(void) {
 }
 
 - (void)offerSupport {
+    if (supporter || tipped) return;
     if (game.active && game.solved && pendingLevel < 0 && !statsOpen && !supportOpen) [self openSupport];
 }
 
 - (void)offerSupportSoon {
+    if (supporter || tipped) return;
     [store load];
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [self offerSupport];
@@ -2378,6 +2386,7 @@ static int activeTheme(void) {
     menuKind = variant ? variant->shape.kind : -1;
     showTimer = ![[defaults stringForKey:@"t"] isEqualToString:@"0"];
     supporter = [defaults boolForKey:@"sp"];
+    tipped = [defaults boolForKey:@"tp"];
     theme = MAX(0, MIN(THEMES - 1, (int)[defaults integerForKey:@"th"]));
     dailyArchive = game.active && [defaults boolForKey:@"da"];
     dailyDay = dailyDate.length ? dailyDate : todayKey();

@@ -65,6 +65,10 @@ final class HmsStore {
         return MainActivity.prefs.getBoolean("sp", false);
     }
 
+    static boolean paid() {
+        return supporter() || MainActivity.prefs.getBoolean("tp", false);
+    }
+
     static String price(String id) {
         ProductInfo product = products.get(id);
         return product == null ? null : product.getPrice();
@@ -374,7 +378,7 @@ final class HmsStore {
         ProductInfo shown = expected == null ? null : products.get(id);
         if (shown != null && (purchase.getPrice() * PRICE_TO_MICROS != shown.getMicrosPrice() || !shown.getCurrency().equals(purchase.getCurrency()))) return false;
         if (tip) consume(context, purchase.getPurchaseToken());
-        else MainActivity.prefs.edit().putBoolean("sp", true).apply();
+        MainActivity.prefs.edit().putBoolean(tip ? "tp" : "sp", true).apply();
         return true;
     }
 

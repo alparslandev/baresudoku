@@ -1120,7 +1120,7 @@ static HSTRING kindStrings[KINDS];
 static IUnknown *freeThreadedMarshaler;
 static IStoreContext *storeContext;
 static IStoreAsync *storeOps[STORE_OPS];
-static bool storeMissing, productsAsked, pricesFetched, restoring, supporter;
+static bool storeMissing, productsAsked, pricesFetched, restoring, supporter, tipped;
 static int purchasing, storeStatus;
 
 template <class Interface, const GUID &Iid>
@@ -1247,6 +1247,11 @@ static void unlockSupporter() {
     invalidate();
 }
 
+static void rememberTip() {
+    tipped = true;
+    prefSet("tp", "1");
+}
+
 static int offerOf(HSTRING token) {
     for (int k = 0; k < OFFERS; k++) if (hstringIs(token, OFFER_IDS[k])) return k;
     return -1;
@@ -1344,8 +1349,12 @@ static void purchaseArrived(IInspectable *result) {
     INT32 status = -1;
     if (result && ((IStorePurchaseResult *)result)->get_Status(&status) != S_OK) status = -1;
     if (status == PURCHASE_SUCCEEDED || status == PURCHASE_ALREADY_OWNED) {
-        if (purchasing == SUPPORTER_OFFER) unlockSupporter();
-        else storeFulfill(purchasing);
+        if (purchasing == SUPPORTER_OFFER) {
+            unlockSupporter();
+        } else {
+            storeFulfill(purchasing);
+            rememberTip();
+        }
         storeStatus = S_THANKS;
     } else {
         storeStatus = status == PURCHASE_NOT_PURCHASED ? 0 : S_STORE_FAIL;
@@ -2181,10 +2190,12 @@ static void moveSupportCursor(int dir) {
 }
 
 static void offerSupport() {
+    if (supporter || tipped) return;
     if (game.active && game.solved && pendingLevel < 0 && !statsOpen && !supportOpen) openSupport();
 }
 
 static void offerSupportSoon() {
+    if (supporter || tipped) return;
     if (window) SetTimer(window, TIMER_OFFER, 1500, NULL);
 }
 
@@ -2809,7 +2820,7 @@ static void supportTest() {
     } else if (phase == 4) {
         handleKey(VK_ESCAPE);
         pressMenu(400);
-    } else if (phase == 5 || phase == 7) {
+    } else if (phase == 5 || phase == 7 || phase == 11) {
         if (game.active && !game.solved) {
             pressTool(4);
             pressTool(4);
@@ -2830,11 +2841,15 @@ static void supportTest() {
         snapshot("support-6-supporter");
         handleKey(VK_ESCAPE);
         snapshot("support-7-supporter-menu");
+    } else if (phase == 10) {
+        pressMenu(400);
+    } else if (phase == 12) {
+        snapshot("support-8-paid-no-auto-open");
     }
     supportPhase++;
     const wchar_t *status = supportStatus();
     fprintf(stderr, "supporttest %d: menu=%d support=%d supporter=%d active=%d solved=%d rate=%d prices=%d asked=%d focus=%d cursor=%d status=%ls\n", phase, menuOpen, supportOpen, supporter, game.active, game.solved, reviewOffered, pricesFetched, productsAsked, keyboardFocus, supportCursor, status ? status : L"-");
-    if (phase < 9) selftestNext(delay);
+    if (phase < 12) selftestNext(delay);
     else PostMessageW(window, WM_CLOSE, 0, 0);
 }
 
@@ -3140,6 +3155,7 @@ static void restoreState() {
     menuKind = variant ? variant->shape.kind : -1;
     showTimer = strcmp(prefStr("t"), "0") != 0;
     supporter = strcmp(prefStr("sp"), "1") == 0;
+    tipped = strcmp(prefStr("tp"), "1") == 0;
     theme = prefInt("th");
     if (theme < 0) theme = 0;
     if (theme > THEMES - 1) theme = THEMES - 1;

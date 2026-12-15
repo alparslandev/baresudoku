@@ -112,12 +112,14 @@ final class SupportView extends BoardView {
     }
 
     void offerSupportSoon() {
+        if (HmsStore.paid()) return;
         HmsStore.load(host);
         removeCallbacks(offer);
         postDelayed(offer, OFFER_DELAY_MS);
     }
 
     void offerSupport() {
+        if (HmsStore.paid()) return;
         if (game.active && game.solved && MainActivity.pendingLevel < 0 && !statsOpen && !supportOpen) openSupport();
     }
 
