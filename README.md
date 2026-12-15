@@ -19,7 +19,7 @@ Play in the browser at [baresudoku.com](https://baresudoku.com) (separate projec
 
 ## Android (`android/`)
 
-Plain Java, no Gradle. APK about 83 KB, Android 4.1 and newer. Needs Android SDK build-tools 36.0.0, platform 36 and JDK 17.
+Plain Java, no Gradle. APK about 78 KB, Android 8 and newer. Needs Android SDK build-tools 36.0.0, platform 36 and JDK 17.
 
 ```sh
 android/build.sh   # android/build/baresudoku.apk, prints the size in bytes

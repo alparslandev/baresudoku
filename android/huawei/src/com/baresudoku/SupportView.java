@@ -4,6 +4,7 @@ import android.graphics.Canvas;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.os.LocaleList;
 import android.view.accessibility.AccessibilityEvent;
 
 final class SupportView extends BoardView {
@@ -48,7 +49,9 @@ final class SupportView extends BoardView {
     SupportView(MainActivity activity) {
         super(activity);
         String pack = SupportTexts.EN;
-        int found = preferredLanguage();
+        LocaleList locales = LocaleList.getDefault();
+        int found = -1;
+        for (int i = 0; i < locales.size() && found == -1; i++) found = Lang.index(locales.get(i));
         if (found >= 0) pack = SupportTexts.PACKS[found];
         words = pack.split("\n");
         HmsStore.start(activity);

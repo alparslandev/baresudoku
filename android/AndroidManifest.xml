@@ -3,7 +3,7 @@
     package="com.baresudoku"
     android:versionCode="31"
     android:versionName="2.16">
-    <uses-sdk android:minSdkVersion="16" android:targetSdkVersion="36"/>
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
     <application
         android:label="Bare Sudoku"
         android:icon="@mipmap/ic"
