@@ -73,6 +73,10 @@ final class Store {
         return MainActivity.prefs.getBoolean("sp", false);
     }
 
+    static boolean paid() {
+        return supporter() || MainActivity.prefs.getBoolean("tp", false);
+    }
+
     static String price(String id) {
         ProductDetails product = products.get(id);
         ProductDetails.OneTimePurchaseOfferDetails offer = product == null ? null : product.getOneTimePurchaseOfferDetails();
@@ -294,6 +298,7 @@ final class Store {
                 if (!purchase.isAcknowledged()) acknowledge(purchase.getPurchaseToken());
             } else if (Arrays.asList(TIPS).contains(id)) {
                 known = true;
+                MainActivity.prefs.edit().putBoolean("tp", true).apply();
                 consume(purchase.getPurchaseToken());
             }
         }
