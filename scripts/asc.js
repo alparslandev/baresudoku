@@ -14,7 +14,7 @@ const SHOP = [
     id: "com.baresudoku.supporter",
     kind: "NON_CONSUMABLE",
     label: "Supporter",
-    price: "19.99",
+    price: "9.99",
     texts: { "en-US": { name: "Bare Sudoku Supporter", description: "Variants, color themes and the daily archive." }, tr: { name: "Bare Sudoku Destekçisi", description: "Varyantlar, renk temaları ve günlük arşiv." } },
   },
   {
@@ -35,7 +35,7 @@ const SHOP = [
     id: "com.baresudoku.tip.large",
     kind: "CONSUMABLE",
     label: "Large Tip",
-    price: "9.99",
+    price: "7.99",
     texts: { "en-US": { name: "Large Tip", description: "A huge thank you for Bare Sudoku." }, tr: { name: "Büyük Bahşiş", description: "Bare Sudoku'ya kocaman bir teşekkür." } },
   },
 ];
@@ -375,6 +375,32 @@ async function shop() {
   }
 }
 
+async function setShopPrice(item, product) {
+  const link = { data: { type: "inAppPurchases", id: item.id } };
+  const points = (await api("GET", `${API_V2}/inAppPurchases/${item.id}/pricePoints?filter[territory]=${SHOP_BASE}&limit=8000`)).data;
+  const point = points.find(p => p.attributes.customerPrice === product.price);
+  if (!point) throw new Error(`${product.id}: ${SHOP_BASE} icin ${product.price} fiyat basamagi yok`);
+  await api("POST", "/inAppPurchasePriceSchedules", {
+    data: {
+      type: "inAppPurchasePriceSchedules",
+      relationships: { inAppPurchase: link, baseTerritory: { data: { type: "territories", id: SHOP_BASE } }, manualPrices: { data: [{ type: "inAppPurchasePrices", id: FIRST_PRICE }] } },
+    },
+    included: [{ type: "inAppPurchasePrices", id: FIRST_PRICE, attributes: { startDate: null }, relationships: { inAppPurchaseV2: link, inAppPurchasePricePoint: { data: { type: "inAppPurchasePricePoints", id: point.id } } } }],
+  });
+  console.log(`${product.id}: fiyat ${SHOP_BASE} ${product.price}`);
+}
+
+async function shopPricesToList() {
+  const listed = await shopState(await appId());
+  for (const product of SHOP) {
+    const item = listed.find(x => x.attributes.productId === product.id);
+    if (!item) throw new Error(`${product.id}: urun yok, once shop open`);
+    const now = await shopPrices(item);
+    if (now.includes(`${SHOP_BASE} ${product.price}`)) console.log(`${product.id}: fiyat zaten ${SHOP_BASE} ${product.price}`);
+    else await setShopPrice(item, product);
+  }
+}
+
 async function openShop() {
   for (const product of SHOP) {
     for (const [locale, words] of Object.entries(product.texts)) {
@@ -405,19 +431,7 @@ async function openShop() {
       }
     }
     if ((await shopPrices(item)).length) console.log(`${product.id}: fiyat zaten var`);
-    else {
-      const points = (await api("GET", `${API_V2}/inAppPurchases/${item.id}/pricePoints?filter[territory]=${SHOP_BASE}&limit=8000`)).data;
-      const point = points.find(p => p.attributes.customerPrice === product.price);
-      if (!point) throw new Error(`${product.id}: ${SHOP_BASE} icin ${product.price} fiyat basamagi yok`);
-      await api("POST", "/inAppPurchasePriceSchedules", {
-        data: {
-          type: "inAppPurchasePriceSchedules",
-          relationships: { inAppPurchase: link, baseTerritory: { data: { type: "territories", id: SHOP_BASE } }, manualPrices: { data: [{ type: "inAppPurchasePrices", id: FIRST_PRICE }] } },
-        },
-        included: [{ type: "inAppPurchasePrices", id: FIRST_PRICE, attributes: { startDate: null }, relationships: { inAppPurchaseV2: link, inAppPurchasePricePoint: { data: { type: "inAppPurchasePricePoints", id: point.id } } } }],
-      });
-      console.log(`${product.id}: fiyat ${SHOP_BASE} ${product.price}`);
-    }
+    else await setShopPrice(item, product);
     if (await shopReach(item)) console.log(`${product.id}: satis yeri zaten var`);
     else {
       await api("POST", "/inAppPurchaseAvailabilities", { data: { type: "inAppPurchaseAvailabilities", attributes: { availableInNewTerritories: true }, relationships: { inAppPurchase: link, availableTerritories: { data: places } } } });
@@ -516,10 +530,11 @@ if (cmd === "submit" && args.length >= 2 && platform) await submit(args[0], args
 else if (cmd === "metadata" && args.length >= 1 && platform) await metadata(args[0], platform);
 else if (cmd === "review" && args.length >= 1 && platform) await review(args[0], platform);
 else if (cmd === "shop" && args[0] === "open") await openShop();
+else if (cmd === "shop" && args[0] === "prices") await shopPricesToList();
 else if (cmd === "shop" && args[0] === "shots" && args[1]) await shopShots(args[1]);
 else if (cmd === "shop" && !args.length) await shop();
 else if (cmd === "a11y" && !args.length) await accessibility();
 else {
-  console.error("kullanim: bun scripts/asc.js submit <surum> <derleme> [ios|mac|tv|vision] | metadata <surum> [ios|mac|tv|vision] | review <surum> [ios|mac|tv|vision] | shop [open | shots <png>] | a11y");
+  console.error("kullanim: bun scripts/asc.js submit <surum> <derleme> [ios|mac|tv|vision] | metadata <surum> [ios|mac|tv|vision] | review <surum> [ios|mac|tv|vision] | shop [open | prices | shots <png>] | a11y");
   process.exit(1);
 }
