@@ -850,7 +850,13 @@ class BoardView extends View implements Runnable {
     private int titleLines() {
         boolean solved = game.active && game.solved;
         boolean dated = solved ? !MainActivity.dailyDate.isEmpty() : MainActivity.dailyMenu;
-        return 2 + (solved ? 1 : 0) + (dated ? 1 : 0);
+        return 2 + (solved ? 1 : 0) + (dated ? 1 : 0) + (bestLine() != null ? 1 : 0);
+    }
+
+    private String bestLine() {
+        if (!game.active || !game.solved) return null;
+        int best = MainActivity.stats()[game.level * 4 + 3];
+        return best > 0 ? text[S_BEST] + ": " + clock(best * 1000L) : null;
     }
 
     private void layoutMenu(int w, int h) {
@@ -926,6 +932,8 @@ class BoardView extends View implements Runnable {
         lines[k++] = text[solved ? S_SOLVED : MainActivity.dailyMenu ? S_DAILY : S_TITLE];
         if (solved) lines[k++] = levelText() + "  " + clock(game.time(0));
         if (solved ? !MainActivity.dailyDate.isEmpty() : MainActivity.dailyMenu) lines[k++] = dateText(solved ? MainActivity.dailyDate : MainActivity.today());
+        String best = bestLine();
+        if (best != null) lines[k++] = best;
         lines[k] = text[S_NEW];
         return lines;
     }

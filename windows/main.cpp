@@ -32,7 +32,7 @@ extern "C" {
 
 static_assert(sizeof(TEXT_SLOTS) == TEXT_KEYS, "TEXT_SLOTS");
 
-enum { IDLE_MS = 60000, MENU_MAX = 12, TOOLS = 6, TITLE_MAX = 4 };
+enum { IDLE_MS = 60000, MENU_MAX = 12, TOOLS = 6, TITLE_MAX = 5 };
 enum { WM_GENERATED = WM_APP + 1 };
 enum { TIMER_CLOCK = 1, TIMER_SELFTEST = 2, TIMER_STORE = 3, TIMER_OFFER = 4 };
 enum { PREF_MAX = 32, LOG_MAX = 800 };
@@ -1806,11 +1806,18 @@ static void buildMenu() {
     menuRows = n;
 }
 
+static int bestSeconds() {
+    if (!game.active || !game.solved || variant) return 0;
+    int a[SUDOKU_LEVELS * 4];
+    loadStats(a);
+    return a[game.level * 4 + 3];
+}
+
 static int titleLines() {
     if (variantsOpen) return 1;
     bool solved = game.active && game.solved;
     bool dated = solved ? dailyDate[0] != 0 : dailyMenu;
-    return 2 + (solved ? 1 : 0) + (dated ? 1 : 0);
+    return 2 + (solved ? 1 : 0) + (dated ? 1 : 0) + (bestSeconds() > 0 ? 1 : 0);
 }
 
 static void layoutMenu() {
@@ -1923,6 +1930,8 @@ static int titleTexts(Str *lines) {
         Str date = dateText(dailyDay);
         lines[count++] = daySolved(dailyDay) ? format(L"%ls ✓", date.s) : date;
     }
+    int best = bestSeconds();
+    if (best > 0) lines[count++] = format(L"%ls: %ls", text[S_BEST], clockString((int64_t)best * 1000).s);
     lines[count++] = format(L"%ls", text[S_NEW]);
     return count;
 }

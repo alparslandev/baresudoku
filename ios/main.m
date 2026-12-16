@@ -1233,7 +1233,15 @@ static int activeTheme(void) {
     if (variantsOpen) return 1;
     BOOL solved = game.active && game.solved;
     BOOL dated = solved ? dailyDate.length > 0 : dailyMenu;
-    return 2 + (solved ? 1 : 0) + (dated ? 1 : 0);
+    return 2 + (solved ? 1 : 0) + (dated ? 1 : 0) + ([self bestLine] ? 1 : 0);
+}
+
+- (NSString *)bestLine {
+    if (!game.active || !game.solved || variant) return nil;
+    int a[SUDOKU_LEVELS * 4];
+    loadStats(a);
+    int best = a[game.level * 4 + 3];
+    return best > 0 ? [NSString stringWithFormat:@"%@: %@", text[S_BEST], [self clockString:(int64_t)best * 1000]] : nil;
 }
 
 - (void)layoutMenu {
@@ -1358,6 +1366,8 @@ static int activeTheme(void) {
     } else if (dailyMenu) {
         [lines addObject:daySolved(dailyDay) ? [NSString stringWithFormat:@"%@ \u2713", [self dateText:dailyDay]] : [self dateText:dailyDay]];
     }
+    NSString *best = [self bestLine];
+    if (best) [lines addObject:best];
     [lines addObject:text[S_NEW]];
     return lines;
 }
