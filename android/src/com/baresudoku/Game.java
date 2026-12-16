@@ -267,7 +267,6 @@ final class Game {
     static final int HINT_NONE = 0;
     static final int HINT_WRONG = 1;
     static final int HINT_PLACE = 2;
-    static final int HINT_CROSS = 3;
     int hintKind;
     int hintCell = NONE;
     int hintDigit;
@@ -284,10 +283,6 @@ final class Game {
         if (!active || solved) return false;
         sticky = 0;
         brush = NONE;
-        if (hintActive() && hintKind == HINT_CROSS) {
-            hintKind = HINT_PLACE;
-            return true;
-        }
         if (hintActive() && hintKind == HINT_PLACE && value[hintCell] == 0) {
             noteMode = false;
             cornerMode = false;
@@ -307,7 +302,6 @@ final class Game {
         if (!engine.hint(value, given)) return false;
         System.arraycopy(engine.hintCross, 0, hintCross, 0, 81);
         hintKind = HINT_PLACE;
-        for (int m : hintCross) if (m != 0) hintKind = HINT_CROSS;
         hintCell = engine.stepCell;
         hintDigit = engine.stepDigit;
         hintTech = engine.hintTech;

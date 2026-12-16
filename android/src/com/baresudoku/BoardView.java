@@ -432,6 +432,7 @@ class BoardView extends View implements Runnable {
         int sel = game.selected;
         int selValue = sel >= 0 && game.value[sel] != 0 ? game.value[sel] : game.sticky;
         int selBit = selValue == 0 ? 0 : Sudoku.bit(selValue);
+        boolean crossOn = game.active && game.hintActive() && game.hintKind == Game.HINT_PLACE;
         for (int i = 0; i < 81; i++) {
             int color = 0;
             if (game.color[i] != 0) color = palette[game.color[i]];
@@ -452,14 +453,19 @@ class BoardView extends View implements Runnable {
                 boolean wrong = game.conflict(i) || game.wrong(i);
                 drawText(c, DIGITS[v], cx, cy, cell * 0.62f, wrong ? cWrong : given ? cGiven : cEntered, given ? Typeface.DEFAULT_BOLD : ENTERED_FACE);
                 if (wrong) fillRect(c, cx - cell * 0.2f, cy + cell * 0.34f, cx + cell * 0.2f, cy + cell * 0.4f, cWrong, cell * 0.03f);
-            } else if ((game.notes[i] | game.corner[i]) != 0) {
+            } else if ((game.notes[i] | game.corner[i] | (crossOn ? game.hintCross[i] : 0)) != 0) {
                 float x0 = boardX + Sudoku.COL[i] * cell;
                 float y0 = boardY + Sudoku.ROW[i] * cell;
+                int cross = crossOn ? game.hintCross[i] : 0;
                 for (int d = 1; d <= 9; d++) {
                     int b = Sudoku.bit(d);
-                    if (((game.notes[i] | game.corner[i]) & b) == 0) continue;
+                    if (((game.notes[i] | game.corner[i] | cross) & b) == 0) continue;
                     float nx = x0 + ((d - 1) % 3 + 0.5f) * cell / 3;
                     float ny = y0 + ((d - 1) / 3 + 0.5f) * cell / 3;
+                    if ((cross & b) != 0) {
+                        drawCrossed(c, d, nx, ny);
+                        continue;
+                    }
                     boolean same = d == selValue;
                     boolean corner = (game.corner[i] & b) != 0;
                     drawText(c, DIGITS[d], nx, ny, cell * 0.28f, same ? cEntered : corner ? cCorner : cNote, same || corner ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
@@ -484,6 +490,17 @@ class BoardView extends View implements Runnable {
             paint.setStrokeWidth(w);
             c.drawRect(x + w / 2, y + w / 2, x + cell - w / 2, y + cell - w / 2, paint);
         }
+    }
+
+    private void drawCrossed(Canvas c, int d, float nx, float ny) {
+        drawText(c, DIGITS[d], nx, ny, cell * 0.28f, cWrong, Typeface.DEFAULT_BOLD);
+        float r = cell * 0.12f;
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStrokeWidth(cell * 0.03f);
+        paint.setColor(cWrong);
+        c.drawLine(nx - r, ny + r, nx + r, ny - r, paint);
+        paint.setStyle(Paint.Style.FILL);
     }
 
     private void drawKeys(Canvas c) {
