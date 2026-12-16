@@ -1,4 +1,4 @@
 {
-  "en": "When you erase a digit or write another one over it, the notes it cleared come back, in its own cell and in the same row, column and box.",
-  "tr": "Bir rakamı silince ya da üstüne başka rakam yazınca, o rakamın sildirdiği notlar kendi karesinde ve aynı satır, sütun ve kutuda geri gelir."
+  "en": "Fixed: after you solve a daily puzzle, starting a new game no longer opens the same daily puzzle again.",
+  "tr": "Düzeltme: günlük bulmacayı çözdükten sonra yeni oyun açınca artık aynı günlük bulmaca tekrar gelmiyor."
 }
