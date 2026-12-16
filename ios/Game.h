@@ -9,7 +9,6 @@
 #define HINT_NONE 0
 #define HINT_WRONG 1
 #define HINT_PLACE 2
-#define HINT_CROSS 3
 #define GAME_COLORS 6
 
 typedef struct Game {

@@ -736,6 +736,7 @@ static int activeTheme(void) {
     int sel = game.selected;
     int selValue = sel >= 0 && game.value[sel] != 0 ? game.value[sel] : game.sticky;
     int selBit = selValue == 0 ? 0 : sudoku_bit(selValue);
+    BOOL crossOn = game.active && game_hint_active(&game) && game.hintKind == HINT_PLACE;
     for (int i = 0; i < game.size; i++) {
         int row = i / n, col = i % n;
         UIColor *color = nil;
@@ -763,12 +764,17 @@ static int activeTheme(void) {
             BOOL wrong = game_conflict(&game, i) || game_wrong(&game, i);
             drawText(DIGITS[v], x0 + cell / 2, y0 + cell / 2, cell * 0.62, wrong ? cWrong : given ? cGiven : cEntered, given ? 1 : 3);
             if (wrong) fillRect(x0 + cell * 0.3, y0 + cell * 0.84, x0 + cell * 0.7, y0 + cell * 0.9, cWrong, cell * 0.03);
-        } else if ((game.notes[i] | game.corner[i]) != 0) {
+        } else if ((game.notes[i] | game.corner[i] | (crossOn ? game.hintCross[i] : 0)) != 0) {
+            int cross = crossOn ? game.hintCross[i] : 0;
             for (int d = 1; d <= n; d++) {
                 int b = sudoku_bit(d);
-                if (((game.notes[i] | game.corner[i]) & b) == 0) continue;
+                if (((game.notes[i] | game.corner[i] | cross) & b) == 0) continue;
                 CGFloat nx = x0 + noteL + ((d - 1) % 3 + 0.5) * noteW / 3;
                 CGFloat ny = y0 + noteT + ((d - 1) / 3 + 0.5) * noteH / noteRows;
+                if (cross & b) {
+                    [self drawCrossed:d x:nx y:ny size:noteSize];
+                    continue;
+                }
                 BOOL same = d == selValue;
                 BOOL corner = (game.corner[i] & b) != 0;
                 drawText(DIGITS[d], nx, ny, noteSize, same ? cEntered : corner ? cCorner : cNote, same || corner ? 1 : 0);
@@ -879,6 +885,16 @@ static int activeTheme(void) {
     if (x >= topX && x < topX + topW && y >= topY && y < topY + topH) return 300;
     if ([self explainable] && x >= msgX && x < msgX + msgW && y >= msgY && y < msgY + msgH) return 302;
     return -1;
+}
+
+- (void)drawCrossed:(int)d x:(CGFloat)nx y:(CGFloat)ny size:(CGFloat)size {
+    drawText(DIGITS[d], nx, ny, size, cWrong, 1);
+    CGContextRef c = UIGraphicsGetCurrentContext();
+    CGFloat r = size * 0.43;
+    strokeSetup(c, cWrong, cell * 0.03);
+    CGContextMoveToPoint(c, nx - r, ny + r);
+    CGContextAddLineToPoint(c, nx + r, ny - r);
+    CGContextStrokePath(c);
 }
 
 - (BOOL)explainable {
@@ -2302,6 +2318,19 @@ static int activeTheme(void) {
     if (step < 19) [self performSelector:@selector(demo:) withObject:@(step + 1) afterDelay:1.5];
 }
 
+- (void)crossTest:(NSNumber *)stepNumber {
+    int step = stepNumber.intValue;
+    CGPoint hint = CGPointMake(toolX[4] + toolW / 2, toolY + toolH / 2);
+    int crossed = 0;
+    for (int i = 0; i < 81; i++) if (game.hintCross[i]) crossed++;
+    BOOL showing = game.active && game_hint_active(&game) && game.hintKind == HINT_PLACE;
+    if (step == 0) { self.window.overrideUserInterfaceStyle = getenv("BARESUDOKU_DARK") ? UIUserInterfaceStyleDark : UIUserInterfaceStyleLight; [self applyTheme]; [self press:[self menuPointOf:400 + atoi(getenv("BARESUDOKU_LEVEL") ?: "2")]]; }
+    else if (showing && crossed) { [self snapshot:@"cross-hint"]; [self axDump:step]; }
+    else if (game.active && !game.solved && pendingLevel < 0) [self press:hint];
+    NSLog(@"crosstest %d: hint=%d crossed=%d tech=%d unit=%d", step, game.hintKind, crossed, game.hintTech, game.hintUnit);
+    if (!(showing && crossed) && (step == 0 || pendingLevel >= 0 || !game.solved) && step < 400) [self performSelector:@selector(crossTest:) withObject:@(step + 1) afterDelay:step == 0 ? 1.5 : 0.2];
+}
+
 - (void)colorTest:(NSNumber *)stepNumber {
     int step = stepNumber.intValue;
     int empty[3] = {0, 0, 0}, found = 0;
@@ -2367,7 +2396,7 @@ static int activeTheme(void) {
     if (getenv("BARESUDOKU_SELFTEST") && !started) {
         started = YES;
         const char *mode = getenv("BARESUDOKU_SELFTEST");
-        SEL run = strcmp(mode, "demo") == 0 ? @selector(demo:) : strcmp(mode, "solve") == 0 ? @selector(solveTest:) : strcmp(mode, "support") == 0 ? @selector(supportTest:) : strcmp(mode, "variants") == 0 ? @selector(variants:) : strcmp(mode, "color") == 0 ? @selector(colorTest:) : @selector(selftest:);
+        SEL run = strcmp(mode, "demo") == 0 ? @selector(demo:) : strcmp(mode, "solve") == 0 ? @selector(solveTest:) : strcmp(mode, "support") == 0 ? @selector(supportTest:) : strcmp(mode, "variants") == 0 ? @selector(variants:) : strcmp(mode, "color") == 0 ? @selector(colorTest:) : strcmp(mode, "cross") == 0 ? @selector(crossTest:) : @selector(selftest:);
         [current performSelector:run withObject:@0 afterDelay:1.5];
     }
 #endif

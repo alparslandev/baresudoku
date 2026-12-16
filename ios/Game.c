@@ -337,10 +337,6 @@ static int hintBeforeSolver(Game *g) {
     if (!g->active || g->solved) return 0;
     g->sticky = 0;
     g->brush = GAME_NONE;
-    if (game_hint_active(g) && g->hintKind == HINT_CROSS) {
-        g->hintKind = HINT_PLACE;
-        return 1;
-    }
     if (game_hint_active(g) && g->hintKind == HINT_PLACE && g->value[g->hintCell] == 0) {
         g->noteMode = 0;
         g->cornerMode = 0;
@@ -362,10 +358,7 @@ static int hintBeforeSolver(Game *g) {
 
 static int showHint(Game *g, int cell, int digit, int tech, int unit, const int *cross) {
     g->hintKind = HINT_PLACE;
-    for (int i = 0; i < 81; i++) {
-        g->hintCross[i] = cross ? cross[i] : 0;
-        if (g->hintCross[i]) g->hintKind = HINT_CROSS;
-    }
+    for (int i = 0; i < 81; i++) g->hintCross[i] = cross ? cross[i] : 0;
     g->hintCell = cell;
     g->hintDigit = digit;
     g->hintTech = tech;
