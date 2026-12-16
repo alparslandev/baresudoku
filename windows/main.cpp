@@ -1569,6 +1569,15 @@ static void drawCages(const VariantShape *shape) {
     }
 }
 
+static void drawCrossed(int d, float nx, float ny, float size) {
+    drawText(DIGITS[d], nx, ny, size, cWrong, 1);
+    float r = size * 0.43f;
+    pathBegin();
+    moveTo(nx - r, ny + r);
+    lineTo(nx + r, ny - r);
+    pathStroke(cWrong, cell * 0.03f);
+}
+
 static void drawBoard() {
     int n = game.n;
     const VariantShape *shape = variant ? &variant->shape : NULL;
@@ -1576,6 +1585,7 @@ static void drawBoard() {
     int sel = game.selected;
     int selValue = sel >= 0 && game.value[sel] != 0 ? game.value[sel] : game.sticky;
     int selBit = selValue == 0 ? 0 : sudoku_bit(selValue);
+    bool crossOn = game.active && game_hint_active(&game) && game.hintKind == HINT_PLACE;
     for (int i = 0; i < game.size; i++) {
         int row = i / n, col = i % n;
         uint32_t color = 0;
@@ -1603,12 +1613,17 @@ static void drawBoard() {
             bool wrong = game_conflict(&game, i) || game_wrong(&game, i);
             drawText(DIGITS[v], x0 + cell / 2, y0 + cell / 2, cell * 0.62f, wrong ? cWrong : given ? cGiven : cEntered, given ? 1 : 3);
             if (wrong) fillRect(x0 + cell * 0.3f, y0 + cell * 0.84f, x0 + cell * 0.7f, y0 + cell * 0.9f, cWrong, cell * 0.03f);
-        } else if ((game.notes[i] | game.corner[i]) != 0) {
+        } else if ((game.notes[i] | game.corner[i] | (crossOn ? game.hintCross[i] : 0)) != 0) {
+            int cross = crossOn ? game.hintCross[i] : 0;
             for (int d = 1; d <= n; d++) {
                 int b = sudoku_bit(d);
-                if (((game.notes[i] | game.corner[i]) & b) == 0) continue;
+                if (((game.notes[i] | game.corner[i] | cross) & b) == 0) continue;
                 float nx = x0 + noteL + ((d - 1) % 3 + 0.5f) * noteW / 3;
                 float ny = y0 + noteT + ((d - 1) / 3 + 0.5f) * noteH / noteRows;
+                if (cross & b) {
+                    drawCrossed(d, nx, ny, noteSize);
+                    continue;
+                }
                 bool same = d == selValue;
                 bool corner = (game.corner[i] & b) != 0;
                 drawText(DIGITS[d], nx, ny, noteSize, same ? cEntered : corner ? cCorner : cNote, same || corner ? 1 : 0);
