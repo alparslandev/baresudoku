@@ -2276,6 +2276,7 @@ static void finish(bool changed) {
             recorded = true;
             shared = false;
             if (!variant) recordSolved(game.level, (int)(game_time(&game, now) / 1000), dailyDate, dailyArchive);
+            dailyMenu = false;
             reviewOffered = reviewDue();
             storeLoad();
             if (!reviewOffered) offerSupportSoon();
@@ -2853,6 +2854,54 @@ static void supportTest() {
     else PostMessageW(window, WM_CLOSE, 0, 0);
 }
 
+static int dailyPhase;
+static int dailyGivens[81];
+
+static bool sameGivens() {
+    for (int i = 0; i < 81; i++) if (game.given[i] != dailyGivens[i]) return false;
+    return true;
+}
+
+static void openMenuForTest() {
+    if (supportOpen) closeSupport();
+    if (!menuOpen) pressMenuButton();
+}
+
+static void dailyTest() {
+    int delay = 600;
+    int phase = dailyPhase;
+    if (phase == 0) {
+        fprintf(stderr, "dailytest launch: daily=%d date=%s day=%s solved=%d\n", dailyMenu, dailyDate, dailyDay, game.active && game.solved);
+        openMenuForTest();
+        if (!dailyMenu) pressMenu(409);
+        pressMenu(402);
+    } else if (phase == 1 || phase == 4) {
+        if (phase == 1 && dailyGivens[0] == 0 && dailyGivens[80] == 0) for (int i = 0; i < 81; i++) dailyGivens[i] = game.given[i];
+        if (game.active && !game.solved) {
+            pressTool(4);
+            pressTool(4);
+            delay = 20;
+            dailyPhase--;
+        } else {
+            delay = 2200;
+        }
+    } else if (phase == 2) {
+        fprintf(stderr, "dailytest solved: daily=%d date=%s\n", dailyMenu, dailyDate);
+        openMenuForTest();
+        pressMenu(402);
+    } else if (phase == 3) {
+        fprintf(stderr, "dailytest new game: daily=%d date=%s same=%d\n", dailyMenu, dailyDate, sameGivens());
+        openMenuForTest();
+        pressMenu(409);
+        pressMenu(402);
+    } else if (phase == 5) {
+        fprintf(stderr, "dailytest saved: daily=%d date=%s same=%d solved=%d\n", dailyMenu, dailyDate, sameGivens(), game.solved);
+    }
+    dailyPhase++;
+    if (phase < 5) selftestNext(delay);
+    else PostMessageW(window, WM_CLOSE, 0, 0);
+}
+
 static void selftestRun() {
     int step = selftestStep++;
     if (pendingLevel >= 0) {
@@ -2914,6 +2963,10 @@ static void selftestRun() {
     }
     if (strcmp(selftestMode, "support") == 0) {
         supportTest();
+        return;
+    }
+    if (strcmp(selftestMode, "daily") == 0) {
+        dailyTest();
         return;
     }
     if (step == 0) pressMenu(400);
@@ -3151,7 +3204,7 @@ static void restoreState() {
         const char *dd = prefStr("dd");
         if (strlen(dd) == 10) memcpy(dailyDate, dd, 11);
     }
-    dailyMenu = dailyDate[0] != 0;
+    dailyMenu = dailyDate[0] != 0 && !game.solved;
     menuKind = variant ? variant->shape.kind : -1;
     showTimer = strcmp(prefStr("t"), "0") != 0;
     supporter = strcmp(prefStr("sp"), "1") == 0;
@@ -3160,7 +3213,7 @@ static void restoreState() {
     if (theme < 0) theme = 0;
     if (theme > THEMES - 1) theme = THEMES - 1;
     dailyArchive = game.active && strcmp(prefStr("da"), "1") == 0;
-    memcpy(dailyDay, dailyDate[0] ? dailyDate : todayKey().s, 11);
+    memcpy(dailyDay, dailyMenu ? dailyDate : todayKey().s, 11);
     recorded = game.solved;
     if (game.active && !variant) game.rating = sudoku_rate(&engine, game.given);
     menuOpen = !game.active && pendingLevel < 0;

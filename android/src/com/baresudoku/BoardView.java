@@ -609,6 +609,7 @@ class BoardView extends View implements Runnable {
             if (!MainActivity.recorded) {
                 MainActivity.recorded = true;
                 MainActivity.recordSolved(game.level, (int) (game.time(now) / 1000), MainActivity.dailyDate);
+                MainActivity.dailyMenu = false;
                 MainActivity.offerReviewIfDue();
             }
         }

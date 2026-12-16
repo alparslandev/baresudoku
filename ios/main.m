@@ -991,6 +991,7 @@ static int activeTheme(void) {
         if (!recorded) {
             recorded = YES;
             if (!variant) recordSolved(game.level, (int)(game_time(&game, now) / 1000), dailyDate, dailyArchive);
+            dailyMenu = NO;
             if (![self requestReviewIfDue]) [self offerSupportSoon];
         }
     } else if (game.active && !pricesFetched && cellsLeft() <= PRICE_FETCH_CELLS_LEFT) {
@@ -2382,14 +2383,14 @@ static int activeTheme(void) {
     if (restoreVariant(defaults)) game_decode(&game, [defaults stringForKey:@"g"].UTF8String);
     if (!game.active) useVariant(NULL);
     dailyDate = game.active ? ([defaults stringForKey:@"dd"] ?: @"") : @"";
-    dailyMenu = dailyDate.length > 0;
+    dailyMenu = dailyDate.length > 0 && !game.solved;
     menuKind = variant ? variant->shape.kind : -1;
     showTimer = ![[defaults stringForKey:@"t"] isEqualToString:@"0"];
     supporter = [defaults boolForKey:@"sp"];
     tipped = [defaults boolForKey:@"tp"];
     theme = MAX(0, MIN(THEMES - 1, (int)[defaults integerForKey:@"th"]));
     dailyArchive = game.active && [defaults boolForKey:@"da"];
-    dailyDay = dailyDate.length ? dailyDate : todayKey();
+    dailyDay = dailyMenu ? dailyDate : todayKey();
     products = [NSMutableDictionary dictionary];
     store = [Store new];
     [[SKPaymentQueue defaultQueue] addTransactionObserver:store];

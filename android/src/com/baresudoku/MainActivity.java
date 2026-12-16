@@ -39,7 +39,7 @@ public class MainActivity extends Activity implements Runnable {
             prefs = getApplicationContext().getSharedPreferences("s", MODE_PRIVATE);
             game.decode(prefs.getString("g", null));
             dailyDate = game.active ? prefs.getString("dd", "") : "";
-            dailyMenu = !dailyDate.isEmpty();
+            dailyMenu = !dailyDate.isEmpty() && !game.solved;
             showTimer = !"0".equals(prefs.getString("t", "1"));
             theme = Math.max(0, Math.min(BoardView.THEMES - 1, prefs.getInt("th", 0)));
             recorded = game.solved;
