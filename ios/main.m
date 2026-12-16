@@ -78,7 +78,7 @@ static BOOL recorded;
 static BOOL pricesFetched;
 static BOOL reviewWatched, reviewInterrupted;
 static __weak UIWindow *reviewWindow;
-static BOOL supporter;
+static BOOL supporter, tipped;
 static int theme;
 static NSString *dailyDay = @"";
 static BOOL dailyArchive;
@@ -382,6 +382,11 @@ static void unlockSupporter(void) {
     [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"sp"];
 }
 
+static void rememberTip(void) {
+    tipped = YES;
+    [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"tp"];
+}
+
 @implementation Store
 - (void)load {
     if (productsRequest || products.count > 0) return;
@@ -431,6 +436,7 @@ static void unlockSupporter(void) {
         SKPaymentTransactionState state = transaction.transactionState;
         if (state == SKPaymentTransactionStatePurchased || state == SKPaymentTransactionStateRestored) {
             if ([transaction.payment.productIdentifier isEqualToString:SUPPORTER_PRODUCT]) unlockSupporter();
+            else rememberTip();
             storeStatus = S_THANKS;
             [queue finishTransaction:transaction];
         } else if (state == SKPaymentTransactionStateFailed) {
@@ -985,6 +991,7 @@ static int activeTheme(void) {
         if (!recorded) {
             recorded = YES;
             if (!variant) recordSolved(game.level, (int)(game_time(&game, now) / 1000), dailyDate, dailyArchive);
+            dailyMenu = NO;
             if (![self requestReviewIfDue]) [self offerSupportSoon];
         }
     } else if (game.active && !pricesFetched && cellsLeft() <= PRICE_FETCH_CELLS_LEFT) {
@@ -1226,7 +1233,15 @@ static int activeTheme(void) {
     if (variantsOpen) return 1;
     BOOL solved = game.active && game.solved;
     BOOL dated = solved ? dailyDate.length > 0 : dailyMenu;
-    return 2 + (solved ? 1 : 0) + (dated ? 1 : 0);
+    return 2 + (solved ? 1 : 0) + (dated ? 1 : 0) + ([self bestLine] ? 1 : 0);
+}
+
+- (NSString *)bestLine {
+    if (!game.active || !game.solved || variant) return nil;
+    int a[SUDOKU_LEVELS * 4];
+    loadStats(a);
+    int best = a[game.level * 4 + 3];
+    return best > 0 ? [NSString stringWithFormat:@"%@: %@", text[S_BEST], [self clockString:(int64_t)best * 1000]] : nil;
 }
 
 - (void)layoutMenu {
@@ -1351,6 +1366,8 @@ static int activeTheme(void) {
     } else if (dailyMenu) {
         [lines addObject:daySolved(dailyDay) ? [NSString stringWithFormat:@"%@ \u2713", [self dateText:dailyDay]] : [self dateText:dailyDay]];
     }
+    NSString *best = [self bestLine];
+    if (best) [lines addObject:best];
     [lines addObject:text[S_NEW]];
     return lines;
 }
@@ -1503,10 +1520,12 @@ static int activeTheme(void) {
 }
 
 - (void)offerSupport {
+    if (supporter || tipped) return;
     if (game.active && game.solved && pendingLevel < 0 && !statsOpen && !supportOpen) [self openSupport];
 }
 
 - (void)offerSupportSoon {
+    if (supporter || tipped) return;
     [store load];
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [self offerSupport];
@@ -2374,13 +2393,14 @@ static int activeTheme(void) {
     if (restoreVariant(defaults)) game_decode(&game, [defaults stringForKey:@"g"].UTF8String);
     if (!game.active) useVariant(NULL);
     dailyDate = game.active ? ([defaults stringForKey:@"dd"] ?: @"") : @"";
-    dailyMenu = dailyDate.length > 0;
+    dailyMenu = dailyDate.length > 0 && !game.solved;
     menuKind = variant ? variant->shape.kind : -1;
     showTimer = ![[defaults stringForKey:@"t"] isEqualToString:@"0"];
     supporter = [defaults boolForKey:@"sp"];
+    tipped = [defaults boolForKey:@"tp"];
     theme = MAX(0, MIN(THEMES - 1, (int)[defaults integerForKey:@"th"]));
     dailyArchive = game.active && [defaults boolForKey:@"da"];
-    dailyDay = dailyDate.length ? dailyDate : todayKey();
+    dailyDay = dailyMenu ? dailyDate : todayKey();
     products = [NSMutableDictionary dictionary];
     store = [Store new];
     [[SKPaymentQueue defaultQueue] addTransactionObserver:store];

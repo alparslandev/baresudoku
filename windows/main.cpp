@@ -32,7 +32,7 @@ extern "C" {
 
 static_assert(sizeof(TEXT_SLOTS) == TEXT_KEYS, "TEXT_SLOTS");
 
-enum { IDLE_MS = 60000, MENU_MAX = 12, TOOLS = 6, TITLE_MAX = 4 };
+enum { IDLE_MS = 60000, MENU_MAX = 12, TOOLS = 6, TITLE_MAX = 5 };
 enum { WM_GENERATED = WM_APP + 1 };
 enum { TIMER_CLOCK = 1, TIMER_SELFTEST = 2, TIMER_STORE = 3, TIMER_OFFER = 4 };
 enum { PREF_MAX = 32, LOG_MAX = 800 };
@@ -1120,7 +1120,7 @@ static HSTRING kindStrings[KINDS];
 static IUnknown *freeThreadedMarshaler;
 static IStoreContext *storeContext;
 static IStoreAsync *storeOps[STORE_OPS];
-static bool storeMissing, productsAsked, pricesFetched, restoring, supporter;
+static bool storeMissing, productsAsked, pricesFetched, restoring, supporter, tipped;
 static int purchasing, storeStatus;
 
 template <class Interface, const GUID &Iid>
@@ -1247,6 +1247,11 @@ static void unlockSupporter() {
     invalidate();
 }
 
+static void rememberTip() {
+    tipped = true;
+    prefSet("tp", "1");
+}
+
 static int offerOf(HSTRING token) {
     for (int k = 0; k < OFFERS; k++) if (hstringIs(token, OFFER_IDS[k])) return k;
     return -1;
@@ -1344,8 +1349,12 @@ static void purchaseArrived(IInspectable *result) {
     INT32 status = -1;
     if (result && ((IStorePurchaseResult *)result)->get_Status(&status) != S_OK) status = -1;
     if (status == PURCHASE_SUCCEEDED || status == PURCHASE_ALREADY_OWNED) {
-        if (purchasing == SUPPORTER_OFFER) unlockSupporter();
-        else storeFulfill(purchasing);
+        if (purchasing == SUPPORTER_OFFER) {
+            unlockSupporter();
+        } else {
+            storeFulfill(purchasing);
+            rememberTip();
+        }
         storeStatus = S_THANKS;
     } else {
         storeStatus = status == PURCHASE_NOT_PURCHASED ? 0 : S_STORE_FAIL;
@@ -1797,11 +1806,18 @@ static void buildMenu() {
     menuRows = n;
 }
 
+static int bestSeconds() {
+    if (!game.active || !game.solved || variant) return 0;
+    int a[SUDOKU_LEVELS * 4];
+    loadStats(a);
+    return a[game.level * 4 + 3];
+}
+
 static int titleLines() {
     if (variantsOpen) return 1;
     bool solved = game.active && game.solved;
     bool dated = solved ? dailyDate[0] != 0 : dailyMenu;
-    return 2 + (solved ? 1 : 0) + (dated ? 1 : 0);
+    return 2 + (solved ? 1 : 0) + (dated ? 1 : 0) + (bestSeconds() > 0 ? 1 : 0);
 }
 
 static void layoutMenu() {
@@ -1914,6 +1930,8 @@ static int titleTexts(Str *lines) {
         Str date = dateText(dailyDay);
         lines[count++] = daySolved(dailyDay) ? format(L"%ls ✓", date.s) : date;
     }
+    int best = bestSeconds();
+    if (best > 0) lines[count++] = format(L"%ls: %ls", text[S_BEST], clockString((int64_t)best * 1000).s);
     lines[count++] = format(L"%ls", text[S_NEW]);
     return count;
 }
@@ -2181,10 +2199,12 @@ static void moveSupportCursor(int dir) {
 }
 
 static void offerSupport() {
+    if (supporter || tipped) return;
     if (game.active && game.solved && pendingLevel < 0 && !statsOpen && !supportOpen) openSupport();
 }
 
 static void offerSupportSoon() {
+    if (supporter || tipped) return;
     if (window) SetTimer(window, TIMER_OFFER, 1500, NULL);
 }
 
@@ -2265,6 +2285,7 @@ static void finish(bool changed) {
             recorded = true;
             shared = false;
             if (!variant) recordSolved(game.level, (int)(game_time(&game, now) / 1000), dailyDate, dailyArchive);
+            dailyMenu = false;
             reviewOffered = reviewDue();
             storeLoad();
             if (!reviewOffered) offerSupportSoon();
@@ -2809,7 +2830,7 @@ static void supportTest() {
     } else if (phase == 4) {
         handleKey(VK_ESCAPE);
         pressMenu(400);
-    } else if (phase == 5 || phase == 7) {
+    } else if (phase == 5 || phase == 7 || phase == 11) {
         if (game.active && !game.solved) {
             pressTool(4);
             pressTool(4);
@@ -2830,11 +2851,63 @@ static void supportTest() {
         snapshot("support-6-supporter");
         handleKey(VK_ESCAPE);
         snapshot("support-7-supporter-menu");
+    } else if (phase == 10) {
+        pressMenu(400);
+    } else if (phase == 12) {
+        snapshot("support-8-paid-no-auto-open");
     }
     supportPhase++;
     const wchar_t *status = supportStatus();
     fprintf(stderr, "supporttest %d: menu=%d support=%d supporter=%d active=%d solved=%d rate=%d prices=%d asked=%d focus=%d cursor=%d status=%ls\n", phase, menuOpen, supportOpen, supporter, game.active, game.solved, reviewOffered, pricesFetched, productsAsked, keyboardFocus, supportCursor, status ? status : L"-");
-    if (phase < 9) selftestNext(delay);
+    if (phase < 12) selftestNext(delay);
+    else PostMessageW(window, WM_CLOSE, 0, 0);
+}
+
+static int dailyPhase;
+static int dailyGivens[81];
+
+static bool sameGivens() {
+    for (int i = 0; i < 81; i++) if (game.given[i] != dailyGivens[i]) return false;
+    return true;
+}
+
+static void openMenuForTest() {
+    if (supportOpen) closeSupport();
+    if (!menuOpen) pressMenuButton();
+}
+
+static void dailyTest() {
+    int delay = 600;
+    int phase = dailyPhase;
+    if (phase == 0) {
+        fprintf(stderr, "dailytest launch: daily=%d date=%s day=%s solved=%d\n", dailyMenu, dailyDate, dailyDay, game.active && game.solved);
+        openMenuForTest();
+        if (!dailyMenu) pressMenu(409);
+        pressMenu(402);
+    } else if (phase == 1 || phase == 4) {
+        if (phase == 1 && dailyGivens[0] == 0 && dailyGivens[80] == 0) for (int i = 0; i < 81; i++) dailyGivens[i] = game.given[i];
+        if (game.active && !game.solved) {
+            pressTool(4);
+            pressTool(4);
+            delay = 20;
+            dailyPhase--;
+        } else {
+            delay = 2200;
+        }
+    } else if (phase == 2) {
+        fprintf(stderr, "dailytest solved: daily=%d date=%s\n", dailyMenu, dailyDate);
+        openMenuForTest();
+        pressMenu(402);
+    } else if (phase == 3) {
+        fprintf(stderr, "dailytest new game: daily=%d date=%s same=%d\n", dailyMenu, dailyDate, sameGivens());
+        openMenuForTest();
+        pressMenu(409);
+        pressMenu(402);
+    } else if (phase == 5) {
+        fprintf(stderr, "dailytest saved: daily=%d date=%s same=%d solved=%d\n", dailyMenu, dailyDate, sameGivens(), game.solved);
+    }
+    dailyPhase++;
+    if (phase < 5) selftestNext(delay);
     else PostMessageW(window, WM_CLOSE, 0, 0);
 }
 
@@ -2899,6 +2972,10 @@ static void selftestRun() {
     }
     if (strcmp(selftestMode, "support") == 0) {
         supportTest();
+        return;
+    }
+    if (strcmp(selftestMode, "daily") == 0) {
+        dailyTest();
         return;
     }
     if (step == 0) pressMenu(400);
@@ -3136,15 +3213,16 @@ static void restoreState() {
         const char *dd = prefStr("dd");
         if (strlen(dd) == 10) memcpy(dailyDate, dd, 11);
     }
-    dailyMenu = dailyDate[0] != 0;
+    dailyMenu = dailyDate[0] != 0 && !game.solved;
     menuKind = variant ? variant->shape.kind : -1;
     showTimer = strcmp(prefStr("t"), "0") != 0;
     supporter = strcmp(prefStr("sp"), "1") == 0;
+    tipped = strcmp(prefStr("tp"), "1") == 0;
     theme = prefInt("th");
     if (theme < 0) theme = 0;
     if (theme > THEMES - 1) theme = THEMES - 1;
     dailyArchive = game.active && strcmp(prefStr("da"), "1") == 0;
-    memcpy(dailyDay, dailyDate[0] ? dailyDate : todayKey().s, 11);
+    memcpy(dailyDay, dailyMenu ? dailyDate : todayKey().s, 11);
     recorded = game.solved;
     if (game.active && !variant) game.rating = sudoku_rate(&engine, game.given);
     menuOpen = !game.active && pendingLevel < 0;
