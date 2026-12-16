@@ -73,11 +73,38 @@ final class SudokuTest {
             }
             check(solution[e.stepCell] == e.stepDigit, "ipucu rakami yanlis");
             check(e.hintTech >= 0 && e.hintTech < Sudoku.TECH_COUNT, "ipucu teknigi aralik disi");
+            crossCheck(e, values, solution);
             values[e.stepCell] = e.stepDigit;
             if (++steps > 81) {
                 check(false, "ipucu yuruyusu bitmedi");
                 return;
             }
+        }
+    }
+
+    static boolean sameUnit(int unit, int a, int b) {
+        return unit == 0 ? Sudoku.ROW[a] == Sudoku.ROW[b] : unit == 1 ? Sudoku.COL[a] == Sudoku.COL[b] : Sudoku.BOX[a] == Sudoku.BOX[b];
+    }
+
+    static void crossCheck(Sudoku e, int[] values, int[] solution) {
+        int c = e.stepCell;
+        int b = 1 << (e.stepDigit - 1);
+        boolean any = false;
+        for (int j = 0; j < 81; j++) {
+            if (e.hintCross[j] == 0) continue;
+            any = true;
+            check(values[j] == 0, "ipucu dolu kareyi ciziyor");
+            check((e.hintCross[j] & (1 << (solution[j] - 1))) == 0, "ipucu dogru rakami ciziyor");
+            check((e.hintCross[j] & ~Sudoku.candidates(values, j)) == 0, "ipucu zaten olmayan adayi ciziyor");
+        }
+        check(any == (e.hintTech > 0), "cizik ve teknik uyusmuyor");
+        if (e.stepUnit <= 2) {
+            for (int j = 0; j < 81; j++) {
+                if (j == c || values[j] != 0 || !sameUnit(e.stepUnit, c, j) || (Sudoku.candidates(values, j) & b) == 0) continue;
+                check((e.hintCross[j] & b) != 0, "birimde cizilmemis baska yer kaldi");
+            }
+        } else {
+            check((Sudoku.candidates(values, c) & ~e.hintCross[c]) == b, "karede cizilmemis baska aday kaldi");
         }
     }
 

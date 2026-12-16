@@ -2249,26 +2249,66 @@ static void noteHint(Sudoku *s, int t) {
     s->hintTech = t;
 }
 
-int sudoku_hint(Sudoku *s, const int *values, const int *givens) {
-    sudoku_load(s, values);
-    s->hintTech = 0;
-    s->hintRating = 0;
-    while (!sudoku_complete(s) && !sudoku_stuck(s)) {
-        int t = sudoku_step(s);
-        if (t < 0) break;
-        if (t == 0) return 1;
-        noteHint(s, t);
+static void markCrosses(Sudoku *s, const int *values) {
+    int c = s->stepCell;
+    int b = sudoku_bit(s->stepDigit);
+    memset(s->hintCross, 0, sizeof(s->hintCross));
+    if (s->stepUnit <= 2) {
+        const int *unit = SUDOKU_UNITS[s->stepUnit == 0 ? SUDOKU_ROW[c] : s->stepUnit == 1 ? 9 + SUDOKU_COL[c] : 18 + SUDOKU_BOX[c]];
+        for (int k = 0; k < 9; k++) {
+            int j = unit[k];
+            if (j != c && values[j] == 0 && (s->hintBase[j] & b) != 0) s->hintCross[j] = b;
+        }
+    } else {
+        s->hintCross[c] = s->hintBase[c] & ~b;
     }
-    sudoku_load(s, givens);
+    int best = -1;
+    for (int j = 0; j < 81; j++) {
+        for (int m = s->hintCross[j]; m != 0; m &= m - 1) {
+            int st = s->goneStep[j * 9 + __builtin_ctz(m)];
+            if (st >= 0 && (best < 0 || s->stepRatingLog[st] > s->stepRatingLog[best] || (s->stepRatingLog[st] == s->stepRatingLog[best] && st < best))) best = st;
+        }
+    }
+    if (best >= 0) {
+        s->hintTech = s->stepTechLog[best];
+        s->hintRating = s->stepRatingLog[best];
+    }
+}
+
+static int hintWalk(Sudoku *s, const int *values) {
     s->hintTech = 0;
     s->hintRating = 0;
+    for (int k = 0; k < 729; k++) s->goneStep[k] = -1;
+    int steps = 0;
     while (!sudoku_complete(s) && !sudoku_stuck(s)) {
+        memcpy(s->hintBefore, s->lc, sizeof(s->hintBefore));
         int t = sudoku_step(s);
         if (t < 0) return 0;
-        if (t > 0) noteHint(s, t);
-        if (t == 0 && values[s->stepCell] == 0) return 1;
+        if (t == 0) {
+            if (values[s->stepCell] != 0) continue;
+            markCrosses(s, values);
+            return 1;
+        }
+        noteHint(s, t);
+        s->stepTechLog[steps] = t;
+        s->stepRatingLog[steps] = s->stepRating;
+        for (int c = 0; c < 81; c++) {
+            for (int m = s->hintBefore[c] & ~s->lc[c]; m != 0; m &= m - 1) {
+                int k = c * 9 + __builtin_ctz(m);
+                if (s->goneStep[k] < 0) s->goneStep[k] = steps;
+            }
+        }
+        steps++;
     }
     return 0;
+}
+
+int sudoku_hint(Sudoku *s, const int *values, const int *givens) {
+    sudoku_load(s, values);
+    memcpy(s->hintBase, s->lc, sizeof(s->hintBase));
+    if (hintWalk(s, values)) return 1;
+    sudoku_load(s, givens);
+    return hintWalk(s, values);
 }
 
 void sudoku_generate(Sudoku *s, int level, int *puzzle) {

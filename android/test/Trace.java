@@ -65,12 +65,18 @@ final class Trace {
                     mixFigures(e);
                 }
                 int rating = e.rate(puzzle);
-                String hinted = e.hint(puzzle, puzzle) ? e.hintTech + "/" + e.stepCell + "/" + e.stepDigit : "x";
+                String hinted = e.hint(puzzle, puzzle) ? e.hintTech + "/" + e.stepCell + "/" + e.stepDigit + "/" + crossSum(e) : "x";
                 out.append(index).append(' ').append(steps).append(' ').append(rating).append(' ').append(e.rateOrder).append(' ').append(e.rateTech)
                     .append(' ').append(hinted).append(' ').append(Integer.toHexString(h1)).append(' ').append(Integer.toHexString(h2)).append('\n');
                 index++;
             }
         }
         System.out.print(out);
+    }
+
+    static int crossSum(Sudoku e) {
+        int sum = 0;
+        for (int j = 0; j < 81; j++) sum += (j + 1) * e.hintCross[j];
+        return sum;
     }
 }

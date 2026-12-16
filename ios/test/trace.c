@@ -13,6 +13,12 @@ static void mix(int x) {
 
 static Sudoku engine;
 
+static int crossSum(const Sudoku *e) {
+    int sum = 0;
+    for (int j = 0; j < 81; j++) sum += (j + 1) * e->hintCross[j];
+    return sum;
+}
+
 static void mixFigures(const Sudoku *e) {
     mix(e->figCount);
     int cell = 0;
@@ -71,7 +77,7 @@ int main(int argc, char **argv) {
         }
         int rating = sudoku_rate(e, puzzle);
         printf("%d %d %d %d %d ", index, steps, rating, e->rateOrder, e->rateTech);
-        if (sudoku_hint(e, puzzle, puzzle)) printf("%d/%d/%d", e->hintTech, e->stepCell, e->stepDigit);
+        if (sudoku_hint(e, puzzle, puzzle)) printf("%d/%d/%d/%d", e->hintTech, e->stepCell, e->stepDigit, crossSum(e));
         else printf("x");
         printf(" %x %x\n", h1, h2);
         index++;

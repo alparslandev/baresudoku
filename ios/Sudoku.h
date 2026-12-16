@@ -136,6 +136,12 @@ typedef struct Sudoku {
     int rateTech;
     int hintTech;
     int hintRating;
+    int hintCross[81];
+    int hintBase[81];
+    int hintBefore[81];
+    int goneStep[729];
+    int stepTechLog[729];
+    int stepRatingLog[729];
     int rating;
     int solution[81];
 } Sudoku;

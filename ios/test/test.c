@@ -49,6 +49,32 @@ static int verifiedRate(Sudoku *e, const int *puzzle, const int *solution) {
     return max;
 }
 
+static int sameUnit(int unit, int a, int b) {
+    return unit == 0 ? SUDOKU_ROW[a] == SUDOKU_ROW[b] : unit == 1 ? SUDOKU_COL[a] == SUDOKU_COL[b] : SUDOKU_BOX[a] == SUDOKU_BOX[b];
+}
+
+static void crossCheck(const Sudoku *e, const int *values, const int *solution) {
+    int c = e->stepCell;
+    int b = 1 << (e->stepDigit - 1);
+    int any = 0;
+    for (int j = 0; j < 81; j++) {
+        if (e->hintCross[j] == 0) continue;
+        any = 1;
+        check(values[j] == 0, "ipucu dolu kareyi ciziyor");
+        check((e->hintCross[j] & (1 << (solution[j] - 1))) == 0, "ipucu dogru rakami ciziyor");
+        check((e->hintCross[j] & ~sudoku_candidates(values, j)) == 0, "ipucu zaten olmayan adayi ciziyor");
+    }
+    check(any == (e->hintTech > 0), "cizik ve teknik uyusmuyor");
+    if (e->stepUnit <= 2) {
+        for (int j = 0; j < 81; j++) {
+            if (j == c || values[j] != 0 || !sameUnit(e->stepUnit, c, j) || (sudoku_candidates(values, j) & b) == 0) continue;
+            check((e->hintCross[j] & b) != 0, "birimde cizilmemis baska yer kaldi");
+        }
+    } else {
+        check((sudoku_candidates(values, c) & ~e->hintCross[c]) == b, "karede cizilmemis baska aday kaldi");
+    }
+}
+
 static void hintWalk(Sudoku *e, const int *puzzle, const int *solution) {
     int values[81];
     memcpy(values, puzzle, sizeof(values));
@@ -61,6 +87,7 @@ static void hintWalk(Sudoku *e, const int *puzzle, const int *solution) {
         }
         check(solution[e->stepCell] == e->stepDigit, "ipucu rakami yanlis");
         check(e->hintTech >= 0 && e->hintTech < SUDOKU_TECH_COUNT, "ipucu teknigi aralik disi");
+        crossCheck(e, values, solution);
         values[e->stepCell] = e->stepDigit;
         if (++steps > 81) {
             check(0, "ipucu yuruyusu bitmedi");

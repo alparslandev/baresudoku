@@ -2298,6 +2298,12 @@ final class Sudoku {
     int rateTech;
     int hintTech;
     int hintRating;
+    final int[] hintCross = new int[81];
+    private final int[] hintBase = new int[81];
+    private final int[] hintBefore = new int[81];
+    private final int[] goneStep = new int[729];
+    private final int[] stepTechLog = new int[729];
+    private final int[] stepRatingLog = new int[729];
     int rating;
     int[] solution;
 
@@ -2392,24 +2398,64 @@ final class Sudoku {
 
     boolean hint(int[] values, int[] givens) {
         load(values);
-        hintTech = 0;
-        hintRating = 0;
-        while (!complete() && !stuck()) {
-            int t = step();
-            if (t < 0) break;
-            if (t == 0) return true;
-            noteHint(t);
-        }
+        System.arraycopy(lc, 0, hintBase, 0, 81);
+        if (hintWalk(values)) return true;
         load(givens);
+        return hintWalk(values);
+    }
+
+    private boolean hintWalk(int[] values) {
         hintTech = 0;
         hintRating = 0;
+        Arrays.fill(goneStep, -1);
+        int steps = 0;
         while (!complete() && !stuck()) {
+            System.arraycopy(lc, 0, hintBefore, 0, 81);
             int t = step();
             if (t < 0) return false;
-            if (t > 0) noteHint(t);
-            if (t == 0 && values[stepCell] == 0) return true;
+            if (t == 0) {
+                if (values[stepCell] != 0) continue;
+                markCrosses(values);
+                return true;
+            }
+            noteHint(t);
+            stepTechLog[steps] = t;
+            stepRatingLog[steps] = stepRating;
+            for (int c = 0; c < 81; c++) {
+                for (int m = hintBefore[c] & ~lc[c]; m != 0; m &= m - 1) {
+                    int k = c * 9 + Integer.numberOfTrailingZeros(m);
+                    if (goneStep[k] < 0) goneStep[k] = steps;
+                }
+            }
+            steps++;
         }
         return false;
+    }
+
+    private void markCrosses(int[] values) {
+        int c = stepCell;
+        int b = bit(stepDigit);
+        Arrays.fill(hintCross, 0);
+        if (stepUnit <= 2) {
+            int[] unit = UNITS[stepUnit == 0 ? ROW[c] : stepUnit == 1 ? 9 + COL[c] : 18 + BOX[c]];
+            for (int k = 0; k < 9; k++) {
+                int j = unit[k];
+                if (j != c && values[j] == 0 && (hintBase[j] & b) != 0) hintCross[j] = b;
+            }
+        } else {
+            hintCross[c] = hintBase[c] & ~b;
+        }
+        int best = -1;
+        for (int j = 0; j < 81; j++) {
+            for (int m = hintCross[j]; m != 0; m &= m - 1) {
+                int s = goneStep[j * 9 + Integer.numberOfTrailingZeros(m)];
+                if (s >= 0 && (best < 0 || stepRatingLog[s] > stepRatingLog[best] || (stepRatingLog[s] == stepRatingLog[best] && s < best))) best = s;
+            }
+        }
+        if (best >= 0) {
+            hintTech = stepTechLog[best];
+            hintRating = stepRatingLog[best];
+        }
     }
 
     int[] generate(int level) {
