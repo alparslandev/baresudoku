@@ -63,6 +63,8 @@ class BoardView extends View implements Runnable {
     static final int S_RATE = S_MASTER + 13;
     static final int S_THEME = S_MASTER + 14;
     static final int S_THEME_NAME = S_MASTER + 15;
+    static final int S_LIMIT = S_MASTER + 20;
+    static final int S_MISTAKES = S_MASTER + 21;
     static final int THEMES = 5;
     static final int PAPER = 4;
     static final int PAPER_BG = 0xFFF3E9D2;
@@ -96,7 +98,8 @@ class BoardView extends View implements Runnable {
         "Nishio Forcing Chain", "Cell Forcing Chain", "Unit Forcing Chain", "Dynamic Forcing Net",
         "Nested Forcing Net", "Sashimi X-Wing", "Sashimi Swordfish", "Sashimi Jellyfish", "Master",
         "Daily Sudoku", "Share", "Play Sudoku", "Statistics", "Solved", "Best time", "Average time", "Daily streak",
-        "Explain", "Show timer", "Color", "Corner", "★ Rate Bare Sudoku", "Theme", "Blue", "Green", "Purple", "Teal", "Beige"};
+        "Explain", "Show timer", "Color", "Corner", "★ Rate Bare Sudoku", "Theme", "Blue", "Green", "Purple", "Teal", "Beige",
+        "Mistake limit", "Mistakes"};
     static final String[] DIGITS = {"", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
     final MainActivity host;
@@ -551,7 +554,7 @@ class BoardView extends View implements Runnable {
     }
 
     private boolean explainable() {
-        return game.active && !game.solved && game.hintActive() && game.hintKind == Game.HINT_PLACE;
+        return game.active && !game.over() && game.hintActive() && game.hintKind == Game.HINT_PLACE;
     }
 
     public boolean onTouchEvent(MotionEvent e) {
@@ -637,6 +640,10 @@ class BoardView extends View implements Runnable {
                 MainActivity.dailyMenu = false;
                 MainActivity.offerReviewIfDue();
             }
+        } else if (game.active && game.lost()) {
+            game.pause(SystemClock.elapsedRealtime());
+            removeCallbacks(this);
+            if (changed && !menuOpen) openMenu();
         }
         if (changed) MainActivity.save();
         invalidate();
@@ -794,7 +801,7 @@ class BoardView extends View implements Runnable {
 
     private void drawTools(Canvas c) {
         float inset = toolInset;
-        boolean playable = game.active && !game.solved;
+        boolean playable = game.active && !game.over();
         if (!playable) colorMode = false;
         for (int i = 0; i < TOOLS; i++) {
             float x = toolX[i];
@@ -841,8 +848,13 @@ class BoardView extends View implements Runnable {
             drawText(c, s, topX + topH * 0.2f + width(s, size, Typeface.DEFAULT_BOLD) / 2, cy, size, cKeyText, Typeface.DEFAULT_BOLD);
         }
         if (game.active && !generating && MainActivity.showTimer) {
-            boolean paused = !game.running && !game.solved && !overlay();
+            boolean paused = !game.running && !game.over() && !overlay();
             drawText(c, clock(game.time(SystemClock.elapsedRealtime())), topX + topW / 2, cy, size, highContrast ? (paused ? cMuted : cKeyText) : paused ? (cMuted & 0x00FFFFFF) | 0x66000000 : cMuted, Typeface.MONOSPACE);
+        }
+        if (game.active && !generating && game.limited) {
+            String count = "\u2715 " + game.mistakes + "/" + Game.MISTAKE_LIMIT;
+            float shift = MainActivity.showTimer ? width(clock(game.time(SystemClock.elapsedRealtime())), size, Typeface.MONOSPACE) / 2 + size * 0.6f + width(count, size, Typeface.MONOSPACE) / 2 : 0;
+            drawText(c, count, topX + topW / 2 + shift, cy, size, game.mistakes > 0 ? cWrong : cMuted, Typeface.MONOSPACE);
         }
         float mx = topX + topW - topH * 0.45f;
         paint.setStyle(Paint.Style.STROKE);
@@ -857,13 +869,14 @@ class BoardView extends View implements Runnable {
     int[][] buildMenuSpec() {
         boolean solved = game.active && game.solved;
         boolean rate = solved && MainActivity.reviewOffered;
-        int n = (solved ? 1 : 0) + (rate ? 1 : 0) + 8 + (cancellable() ? 1 : 0);
+        int n = (solved ? 1 : 0) + (rate ? 1 : 0) + 9 + (cancellable() ? 1 : 0);
         int[][] rows = new int[n][];
         int k = 0;
         if (rate) rows[k++] = new int[] {413};
         if (solved) rows[k++] = new int[] {412};
         for (int level = 0; level < 5; level++) rows[k++] = new int[] {400 + level};
         rows[k++] = new int[] {405, 408};
+        rows[k++] = new int[] {419};
         rows[k++] = new int[] {409, 411};
         rows[k++] = new int[] {441, 460, 461, 462, 463, 464};
         if (cancellable()) {
@@ -875,7 +888,11 @@ class BoardView extends View implements Runnable {
     private int titleLines() {
         boolean solved = game.active && game.solved;
         boolean dated = solved ? !MainActivity.dailyDate.isEmpty() : MainActivity.dailyMenu;
-        return 2 + (solved ? 1 : 0) + (dated ? 1 : 0) + (bestLine() != null ? 1 : 0);
+        return 2 + (solved ? 1 : 0) + (dated ? 1 : 0) + (bestLine() != null ? 1 : 0) + (solved && game.limited ? 1 : 0);
+    }
+
+    private String mistakesLine() {
+        return text[S_MISTAKES] + ": " + game.mistakes + "/" + Game.MISTAKE_LIMIT;
     }
 
     private String bestLine() {
@@ -954,11 +971,12 @@ class BoardView extends View implements Runnable {
         boolean solved = game.active && game.solved;
         String[] lines = new String[titleLines()];
         int k = 0;
-        lines[k++] = text[solved ? S_SOLVED : MainActivity.dailyMenu ? S_DAILY : S_TITLE];
+        lines[k++] = game.active && game.lost() ? mistakesLine() : text[solved ? S_SOLVED : MainActivity.dailyMenu ? S_DAILY : S_TITLE];
         if (solved) lines[k++] = levelText() + "  " + clock(game.time(0));
         if (solved ? !MainActivity.dailyDate.isEmpty() : MainActivity.dailyMenu) lines[k++] = dateText(solved ? MainActivity.dailyDate : MainActivity.today());
         String best = bestLine();
         if (best != null) lines[k++] = best;
+        if (solved && game.limited) lines[k++] = mistakesLine();
         lines[k] = text[S_NEW];
         return lines;
     }
@@ -1012,6 +1030,11 @@ class BoardView extends View implements Runnable {
             game.showErrors = !game.showErrors;
             MainActivity.save();
             invalidate();
+        } else if (t == 419) {
+            game.limited = !game.limited;
+            MainActivity.save();
+            invalidate();
+            sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
         } else if (t == 408) {
             MainActivity.showTimer = !MainActivity.showTimer;
             MainActivity.prefs.edit().putString("t", MainActivity.showTimer ? "1" : "0").apply();
@@ -1172,6 +1195,7 @@ class BoardView extends View implements Runnable {
         if (id < 405) return levelName(id - 400);
         if (id == 405) return text[S_ERRORS] + ": " + text[game.showErrors ? S_ON : S_OFF];
         if (id == 408) return text[S_TIMER] + ": " + text[MainActivity.showTimer ? S_ON : S_OFF];
+        if (id == 419) return text[S_LIMIT] + ": " + (game.limited ? String.valueOf(Game.MISTAKE_LIMIT) : text[S_OFF]);
         if (id == 409) return text[MainActivity.dailyMenu ? S_PLAY : S_DAILY];
         if (id == 411) return text[S_STATS];
         if (id == 412) return text[S_SHARE];
@@ -1258,7 +1282,7 @@ class BoardView extends View implements Runnable {
         if (id == 431) return text[S_CANCEL];
         if (id == 410) return String.join(". ", titleTexts());
         if (id >= 400) return menuLabel(id);
-        if (id == 301) return game.active ? MainActivity.showTimer ? levelText() + ", " + clock(game.time(SystemClock.elapsedRealtime())) : levelText() : "";
+        if (id == 301) return game.active ? (MainActivity.showTimer ? levelText() + ", " + clock(game.time(SystemClock.elapsedRealtime())) : levelText()) + (game.limited ? ", " + mistakesLine() : "") : "";
         if (id == 300) return text[S_NEW];
         if (id == 302) {
             String message = hintMessage();
@@ -1288,7 +1312,7 @@ class BoardView extends View implements Runnable {
     }
 
     boolean axEnabled(int id) {
-        boolean playable = game.active && !game.solved;
+        boolean playable = game.active && !game.over();
         if (id < 81) return playable;
         if (id < 109) return playable && (colorMode ? id - 99 <= 7 : game.remaining(id - 99) > 0);
         if (id < 200 + TOOLS) return playable && (id != 200 || !game.history.isEmpty());

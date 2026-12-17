@@ -37,6 +37,7 @@ final class SudokuTest {
                 LEVEL_NAMES[level], n, clues / (double) n, ms / (double) n, Arrays.toString(techniques));
         }
         gameTests(engine);
+        mistakeTests(engine);
         eraseTests(engine);
         stickyTests(engine);
         cornerTests(engine);
@@ -217,6 +218,51 @@ final class SudokuTest {
         check(g.enter(wrong), "ayni rakam ese girilemedi");
         g.select(cell);
         check(g.erase() && g.value[cell] == 0 && g.notes[peer] == 0, "satirinda duran rakamin notu geri geldi");
+    }
+
+    static void mistakeTests(Sudoku e) {
+        int[] puzzle = e.generate(1);
+        Game g = new Game();
+        g.start(puzzle, e.solution, 1);
+        g.limited = true;
+        g.showErrors = false;
+        int cell = firstEmpty(puzzle);
+        int right = e.solution[cell];
+        int wrong = right == 9 ? 1 : right + 1;
+        g.select(cell);
+        check(g.enter(wrong) && g.mistakes == 1 && g.wrong(cell) && !g.lost(), "yanlis sayilmadi");
+        check(g.enter(wrong) && g.value[cell] == 0 && g.mistakes == 1, "rakami kaldirmak sayaci degistirdi");
+        check(g.enter(wrong) && g.mistakes == 2, "ikinci yanlis sayilmadi");
+        check(g.undo() && g.value[cell] == 0 && g.mistakes == 2, "geri al sayaci dusurdu");
+        String saved = g.encode(0);
+        Game h = new Game();
+        check(h.decode(saved) && h.limited && h.mistakes == 2 && saved.equals(h.encode(0)), "hata hakki kaydi gidip gelmedi");
+        Game old = new Game();
+        String legacy = saved.substring(0, saved.lastIndexOf('|', saved.lastIndexOf('|') - 1));
+        check(old.decode(legacy) && old.active && !old.limited && old.mistakes == 0, "hata hakkisiz eski kayit okunmadi");
+        g.select(cell);
+        check(g.enter(right) && g.mistakes == 2, "dogru rakam sayildi");
+        int other = Game.NONE;
+        for (int i = cell + 1; i < 81 && other < 0; i++) if (g.value[i] == 0) other = i;
+        int miss = e.solution[other] == 9 ? 1 : e.solution[other] + 1;
+        g.select(other);
+        check(g.enter(miss) && g.mistakes == 3 && g.lost() && g.over() && !g.solved && g.selected == Game.NONE, "ucuncu yanlista oyun bitmedi");
+        g.select(other);
+        check(!g.enter(right) && !g.erase() && !g.undo() && !g.hint(e) && !g.fillNotes() && !g.tap(other) && !g.paint(1), "biten oyunda hamle yapildi");
+        g.resume(0);
+        check(!g.running, "biten oyunda sure basladi");
+        Game lostCopy = new Game();
+        check(lostCopy.decode(g.encode(0)) && lostCopy.lost(), "kaybedilen oyun kayittan donunce bitmemis");
+        g.limited = false;
+        check(!g.lost() && g.undo() && g.value[other] == 0, "hak kapatilinca oyun devam etmedi");
+        g.limited = true;
+        check(g.lost(), "hak acilinca sayac sifirlandi");
+        g.restart();
+        check(g.mistakes == 0 && !g.lost() && g.limited, "bastan baslatma sayaci sifirlamadi");
+        Game idle = new Game();
+        idle.limited = true;
+        Game idleCopy = new Game();
+        check(idleCopy.decode(idle.encode(0)) && !idleCopy.active && idleCopy.limited, "oyunsuz kayitta hata hakki ayari kayboldu");
     }
 
     static void gameTests(Sudoku e) {

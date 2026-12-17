@@ -6,6 +6,7 @@ import java.util.Arrays;
 final class Game {
     static final int NONE = -1;
     static final int COLORS = 6;
+    static final int MISTAKE_LIMIT = 3;
     final int[] given = new int[81];
     final int[] solution = new int[81];
     final int[] value = new int[81];
@@ -20,6 +21,8 @@ final class Game {
     boolean noteMode;
     boolean cornerMode;
     boolean showErrors = true;
+    boolean limited;
+    int mistakes;
     int level;
     int rating;
     int selected = NONE;
@@ -45,6 +48,7 @@ final class Game {
         history.clear();
         recordLength = 0;
         solved = false;
+        mistakes = 0;
         noteMode = false;
         cornerMode = false;
         selected = NONE;
@@ -55,8 +59,16 @@ final class Game {
         hintKind = HINT_NONE;
     }
 
+    boolean lost() {
+        return limited && mistakes >= MISTAKE_LIMIT;
+    }
+
+    boolean over() {
+        return solved || lost();
+    }
+
     boolean canEdit() {
-        return active && !solved && selected >= 0 && given[selected] == 0;
+        return active && !over() && selected >= 0 && given[selected] == 0;
     }
 
     void select(int cell) {
@@ -78,6 +90,7 @@ final class Game {
         if (was != 0) lift(c);
         if (was == d) return commit();
         value[c] = d;
+        if (limited && d != solution[c]) mistakes++;
         notes[c] = 0;
         corner[c] = 0;
         int b = Sudoku.bit(d);
@@ -90,7 +103,8 @@ final class Game {
         }
         commit();
         checkSolved();
-        if (sticky != 0 && (solved || remaining(sticky) <= 0)) sticky = 0;
+        if (lost()) selected = NONE;
+        if (sticky != 0 && (over() || remaining(sticky) <= 0)) sticky = 0;
         return true;
     }
 
@@ -102,7 +116,7 @@ final class Game {
     }
 
     boolean tap(int cell) {
-        if (!active || solved) return false;
+        if (!active || over()) return false;
         if (brush != NONE) {
             color[cell] = color[cell] == brush ? 0 : brush;
             return true;
@@ -138,7 +152,7 @@ final class Game {
     }
 
     boolean paint(int k) {
-        if (!active || solved) return false;
+        if (!active || over()) return false;
         if (selected < 0) {
             brush = brush == k ? NONE : k;
             return false;
@@ -205,7 +219,7 @@ final class Game {
     }
 
     boolean wrong(int cell) {
-        return showErrors && given[cell] == 0 && value[cell] != 0 && value[cell] != solution[cell];
+        return (showErrors || limited) && given[cell] == 0 && value[cell] != 0 && value[cell] != solution[cell];
     }
 
     int remaining(int d) {
@@ -215,7 +229,7 @@ final class Game {
     }
 
     void resume(long now) {
-        if (active && !solved && !running) {
+        if (active && !over() && !running) {
             running = true;
             runningSince = now;
         }
@@ -233,7 +247,7 @@ final class Game {
     }
 
     boolean undo() {
-        if (!active || solved || history.isEmpty()) return false;
+        if (!active || over() || history.isEmpty()) return false;
         int[] r = history.remove(history.size() - 1);
         for (int i = 0; i < r.length; i += 4) {
             value[r[i]] = r[i + 1];
@@ -245,7 +259,7 @@ final class Game {
     }
 
     boolean fillNotes() {
-        if (!active || solved) return false;
+        if (!active || over()) return false;
         for (int i = 0; i < 81; i++) {
             if (value[i] != 0) continue;
             int m = Sudoku.candidates(value, i);
@@ -276,11 +290,11 @@ final class Game {
     private int hintMoves;
 
     boolean hintActive() {
-        return hintKind != HINT_NONE && active && !solved && history.size() == hintMoves && selected == hintCell;
+        return hintKind != HINT_NONE && active && !over() && history.size() == hintMoves && selected == hintCell;
     }
 
     boolean hint(Sudoku engine) {
-        if (!active || solved) return false;
+        if (!active || over()) return false;
         sticky = 0;
         brush = NONE;
         if (hintActive() && hintKind == HINT_PLACE && value[hintCell] == 0) {
@@ -336,6 +350,7 @@ final class Game {
         sb.append('|');
         appendDigits(sb, color);
         sb.append('|').append(cornerMode ? 1 : 0);
+        sb.append('|').append(limited ? 1 : 0).append('|').append(mistakes);
         return sb.toString();
     }
 
@@ -379,6 +394,7 @@ final class Game {
             String[] f = s.split("\\|", -1);
             if (f.length < 12) return false;
             showErrors = f[3].equals("1");
+            limited = f.length >= 17 && f[f.length - 2].equals("1");
             if (!f[0].equals("1")) return true;
             int lvl = Integer.parseInt(f[1]);
             int sel = Integer.parseInt(f[5]);
@@ -389,7 +405,8 @@ final class Game {
             readDigits(f[9], value);
             if (!readMasks(f[10], notes)) return false;
             int n = Integer.parseInt(f[11]);
-            boolean extended = n >= 0 && f.length == 15 + n;
+            boolean lives = n >= 0 && f.length == 17 + n;
+            boolean extended = n >= 0 && (f.length == 15 + n || lives);
             if (n < 0 || (!extended && f.length != 12 + n)) return false;
             int width = extended ? 4 : 3;
             history.clear();
@@ -414,10 +431,13 @@ final class Game {
                 for (int i = 0; i < 81; i++) if (color[i] > COLORS) return false;
                 cornerMode = f[14 + n].equals("1");
             }
+            int lapses = lives ? Integer.parseInt(f[16 + n]) : 0;
+            if (lapses < 0) return false;
             recordLength = 0;
             level = lvl;
             rating = 0;
             solved = f[2].equals("1");
+            mistakes = lapses;
             noteMode = f[4].equals("1");
             cornerMode = noteMode && cornerMode;
             selected = sel;
