@@ -76,9 +76,9 @@ class BoardView extends View implements Runnable {
         {0xFF8A4B14, 0xFFE3CC9C, 0xFFD4B47A, 0xFFEADCBD}};
     static final int[] ACCENT_HC_LIGHT = {0xFF1353A7, 0xFF13662D, 0xFF6C27A9, 0xFF006358, 0xFF6B3609};
     static final int[] ACCENT_HC_DARK = {0xFFB9D2FB, 0xFF9ED5AD, 0xFFD4A7FA, 0xFF8FDDD3, 0xFF6B3609};
-    static final int[] PALETTE_LIGHT = {0, 0xFFFFF1A8, 0xFFC8EFC4, 0xFFC4E0FF, 0xFFFFD0E6, 0xFFFFD6AC, 0xFFDDD0FF};
-    static final int[] PALETTE_PAPER = {0, 0xFFF2D46B, 0xFFBFDDB0, 0xFFBCD5EE, 0xFFF0C1D2, 0xFFF0C28E, 0xFFD2C6EE};
-    static final int[] PALETTE_DARK = {0, 0xFF4D4418, 0xFF1F4526, 0xFF1D3A59, 0xFF55223D, 0xFF573616, 0xFF3A2C59};
+    static final int[] PALETTE_LIGHT = {0, 0xFFF1D854, 0xFF85DF99, 0xFF79D2FE, 0xFFFFB9CB, 0xFFFFC295, 0xFFC2B9FF};
+    static final int[] PALETTE_PAPER = {0, 0xFFEAC95F, 0xFF96D197, 0xFF82C9FA, 0xFFFFA8C2, 0xFFFEB684, 0xFFC6B5FE};
+    static final int[] PALETTE_DARK = {0, 0xFF524703, 0xFF085123, 0xFF004A6D, 0xFF712849, 0xFF703505, 0xFF49317A};
     static final int TOOLS = 6;
     static final long IDLE_MS = 60000;
     static final String SITE = "https://baresudoku.com/";
