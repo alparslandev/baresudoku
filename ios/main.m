@@ -15,7 +15,7 @@ enum { S_UNDO = 4, S_ERASE, S_NOTE, S_FILL, S_HINT, S_NEW, S_ERRORS, S_ON, S_OFF
     S_TIP, S_RESTORE, S_THANKS, S_STORE_WAIT, S_STORE_FAIL, S_STORE_OFF, S_NOTHING, S_THEME, S_THEME_NAME,
     S_PREV_DAY = S_THEME_NAME + THEMES, S_NEXT_DAY, S_VARIANTS, S_DIAG, S_REVEAL, S_CAGE, S_STORE_WAIT_ANY, S_STORE_OFF_ANY,
     S_VARIANT_NAME };
-enum { IDLE_MS = 60000, MENU_MAX = 12, TOOLS = 6 };
+enum { IDLE_MS = 60000, MENU_MAX = 13, TOOLS = 6 };
 static const uint32_t PALETTE_LIGHT[7] = {0, 0xFFF1D854, 0xFF85DF99, 0xFF79D2FE, 0xFFFFB9CB, 0xFFFFC295, 0xFFC2B9FF};
 static const uint32_t PALETTE_DARK[7] = {0, 0xFF524703, 0xFF085123, 0xFF004A6D, 0xFF712849, 0xFF703505, 0xFF49317A};
 static const uint32_t THEME_LIGHT[THEMES][4] = {{0xFF1A73E8, 0xFFD2E3FC, 0xFFAECBFA, 0xFFEEF3FC}, {0xFF188038, 0xFFCEEAD6, 0xFFA8DAB5, 0xFFEEF7F0},
@@ -83,6 +83,7 @@ static int theme;
 static NSString *dailyDay = @"";
 static BOOL dailyArchive;
 static NSString *const SITE = @"https://baresudoku.com/";
+static NSString *const REVIEW_URL = @"https://apps.apple.com/app/id6817510508?action=write-review";
 
 static int64_t nowMs(void) {
     struct timespec ts;
@@ -1232,6 +1233,7 @@ static int activeTheme(void) {
     BOOL variants = menuKind >= 0;
     int levels = variants ? VARIANT_LEVELS : SUDOKU_LEVELS;
     if (solved && [self canShare]) { menuItems[n][0] = 412; menuItemCount[n++] = 1; }
+    if (solved && [self canShare]) { menuItems[n][0] = 418; menuItemCount[n++] = 1; }
     if (dailyMenu && !solved && supporter) { menuItems[n][0] = 415; menuItems[n][1] = 416; menuItemCount[n++] = 2; }
     for (int level = 0; level < levels; level++) { menuItems[n][0] = 400 + level; menuItemCount[n++] = 1; }
     menuItems[n][0] = 405; menuItems[n][1] = 408; menuItemCount[n++] = 2;
@@ -1480,6 +1482,10 @@ static int activeTheme(void) {
         [self share];
     } else if (t == 413) {
         [self openSupport];
+    } else if (t == 418 && game.active && game.solved) {
+#if !TARGET_OS_TV
+        [[UIApplication sharedApplication] openURL:[NSURL URLWithString:REVIEW_URL] options:@{} completionHandler:nil];
+#endif
     } else if ((t == 415 || t == 416) && supporter && [self menuEnabled:t]) {
         dailyDay = shiftDay(dailyDay, t == 415 ? -1 : 1);
         [self setNeedsDisplay];
@@ -2038,6 +2044,7 @@ static int activeTheme(void) {
     if (target == 411) return text[S_STATS];
     if (target == 412) return text[S_SHARE];
     if (target == 413) return text[supporter ? S_SUPPORTER : S_SUPPORT];
+    if (target == 418) return text[S_RATE];
     if (target == 441) return text[S_THEME];
     if (target >= 460 && target < 460 + THEMES) return text[S_THEME_NAME + target - 460];
     if (target == 415 || target == 416) return text[target == 415 ? S_PREV_DAY : S_NEXT_DAY];
