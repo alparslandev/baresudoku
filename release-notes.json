@@ -1,4 +1,4 @@
 {
-  "en": "Clearer hints: when a hint depends on an elimination you cannot see in your notes, the ruled-out digits are shown crossed out in red on the board, so it is clear why only one choice is left.",
-  "tr": "İpucu daha anlaşılır: ipucu notlarınızda görünmeyen bir elemeye dayanıyorsa, elenen rakamlar tahtada kırmızı çizili gösterilir; neden tek seçenek kaldığı böylece görünür."
+  "en": "Hints now show the easiest step: first the only place for a digit in a box, row or column, and a cell with a single candidate only when there is none. While a hint is shown, only the row, column or box it names is highlighted.",
+  "tr": "İpucu artık en kolay adımı gösterir: önce bir kutuda, satırda ya da sütunda rakamın gidebileceği tek yer, o yoksa tek adaylı kare. İpucu gösterilirken yalnız adı geçen satır, sütun ya da kutu vurgulanır."
 }
