@@ -2275,6 +2275,63 @@ static void markCrosses(Sudoku *s, const int *values) {
     }
 }
 
+static int goneRating(const Sudoku *s, int cell, int mask) {
+    int r = 0;
+    for (int m = mask; m != 0; m &= m - 1) {
+        int st = s->goneStep[cell * 9 + __builtin_ctz(m)];
+        if (st >= 0 && s->stepRatingLog[st] > r) r = s->stepRatingLog[st];
+    }
+    return r;
+}
+
+static void pickEasiestSingle(Sudoku *s, const int *values) {
+    int bestKey = -1;
+    for (int u = 0; u < 27; u++) {
+        const int *cells = SUDOKU_UNITS[u];
+        int empty = 0;
+        for (int k = 0; k < 9; k++) if (values[cells[k]] == 0) empty++;
+        for (int d = 1; d <= 9; d++) {
+            int b = sudoku_bit(d);
+            int where = -1, places = 0, placed = 0;
+            for (int k = 0; k < 9; k++) {
+                int j = cells[k];
+                if (values[j] == d) placed = 1;
+                else if (values[j] == 0 && (s->hintBefore[j] & b) != 0) {
+                    places++;
+                    where = j;
+                }
+            }
+            if (placed || places != 1) continue;
+            int rating = 0, crossed = 0;
+            for (int k = 0; k < 9; k++) {
+                int j = cells[k];
+                if (j == where || values[j] != 0 || (s->hintBase[j] & b) == 0) continue;
+                crossed++;
+                int r = goneRating(s, j, b);
+                if (r > rating) rating = r;
+            }
+            int key = rating * 1000 + crossed * 10 + (empty == 1 ? 0 : u >= 18 ? 1 : 2);
+            if (bestKey < 0 || key < bestKey) {
+                bestKey = key;
+                s->stepCell = where;
+                s->stepDigit = d;
+                s->stepUnit = u / 9;
+            }
+        }
+    }
+    for (int c = 0; c < 81; c++) {
+        if (values[c] != 0 || __builtin_popcount(s->hintBefore[c]) != 1) continue;
+        int m = s->hintBase[c] & ~s->hintBefore[c];
+        int key = goneRating(s, c, m) * 1000 + __builtin_popcount(m) * 10 + 3;
+        if (bestKey < 0 || key < bestKey) {
+            bestKey = key;
+            s->stepCell = c;
+            s->stepDigit = sudoku_digit(s->hintBefore[c]);
+            s->stepUnit = 3;
+        }
+    }
+}
+
 static int hintWalk(Sudoku *s, const int *values) {
     s->hintTech = 0;
     s->hintRating = 0;
@@ -2286,6 +2343,7 @@ static int hintWalk(Sudoku *s, const int *values) {
         if (t < 0) return 0;
         if (t == 0) {
             if (values[s->stepCell] != 0) continue;
+            pickEasiestSingle(s, values);
             markCrosses(s, values);
             return 1;
         }

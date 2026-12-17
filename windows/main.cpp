@@ -1592,7 +1592,7 @@ static void drawBoard() {
         if (game.color[i] != 0) color = palette[game.color[i]];
         else if (i == sel) color = cSelected;
         else if (selValue != 0 && (game.value[i] == selValue || (game.value[i] == 0 && ((game.notes[i] | game.corner[i]) & selBit) != 0))) color = cSame;
-        else if (sel >= 0 && game_sees(&game, sel, i)) color = cUnit;
+        else if (game_lit(&game, shape, i)) color = cUnit;
         else if (diagonal && (row == col || row + col == n - 1)) color = cDiag;
         if (!color) continue;
         float x = boardX + col * cell;

@@ -70,6 +70,7 @@ int game_paint(Game *g, int k);
 int game_undo(Game *g);
 int game_fill_notes(Game *g);
 int game_hint_active(const Game *g);
+int game_lit(const Game *g, const VariantShape *shape, int cell);
 int game_hint(Game *g, Sudoku *engine);
 int game_hint_variant(Game *g, Variant *v);
 int game_key(Game *g, int d);

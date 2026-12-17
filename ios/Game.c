@@ -331,6 +331,29 @@ int game_hint_active(const Game *g) {
     return g->hintKind != HINT_NONE && g->active && !g->solved && g->histCount == g->hintMoves && g->selected == g->hintCell;
 }
 
+static int unitHas(const int *cells, int count, int cell) {
+    for (int k = 0; k < count; k++) if (cells[k] == cell) return 1;
+    return 0;
+}
+
+int game_lit(const Game *g, const VariantShape *shape, int cell) {
+    int sel = g->selected;
+    if (sel < 0) return 0;
+    int unit = g->hintUnit;
+    if (g->hintKind != HINT_PLACE || !game_hint_active(g) || unit == VARIANT_UNIT_NAKED || unit == VARIANT_UNIT_REVEAL) return game_sees(g, sel, cell);
+    if (!shape) {
+        for (int u = unit * 9; u < unit * 9 + 9; u++) {
+            if (unitHas(SUDOKU_UNITS[u], 9, sel) && unitHas(SUDOKU_UNITS[u], 9, cell)) return 1;
+        }
+        return 0;
+    }
+    for (int u = 0; u < shape->unitCount; u++) {
+        const int *cells = shape->unitCells + u * 9;
+        if (shape->unitType[u] == unit && unitHas(cells, shape->n, sel) && unitHas(cells, shape->n, cell)) return 1;
+    }
+    return 0;
+}
+
 #define HINT_ASK (-1)
 
 static int hintBeforeSolver(Game *g) {

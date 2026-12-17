@@ -2404,6 +2404,64 @@ final class Sudoku {
         return hintWalk(values);
     }
 
+    private int goneRating(int cell, int mask) {
+        int r = 0;
+        for (int m = mask; m != 0; m &= m - 1) {
+            int st = goneStep[cell * 9 + Integer.numberOfTrailingZeros(m)];
+            if (st >= 0 && stepRatingLog[st] > r) r = stepRatingLog[st];
+        }
+        return r;
+    }
+
+    private void pickEasiestSingle(int[] values) {
+        int bestKey = -1;
+        for (int u = 0; u < 27; u++) {
+            int[] cells = UNITS[u];
+            int empty = 0;
+            for (int k = 0; k < 9; k++) if (values[cells[k]] == 0) empty++;
+            for (int d = 1; d <= 9; d++) {
+                int b = bit(d);
+                int where = -1, places = 0;
+                boolean placed = false;
+                for (int k = 0; k < 9; k++) {
+                    int j = cells[k];
+                    if (values[j] == d) placed = true;
+                    else if (values[j] == 0 && (hintBefore[j] & b) != 0) {
+                        places++;
+                        where = j;
+                    }
+                }
+                if (placed || places != 1) continue;
+                int rating = 0, crossed = 0;
+                for (int k = 0; k < 9; k++) {
+                    int j = cells[k];
+                    if (j == where || values[j] != 0 || (hintBase[j] & b) == 0) continue;
+                    crossed++;
+                    int r = goneRating(j, b);
+                    if (r > rating) rating = r;
+                }
+                int key = rating * 1000 + crossed * 10 + (empty == 1 ? 0 : u >= 18 ? 1 : 2);
+                if (bestKey < 0 || key < bestKey) {
+                    bestKey = key;
+                    stepCell = where;
+                    stepDigit = d;
+                    stepUnit = u / 9;
+                }
+            }
+        }
+        for (int c = 0; c < 81; c++) {
+            if (values[c] != 0 || Integer.bitCount(hintBefore[c]) != 1) continue;
+            int m = hintBase[c] & ~hintBefore[c];
+            int key = goneRating(c, m) * 1000 + Integer.bitCount(m) * 10 + 3;
+            if (bestKey < 0 || key < bestKey) {
+                bestKey = key;
+                stepCell = c;
+                stepDigit = digit(hintBefore[c]);
+                stepUnit = 3;
+            }
+        }
+    }
+
     private boolean hintWalk(int[] values) {
         hintTech = 0;
         hintRating = 0;
@@ -2415,6 +2473,7 @@ final class Sudoku {
             if (t < 0) return false;
             if (t == 0) {
                 if (values[stepCell] != 0) continue;
+                pickEasiestSingle(values);
                 markCrosses(values);
                 return true;
             }

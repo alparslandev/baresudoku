@@ -428,17 +428,25 @@ class BoardView extends View implements Runnable {
         }
     }
 
+    private static boolean lit(int i, int sel, int focus) {
+        if (focus == 0) return Sudoku.ROW[i] == Sudoku.ROW[sel];
+        if (focus == 1) return Sudoku.COL[i] == Sudoku.COL[sel];
+        if (focus == 2) return Sudoku.BOX[i] == Sudoku.BOX[sel];
+        return Sudoku.sees(i, sel);
+    }
+
     private void drawBoard(Canvas c) {
         int sel = game.selected;
         int selValue = sel >= 0 && game.value[sel] != 0 ? game.value[sel] : game.sticky;
         int selBit = selValue == 0 ? 0 : Sudoku.bit(selValue);
         boolean crossOn = game.active && game.hintActive() && game.hintKind == Game.HINT_PLACE;
+        int focus = crossOn && game.hintUnit <= 2 ? game.hintUnit : -1;
         for (int i = 0; i < 81; i++) {
             int color = 0;
             if (game.color[i] != 0) color = palette[game.color[i]];
             else if (i == sel) color = cSelected;
             else if (selValue != 0 && (game.value[i] == selValue || (game.value[i] == 0 && ((game.notes[i] | game.corner[i]) & selBit) != 0))) color = cSame;
-            else if (sel >= 0 && Sudoku.sees(i, sel)) color = cUnit;
+            else if (sel >= 0 && lit(i, sel, focus)) color = cUnit;
             if (color == 0) continue;
             float x = boardX + Sudoku.COL[i] * cell;
             float y = boardY + Sudoku.ROW[i] * cell;

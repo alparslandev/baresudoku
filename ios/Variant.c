@@ -406,20 +406,10 @@ int variant_hint(Variant *v, const int *values, const int *givens) {
         for (int c = 0; c < s->size; c++) v->solution[c] = v->found[c];
         rememberKey(v, givens);
     }
-    for (int c = 0; c < s->size; c++) {
-        if (values[c] != 0) continue;
-        int m = variant_candidates_at(v, values, c);
-        if (m != 0 && (m & (m - 1)) == 0) {
-            int d = __builtin_ctz((unsigned)m) + 1;
-            if (d != v->solution[c]) continue;
-            v->stepCell = c;
-            v->stepDigit = d;
-            v->stepUnit = VARIANT_UNIT_NAKED;
-            v->hintTech = 0;
-            return 1;
-        }
-    }
+    int bestKey = 4;
     for (int u = 0; u < s->unitCount; u++) {
+        int empty = 0;
+        for (int k = 0; k < s->n; k++) if (values[s->unitCells[u * 9 + k]] == 0) empty++;
         for (int d = 1; d <= s->n; d++) {
             int where = -1, places = 0, placed = 0;
             for (int k = 0; k < s->n; k++) {
@@ -431,12 +421,29 @@ int variant_hint(Variant *v, const int *values, const int *givens) {
                 }
             }
             if (placed || places != 1 || v->solution[where] != d) continue;
+            int key = empty == 1 ? 0 : s->unitType[u] == VARIANT_UNIT_BOX ? 1 : 2;
+            if (key >= bestKey) continue;
+            bestKey = key;
             v->stepCell = where;
             v->stepDigit = d;
             v->stepUnit = s->unitType[u];
-            v->hintTech = 0;
-            return 1;
         }
+    }
+    for (int c = 0; c < s->size && bestKey > 2; c++) {
+        if (values[c] != 0) continue;
+        int m = variant_candidates_at(v, values, c);
+        if (m != 0 && (m & (m - 1)) == 0) {
+            int d = __builtin_ctz((unsigned)m) + 1;
+            if (d != v->solution[c]) continue;
+            bestKey = 3;
+            v->stepCell = c;
+            v->stepDigit = d;
+            v->stepUnit = VARIANT_UNIT_NAKED;
+        }
+    }
+    if (bestKey < 4) {
+        v->hintTech = 0;
+        return 1;
     }
     int best = -1, bestCount = 10;
     for (int c = 0; c < s->size; c++) {
