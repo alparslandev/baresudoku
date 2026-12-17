@@ -1,4 +1,4 @@
 {
-  "en": "New: you can support Bare Sudoku from the menu with a tip or the Supporter pack. After you solve a puzzle, the menu shows your best time for that level.",
-  "tr": "Yeni: menüden bahşiş ya da Destekçi paketiyle Bare Sudoku'ya destek olunabilir. Bulmacayı çözünce menüde o seviyenin en iyi süresi görünür."
+  "en": "Clearer hints: when a hint depends on an elimination you cannot see in your notes, the ruled-out digits are shown crossed out in red on the board, so it is clear why only one choice is left.",
+  "tr": "İpucu daha anlaşılır: ipucu notlarınızda görünmeyen bir elemeye dayanıyorsa, elenen rakamlar tahtada kırmızı çizili gösterilir; neden tek seçenek kaldığı böylece görünür."
 }
