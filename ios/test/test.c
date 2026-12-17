@@ -96,6 +96,74 @@ static void hintWalk(Sudoku *e, const int *puzzle, const int *solution) {
     }
 }
 
+static void mistakeTests(Sudoku *e) {
+    int puzzle[81];
+    sudoku_generate(e, 1, puzzle);
+    Game g;
+    game_init(&g);
+    game_start(&g, puzzle, e->solution, 1);
+    g.limited = 1;
+    g.showErrors = 0;
+    int cell = firstEmpty(puzzle);
+    int right = e->solution[cell];
+    int wrong = right == 9 ? 1 : right + 1;
+    game_select(&g, cell);
+    check(game_enter(&g, wrong) && g.mistakes == 1 && game_wrong(&g, cell) && !game_lost(&g), "yanlis sayilmadi");
+    check(game_enter(&g, wrong) && g.value[cell] == 0 && g.mistakes == 1, "rakami kaldirmak sayaci degistirdi");
+    check(game_enter(&g, wrong) && g.mistakes == 2, "ikinci yanlis sayilmadi");
+    check(game_undo(&g) && g.value[cell] == 0 && g.mistakes == 2, "geri al sayaci dusurdu");
+    char *saved = game_encode(&g, 0);
+    Game h;
+    game_init(&h);
+    char *again = NULL;
+    check(game_decode(&h, saved) && h.limited && h.mistakes == 2 && strcmp(saved, again = game_encode(&h, 0)) == 0, "hata hakki kaydi gidip gelmedi");
+    char *legacy = strdup(saved);
+    *strrchr(legacy, '|') = 0;
+    *strrchr(legacy, '|') = 0;
+    Game old;
+    game_init(&old);
+    check(game_decode(&old, legacy) && old.active && !old.limited && old.mistakes == 0, "hata hakkisiz eski kayit okunmadi");
+    game_select(&g, cell);
+    check(game_enter(&g, right) && g.mistakes == 2, "dogru rakam sayildi");
+    int other = GAME_NONE;
+    for (int i = cell + 1; i < 81 && other < 0; i++) if (g.value[i] == 0) other = i;
+    int miss = e->solution[other] == 9 ? 1 : e->solution[other] + 1;
+    game_select(&g, other);
+    check(game_enter(&g, miss) && g.mistakes == 3 && game_lost(&g) && game_over(&g) && !g.solved && g.selected == GAME_NONE, "ucuncu yanlista oyun bitmedi");
+    game_select(&g, other);
+    check(!game_enter(&g, right) && !game_erase(&g) && !game_undo(&g) && !game_hint(&g, e) && !game_fill_notes(&g) && !game_tap(&g, other) && !game_paint(&g, 1), "biten oyunda hamle yapildi");
+    game_resume(&g, 0);
+    check(!g.running, "biten oyunda sure basladi");
+    char *lostSave = game_encode(&g, 0);
+    Game lostCopy;
+    game_init(&lostCopy);
+    check(game_decode(&lostCopy, lostSave) && game_lost(&lostCopy), "kaybedilen oyun kayittan donunce bitmemis");
+    g.limited = 0;
+    check(!game_lost(&g) && game_undo(&g) && g.value[other] == 0, "hak kapatilinca oyun devam etmedi");
+    g.limited = 1;
+    check(game_lost(&g), "hak acilinca sayac sifirlandi");
+    game_restart(&g);
+    check(g.mistakes == 0 && !game_lost(&g) && g.limited, "bastan baslatma sayaci sifirlamadi");
+    Game idle;
+    game_init(&idle);
+    idle.limited = 1;
+    char *idleSave = game_encode(&idle, 0);
+    Game idleCopy;
+    game_init(&idleCopy);
+    check(game_decode(&idleCopy, idleSave) && !idleCopy.active && idleCopy.limited, "oyunsuz kayitta hata hakki ayari kayboldu");
+    free(saved);
+    free(again);
+    free(legacy);
+    free(lostSave);
+    free(idleSave);
+    game_free(&g);
+    game_free(&h);
+    game_free(&old);
+    game_free(&lostCopy);
+    game_free(&idle);
+    game_free(&idleCopy);
+}
+
 static void gameTests(Sudoku *e) {
     int puzzle[81];
     sudoku_generate(e, 1, puzzle);
@@ -513,6 +581,7 @@ int main(int argc, char **argv) {
         printf("]\n");
     }
     gameTests(&engine);
+    mistakeTests(&engine);
     eraseTests(&engine);
     stickyTests(&engine);
     cornerTests(&engine);

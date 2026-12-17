@@ -69,6 +69,7 @@ void game_restart(Game *g) {
     memset(g->color, 0, sizeof(g->color));
     clearHistory(g);
     g->solved = 0;
+    g->mistakes = 0;
     g->noteMode = 0;
     g->cornerMode = 0;
     g->selected = GAME_NONE;
@@ -90,8 +91,16 @@ void game_start(Game *g, const int *puzzle, const int *full, int level) {
     game_restart(g);
 }
 
+int game_lost(const Game *g) {
+    return g->limited && g->mistakes >= GAME_MISTAKES;
+}
+
+int game_over(const Game *g) {
+    return g->solved || game_lost(g);
+}
+
 int game_can_edit(const Game *g) {
-    return g->active && !g->solved && g->selected >= 0 && g->given[g->selected] == 0;
+    return g->active && !game_over(g) && g->selected >= 0 && g->given[g->selected] == 0;
 }
 
 void game_select(Game *g, int cell) {
@@ -187,6 +196,7 @@ int game_enter(Game *g, int d) {
     if (was != 0) lift(g, c);
     if (was == d) return commit(g);
     g->value[c] = d;
+    if (g->limited && d != g->solution[c]) g->mistakes++;
     g->notes[c] = 0;
     g->corner[c] = 0;
     int b = sudoku_bit(d);
@@ -202,7 +212,8 @@ int game_enter(Game *g, int d) {
     }
     commit(g);
     checkSolved(g);
-    if (g->sticky != 0 && (g->solved || game_remaining(g, g->sticky) <= 0)) g->sticky = 0;
+    if (game_lost(g)) g->selected = GAME_NONE;
+    if (g->sticky != 0 && (game_over(g) || game_remaining(g, g->sticky) <= 0)) g->sticky = 0;
     return 1;
 }
 
@@ -215,7 +226,7 @@ int game_key(Game *g, int d) {
 }
 
 int game_tap(Game *g, int cell) {
-    if (!g->active || g->solved) return 0;
+    if (!g->active || game_over(g)) return 0;
     if (g->brush != GAME_NONE) {
         g->color[cell] = g->color[cell] == g->brush ? 0 : g->brush;
         return 1;
@@ -251,7 +262,7 @@ void game_cycle_notes(Game *g) {
 }
 
 int game_paint(Game *g, int k) {
-    if (!g->active || g->solved) return 0;
+    if (!g->active || game_over(g)) return 0;
     if (g->selected < 0) {
         g->brush = g->brush == k ? GAME_NONE : k;
         return 0;
@@ -270,11 +281,11 @@ int game_conflict(const Game *g, int cell) {
 }
 
 int game_wrong(const Game *g, int cell) {
-    return g->showErrors && g->given[cell] == 0 && g->value[cell] != 0 && g->value[cell] != g->solution[cell];
+    return (g->showErrors || g->limited) && g->given[cell] == 0 && g->value[cell] != 0 && g->value[cell] != g->solution[cell];
 }
 
 void game_resume(Game *g, int64_t now) {
-    if (g->active && !g->solved && !g->running) {
+    if (g->active && !game_over(g) && !g->running) {
         g->running = 1;
         g->runningSince = now;
     }
@@ -292,7 +303,7 @@ int64_t game_time(const Game *g, int64_t now) {
 }
 
 int game_undo(Game *g) {
-    if (!g->active || g->solved || g->histCount == 0) return 0;
+    if (!g->active || game_over(g) || g->histCount == 0) return 0;
     int start = g->recStart[g->histCount - 1];
     const int *r = g->hist + start;
     int n = g->histLen - start;
@@ -308,7 +319,7 @@ int game_undo(Game *g) {
 }
 
 int game_fill_notes(Game *g) {
-    if (!g->active || g->solved) return 0;
+    if (!g->active || game_over(g)) return 0;
     for (int i = 0; i < g->size; i++) {
         if (g->value[i] != 0) continue;
         int m = game_candidates(g, i);
@@ -328,7 +339,7 @@ int game_fill_notes(Game *g) {
 }
 
 int game_hint_active(const Game *g) {
-    return g->hintKind != HINT_NONE && g->active && !g->solved && g->histCount == g->hintMoves && g->selected == g->hintCell;
+    return g->hintKind != HINT_NONE && g->active && !game_over(g) && g->histCount == g->hintMoves && g->selected == g->hintCell;
 }
 
 static int unitHas(const int *cells, int count, int cell) {
@@ -357,7 +368,7 @@ int game_lit(const Game *g, const VariantShape *shape, int cell) {
 #define HINT_ASK (-1)
 
 static int hintBeforeSolver(Game *g) {
-    if (!g->active || g->solved) return 0;
+    if (!g->active || game_over(g)) return 0;
     g->sticky = 0;
     g->brush = GAME_NONE;
     if (game_hint_active(g) && g->hintKind == HINT_PLACE && g->value[g->hintCell] == 0) {
@@ -443,7 +454,7 @@ char *game_encode(const Game *g, int64_t now) {
     appendMasks(&p, g->corner, g->size);
     *p++ = '|';
     appendDigits(&p, g->color, g->size);
-    p += sprintf(p, "|%d", g->cornerMode ? 1 : 0);
+    p += sprintf(p, "|%d|%d|%d", g->cornerMode ? 1 : 0, g->limited ? 1 : 0, g->mistakes);
     *p = 0;
     return out;
 }
@@ -495,10 +506,11 @@ int game_decode(Game *g, const char *text) {
     char *tok;
     while ((tok = strsep(&cursor, "|")) != NULL) f[n++] = tok;
     int ok = 0;
-    int lvl = 0, sel = 0, count = 0;
+    int lvl = 0, sel = 0, count = 0, lapses = 0;
     long long time = 0;
     if (n < 12) goto done;
     g->showErrors = strcmp(f[3], "1") == 0;
+    g->limited = n >= 17 && strcmp(f[n - 2], "1") == 0;
     if (strcmp(f[0], "1") != 0) {
         ok = 1;
         goto done;
@@ -513,7 +525,8 @@ int game_decode(Game *g, const char *text) {
     if (!readDigits(g, f[7], g->given) || !readDigits(g, f[8], g->solution) || !readDigits(g, f[9], g->value)) goto done;
     if (!readMasks(g, f[10], g->notes)) goto done;
     if (!parseInt(f[11], &count) || count < 0) goto done;
-    int extended = n == 15 + count;
+    int lives = n == 17 + count;
+    int extended = n == 15 + count || lives;
     if (!extended && n != 12 + count) goto done;
     int width = extended ? 4 : 3;
     clearHistory(g);
@@ -548,10 +561,12 @@ int game_decode(Game *g, const char *text) {
         for (int i = 0; i < g->size; i++) if (g->color[i] > GAME_COLORS) goto done;
         g->cornerMode = strcmp(f[14 + count], "1") == 0;
     }
+    if (lives && (!parseInt(f[16 + count], &lapses) || lapses < 0)) goto done;
     g->recordLength = 0;
     g->level = lvl;
     g->rating = 0;
     g->solved = strcmp(f[2], "1") == 0;
+    g->mistakes = lapses;
     g->noteMode = strcmp(f[4], "1") == 0;
     g->cornerMode = g->noteMode && g->cornerMode;
     g->selected = sel;

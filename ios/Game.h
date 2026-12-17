@@ -10,6 +10,7 @@
 #define HINT_WRONG 1
 #define HINT_PLACE 2
 #define GAME_COLORS 6
+#define GAME_MISTAKES 3
 
 typedef struct Game {
     int given[81];
@@ -31,6 +32,8 @@ typedef struct Game {
     int noteMode;
     int cornerMode;
     int showErrors;
+    int limited;
+    int mistakes;
     int level;
     int rating;
     int selected;
@@ -61,6 +64,8 @@ int game_candidates(const Game *g, int cell);
 int game_sees(const Game *g, int a, int b);
 void game_start(Game *g, const int *puzzle, const int *full, int level);
 void game_restart(Game *g);
+int game_lost(const Game *g);
+int game_over(const Game *g);
 int game_can_edit(const Game *g);
 void game_select(Game *g, int cell);
 int game_enter(Game *g, int d);
