@@ -12,6 +12,7 @@
 #define SUDOKU_MAX_NEST 8
 #define SUDOKU_TECH_COUNT 45
 #define SUDOKU_MASTER_RATING 65
+#define SUDOKU_MASTER_STEPS 3
 #define SUDOKU_LEVELS 5
 #define SUDOKU_FIG_MAX 64
 #define SUDOKU_FIG_CELLS 2048
@@ -134,6 +135,7 @@ typedef struct Sudoku {
     int stepOrder;
     int rateOrder;
     int rateTech;
+    int rateHard;
     int hintTech;
     int hintRating;
     int hintCross[81];

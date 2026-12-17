@@ -501,7 +501,7 @@ int main(int argc, char **argv) {
             check(sudoku_rate(&engine, puzzle) == r, "derece tekrarinda farkli");
             int order = engine.rateOrder;
             int levelOk = level < 2 ? r == SUDOKU_TECH_BASE[0] : level == 2 ? order >= 1 && order <= 2
-                : level == 3 ? order >= 3 && r < SUDOKU_MASTER_RATING : r >= SUDOKU_MASTER_RATING;
+                : level == 3 ? order >= 3 && r < SUDOKU_MASTER_RATING : r >= SUDOKU_MASTER_RATING && engine.rateHard >= SUDOKU_MASTER_STEPS;
             check(levelOk, "seviye derecesi yanlis");
             techniques[engine.rateTech]++;
             clues += count(puzzle);

@@ -26,7 +26,7 @@ final class SudokuTest {
                 check(engine.rate(puzzle) == r, "derece tekrarinda farkli");
                 int order = engine.rateOrder;
                 boolean levelOk = level < 2 ? r == Sudoku.TECH_BASE[0] : level == 2 ? order >= 1 && order <= 2
-                    : level == 3 ? order >= 3 && r < Sudoku.MASTER_RATING : r >= Sudoku.MASTER_RATING;
+                    : level == 3 ? order >= 3 && r < Sudoku.MASTER_RATING : r >= Sudoku.MASTER_RATING && engine.rateHard >= Sudoku.MASTER_STEPS;
                 check(levelOk, LEVEL_NAMES[level] + " icin derece " + r + " sira " + order);
                 techniques[engine.rateTech]++;
                 clues += count(puzzle);

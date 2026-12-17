@@ -79,6 +79,6 @@ lines.forEach((line, index) => {
   }
   const rating = e.rate(puzzle);
   const hinted = e.hint(puzzle, puzzle) ? e.hintTech + '/' + e.stepCell + '/' + e.stepDigit + '/' + e.hintCross.reduce((sum, m, j) => sum + (j + 1) * m, 0) : 'x';
-  out.push(index + ' ' + steps + ' ' + rating + ' ' + e.rateOrder + ' ' + e.rateTech + ' ' + hinted + ' ' + h1.toString(16) + ' ' + h2.toString(16));
+  out.push(index + ' ' + steps + ' ' + rating + ' ' + e.rateOrder + ' ' + e.rateTech + ' ' + e.rateHard + ' ' + hinted + ' ' + h1.toString(16) + ' ' + h2.toString(16));
 });
 process.stdout.write(out.join('\n') + '\n');

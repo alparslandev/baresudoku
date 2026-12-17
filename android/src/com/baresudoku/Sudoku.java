@@ -37,6 +37,7 @@ final class Sudoku {
     static final int[] TECH_BASE = {10, 26, 30, 32, 42, 38, 44, 40, 41, 44, 45, 50, 54, 52, 46, 50, 56, 46, 47, 55, 46, 48, 47, 47, 48, 48, 56, 65, 66, 68, 70, 73, 70, 75, 78, 80, 82, 84, 85, 86, 90, 95, 48, 53, 58};
     static final int TECH_COUNT = TECH_BASE.length;
     static final int MASTER_RATING = 65;
+    static final int MASTER_STEPS = 3;
     static final int LEVELS = 5;
     static final int[] TECH_ORDER = new int[TECH_COUNT];
     static final int EXPERT_LIMIT;
@@ -2296,6 +2297,7 @@ final class Sudoku {
     int stepOrder;
     int rateOrder;
     int rateTech;
+    int rateHard;
     int hintTech;
     int hintRating;
     final int[] hintCross = new int[81];
@@ -2377,10 +2379,12 @@ final class Sudoku {
         int max = 0;
         rateOrder = 0;
         rateTech = 0;
+        rateHard = 0;
         while (!complete()) {
             if (stuck()) return -1;
             int t = step();
             if (t < 0) return -1;
+            if (stepRating >= MASTER_RATING) rateHard++;
             if (stepRating > max) {
                 max = stepRating;
                 rateTech = t;
@@ -2526,7 +2530,7 @@ final class Sudoku {
             int[] puzzle = dig(full, minClues);
             int r = rate(puzzle);
             techLimit = TECH_COUNT;
-            boolean ok = r >= 0 && (level < 2 || (level == 2 ? rateOrder >= 1 : level == 3 ? rateOrder >= 3 : r >= MASTER_RATING));
+            boolean ok = r >= 0 && (level < 2 || (level == 2 ? rateOrder >= 1 : level == 3 ? rateOrder >= 3 : r >= MASTER_RATING && rateHard >= MASTER_STEPS));
             if (ok) {
                 solution = full;
                 rating = r;

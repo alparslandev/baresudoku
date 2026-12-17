@@ -66,7 +66,7 @@ final class Trace {
                 }
                 int rating = e.rate(puzzle);
                 String hinted = e.hint(puzzle, puzzle) ? e.hintTech + "/" + e.stepCell + "/" + e.stepDigit + "/" + crossSum(e) : "x";
-                out.append(index).append(' ').append(steps).append(' ').append(rating).append(' ').append(e.rateOrder).append(' ').append(e.rateTech)
+                out.append(index).append(' ').append(steps).append(' ').append(rating).append(' ').append(e.rateOrder).append(' ').append(e.rateTech).append(' ').append(e.rateHard)
                     .append(' ').append(hinted).append(' ').append(Integer.toHexString(h1)).append(' ').append(Integer.toHexString(h2)).append('\n');
                 index++;
             }

@@ -76,7 +76,7 @@ int main(int argc, char **argv) {
             mixFigures(e);
         }
         int rating = sudoku_rate(e, puzzle);
-        printf("%d %d %d %d %d ", index, steps, rating, e->rateOrder, e->rateTech);
+        printf("%d %d %d %d %d %d ", index, steps, rating, e->rateOrder, e->rateTech, e->rateHard);
         if (sudoku_hint(e, puzzle, puzzle)) printf("%d/%d/%d/%d", e->hintTech, e->stepCell, e->stepDigit, crossSum(e));
         else printf("x");
         printf(" %x %x\n", h1, h2);

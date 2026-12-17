@@ -2230,10 +2230,12 @@ int sudoku_rate(Sudoku *s, const int *puzzle) {
     int max = 0;
     s->rateOrder = 0;
     s->rateTech = 0;
+    s->rateHard = 0;
     while (!sudoku_complete(s)) {
         if (sudoku_stuck(s)) return -1;
         int t = sudoku_step(s);
         if (t < 0) return -1;
+        if (s->stepRating >= SUDOKU_MASTER_RATING) s->rateHard++;
         if (s->stepRating > max) {
             max = s->stepRating;
             s->rateTech = t;
@@ -2379,7 +2381,7 @@ void sudoku_generate(Sudoku *s, int level, int *puzzle) {
         sudoku_dig(s, full, minClues, puzzle);
         int r = sudoku_rate(s, puzzle);
         s->techLimit = SUDOKU_TECH_COUNT;
-        int ok = r >= 0 && (level < 2 || (level == 2 ? s->rateOrder >= 1 : level == 3 ? s->rateOrder >= 3 : r >= SUDOKU_MASTER_RATING));
+        int ok = r >= 0 && (level < 2 || (level == 2 ? s->rateOrder >= 1 : level == 3 ? s->rateOrder >= 3 : r >= SUDOKU_MASTER_RATING && s->rateHard >= SUDOKU_MASTER_STEPS));
         if (ok) {
             memcpy(s->solution, full, sizeof(s->solution));
             s->rating = r;
