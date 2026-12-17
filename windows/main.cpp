@@ -32,7 +32,7 @@ extern "C" {
 
 static_assert(sizeof(TEXT_SLOTS) == TEXT_KEYS, "TEXT_SLOTS");
 
-enum { IDLE_MS = 60000, MENU_MAX = 12, TOOLS = 6, TITLE_MAX = 5 };
+enum { IDLE_MS = 60000, MENU_MAX = 13, TOOLS = 6, TITLE_MAX = 6 };
 enum { WM_GENERATED = WM_APP + 1 };
 enum { TIMER_CLOCK = 1, TIMER_SELFTEST = 2, TIMER_STORE = 3, TIMER_OFFER = 4 };
 enum { PREF_MAX = 32, LOG_MAX = 800 };
@@ -922,7 +922,7 @@ static bool cancellable() {
 }
 
 static bool explainable() {
-    return game.active && !game.solved && game_hint_active(&game) && game.hintKind == HINT_PLACE && !variant;
+    return game.active && !game_over(&game) && game_hint_active(&game) && game.hintKind == HINT_PLACE && !variant;
 }
 
 static const wchar_t *langPath() {
@@ -1749,7 +1749,7 @@ static const wchar_t *toolLabel(int i) {
 
 static void drawTools() {
     float inset = toolInset;
-    bool playable = game.active && !game.solved;
+    bool playable = game.active && !game_over(&game);
     if (!playable) colorMode = false;
     for (int i = 0; i < TOOLS; i++) {
         float x = toolX[i];
@@ -1773,9 +1773,14 @@ static void drawTop(bool generating) {
         drawText(s.s, topX + topH * 0.2f + textWidth(s.s, size, 1) / 2, cy, size, cKeyText, 1);
     }
     if (game.active && !generating && showTimer) {
-        bool paused = !game.running && !game.solved && !overlay();
+        bool paused = !game.running && !game_over(&game) && !overlay();
         Str clock = clockString(game_time(&game, nowMs()));
         drawText(clock.s, topX + topW / 2, cy, size, highContrast ? (paused ? cMuted : cKeyText) : paused ? withAlpha(cMuted, 0.4f) : cMuted, 2);
+    }
+    if (game.active && !generating && game.limited) {
+        Str count = format(L"\u2715 %d/%d", game.mistakes, GAME_MISTAKES);
+        float shift = showTimer ? textWidth(clockString(game_time(&game, nowMs())).s, size, 2) / 2 + size * 0.6f + textWidth(count.s, size, 2) / 2 : 0;
+        drawText(count.s, topX + topW / 2 + shift, cy, size, game.mistakes > 0 ? cWrong : cMuted, 2);
     }
     float mx = topX + topW - topH * 0.45f;
     pathBegin();
@@ -1811,6 +1816,7 @@ static void buildMenu() {
     if (dailyMenu && !solved) addMenuRow(&n, 415, 416);
     for (int level = 0; level < levels; level++) addMenuRow(&n, 400 + level, -1);
     addMenuRow(&n, 405, 408);
+    addMenuRow(&n, 419, -1);
     addMenuRow(&n, 409, variants ? 417 : 411);
     menuItems[n][0] = 441;
     for (int k = 0; k < THEMES; k++) menuItems[n][k + 1] = 460 + k;
@@ -1828,11 +1834,11 @@ static int bestSeconds() {
     return a[game.level * 4 + 3];
 }
 
+static int titleTexts(Str *lines);
+
 static int titleLines() {
-    if (variantsOpen) return 1;
-    bool solved = game.active && game.solved;
-    bool dated = solved ? dailyDate[0] != 0 : dailyMenu;
-    return 2 + (solved ? 1 : 0) + (dated ? 1 : 0) + (bestSeconds() > 0 ? 1 : 0);
+    Str lines[TITLE_MAX];
+    return titleTexts(lines);
 }
 
 static void layoutMenu() {
@@ -1936,7 +1942,8 @@ static int titleTexts(Str *lines) {
         return count;
     }
     bool solved = game.active && game.solved;
-    lines[count++] = format(L"%ls", solved ? text[S_SOLVED] : dailyMenu ? text[S_DAILY] : menuKind >= 0 ? text[S_VARIANT_NAME + menuKind] : text[S_TITLE]);
+    Str mistakes = format(L"%ls: %d/%d", text[S_MISTAKES], game.mistakes, GAME_MISTAKES);
+    lines[count++] = game.active && game_lost(&game) ? mistakes : format(L"%ls", solved ? text[S_SOLVED] : dailyMenu ? text[S_DAILY] : menuKind >= 0 ? text[S_VARIANT_NAME + menuKind] : text[S_TITLE]);
     if (solved) {
         Str level = levelText(), clock = clockString(game_time(&game, 0));
         lines[count++] = variant ? format(L"%ls · %ls  %ls", gameName(), level.s, clock.s) : format(L"%ls  %ls", level.s, clock.s);
@@ -1947,6 +1954,7 @@ static int titleTexts(Str *lines) {
     }
     int best = bestSeconds();
     if (best > 0) lines[count++] = format(L"%ls: %ls", text[S_BEST], clockString((int64_t)best * 1000).s);
+    if (solved && game.limited) lines[count++] = mistakes;
     lines[count++] = format(L"%ls", text[S_NEW]);
     return count;
 }
@@ -1961,6 +1969,7 @@ static Str menuLabel(int target) {
     if (target < 405) return format(L"%ls", levelName(target - 400));
     if (target == 405) return format(L"%ls: %ls", text[S_ERRORS], text[game.showErrors ? S_ON : S_OFF]);
     if (target == 408) return format(L"%ls: %ls", text[S_TIMER], text[showTimer ? S_ON : S_OFF]);
+    if (target == 419) return game.limited ? format(L"%ls: %d", text[S_LIMIT], GAME_MISTAKES) : format(L"%ls: %ls", text[S_LIMIT], text[S_OFF]);
     if (target == 409) return format(L"%ls", text[dailyMenu || menuKind >= 0 ? S_PLAY : S_DAILY]);
     if (target == 417) return format(L"%ls", text[S_VARIANTS]);
     if (target >= 450 && target <= 452) return format(L"%ls", text[S_VARIANT_NAME + VARIANT_ORDER[target - 450]]);
@@ -2305,6 +2314,10 @@ static void finish(bool changed) {
             storeLoad();
             if (!reviewOffered) offerSupportSoon();
         }
+    } else if (game.active && game_lost(&game)) {
+        game_pause(&game, nowMs());
+        stopTimer();
+        if (changed && !menuOpen) openMenu();
     } else if (game.active && !pricesFetched && cellsLeft() <= PRICE_FETCH_CELLS_LEFT) {
         pricesFetched = true;
         storeLoad();
@@ -2473,6 +2486,10 @@ static void menuAction(int t) {
         game.showErrors = !game.showErrors;
         saveGame();
         invalidate();
+    } else if (t == 419) {
+        game.limited = !game.limited;
+        saveGame();
+        invalidate();
     } else if (t == 408) {
         showTimer = !showTimer;
         prefSet("t", showTimer ? "1" : "0");
@@ -2553,7 +2570,7 @@ static void upAt(float x, float y) {
 }
 
 static void moveSelection(int dir) {
-    if (!game.active || game.solved) return;
+    if (!game.active || game_over(&game)) return;
     int n = game.n;
     int i = game.selected < 0 ? 0 : game.selected;
     int r = i / n, c = i % n;
@@ -2666,7 +2683,7 @@ static bool handleKey(WPARAM vk) {
         moveSelection(dir);
         return true;
     }
-    if (select && game.active && !game.solved && game.selected >= 0) {
+    if (select && game.active && !game_over(&game) && game.selected >= 0) {
         finish(game_tap(&game, game.selected));
         return true;
     }
