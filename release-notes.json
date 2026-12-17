@@ -1,4 +1,4 @@
 {
-  "en": "Hints now show the easiest step: first the only place for a digit in a box, row or column, and a cell with a single candidate only when there is none. While a hint is shown, only the row, column or box it names is highlighted.",
-  "tr": "İpucu artık en kolay adımı gösterir: önce bir kutuda, satırda ya da sütunda rakamın gidebileceği tek yer, o yoksa tek adaylı kare. İpucu gösterilirken yalnız adı geçen satır, sütun ya da kutu vurgulanır."
+  "en": "New in the menu: Mistake limit. Turn it on and a puzzle ends at the third wrong digit; a counter next to the clock shows your mistakes. It is off by default. Master puzzles are harder: each now needs at least three hard steps. Color marks are darker and easier to tell apart.",
+  "tr": "Menüde yeni: Yanlış hakkı. Açınca üçüncü yanlış rakamda bulmaca biter; saatin yanındaki sayaç yanlışlarını gösterir. Varsayılanı kapalı. Usta bulmacaları daha zor: her biri artık en az üç zor adım ister. Renk işaretleri daha koyu ve birbirinden kolay ayrılıyor."
 }
