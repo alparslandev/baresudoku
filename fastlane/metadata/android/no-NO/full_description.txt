@@ -1,16 +1,28 @@
-Bare Sudoku er klassisk 9x9 sudoku uten noe som står i veien. Uten reklame, uten konto, uten sporing, uten internett-tillatelse. Det fungerer offline, uten wifi. Åpne og spill.
+Bare Sudoku er klassisk 9x9 sudoku uten noe som står i veien. Uten reklame, uten konto, uten sporing, uten internett-tillatelse. Det fungerer offline, uten wifi. Åpne og spill. Ingen innlogging, ingen popup-vinduer, ingen video før neste brett og ingen energi å vente på. Appen samler ikke inn noen data; ingenting om spillene dine forlater enheten din. Den virker på flyet, på T-banen og overalt uten dekning.
+
+SLIK SPILLER DU
+Fyll ut 9x9-rutenettet slik at hver rad, hver kolonne og hver 3x3-boks inneholder sifrene 1 til 9 nøyaktig én gang. Start med rutene der bare ett siffer passer, skriv kandidatene som notater, så åpner rutenettet seg steg for steg.
 
 FEM NIVÅER
-Lett, Middels, Vanskelig, Ekspert og Mester. Hvert brett har nøyaktig én løsning og kan løses med logikk alene; det krever aldri gjetting. Brettets vanskelighetsvurdering vises ved siden av navnet på nivået.
+Lett, Middels, Vanskelig, Ekspert og Mester. Hvert brett har nøyaktig én løsning og kan løses med logikk alene; det krever aldri gjetting. Brettets vanskelighetsvurdering vises ved siden av navnet på nivået. Lett og Middels passer for nybegynnere og en avslappende pause, Vanskelig og Ekspert krever avanserte teknikker, og hvert Mester-brett krever minst tre vanskelige steg. Brettene lages på enheten din, så de tar aldri slutt. Alle nivåer, dagens brett og alle hint er gratis.
 
 DAGLIG SUDOKU
-Et nytt daglig brett for hvert nivå hver dag. Bygg opp din daglige serie, del resultatet ditt, og følg antall løste brett, beste tid og gjennomsnittlig tid i statistikken.
+Et nytt daglig brett for hvert nivå hver dag. Bygg opp din daglige serie, del resultatet ditt, og følg antall løste brett, beste tid og gjennomsnittlig tid i statistikken. Alle får det samme brettet samme dag, så du kan sammenligne tider med venner og familie.
 
 HINT SOM LÆRER BORT
-Et hint peker på neste rute du kan fylle ut, og navngir teknikken: én enkelt kandidat, eneste plass for et tall i en rad, kolonne eller boks, låste kandidater, par og tripler, fiske- og vingemønstre som X-Wing og Y-Wing, og på nivået Mester kjeder, almost locked sets og forcing nets. Trykk på hintet igjen for å plassere sifferet.
+Et hint peker på neste rute du kan fylle ut, og navngir teknikken: én enkelt kandidat, eneste plass for et tall i en rad, kolonne eller boks, låste kandidater, par og tripler, fiske- og vingemønstre som X-Wing og Y-Wing, og på nivået Mester kjeder, almost locked sets og forcing nets. Trykk på hintet igjen for å plassere sifferet. Når et hint bygger på en skjult eliminering, blir de utelukkede kandidatene strøket over i rødt, så du ser hvorfor sifferet er det eneste valget. Hintene gir deg ikke bare svaret, de lærer deg å løse vanskeligere brett på egen hånd.
 
 RASK INNTASTING
-Trykk på en rute og deretter på et siffer, eller trykk to ganger på et siffer for å låse det og fylle ut flere ruter etter hverandre. Notater i midten eller i hjørnet, rutefarger, angre, slett, fyll inn alle notater med ett trykk, feilmarkering som kan slås av, en tidtaker du kan skjule, og utheving av rad, kolonne, boks og samme siffer.
+Trykk på en rute og deretter på et siffer, eller trykk to ganger på et siffer for å låse det og fylle ut flere ruter etter hverandre. Notater i midten eller i hjørnet, rutefarger, angre, slett, fyll inn alle notater med ett trykk, feilmarkering som kan slås av, en tidtaker du kan skjule, og utheving av rad, kolonne, boks og samme siffer. Lås en farge på samme måte for å fargelegge flere ruter, og trykk på en farget rute igjen for å fjerne fargen. Start et brett på nytt når du vil.
+
+FEILGRENSE
+Vil du ha mer utfordring? Slå på feilgrensen i menyen: det tredje feile sifferet avslutter brettet, og telleren ved siden av tidtakeren viser feilene dine. Den er av som standard, så du kan også spille i ditt eget tempo og rette feil fritt.
+
+SKÅNSOM FOR ØYNENE
+Store, tydelige sifre på telefon og nettbrett. Feil sifre blir både farget og understreket, så du aldri trenger å stole på farge alene. Appen følger systemets innstilling for høy kontrast og fungerer med TalkBack: hver rute, tast og menyoppføring har en opplest etikett. Rutefargene er valgt slik at de er lette å skille i lyst, mørkt og beige tema. Den fungerer på telefoner, nettbrett og sammenleggbare enheter, stående og liggende, på Android 8.0 og nyere.
 
 LITEN OG ÆRLIG
 Hele appen er på omtrent 78 KB, mindre enn ett enkelt bilde. Ingen tillatelser i det hele tatt. Spillet ditt lagres på enheten og fortsetter der du slapp. Mørk modus, fem fargetemaer, liggende visning og 59 språk. Åpen kildekode under GPL-3.0-lisensen: github.com/alparslandev/baresudoku
+
+LAGET AV ÉN UTVIKLER
+Bare Sudoku lages av én uavhengig utvikler og formes av spillerne: det beige temaet og de mørkere rutefargene kom fra spillernes ønsker. Oppdateringene fortsetter: de siste ga feilgrensen, vanskeligere Mester-brett og mørkere fargemerker som er lettere å skille. Send ideene dine til støtte-e-posten på denne siden.

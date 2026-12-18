@@ -1,16 +1,28 @@
-Bare Sudoku es Sudoku clásico 9x9 sin nada que estorbe. Sin anuncios, sin cuenta, sin rastreo, sin permiso de internet. Funciona sin conexión, sin wifi. Ábrelo y juega.
+Bare Sudoku es Sudoku clásico 9x9 sin nada que estorbe. Sin anuncios, sin cuenta, sin rastreo, sin permiso de internet. Funciona sin conexión, sin wifi. Ábrelo y juega. Sin registro, sin ventanas emergentes, sin vídeo antes del siguiente puzle y sin esperar energía. La app no recopila datos; nada de tus partidas sale de tu dispositivo. Funciona en avión, en metro o donde no haya cobertura.
+
+CÓMO SE JUEGA
+Rellena la cuadrícula 9x9 para que cada fila, cada columna y cada bloque 3x3 contenga los números del 1 al 9 una sola vez. Empieza por las casillas que solo admiten un número, apunta los candidatos como notas y la cuadrícula se abrirá paso a paso.
 
 CINCO NIVELES
-Fácil, Medio, Difícil, Experto y Maestro. Cada puzle tiene exactamente una solución y se resuelve solo con lógica; nunca tienes que adivinar. La puntuación de dificultad del puzle aparece junto al nombre del nivel.
+Fácil, Medio, Difícil, Experto y Maestro. Cada puzle tiene exactamente una solución y se resuelve solo con lógica; nunca tienes que adivinar. La puntuación de dificultad del puzle aparece junto al nombre del nivel. Fácil y Medio son para principiantes y para relajarse, Difícil y Experto requieren técnicas avanzadas, y cada puzle Maestro exige al menos tres pasos difíciles. Los puzles se generan en tu dispositivo, así que nunca se acaban. Todos los niveles, el puzle diario y todas las pistas son gratis.
 
 SUDOKU DIARIO
-Un puzle nuevo cada día para cada nivel. Consigue una racha diaria, comparte tu resultado y consulta en las estadísticas cuántos puzles has resuelto, tu mejor tiempo y tu tiempo medio.
+Un puzle nuevo cada día para cada nivel. Consigue una racha diaria, comparte tu resultado y consulta en las estadísticas cuántos puzles has resuelto, tu mejor tiempo y tu tiempo medio. Todo el mundo recibe el mismo puzle el mismo día: compara tus tiempos con amigos y familia.
 
 PISTAS QUE ENSEÑAN
-Una pista señala la siguiente casilla que puedes rellenar y nombra la técnica: un solo candidato, el único lugar para un número en una fila, columna o bloque, candidatos bloqueados, pares y tríos, patrones de pez y de ala como X-Wing o Y-Wing y, en el nivel Maestro, cadenas, conjuntos casi bloqueados y redes forzadas. Pulsa de nuevo para colocar el número.
+Una pista señala la siguiente casilla que puedes rellenar y nombra la técnica: un solo candidato, el único lugar para un número en una fila, columna o bloque, candidatos bloqueados, pares y tríos, patrones de pez y de ala como X-Wing o Y-Wing y, en el nivel Maestro, cadenas, conjuntos casi bloqueados y redes forzadas. Pulsa de nuevo para colocar el número. Cuando una pista depende de una eliminación oculta, los candidatos descartados aparecen tachados en rojo para que veas por qué ese número es la única opción. Más que darte la respuesta, las pistas te enseñan a resolver por tu cuenta puzles más difíciles.
 
 ENTRADA RÁPIDA
-Pulsa una casilla y luego un número, o pulsa dos veces un número para fijarlo y rellenar varias casillas seguidas. Notas en el centro o en la esquina, colores de casilla, Deshacer, Borrar, rellenar todas las notas con un toque, marcado de errores que puedes desactivar, un cronómetro que puedes ocultar y resaltado de la fila, la columna, el bloque y los números iguales.
+Pulsa una casilla y luego un número, o pulsa dos veces un número para fijarlo y rellenar varias casillas seguidas. Notas en el centro o en la esquina, colores de casilla, Deshacer, Borrar, rellenar todas las notas con un toque, marcado de errores que puedes desactivar, un cronómetro que puedes ocultar y resaltado de la fila, la columna, el bloque y los números iguales. Fija un color de la misma forma para pintar varias casillas y pulsa de nuevo una casilla pintada para borrarla. Reinicia un puzle cuando quieras.
+
+LÍMITE DE ERRORES
+¿Quieres más reto? Activa el límite de errores en el menú: el tercer número incorrecto termina el puzle y el contador junto al cronómetro muestra tus errores. Viene desactivado: también puedes jugar a tu ritmo y corregir errores libremente.
+
+CÓMODO PARA LA VISTA
+Números grandes y nítidos en móviles y tabletas. Los números incorrectos se colorean y se subrayan: nunca dependes solo del color. La app sigue el ajuste de alto contraste del sistema y funciona con TalkBack: cada casilla, tecla y opción del menú tiene etiqueta hablada. Los colores de casilla se distinguen bien en los temas claro, oscuro y beige.
 
 PEQUEÑA Y HONESTA
 La app entera ocupa unos 78 KB, menos que una sola foto. No pide ningún permiso. Tu partida se guarda en el dispositivo y continúa donde la dejaste. Modo oscuro, cinco temas de color, diseño horizontal y 59 idiomas. Código abierto bajo la licencia GPL-3.0: github.com/alparslandev/baresudoku
+
+HECHO POR UN SOLO DESARROLLADOR
+Bare Sudoku lo hace un desarrollador independiente y lo moldean sus jugadores: el tema beige y los colores de casilla más oscuros nacieron de sus peticiones. Las actualizaciones siguen llegando: las últimas trajeron el límite de errores, puzles Maestro más difíciles y marcas de color más oscuras y fáciles de distinguir. Envía tus ideas al correo de soporte de esta página.

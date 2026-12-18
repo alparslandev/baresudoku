@@ -1,16 +1,28 @@
-Bare Sudoku là Sudoku cổ điển 9x9 không có gì chen ngang. Không quảng cáo, không tài khoản, không theo dõi, không có quyền truy cập internet. Chơi offline được, không cần wifi. Mở lên là chơi.
+Bare Sudoku là Sudoku cổ điển 9x9 không có gì chen ngang. Không quảng cáo, không tài khoản, không theo dõi, không có quyền truy cập internet. Chơi offline được, không cần wifi. Mở lên là chơi. Không đăng nhập, không cửa sổ bật lên, không video trước câu đố tiếp theo và không phải chờ hồi năng lượng. Ứng dụng không thu thập dữ liệu nào; không gì về các ván chơi của bạn rời khỏi thiết bị. Chơi được trên máy bay, trên tàu điện ngầm hay bất cứ đâu không có sóng.
+
+CÁCH CHƠI
+Điền vào lưới 9x9 sao cho mỗi hàng, mỗi cột và mỗi ô 3x3 đều chứa các số từ 1 đến 9, mỗi số đúng một lần. Bắt đầu từ những ô chỉ có thể điền một số, ghi các ứng viên thành ghi chú, và lưới sẽ dần mở ra từng bước.
 
 NĂM CẤP ĐỘ
-Dễ, Trung bình, Khó, Chuyên gia và Đại sư. Mỗi câu đố có đúng một lời giải và giải được chỉ bằng logic; bạn không bao giờ cần đoán. Điểm độ khó của câu đố được hiển thị bên cạnh tên cấp độ.
+Dễ, Trung bình, Khó, Chuyên gia và Đại sư. Mỗi câu đố có đúng một lời giải và giải được chỉ bằng logic; bạn không bao giờ cần đoán. Điểm độ khó của câu đố được hiển thị bên cạnh tên cấp độ. Dễ và Trung bình hợp với người mới bắt đầu và những phút thư giãn, Khó và Chuyên gia cần kỹ thuật nâng cao, còn mỗi câu đố Đại sư đòi hỏi ít nhất ba bước khó. Câu đố được tạo ngay trên thiết bị nên không bao giờ hết. Mọi cấp độ, câu đố hằng ngày và mọi gợi ý đều miễn phí.
 
 SUDOKU HẰNG NGÀY
-Mỗi ngày có một câu đố mới cho từng cấp độ. Duy trì chuỗi hằng ngày, chia sẻ kết quả, và theo dõi số câu đã giải, thời gian tốt nhất và thời gian trung bình trong phần thống kê.
+Mỗi ngày có một câu đố mới cho từng cấp độ. Duy trì chuỗi hằng ngày, chia sẻ kết quả, và theo dõi số câu đã giải, thời gian tốt nhất và thời gian trung bình trong phần thống kê. Cùng một ngày, mọi người nhận cùng một câu đố, nên bạn có thể so thời gian với bạn bè và gia đình.
 
 GỢI Ý GIÚP BẠN HỌC
-Gợi ý chỉ ra ô tiếp theo bạn có thể điền và nêu tên kỹ thuật cần dùng: ô chỉ còn một ứng viên, vị trí duy nhất cho một số trong hàng, cột hoặc ô 3×3, ứng viên bị khóa, cặp hoặc bộ ba, các mẫu fish và wing như X-Wing và Y-Wing, và ở cấp Đại sư là chuỗi, almost locked sets và forcing nets. Nhấn lần nữa để điền số.
+Gợi ý chỉ ra ô tiếp theo bạn có thể điền và nêu tên kỹ thuật cần dùng: ô chỉ còn một ứng viên, vị trí duy nhất cho một số trong hàng, cột hoặc ô 3×3, ứng viên bị khóa, cặp hoặc bộ ba, các mẫu fish và wing như X-Wing và Y-Wing, và ở cấp Đại sư là chuỗi, almost locked sets và forcing nets. Nhấn lần nữa để điền số. Khi gợi ý dựa vào một phép loại trừ ẩn, các ứng viên bị loại sẽ được gạch đỏ để bạn thấy vì sao số đó là lựa chọn duy nhất. Gợi ý dạy bạn tự giải những câu đố khó hơn thay vì chỉ đưa ra đáp án.
 
 NHẬP NHANH
-Nhấn vào một ô rồi nhấn một số, hoặc nhấn một số hai lần để khóa số đó và điền liên tiếp nhiều ô. Ghi chú ở giữa hoặc ở góc, màu ô, hoàn tác, xóa, điền tất cả ghi chú chỉ bằng một chạm, đánh dấu lỗi có thể tắt, bộ đếm giờ có thể ẩn, và tô sáng hàng, cột, ô vuông và cùng chữ số.
+Nhấn vào một ô rồi nhấn một số, hoặc nhấn một số hai lần để khóa số đó và điền liên tiếp nhiều ô. Ghi chú ở giữa hoặc ở góc, màu ô, hoàn tác, xóa, điền tất cả ghi chú chỉ bằng một chạm, đánh dấu lỗi có thể tắt, bộ đếm giờ có thể ẩn, và tô sáng hàng, cột, ô vuông và cùng chữ số. Khóa một màu theo cách tương tự để tô nhiều ô, và nhấn lại vào ô đã tô để xóa màu. Chơi lại câu đố bất cứ lúc nào.
+
+GIỚI HẠN LỖI SAI
+Muốn thử thách hơn? Bật giới hạn lỗi sai trong menu: số sai thứ ba sẽ kết thúc câu đố, và bộ đếm cạnh đồng hồ hiển thị số lỗi sai của bạn. Tính năng này tắt theo mặc định, nên bạn vẫn có thể chơi theo nhịp của mình và thoải mái sửa lỗi.
+
+DỄ NHÌN
+Chữ số lớn, rõ ràng trên điện thoại và máy tính bảng. Số sai vừa được tô màu vừa được gạch chân, nên bạn không bao giờ phải chỉ dựa vào màu sắc. Ứng dụng tuân theo cài đặt độ tương phản cao của hệ thống và hoạt động với TalkBack: mỗi ô, phím và mục menu đều có nhãn đọc to. Màu ô được chọn để dễ phân biệt trong các chủ đề sáng, tối và be. Chạy trên điện thoại, máy tính bảng và thiết bị gập, cả dọc lẫn ngang, trên Android 8.0 trở lên.
 
 NHỎ GỌN VÀ TRUNG THỰC
 Toàn bộ ứng dụng chỉ khoảng 78 KB, nhỏ hơn một bức ảnh. Không cần bất kỳ quyền nào. Ván chơi được tự động lưu và tiếp tục từ chỗ bạn dừng lại. Chế độ tối, năm chủ đề màu, bố cục ngang và 59 ngôn ngữ. Mã nguồn mở theo giấy phép GPL-3.0: github.com/alparslandev/baresudoku
+
+DO MỘT NHÀ PHÁT TRIỂN LÀM RA
+Bare Sudoku do một nhà phát triển độc lập làm ra và được người chơi định hình: chủ đề be và màu ô đậm hơn đến từ yêu cầu của người chơi. Các bản cập nhật vẫn tiếp tục: gần đây có giới hạn lỗi sai, câu đố Đại sư khó hơn và các dấu màu đậm hơn, dễ phân biệt hơn. Ứng dụng có 59 ngôn ngữ, trong đó có English, Español, Português, Deutsch, Français, Русский, 日本語, 한국어, 中文, हिन्दी, العربية và Türkçe. Hãy gửi ý tưởng của bạn đến email hỗ trợ trên trang này.

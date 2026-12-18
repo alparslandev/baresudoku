@@ -1,16 +1,28 @@
-A Bare Sudoku klasszikus 9x9 sudoku, ahol semmi sincs útban. Nincs reklám, nincs fiók, nincs követés, nincs internetengedély. Offline működik, wifi nélkül. Megnyitod és játszol.
+A Bare Sudoku klasszikus 9x9 sudoku, ahol semmi sincs útban. Nincs reklám, nincs fiók, nincs követés, nincs internetengedély. Offline működik, wifi nélkül. Megnyitod és játszol. Nincs bejelentkezés, nincs felugró ablak, nincs videó a következő feladvány előtt, és nem kell energiára várni. Az alkalmazás nem gyűjt adatot; a játékaidról semmi sem hagyja el az eszközt. Működik repülőn, metrón és bárhol, ahol nincs térerő.
+
+ÍGY JÁTSZD
+Töltsd ki a 9x9-es táblát úgy, hogy minden sorban, oszlopban és 3x3-as blokkban az 1-től 9-ig terjedő számok pontosan egyszer szerepeljenek. Kezdd azokkal a mezőkkel, ahová csak egy szám illik, írd be a jelölteket jegyzetként, és a tábla lépésről lépésre megnyílik.
 
 ÖT SZINT
-Könnyű, Közepes, Nehéz, Szakértő és Mester. Minden feladványnak pontosan egy megoldása van, és tisztán logikával megoldható; sosem kell találgatni. A feladvány nehézségi értékelése a szint neve mellett látható.
+Könnyű, Közepes, Nehéz, Szakértő és Mester. Minden feladványnak pontosan egy megoldása van, és tisztán logikával megoldható; sosem kell találgatni. A feladvány nehézségi értékelése a szint neve mellett látható. A Könnyű és a Közepes kezdőknek és egy nyugodt szünetre való, a Nehéz és a Szakértő haladó technikákat kíván, minden Mester feladvány pedig legalább három nehéz lépést igényel. A feladványok az eszközödön készülnek, így sosem fogynak el. Minden szint, a napi feladvány és minden tipp ingyenes.
 
 NAPI SUDOKU
-Minden nap új napi feladvány minden szinthez. Építs napi sorozatot, oszd meg az eredményed, és kövesd a megoldott feladványok számát, a legjobb és az átlagos időd a statisztikában.
+Minden nap új napi feladvány minden szinthez. Építs napi sorozatot, oszd meg az eredményed, és kövesd a megoldott feladványok számát, a legjobb és az átlagos időd a statisztikában. Ugyanazon a napon mindenki ugyanazt a feladványt kapja, így összevetheted az idődet a barátaiddal és a családoddal.
 
 TIPPEK, AMELYEK TANÍTANAK
-A tipp megmutatja a következő mezőt, amelyet kitölthetsz, és megnevezi a technikát: egyetlen jelölt, egy szám egyetlen helye a sorban, oszlopban vagy blokkban, zárt jelöltek, párok és hármasok, hal- és szárnyminták, például X-Wing és Y-Wing, Mester szinten pedig láncok, majdnem zárt halmazok (ALS) és kényszerítő hálók. Érintsd meg újra a tippet a szám beírásához.
+A tipp megmutatja a következő mezőt, amelyet kitölthetsz, és megnevezi a technikát: egyetlen jelölt, egy szám egyetlen helye a sorban, oszlopban vagy blokkban, zárt jelöltek, párok és hármasok, hal- és szárnyminták, például X-Wing és Y-Wing, Mester szinten pedig láncok, majdnem zárt halmazok (ALS) és kényszerítő hálók. Érintsd meg újra a tippet a szám beírásához. Ha egy tipp rejtett kizáráson alapul, a kizárt jelöltek pirossal áthúzva látszanak, így látod, miért ez a szám az egyetlen lehetőség. A tippek nem csak megadják a választ: megtanítanak egyedül megoldani a nehezebb feladványokat.
 
 GYORS BEVITEL
-Érints meg egy mezőt, majd egy számot, vagy érints meg egy számot kétszer, hogy rögzítsd, és egymás után több mezőt is kitölts vele. Jegyzetek középen vagy a sarokban, mezőszínek, visszavonás, törlés, az összes jegyzet kitöltése egy érintéssel, kikapcsolható hibajelölés, elrejthető időmérő, valamint a sor, az oszlop, a blokk és az azonos számjegy kiemelése.
+Érints meg egy mezőt, majd egy számot, vagy érints meg egy számot kétszer, hogy rögzítsd, és egymás után több mezőt is kitölts vele. Jegyzetek középen vagy a sarokban, mezőszínek, visszavonás, törlés, az összes jegyzet kitöltése egy érintéssel, kikapcsolható hibajelölés, elrejthető időmérő, valamint a sor, az oszlop, a blokk és az azonos számjegy kiemelése. Ugyanígy rögzíthetsz egy színt is, hogy több mezőt kifess vele, a kifestett mezőt újra megérintve pedig törölheted. A feladványt bármikor újrakezdheted.
+
+HIBAKORLÁT
+Nagyobb kihívásra vágysz? Kapcsold be a menüben a hibakorlátot: a harmadik hibás szám véget vet a feladványnak, az időmérő melletti számláló pedig mutatja a hibáidat. Alapból ki van kapcsolva, így a saját tempódban is játszhatsz, és szabadon javíthatsz.
+
+KÍMÉLI A SZEMET
+Nagy, tiszta számok telefonon és táblagépen. A hibás számok színesek és alá is vannak húzva, így sosem kell csak a színre hagyatkoznod. Az alkalmazás követi a rendszer nagy kontrasztú beállítását, és működik a TalkBackkel: minden mezőnek, gombnak és menüpontnak van felolvasott címkéje. A mezőszínek a világos, a sötét és a bézs témában is jól megkülönböztethetők.
 
 KICSI ÉS BECSÜLETES
 Az egész alkalmazás körülbelül 78 KB, kisebb, mint egyetlen fénykép. Egyáltalán nincs szükség engedélyekre. A játékod az eszközön tárolódik, és ott folytatódik, ahol abbahagytad. Sötét mód, öt színtéma, fekvő elrendezés és 59 nyelv. Nyílt forráskódú, GPL-3.0 licenc alatt: github.com/alparslandev/baresudoku
+
+EGYETLEN FEJLESZTŐ MUNKÁJA
+A Bare Sudoku-t egyetlen független fejlesztő készíti, és a játékosai formálják: a bézs téma és a sötétebb mezőszínek az ő kérésükre születtek. Ötleteidet küldd el az oldalon található támogatási e-mail-címre.

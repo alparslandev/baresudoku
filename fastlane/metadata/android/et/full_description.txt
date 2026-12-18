@@ -1,16 +1,28 @@
-Bare Sudoku on klassikaline 9x9 sudoku, mille ees pole ühtegi takistust. Reklaame pole, kontot pole, jälgimist pole, internetiõigust pole. Töötab võrguühenduseta, ilma wifita. Ava ja mängi.
+Bare Sudoku on klassikaline 9x9 sudoku, mille ees pole ühtegi takistust. Reklaame pole, kontot pole, jälgimist pole, internetiõigust pole. Töötab võrguühenduseta, ilma wifita. Ava ja mängi. Sisselogimist pole, hüpikaknaid pole, enne järgmist mõistatust videot pole ja energiat ei pea ootama. Rakendus ei kogu mingeid andmeid; miski sinu mängude kohta ei lahku sinu seadmest. See töötab lennukis, metroos või kõikjal, kus levi pole.
+
+KUIDAS MÄNGIDA
+Täida 9x9 ruudustik nii, et igas reas, igas veerus ja igas 3x3 ruudus oleksid numbrid 1 kuni 9 täpselt üks kord. Alusta lahtritest, kuhu sobib ainult üks number, kirjuta kandidaadid märkmetena üles ja ruudustik avaneb samm-sammult.
 
 VIIS TASET
-Lihtne, Keskmine, Raske, Ekspert ja Meister. Igal mõistatusel on täpselt üks lahendus ja selle saab lahendada ainult loogikaga; arvata pole kunagi vaja. Mõistatuse raskusaste on näha taseme nime kõrval.
+Lihtne, Keskmine, Raske, Ekspert ja Meister. Igal mõistatusel on täpselt üks lahendus ja selle saab lahendada ainult loogikaga; arvata pole kunagi vaja. Mõistatuse raskusaste on näha taseme nime kõrval. Lihtne ja Keskmine sobivad algajatele ja rahulikuks puhkepausiks, Raske ja Ekspert nõuavad edasijõudnud tehnikaid ning iga Meistri mõistatus nõuab vähemalt kolme rasket sammu. Mõistatused luuakse sinu seadmes, nii et need ei saa kunagi otsa. Kõik tasemed, päevane mõistatus ja kõik vihjed on tasuta.
 
 PÄEVANE SUDOKU
-Iga päev uus mõistatus igale tasemele. Koo päevane jada, jaga oma tulemust ning jälgi statistikas lahendatud mõistatuste arvu, parimat ja keskmist aega.
+Iga päev uus mõistatus igale tasemele. Koo päevane jada, jaga oma tulemust ning jälgi statistikas lahendatud mõistatuste arvu, parimat ja keskmist aega. Samal päeval saavad kõik sama mõistatuse, nii et saad aegu sõprade ja perega võrrelda.
 
 ÕPETAVAD VIHJED
-Vihje näitab järgmist lahtrit, mille saad täita, ja nimetab tehnika: üksik kandidaat, numbri ainus koht reas, veerus või ruudus, lukustatud kandidaadid, paarid ja kolmikud, kalade ja tiibade mustrid nagu X-Wing ja Y-Wing ning Meistri tasemel ahelad, peaaegu lukustatud kogumid ja sundvõrgud. Puuduta uuesti, et number sisestada.
+Vihje näitab järgmist lahtrit, mille saad täita, ja nimetab tehnika: üksik kandidaat, numbri ainus koht reas, veerus või ruudus, lukustatud kandidaadid, paarid ja kolmikud, kalade ja tiibade mustrid nagu X-Wing ja Y-Wing ning Meistri tasemel ahelad, peaaegu lukustatud kogumid ja sundvõrgud. Puuduta uuesti, et number sisestada. Kui vihje põhineb peidetud välistamisel, on välistatud kandidaadid punasega läbi kriipsutatud, nii et näed, miks see number on ainus valik. Vihjed õpetavad sind raskemaid mõistatusi ise lahendama, selle asemel et lihtsalt vastust anda.
 
 KIIRE SISESTUS
-Puuduta lahtrit ja siis numbrit või puuduta numbrit kaks korda, et see lukustada ja täita mitu lahtrit järjest. Märkmed keskele või nurka, lahtrite värvid, tagasivõtmine, kustutamine, kõigi märkmete täitmine ühe puudutusega, välja lülitatav vigade märkimine, peidetav kell ning rea, veeru, ruudu ja samade numbrite esiletõstmine.
+Puuduta lahtrit ja siis numbrit või puuduta numbrit kaks korda, et see lukustada ja täita mitu lahtrit järjest. Märkmed keskele või nurka, lahtrite värvid, tagasivõtmine, kustutamine, kõigi märkmete täitmine ühe puudutusega, välja lülitatav vigade märkimine, peidetav kell ning rea, veeru, ruudu ja samade numbrite esiletõstmine. Lukusta samamoodi värv, et värvida mitu lahtrit, ja puuduta värvitud lahtrit uuesti, et see tühjendada. Mõistatust saad igal ajal uuesti alustada.
+
+VIGADE PIIR
+Tahad suuremat väljakutset? Lülita menüüs sisse vigade piir: kolmas vale number lõpetab mõistatuse ja kella kõrval olev loendur näitab sinu vigu. Vaikimisi on see välja lülitatud, nii et võid mängida ka omas tempos ja vigu vabalt parandada.
+
+SILMASÕBRALIK
+Suured ja selged numbrid telefonis ja tahvelarvutis. Valed numbrid on nii värvitud kui ka alla joonitud, nii et kunagi ei pea lootma ainult värvile. Rakendus järgib süsteemi kõrge kontrastsuse seadet ja töötab TalkBackiga: igal lahtril, klahvil ja menüüüksusel on ettloetav silt. Lahtrite värvid on valitud nii, et neid oleks heleda, tumeda ja beeži teemaga lihtne eristada. Töötab telefonides, tahvelarvutites ja volditavates seadmetes, püst- ja rõhtpaigutuses, Android 8.0 ja uuemates versioonides.
 
 VÄIKE JA AUS
 Kogu rakendus on umbes 78 KB, väiksem kui üks foto. Mingeid õigusi ei küsita. Sinu mäng salvestatakse seadmesse ja jätkub sealt, kus pooleli jäi. Tume režiim, viis värviteemat, rõhtpaigutus ja 59 keelt. Avatud lähtekood GPL-3.0 litsentsi all: github.com/alparslandev/baresudoku
+
+ÜHE ARENDAJA LOODUD
+Bare Sudokut teeb üks sõltumatu arendaja ja seda kujundavad mängijad: beež teema ja tumedamad lahtrivärvid tulid mängijate soovil. Uuendused jätkuvad: viimased lisasid vigade piiri, raskemad Meistri mõistatused ning tumedamad ja lihtsamini eristatavad värvimärgid. Saada oma ideed sellel lehel olevale toe e-posti aadressile.

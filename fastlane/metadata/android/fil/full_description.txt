@@ -1,16 +1,28 @@
-Ang Bare Sudoku ay klasikong 9x9 Sudoku na walang sagabal. Walang ads, walang account, walang tracking, walang permiso sa internet. Gumagana ito offline, kahit walang wifi. Buksan at maglaro agad.
+Ang Bare Sudoku ay klasikong 9x9 Sudoku na walang sagabal. Walang ads, walang account, walang tracking, walang permiso sa internet. Gumagana ito offline, kahit walang wifi. Buksan at maglaro agad. Walang sign-in, pop-up, video bago ang susunod na puzzle, o energy na hihintayin. Walang kinokolektang data ang app; walang lumalabas sa device mo tungkol sa mga laro mo. Gumagana sa eroplano, subway o kahit saan na walang signal.
+
+PAANO MAGLARO
+Punan ang 9x9 na grid para may 1 hanggang 9 nang tig-iisang beses ang bawat hilera, hanay at 3x3 na kahon. Magsimula sa seldang iisang digit lang ang puwede, isulat ang kandidato bilang tala, at unti-unting bubukas ang grid.
 
 LIMANG ANTAS
-Madali, Katamtaman, Mahirap, Eksperto at Dalubhasa. Bawat puzzle ay may eksaktong isang solusyon at nalulutas sa lohika lamang; hindi mo kailangang manghula. Makikita ang rating ng hirap ng puzzle sa tabi ng pangalan ng antas.
+Madali, Katamtaman, Mahirap, Eksperto at Dalubhasa. Bawat puzzle ay may eksaktong isang solusyon at nalulutas sa lohika lamang; hindi mo kailangang manghula. Makikita ang rating ng hirap ng puzzle sa tabi ng pangalan ng antas. Para sa baguhan at relaks na pahinga ang Madali at Katamtaman, advanced na teknik ang kailangan sa Mahirap at Eksperto, at may kahit tatlong mahirap na hakbang ang bawat puzzle sa Dalubhasa. Ginagawa ang puzzle sa device mo, kaya hindi ka mauubusan. Libre ang lahat ng antas, ang araw-araw na puzzle at lahat ng pahiwatig.
 
 ARAW-ARAW NA SUDOKU
-Bagong puzzle araw-araw para sa bawat antas. Buuin ang sunod-sunod na araw mo, ibahagi ang resulta mo, at subaybayan sa estadistika ang bilang ng nalutas, pinakamahusay na oras at average na oras.
+Bagong puzzle araw-araw para sa bawat antas. Buuin ang sunod-sunod na araw mo, ibahagi ang resulta mo, at subaybayan sa estadistika ang bilang ng nalutas, pinakamahusay na oras at average na oras. Iisa ang puzzle ng lahat sa parehong araw, kaya maikukumpara mo ang oras mo sa kaibigan at pamilya.
 
 MGA PAHIWATIG NA NAGTUTURO
-Itinuturo ng pahiwatig ang susunod na selda na maaari mong punan at pinapangalanan ang teknik: isang kandidato lang, ang tanging lugar ng isang digit sa hilera, hanay o kahon, naka-lock na kandidato, pares at tatluhan, mga fish at wing pattern tulad ng X-Wing at Y-Wing, at sa antas na Dalubhasa ay chain, almost locked set at forcing net. Pindutin muli ang pahiwatig para ilagay ang digit.
+Itinuturo ng pahiwatig ang susunod na selda na maaari mong punan at pinapangalanan ang teknik: isang kandidato lang, ang tanging lugar ng isang digit sa hilera, hanay o kahon, naka-lock na kandidato, pares at tatluhan, mga fish at wing pattern tulad ng X-Wing at Y-Wing, at sa antas na Dalubhasa ay chain, almost locked set at forcing net. Pindutin muli ang pahiwatig para ilagay ang digit. Kapag nakasalalay ang pahiwatig sa nakatagong pag-aalis, ginuguhitan ng pula ang mga inalis na kandidato, kaya kita mo kung bakit iyon lang ang tamang digit. Tinuturuan ka ng pahiwatig na lutasin nang mag-isa ang mas mahihirap na puzzle, hindi lang ibinibigay ang sagot.
 
 MABILIS NA PAG-INPUT
-Pindutin ang selda at saka ang digit, o pindutin nang dalawang beses ang digit para i-lock ito at punan ang ilang selda nang sunud-sunod. May mga tala sa gitna o sa sulok, mga kulay ng selda, ibalik, burahin, punan ang lahat ng tala sa isang pindot, pagmamarka ng mali na puwedeng patayin, timer na puwedeng itago, at highlight ng hilera, hanay, kahon at parehong digit.
+Pindutin ang selda at saka ang digit, o pindutin nang dalawang beses ang digit para i-lock ito at punan ang ilang selda nang sunud-sunod. May mga tala sa gitna o sa sulok, mga kulay ng selda, ibalik, burahin, punan ang lahat ng tala sa isang pindot, pagmamarka ng mali na puwedeng patayin, timer na puwedeng itago, at highlight ng hilera, hanay, kahon at parehong digit. I-lock din ang kulay para kulayan ang ilang selda; pindutin muli ang may kulay na selda para burahin. Simulan muli ang puzzle anumang oras.
+
+LIMITASYON NG MALI
+Gusto ng mas matinding hamon? I-on sa menu ang limitasyon ng mali: tapos ang puzzle sa ikatlong maling digit, at ipinapakita ng counter sa tabi ng timer ang mga mali mo. Naka-off ito sa simula, kaya puwede ka ring maglaro sa sarili mong bilis at malayang magtama.
+
+MAGAAN SA MATA
+Malalaki at malilinaw na digit sa phone at tablet. May kulay at salungguhit ang maling digit, kaya hindi mo kailangang umasa sa kulay lang. Sinusunod ng app ang high contrast ng system at gumagana sa TalkBack: may binibigkas na label ang bawat selda, button at item sa menu. Madaling makilala ang mga kulay ng selda sa light, dark at beige na tema.
 
 MALIIT AT TAPAT
 Humigit-kumulang 78 KB ang buong app, mas maliit pa sa isang larawan. Walang kahit anong permiso. Naka-save sa device ang laro mo at nagpapatuloy sa kung saan ka huminto. Dark mode, limang kulay na tema, landscape, at 59 wika. Open source sa ilalim ng GPL-3.0 license: github.com/alparslandev/baresudoku
+
+GAWA NG ISANG DEVELOPER
+Gawa ang Bare Sudoku ng iisang independent developer at hinuhubog ng mga manlalaro: galing sa hiling nila ang beige na tema at ang mas madidilim na kulay ng selda. Ipadala ang mga ideya mo sa support email sa page na ito.

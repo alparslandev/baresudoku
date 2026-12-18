@@ -1,16 +1,28 @@
-Bare Sudoku ialah Sudoku klasik 9x9 tanpa sebarang gangguan. Tiada iklan, tiada akaun, tiada penjejakan, tiada kebenaran internet. Ia berfungsi secara offline, tanpa wifi. Buka dan terus main.
+Bare Sudoku ialah Sudoku klasik 9x9 tanpa sebarang gangguan. Tiada iklan, tiada akaun, tiada penjejakan, tiada kebenaran internet. Ia berfungsi secara offline, tanpa wifi. Buka dan terus main. Tiada log masuk, tetingkap timbul, video sebelum teka-teki seterusnya atau tenaga yang perlu ditunggu. Aplikasi tidak mengumpul apa-apa data; tiada maklumat permainan anda yang keluar dari peranti. Boleh dimainkan dalam kapal terbang, kereta api bawah tanah atau di mana sahaja tanpa liputan.
+
+CARA BERMAIN
+Isi grid 9x9 supaya setiap baris, lajur dan kotak 3x3 mengandungi digit 1 hingga 9 tepat sekali. Mulakan dengan sel yang hanya boleh menerima satu digit, tulis calon sebagai nota, dan grid akan terbuka langkah demi langkah.
 
 LIMA TAHAP
-Mudah, Sederhana, Sukar, Pakar dan Guru. Setiap teka-teki mempunyai tepat satu penyelesaian dan boleh diselesaikan dengan logik sahaja; tidak pernah perlu meneka. Penarafan kesukaran teka-teki ditunjukkan di sebelah nama tahap.
+Mudah, Sederhana, Sukar, Pakar dan Guru. Setiap teka-teki mempunyai tepat satu penyelesaian dan boleh diselesaikan dengan logik sahaja; tidak pernah perlu meneka. Penarafan kesukaran teka-teki ditunjukkan di sebelah nama tahap. Mudah dan Sederhana sesuai untuk pemula dan rehat santai, Sukar dan Pakar memerlukan teknik lanjutan, dan setiap teka-teki Guru menuntut sekurang-kurangnya tiga langkah sukar. Teka-teki dijana pada peranti anda, jadi tidak pernah habis. Semua tahap, teka-teki harian dan semua petunjuk adalah percuma.
 
 SUDOKU HARIAN
-Setiap hari ada teka-teki harian baharu untuk setiap tahap. Bina rentetan harian, kongsi keputusan anda, dan jejaki bilangan yang diselesaikan, masa terbaik dan masa purata dalam statistik.
+Setiap hari ada teka-teki harian baharu untuk setiap tahap. Bina rentetan harian, kongsi keputusan anda, dan jejaki bilangan yang diselesaikan, masa terbaik dan masa purata dalam statistik. Semua orang mendapat teka-teki yang sama pada hari yang sama, jadi anda boleh bandingkan masa dengan rakan dan keluarga.
 
 PETUNJUK YANG MENGAJAR
-Petunjuk menunjukkan sel seterusnya yang boleh anda isi dan menamakan teknik yang diperlukan: calon tunggal, satu-satunya tempat untuk sesuatu digit dalam baris, lajur atau kotak, calon terkunci, pasangan atau tiga, corak fish dan wing seperti X-Wing dan Y-Wing, serta rantaian, almost locked set dan forcing net pada tahap Guru. Ketik petunjuk sekali lagi untuk meletakkan digit.
+Petunjuk menunjukkan sel seterusnya yang boleh anda isi dan menamakan teknik yang diperlukan: calon tunggal, satu-satunya tempat untuk sesuatu digit dalam baris, lajur atau kotak, calon terkunci, pasangan atau tiga, corak fish dan wing seperti X-Wing dan Y-Wing, serta rantaian, almost locked set dan forcing net pada tahap Guru. Ketik petunjuk sekali lagi untuk meletakkan digit. Apabila petunjuk bergantung pada penyingkiran tersembunyi, calon yang disingkirkan dipangkah merah, jadi anda nampak mengapa digit itu satu-satunya pilihan. Petunjuk mengajar anda menyelesaikan teka-teki yang lebih sukar sendiri, bukan sekadar memberi jawapan.
 
 INPUT PANTAS
-Ketik sel kemudian digit, atau ketik digit dua kali untuk menguncinya dan mengisi beberapa sel berturut-turut. Nota di tengah atau di sudut, warna sel, buat asal, padam, isi semua nota dengan satu ketikan, penanda kesilapan boleh dimatikan, pemasa yang boleh disembunyikan, serta sorotan baris, lajur, kotak dan digit yang sama.
+Ketik sel kemudian digit, atau ketik digit dua kali untuk menguncinya dan mengisi beberapa sel berturut-turut. Nota di tengah atau di sudut, warna sel, buat asal, padam, isi semua nota dengan satu ketikan, penanda kesilapan boleh dimatikan, pemasa yang boleh disembunyikan, serta sorotan baris, lajur, kotak dan digit yang sama. Kunci warna dengan cara yang sama untuk mewarnakan beberapa sel, dan ketik semula sel berwarna untuk memadamnya. Mula semula teka-teki bila-bila masa.
+
+HAD KESILAPAN
+Mahu cabaran lebih? Hidupkan had kesilapan dalam menu: digit salah ketiga menamatkan teka-teki, dan pembilang di sebelah pemasa menunjukkan kesilapan anda. Ia dimatikan secara lalai, jadi anda juga boleh bermain ikut rentak sendiri dan bebas membetulkan kesilapan.
+
+SELESA DI MATA
+Digit besar dan jelas pada telefon dan tablet. Digit salah digariskan dan diwarnakan, jadi anda tidak perlu bergantung pada warna sahaja. Aplikasi mengikut tetapan kontras tinggi sistem dan berfungsi dengan TalkBack: setiap sel, kekunci dan item menu mempunyai label suara. Warna sel dipilih supaya mudah dibezakan dalam tema cerah, gelap dan krim.
 
 KECIL DAN JUJUR
 Keseluruhan aplikasi hanya kira-kira 78 KB, lebih kecil daripada sekeping foto. Tiada sebarang kebenaran diperlukan. Permainan anda disimpan secara automatik dan bersambung dari tempat anda berhenti. Mod gelap, lima tema warna, susun atur landskap dan 59 bahasa. Sumber terbuka di bawah lesen GPL-3.0: github.com/alparslandev/baresudoku
+
+DIBUAT OLEH SEORANG PEMBANGUN
+Bare Sudoku dibuat oleh seorang pembangun bebas dan dibentuk oleh pemainnya: tema krim dan warna sel yang lebih gelap datang daripada permintaan pemain. Hantar idea anda ke e-mel sokongan di halaman ini.

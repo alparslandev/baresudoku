@@ -1,16 +1,28 @@
-Bare Sudoku je klasické sudoku 9x9, ve kterém vám nic nepřekáží. Žádné reklamy, žádný účet, žádné sledování, žádné oprávnění k internetu. Funguje offline, bez wifi. Otevřete a hrajete.
+Bare Sudoku je klasické sudoku 9x9, ve kterém vám nic nepřekáží. Žádné reklamy, žádný účet, žádné sledování, žádné oprávnění k internetu. Funguje offline, bez wifi. Otevřete a hrajete. Žádné přihlašování, žádná vyskakovací okna, žádné video před dalším sudoku a žádné čekání na energii. Aplikace nesbírá žádná data; nic o vašich hrách neopustí vaše zařízení. Funguje v letadle, v metru i kdekoli bez signálu.
+
+JAK HRÁT
+Vyplňte mřížku 9x9 tak, aby každý řádek, každý sloupec a každý blok 3x3 obsahoval číslice 1 až 9 právě jednou. Začněte políčky, do kterých se hodí jen jedna číslice, zapisujte kandidáty jako poznámky a mřížka se krok za krokem otevře.
 
 PĚT ÚROVNÍ
-Lehká, Střední, Těžká, Expert a Mistr. Každé sudoku má právě jedno řešení a dá se vyřešit čistě logicky; nikdy nevyžaduje hádání. Hodnocení obtížnosti daného sudoku se zobrazuje vedle názvu úrovně.
+Lehká, Střední, Těžká, Expert a Mistr. Každé sudoku má právě jedno řešení a dá se vyřešit čistě logicky; nikdy nevyžaduje hádání. Hodnocení obtížnosti daného sudoku se zobrazuje vedle názvu úrovně. Lehká a Střední se hodí pro začátečníky a na odpočinek, Těžká a Expert vyžadují pokročilé techniky a každé sudoku úrovně Mistr žádá alespoň tři těžké kroky. Sudoku se generují přímo ve vašem zařízení, takže vám nikdy nedojdou. Všechny úrovně, sudoku dne i všechny nápovědy jsou zdarma.
 
 DENNÍ SUDOKU
-Každý den nové sudoku dne pro každou úroveň. Budujte denní sérii, sdílejte svůj výsledek a ve statistikách sledujte počet vyřešených sudoku, nejlepší a průměrný čas.
+Každý den nové sudoku dne pro každou úroveň. Budujte denní sérii, sdílejte svůj výsledek a ve statistikách sledujte počet vyřešených sudoku, nejlepší a průměrný čas. Ve stejný den dostanou všichni stejné sudoku, takže můžete porovnat časy s přáteli a rodinou.
 
 NÁPOVĚDA, KTERÁ UČÍ
-Nápověda ukáže na další políčko, které můžete vyplnit, a pojmenuje techniku: jediný kandidát, jediné místo pro číslici v řádku, sloupci nebo bloku, uzamčení kandidáti, dvojice a trojice, vzory typu ryba a křídlo, například X-Wing a Y-Wing, a na úrovni Mistr řetězce, téměř uzamčené množiny (ALS) a vynucovací sítě. Klepněte na nápovědu znovu a číslice se doplní.
+Nápověda ukáže na další políčko, které můžete vyplnit, a pojmenuje techniku: jediný kandidát, jediné místo pro číslici v řádku, sloupci nebo bloku, uzamčení kandidáti, dvojice a trojice, vzory typu ryba a křídlo, například X-Wing a Y-Wing, a na úrovni Mistr řetězce, téměř uzamčené množiny (ALS) a vynucovací sítě. Klepněte na nápovědu znovu a číslice se doplní. Když nápověda stojí na skryté eliminaci, vyloučení kandidáti se přeškrtnou červeně, abyste viděli, proč je číslice jedinou možností. Nápověda vám neprozradí jen výsledek, naučí vás řešit těžší sudoku samostatně.
 
 RYCHLÉ ZADÁVÁNÍ
-Klepněte na políčko a pak na číslici, nebo klepněte na číslici dvakrát: tím ji uzamknete a vyplníte několik políček za sebou. Poznámky uprostřed nebo v rohu, barvy políček, zpět, smazat, vyplnění všech poznámek jedním klepnutím, označování chyb, které lze vypnout, stopky, které lze skrýt, a zvýraznění řádku, sloupce, bloku a stejné číslice.
+Klepněte na políčko a pak na číslici, nebo klepněte na číslici dvakrát: tím ji uzamknete a vyplníte několik políček za sebou. Poznámky uprostřed nebo v rohu, barvy políček, zpět, smazat, vyplnění všech poznámek jedním klepnutím, označování chyb, které lze vypnout, stopky, které lze skrýt, a zvýraznění řádku, sloupce, bloku a stejné číslice. Stejně tak uzamknete barvu a obarvíte jí několik políček; dalším klepnutím na obarvené políčko barvu smažete. Sudoku můžete kdykoli začít znovu.
+
+LIMIT CHYB
+Chcete větší výzvu? Zapněte v menu limit chyb: třetí špatná číslice sudoku ukončí a počítadlo vedle stopek ukazuje vaše chyby. Ve výchozím stavu je vypnutý, takže můžete hrát i svým tempem a chyby volně opravovat.
+
+ŠETRNÉ K OČÍM
+Velké, zřetelné číslice na telefonu i tabletu. Špatné číslice jsou barevné i podtržené, takže se nikdy nemusíte spoléhat jen na barvu. Aplikace respektuje systémové nastavení vysokého kontrastu a funguje s TalkBack: každé políčko, tlačítko i položka menu má hlasový popisek. Barvy políček jsou zvolené tak, aby se daly snadno rozlišit ve světlém, tmavém i béžovém motivu. Funguje na telefonech, tabletech i skládacích zařízeních, na výšku i na šířku, na Androidu 8.0 a novějším.
 
 MALÁ A POCTIVÁ
 Celá aplikace má asi 78 KB, méně než jediná fotka. Žádná oprávnění. Vaše hra se ukládá do zařízení a pokračuje tam, kde jste skončili. Tmavý režim, pět barevných motivů, rozložení na šířku a 59 jazyků. Open source pod licencí GPL-3.0: github.com/alparslandev/baresudoku
+
+OD JEDNOHO VÝVOJÁŘE
+Bare Sudoku vytváří jeden nezávislý vývojář a formují ho hráči: béžový motiv a tmavší barvy políček vznikly na jejich přání. Aktualizace stále přibývají: ty poslední přinesly limit chyb, těžší sudoku úrovně Mistr a tmavší, snáze rozlišitelné barevné značky. Své nápady pošlete na e-mail podpory uvedený na této stránce.

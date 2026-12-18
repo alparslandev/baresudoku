@@ -1,16 +1,28 @@
-Bare Sudoku är klassisk sudoku 9x9 utan något som står i vägen. Ingen reklam, inget konto, ingen spårning, ingen internetbehörighet. Det fungerar offline, utan wifi. Öppna och spela.
+Bare Sudoku är klassisk sudoku 9x9 utan något som står i vägen. Ingen reklam, inget konto, ingen spårning, ingen internetbehörighet. Det fungerar offline, utan wifi. Öppna och spela. Ingen inloggning, inga popup-fönster, ingen video före nästa pussel och ingen energi att vänta på. Appen samlar inte in någon data; inget om dina spel lämnar din enhet. Den fungerar på flyget, i tunnelbanan och överallt utan täckning.
+
+SÅ SPELAR DU
+Fyll i rutnätet 9x9 så att varje rad, varje kolumn och varje 3x3-ruta innehåller siffrorna 1 till 9 exakt en gång. Börja med rutorna där bara en siffra passar, skriv kandidaterna som anteckningar, så öppnar sig rutnätet steg för steg.
 
 FEM NIVÅER
-Lätt, Medel, Svår, Expert och Mästare. Varje pussel har exakt en lösning och kan lösas med enbart logik; det kräver aldrig gissning. Pusslets svårighetsbetyg visas bredvid nivåns namn.
+Lätt, Medel, Svår, Expert och Mästare. Varje pussel har exakt en lösning och kan lösas med enbart logik; det kräver aldrig gissning. Pusslets svårighetsbetyg visas bredvid nivåns namn. Lätt och Medel passar nybörjare och en avkopplande paus, Svår och Expert kräver avancerade tekniker, och varje pussel på Mästare kräver minst tre svåra steg. Pusslen skapas på din enhet, så de tar aldrig slut. Alla nivåer, dagens pussel och alla ledtrådar är gratis.
 
 DAGLIG SUDOKU
-Ett nytt dagligt pussel för varje nivå varje dag. Bygg upp din dagliga serie, dela ditt resultat och följ antalet lösta pussel, din bästa tid och din genomsnittliga tid i statistiken.
+Ett nytt dagligt pussel för varje nivå varje dag. Bygg upp din dagliga serie, dela ditt resultat och följ antalet lösta pussel, din bästa tid och din genomsnittliga tid i statistiken. Alla får samma pussel samma dag, så du kan jämföra tider med vänner och familj.
 
 LEDTRÅDAR SOM LÄR UT
-En ledtråd pekar ut nästa ruta du kan fylla i och namnger tekniken: en enda kandidat, enda platsen för en siffra i en rad, kolumn eller ruta, låsta kandidater, par och tripplar, fisk- och vingmönster som X-Wing och Y-Wing, och på nivån Mästare kedjor, almost locked sets och forcing nets. Tryck på ledtråden igen för att placera siffran.
+En ledtråd pekar ut nästa ruta du kan fylla i och namnger tekniken: en enda kandidat, enda platsen för en siffra i en rad, kolumn eller ruta, låsta kandidater, par och tripplar, fisk- och vingmönster som X-Wing och Y-Wing, och på nivån Mästare kedjor, almost locked sets och forcing nets. Tryck på ledtråden igen för att placera siffran. När en ledtråd bygger på en dold eliminering stryks de uteslutna kandidaterna över i rött, så att du ser varför siffran är det enda valet. Ledtrådarna ger dig inte bara svaret, de lär dig lösa svårare pussel på egen hand.
 
 SNABB INMATNING
-Tryck på en ruta och sedan på en siffra, eller tryck två gånger på en siffra för att låsa den och fylla i flera rutor i följd. Anteckningar i mitten eller i hörnet, rutfärger, ångra, radera, fyll i alla anteckningar med ett tryck, felmarkering som kan stängas av, en timer som du kan dölja, och markering av rad, kolumn, ruta och samma siffra.
+Tryck på en ruta och sedan på en siffra, eller tryck två gånger på en siffra för att låsa den och fylla i flera rutor i följd. Anteckningar i mitten eller i hörnet, rutfärger, ångra, radera, fyll i alla anteckningar med ett tryck, felmarkering som kan stängas av, en timer som du kan dölja, och markering av rad, kolumn, ruta och samma siffra. Lås en färg på samma sätt för att färga flera rutor, och tryck på en färgad ruta igen för att rensa den. Börja om ett pussel när du vill.
+
+FELGRÄNS
+Vill du ha mer utmaning? Slå på felgränsen i menyn: den tredje felaktiga siffran avslutar pusslet, och räknaren bredvid timern visar dina fel. Den är avstängd som standard, så du kan också spela i din egen takt och rätta fel fritt.
+
+SKONSAM FÖR ÖGONEN
+Stora, tydliga siffror på telefon och surfplatta. Felaktiga siffror både färgas och stryks under, så du behöver aldrig lita på enbart färg. Appen följer systemets inställning för hög kontrast och fungerar med TalkBack: varje ruta, knapp och menyval har en uppläst etikett. Rutfärgerna är valda så att de är lätta att skilja åt i ljust, mörkt och beige tema. Den fungerar på telefoner, surfplattor och vikbara enheter, stående och liggande, på Android 8.0 och senare.
 
 LITEN OCH ÄRLIG
 Hela appen är ungefär 78 KB, mindre än ett enda foto. Inga behörigheter alls. Ditt spel sparas på enheten och fortsätter där du slutade. Mörkt läge, fem färgteman, liggande läge och 59 språk. Öppen källkod under GPL-3.0-licensen: github.com/alparslandev/baresudoku
+
+GJORD AV EN UTVECKLARE
+Bare Sudoku görs av en oberoende utvecklare och formas av spelarna: det beige temat och de mörkare rutfärgerna kom från spelarnas önskemål. Uppdateringarna fortsätter: de senaste gav felgränsen, svårare Mästare-pussel och mörkare färgmarkeringar som är lättare att skilja åt. Skicka dina idéer till supportens e-postadress på den här sidan.

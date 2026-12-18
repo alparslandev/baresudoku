@@ -1,16 +1,28 @@
-O Bare Sudoku é Sudoku clássico 9x9 sem nada a atrapalhar. Sem anúncios, sem conta, sem rastreio, sem permissão de internet. Funciona offline, sem wifi. É abrir e jogar.
+O Bare Sudoku é Sudoku clássico 9x9 sem nada a atrapalhar. Sem anúncios, sem conta, sem rastreio, sem permissão de internet. Funciona offline, sem wifi. É abrir e jogar. Sem início de sessão, sem pop-ups, sem vídeo antes do próximo puzzle e sem esperas por energia. A app não recolhe dados; nada dos seus jogos sai do dispositivo. Funciona no avião, no metro ou onde não houver rede.
+
+COMO JOGAR
+Preencha a grelha 9x9 para que cada linha, cada coluna e cada bloco 3x3 contenha os números de 1 a 9 uma única vez. Comece pelas células que só admitem um número, escreva os candidatos como notas e a grelha abre-se passo a passo.
 
 CINCO NÍVEIS
-Fácil, Médio, Difícil, Especialista e Mestre. Cada puzzle tem exatamente uma solução e resolve-se só com lógica; nunca é preciso adivinhar. A pontuação de dificuldade do puzzle aparece ao lado do nome do nível.
+Fácil, Médio, Difícil, Especialista e Mestre. Cada puzzle tem exatamente uma solução e resolve-se só com lógica; nunca é preciso adivinhar. A pontuação de dificuldade do puzzle aparece ao lado do nome do nível. Fácil e Médio servem para principiantes e para descontrair, Difícil e Especialista pedem técnicas avançadas, e cada puzzle Mestre exige pelo menos três passos difíceis. Gerados no seu dispositivo, os puzzles nunca se esgotam. Todos os níveis, o puzzle diário e todas as dicas são gratuitos.
 
 SUDOKU DIÁRIO
-Um puzzle novo por dia para cada nível. Crie uma série diária, partilhe o seu resultado e acompanhe nas estatísticas quantos puzzles resolveu, o seu melhor tempo e o seu tempo médio.
+Um puzzle novo por dia para cada nível. Crie uma série diária, partilhe o seu resultado e acompanhe nas estatísticas quantos puzzles resolveu, o seu melhor tempo e o seu tempo médio. No mesmo dia, todos recebem o mesmo puzzle: compare tempos com amigos e família.
 
 DICAS QUE ENSINAM
-Uma dica indica a próxima célula que pode preencher e diz o nome da técnica: um único candidato, o único lugar para um número numa linha, coluna ou bloco, candidatos bloqueados, pares e trios, padrões de peixe e de asa como X-Wing e Y-Wing e, no nível Mestre, cadeias, conjuntos quase bloqueados e redes forçadas. Toque de novo para colocar o número.
+Uma dica indica a próxima célula que pode preencher e diz o nome da técnica: um único candidato, o único lugar para um número numa linha, coluna ou bloco, candidatos bloqueados, pares e trios, padrões de peixe e de asa como X-Wing e Y-Wing e, no nível Mestre, cadeias, conjuntos quase bloqueados e redes forçadas. Toque de novo para colocar o número. Quando uma dica depende de uma eliminação escondida, os candidatos excluídos aparecem riscados a vermelho, para que veja porque é que o número é a única opção. Mais do que dar a resposta, as dicas ensinam-no a resolver sozinho puzzles mais difíceis.
 
 PREENCHIMENTO RÁPIDO
-Toque numa célula e depois num número, ou toque duas vezes num número para o fixar e preencher várias células de seguida. Notas ao centro ou no canto, cores das células, Desfazer, Apagar, preencher todas as notas com um toque, marcação de erros que pode desligar, um cronómetro que pode ocultar e destaque da linha, da coluna, do bloco e dos números iguais.
+Toque numa célula e depois num número, ou toque duas vezes num número para o fixar e preencher várias células de seguida. Notas ao centro ou no canto, cores das células, Desfazer, Apagar, preencher todas as notas com um toque, marcação de erros que pode desligar, um cronómetro que pode ocultar e destaque da linha, da coluna, do bloco e dos números iguais. Fixe uma cor da mesma forma para pintar várias células e toque novamente numa célula pintada para a limpar. Recomece um puzzle quando quiser.
+
+LIMITE DE ERROS
+Quer mais desafio? Ative o limite de erros no menu: o terceiro número errado termina o puzzle e o contador junto ao cronómetro mostra os seus erros. Vem desligado: também pode jogar ao seu ritmo e corrigir erros à vontade.
+
+CONFORTÁVEL PARA OS OLHOS
+Números grandes e nítidos em telemóveis e tablets. Os números errados ficam coloridos e sublinhados: nunca depende só da cor. A app segue o alto contraste do sistema e funciona com o TalkBack: cada célula, tecla e opção do menu tem uma etiqueta falada. As cores das células continuam fáceis de distinguir nos temas claro, escuro e bege. Funciona em telemóveis, tablets e dobráveis, na vertical e na horizontal, no Android 8.0 ou posterior.
 
 PEQUENA E HONESTA
 A app inteira tem cerca de 78 KB, menos do que uma única fotografia. Não pede nenhuma permissão. O seu jogo fica guardado no dispositivo e continua onde o deixou. Modo escuro, cinco temas de cor, layout horizontal e 59 idiomas. Código aberto sob a licença GPL-3.0: github.com/alparslandev/baresudoku
+
+FEITO POR UM SÓ PROGRAMADOR
+O Bare Sudoku é feito por um programador independente e moldado pelos jogadores: o tema bege e as cores de célula mais escuras nasceram de pedidos deles. As atualizações continuam: as mais recentes trouxeram o limite de erros, puzzles Mestre mais difíceis e marcas de cor mais escuras e fáceis de distinguir. Envie as suas ideias para o e-mail de suporte nesta página.

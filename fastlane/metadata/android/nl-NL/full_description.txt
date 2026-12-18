@@ -1,16 +1,28 @@
-Bare Sudoku is klassieke 9x9 sudoku zonder dat er iets in de weg zit. Geen reclame, geen account, geen tracking, geen internetrechten. Het werkt offline, zonder wifi. Openen en spelen.
+Bare Sudoku is klassieke 9x9 sudoku zonder dat er iets in de weg zit. Geen reclame, geen account, geen tracking, geen internetrechten. Het werkt offline, zonder wifi. Openen en spelen. Niet inloggen, geen pop-ups, geen video voor de volgende puzzel en geen energie om op te wachten. De app verzamelt geen gegevens; niets over je spellen verlaat je toestel. Werkt in het vliegtuig, in de metro en overal zonder bereik.
+
+ZO SPEEL JE
+Vul het 9x9-raster zo in dat elke rij, elke kolom en elk 3x3-blok de cijfers 1 tot en met 9 precies één keer bevat. Begin bij vakjes waar maar één cijfer past, schrijf kandidaten als notities en het raster gaat stap voor stap open.
 
 VIJF NIVEAUS
-Makkelijk, Gemiddeld, Moeilijk, Expert en Meester. Elke puzzel heeft precies één oplossing en is met alleen logica op te lossen; je hoeft nooit te gokken. De moeilijkheidsscore van de puzzel staat naast de naam van het niveau.
+Makkelijk, Gemiddeld, Moeilijk, Expert en Meester. Elke puzzel heeft precies één oplossing en is met alleen logica op te lossen; je hoeft nooit te gokken. De moeilijkheidsscore van de puzzel staat naast de naam van het niveau. Makkelijk en Gemiddeld zijn voor beginners en een ontspannen pauze, Moeilijk en Expert vragen geavanceerde technieken en elke Meester-puzzel minstens drie moeilijke stappen. Puzzels worden op je toestel gemaakt, dus ze raken nooit op. Alle niveaus, de dagpuzzel en alle hints zijn gratis.
 
 DAGELIJKSE SUDOKU
-Elke dag een nieuwe dagpuzzel voor elk niveau. Bouw een dagelijkse reeks op, deel je resultaat en volg in de statistieken het aantal opgeloste puzzels, je beste tijd en je gemiddelde tijd.
+Elke dag een nieuwe dagpuzzel voor elk niveau. Bouw een dagelijkse reeks op, deel je resultaat en volg in de statistieken het aantal opgeloste puzzels, je beste tijd en je gemiddelde tijd. Iedereen krijgt op dezelfde dag dezelfde puzzel, dus vergelijk je tijden met vrienden en familie.
 
 HINTS WAAR JE VAN LEERT
-Een hint wijst het volgende vakje aan dat je kunt invullen en noemt de techniek: één enkele kandidaat, de enige plek voor een cijfer in een rij, kolom of blok, geblokkeerde kandidaten, paren en drietallen, vis- en vleugelpatronen zoals X-Wing en Y-Wing, en op niveau Meester ook ketens, almost locked sets en forcing nets. Tik nogmaals om het cijfer te plaatsen.
+Een hint wijst het volgende vakje aan dat je kunt invullen en noemt de techniek: één enkele kandidaat, de enige plek voor een cijfer in een rij, kolom of blok, geblokkeerde kandidaten, paren en drietallen, vis- en vleugelpatronen zoals X-Wing en Y-Wing, en op niveau Meester ook ketens, almost locked sets en forcing nets. Tik nogmaals om het cijfer te plaatsen. Steunt een hint op een verborgen eliminatie, dan worden de uitgesloten kandidaten rood doorgestreept, zodat je ziet waarom het cijfer de enige keuze is. Hints geven niet zomaar het antwoord, ze leren je moeilijkere puzzels zelf op te lossen.
 
 SNEL INVOEREN
-Tik op een vakje en dan op een cijfer, of tik twee keer op een cijfer om het vast te zetten en meerdere vakjes achter elkaar in te vullen. Notities in het midden of in de hoek, vakjeskleuren, ongedaan maken, wissen, alle notities met één tik invullen, foutmarkering die je kunt uitzetten, een timer die je kunt verbergen, en markering van de rij, de kolom, het blok en gelijke cijfers.
+Tik op een vakje en dan op een cijfer, of tik twee keer op een cijfer om het vast te zetten en meerdere vakjes achter elkaar in te vullen. Notities in het midden of in de hoek, vakjeskleuren, ongedaan maken, wissen, alle notities met één tik invullen, foutmarkering die je kunt uitzetten, een timer die je kunt verbergen, en markering van de rij, de kolom, het blok en gelijke cijfers. Zet op dezelfde manier een kleur vast om meerdere vakjes te kleuren, en tik nogmaals op een gekleurd vakje om het te wissen. Begin een puzzel op elk moment opnieuw.
+
+FOUTENLIMIET
+Zin in meer uitdaging? Zet in het menu de foutenlimiet aan: het derde foute cijfer beëindigt de puzzel en de teller naast de timer toont je fouten. Standaard staat hij uit, dus je kunt ook in je eigen tempo spelen en fouten vrij verbeteren.
+
+PRETTIG VOOR JE OGEN
+Grote, duidelijke cijfers op telefoon en tablet. Foute cijfers krijgen een kleur én een onderstreping, dus je hoeft nooit alleen op kleur te vertrouwen. De app volgt de systeeminstelling voor hoog contrast en werkt met TalkBack: elk vakje, elke toets en elk menu-item heeft een gesproken label. De vakjeskleuren blijven goed te onderscheiden in het lichte, donkere en beige thema.
 
 KLEIN EN EERLIJK
 De hele app is ongeveer 78 KB, kleiner dan één enkele foto. Helemaal geen toestemmingen nodig. Je spel wordt op het apparaat bewaard en gaat verder waar je gebleven was. Donkere modus, vijf kleurthema's, liggende weergave en 59 talen. Open source onder de GPL-3.0-licentie: github.com/alparslandev/baresudoku
+
+GEMAAKT DOOR ÉÉN ONTWIKKELAAR
+Bare Sudoku wordt gemaakt door één onafhankelijke ontwikkelaar en gevormd door de spelers: het beige thema en de donkerdere vakjeskleuren kwamen er op hun verzoek. Stuur je ideeën naar het supportadres op deze pagina.

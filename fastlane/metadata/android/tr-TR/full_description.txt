@@ -1,16 +1,28 @@
-Bare Sudoku, önünde hiçbir engel olmayan klasik 9x9 sudoku. Reklam yok, hesap yok, takip yok, internet izni yok. İnternetsiz, çevrimdışı çalışır. Aç ve oyna.
+Bare Sudoku, önünde hiçbir engel olmayan klasik 9x9 sudoku. Reklam yok, hesap yok, takip yok, internet izni yok. İnternetsiz, çevrimdışı çalışır. Aç ve oyna. Giriş yok, açılır pencere yok, sonraki bulmacadan önce video yok, beklenecek enerji yok. Uygulama hiç veri toplamaz; oyunlarınla ilgili hiçbir şey cihazından çıkmaz. Uçakta, metroda, çekmeyen her yerde çalışır.
+
+NASIL OYNANIR
+9x9 tabloyu her satırda, her sütunda ve her 3x3 kutuda 1'den 9'a kadar rakamlar birer kez olacak şekilde doldur. Tek rakam alabilen hücrelerden başla, adayları not olarak yaz; tablo adım adım açılır.
 
 BEŞ SEVİYE
-Kolay, Orta, Zor, Uzman ve Usta. Her bulmacanın tam olarak tek çözümü vardır ve yalnızca mantıkla çözülür; tahmin etmen gerekmez. Bulmacanın zorluk derecesi seviye adının yanında gösterilir.
+Kolay, Orta, Zor, Uzman ve Usta. Her bulmacanın tam olarak tek çözümü vardır ve yalnızca mantıkla çözülür; tahmin etmen gerekmez. Bulmacanın zorluk derecesi seviye adının yanında gösterilir. Kolay ve Orta yeni başlayanlara ve kısa bir mola için, Zor ve Uzman ileri teknik ister, her Usta bulmacası en az üç zor adım gerektirir. Bulmacalar cihazında üretilir, hiç bitmez. Bütün seviyeler, günlük bulmaca ve bütün ipuçları ücretsiz.
 
 GÜNLÜK SUDOKU
-Her gün her seviye için yeni bir bulmaca. Günlük serini sürdür, sonucunu paylaş; çözdüğün bulmaca sayısını, en iyi ve ortalama süreni istatistiklerde gör.
+Her gün her seviye için yeni bir bulmaca. Günlük serini sürdür, sonucunu paylaş; çözdüğün bulmaca sayısını, en iyi ve ortalama süreni istatistiklerde gör. Aynı gün herkese aynı bulmaca çıkar; sürelerini arkadaşlarınla ve ailenle karşılaştırabilirsin.
 
 ÖĞRETEN İPUÇLARI
-İpucu doldurabileceğin sonraki hücreyi gösterir ve tekniği söyler: tek aday, satır, sütun veya kutudaki tek yer, kilitli adaylar, çift ve üçlü, X-Wing ve Y-Wing gibi balık ve kanat örüntüleri, Usta seviyesinde zincirler, neredeyse kilitli kümeler ve zorlama ağları. Tekrar dokun, rakam yerleşsin.
+İpucu doldurabileceğin sonraki hücreyi gösterir ve tekniği söyler: tek aday, satır, sütun veya kutudaki tek yer, kilitli adaylar, çift ve üçlü, X-Wing ve Y-Wing gibi balık ve kanat örüntüleri, Usta seviyesinde zincirler, neredeyse kilitli kümeler ve zorlama ağları. Tekrar dokun, rakam yerleşsin. İpucu gizli bir elemeye dayanıyorsa elenen adaylar kırmızıyla çizilir; rakamın neden tek seçenek olduğunu görürsün. İpuçları cevabı vermekle kalmaz, daha zor bulmacaları kendi başına çözmeyi öğretir.
 
 HIZLI GİRİŞ
-Önce hücre sonra rakam, ya da rakama iki kez dokunup kilitle ve art arda hücreleri doldur. Ortaya ya da köşeye not, hücre renkleri, geri al, sil, tek dokunuşla tüm notlar, kapatılabilir hata işareti, gizlenebilir süre sayacı; satır, sütun, kutu ve aynı rakam vurguları.
+Önce hücre sonra rakam, ya da rakama iki kez dokunup kilitle ve art arda hücreleri doldur. Ortaya ya da köşeye not, hücre renkleri, geri al, sil, tek dokunuşla tüm notlar, kapatılabilir hata işareti, gizlenebilir süre sayacı; satır, sütun, kutu ve aynı rakam vurguları. Rengi de aynı şekilde kilitleyip birçok hücreyi boyayabilir, boyalı hücreye tekrar dokunarak silebilirsin. Bulmacayı istediğin an baştan başlatabilirsin.
+
+YANLIŞ HAKKI
+Daha zorlu mu olsun? Menüden yanlış hakkını aç: üçüncü yanlış rakamda bulmaca biter, saatin yanındaki sayaç yanlışlarını gösterir. Varsayılanı kapalıdır; istersen kendi hızında oynar, yanlışlarını rahatça düzeltirsin.
+
+GÖZÜ YORMAZ
+Telefonda ve tablette büyük, net rakamlar. Yanlış rakamlar hem renklenir hem altı çizilir; yalnız renge güvenmek zorunda kalmazsın. Uygulama sistemin yüksek kontrast ayarına uyar ve TalkBack ile çalışır: her hücre, tuş ve menü satırı sesli okunur. Hücre renkleri açık, koyu ve bej temada kolayca ayırt edilecek şekilde seçildi. Telefonda, tablette ve katlanabilir ekranda, dikey ve yatay, Android 8.0 ve üstünde çalışır.
 
 KÜÇÜK VE DÜRÜST
 Uygulamanın tamamı yaklaşık 78 KB, tek bir fotoğraftan küçük. Hiçbir izin istemez. Oyunun cihazda saklanır, kaldığın yerden devam edersin. Koyu tema, beş renk teması, yatay ekran ve 59 dil. GPL-3.0 lisansıyla açık kaynak: github.com/alparslandev/baresudoku
+
+TEK GELİŞTİRİCİ YAPIYOR
+Bare Sudoku'yu tek bir bağımsız geliştirici yapıyor, oyuncular şekillendiriyor: bej tema ve daha koyu hücre renkleri oyuncuların isteğiyle geldi. Güncellemeler sürüyor: son gelenler yanlış hakkı, daha zor Usta bulmacaları ve daha koyu ve birbirinden kolay ayrılan renk işaretleri. Uygulama 59 dil konuşur; aralarında English, Español, Português, Deutsch, Français, Русский, 日本語, 한국어, 中文, हिन्दी, العربية ve Türkçe var. Fikirlerini bu sayfadaki destek e-postasına yaz.
