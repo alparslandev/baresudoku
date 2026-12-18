@@ -27,11 +27,16 @@ async function token() {
 }
 
 async function call(tok, method, url, body, type = "application/json") {
-  const r = await fetch(url, {
+  const send = () => fetch(url, {
     method,
     headers: { Authorization: `Bearer ${tok}`, "Content-Type": type },
     body: body === undefined ? undefined : type === "application/json" ? JSON.stringify(body) : body,
   });
+  let r = await send();
+  for (let attempt = 1; method === "GET" && r.status >= 500 && attempt <= 3; attempt++) {
+    await Bun.sleep(1000 * attempt);
+    r = await send();
+  }
   const text = await r.text();
   if (!r.ok) throw new Error(`${method} ${url} ${r.status}: ${text}`);
   return text ? JSON.parse(text) : {};
@@ -142,11 +147,45 @@ async function listing() {
   });
 }
 
+const IMAGE_TYPES = ["icon", "featureGraphic", "phoneScreenshots", "sevenInchScreenshots", "tenInchScreenshots"];
+const FIELDS = { title: "title", shortDescription: "short", fullDescription: "full" };
+
+async function check() {
+  const texts = JSON.parse(readFileSync(new URL("listing.json", STORE), "utf8"));
+  const replacements = JSON.parse(readFileSync(new URL("../android/play/listing.json", import.meta.url), "utf8"));
+  for (const [lang, l] of Object.entries(texts)) l.full = playFull(lang, l.full, replacements);
+  const tok = await token();
+  const edit = (await call(tok, "POST", `${API}/edits`, {})).id;
+  try {
+    const live = Object.fromEntries(((await call(tok, "GET", `${API}/edits/${edit}/listings`)).listings || []).map(l => [l.language, l]));
+    const missing = Object.keys(texts).filter(lang => !live[lang]);
+    const different = Object.keys(texts).filter(lang => live[lang] && Object.entries(FIELDS).some(([play, ours]) => live[lang][play] !== texts[lang][ours]));
+    const extra = Object.keys(live).filter(lang => !texts[lang]);
+    console.log(`Play'de ${Object.keys(live).length} dil, depoda ${Object.keys(texts).length} dil`);
+    console.log(`eksik (${missing.length}): ${missing.join(", ") || "-"}`);
+    console.log(`farkli (${different.length}): ${different.join(", ") || "-"}`);
+    console.log(`yalniz Play'de (${extra.length}): ${extra.join(", ") || "-"}`);
+    console.log(`video: ${Object.values(live).filter(l => l.video).length} dilde`);
+    const counts = {};
+    for (const lang of Object.keys(live)) {
+      for (const type of IMAGE_TYPES) {
+        const n = ((await call(tok, "GET", `${API}/edits/${edit}/listings/${lang}/${type}`)).images || []).length;
+        counts[type] = counts[type] || {};
+        counts[type][n] = (counts[type][n] || 0) + 1;
+      }
+    }
+    for (const type of IMAGE_TYPES) console.log(`${type}: ${Object.entries(counts[type] || {}).map(([n, langs]) => `${langs} dilde ${n}`).join(", ")}`);
+  } finally {
+    await call(tok, "DELETE", `${API}/edits/${edit}`);
+  }
+}
+
 const [cmd, ...args] = process.argv.slice(2);
 if (cmd === "release" && args.length >= 2) await release(args[0], args[1], args[2] || "production");
 else if (cmd === "listing") await listing();
 else if (cmd === "shots") await shots();
+else if (cmd === "check") await check();
 else {
-  console.error("kullanim: bun scripts/play.js release <aab> <surum> [kanal] | listing | shots");
+  console.error("kullanim: bun scripts/play.js release <aab> <surum> [kanal] | listing | shots | check");
   process.exit(1);
 }
