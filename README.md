@@ -2,7 +2,7 @@
 
 Ad-free, tiny Sudoku for Android, iPhone, iPad, Mac, Apple TV, Apple Vision Pro, Windows and Meta Quest. Zero libraries, no permissions, no tracking, no internet.
 
-Play in the browser at [baresudoku.com](https://baresudoku.com) (separate project: [baresudoku-web](https://github.com/alparslandev/baresudoku-web)), download the [latest Android APK](https://github.com/alparslandev/baresudoku/releases/latest/download/baresudoku.apk), or get it from the [App Store](https://apps.apple.com/app/id6817510508) (iPhone, iPad, Mac, Apple TV, Vision Pro), the [Microsoft Store](https://apps.microsoft.com/detail/9N6PCVLPMQ4F) (Windows) or the [Meta Horizon Store](https://www.meta.com/experiences/1531867130013993/) (Quest).
+Play in the browser at [baresudoku.com](https://baresudoku.com) (separate project: [baresudoku-web](https://github.com/alparslandev/baresudoku-web)), download the [latest Android APK](https://github.com/alparslandev/baresudoku/releases/latest/download/baresudoku.apk), or get it from [Google Play](https://play.google.com/store/apps/details?id=com.baresudoku) (Android), the [App Store](https://apps.apple.com/app/id6817510508) (iPhone, iPad, Mac, Apple TV, Vision Pro), the [Microsoft Store](https://apps.microsoft.com/detail/9N6PCVLPMQ4F) (Windows) or the [Meta Horizon Store](https://www.meta.com/experiences/1531867130013993/) (Quest).
 
 <img src="android/screenshot.png" width="270" alt="Bare Sudoku on a phone">
 
