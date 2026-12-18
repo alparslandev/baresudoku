@@ -6,6 +6,7 @@
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
     <application
         android:label="Bare Sudoku"
+        android:appCategory="game"
         android:icon="@mipmap/ic"
         android:theme="@style/T"
         android:enableOnBackInvokedCallback="false">
