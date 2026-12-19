@@ -287,7 +287,22 @@ final class SudokuTest {
         }
         check(g.fillNotes(), "dolu notlar temizlenmedi");
         for (int i = 0; i < 81; i++) check(g.notes[i] == 0, "notlar temizlenmedi");
+        check(!g.noteMode, "notlar gizlenince not kipi kapanmadi");
         check(g.fillNotes(), "notlar tekrar dolmadi");
+        check(g.noteMode && !g.cornerMode, "not kipi acilmadi");
+        int wiped = Sudoku.bit(wrong);
+        for (int d = 1; d <= 9; d++) if (d != right && (g.notes[cell] & Sudoku.bit(d)) != 0) wiped = Sudoku.bit(d);
+        boolean had = (g.notes[cell] & wiped) != 0;
+        g.select(Game.NONE);
+        g.select(cell);
+        if (had) check(g.enter(Integer.numberOfTrailingZeros(wiped) + 1), "not elenmedi");
+        check(g.fillNotes() && g.notes[cell] == 0 && !g.noteMode, "notlar gizlenmedi");
+        Game back = new Game();
+        check(back.decode(g.encode(0)), "gizli notlu kayit okunmadi");
+        check(back.fillNotes() && back.notes[cell] == (Sudoku.candidates(back.value, cell) & ~wiped), "kayittan eleme geri gelmedi");
+        check(g.undo() && g.noteMode && g.notes[cell] == (Sudoku.candidates(g.value, cell) & ~wiped), "gizleme geri alinmadi");
+        check(g.fillNotes() && g.fillNotes() && g.notes[cell] == (Sudoku.candidates(g.value, cell) & ~wiped), "eleme kayboldu");
+        if (had) check(g.enter(Integer.numberOfTrailingZeros(wiped) + 1), "elenen not geri yazilmadi");
         check(g.hint(e) && g.hintActive() && g.hintKind == Game.HINT_PLACE, "yerlestirme ipucusu gelmedi");
         int hc = g.hintCell;
         int hd = g.hintDigit;

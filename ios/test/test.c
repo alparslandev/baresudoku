@@ -188,7 +188,26 @@ static void gameTests(Sudoku *e) {
     }
     check(game_fill_notes(&g), "dolu notlar temizlenmedi");
     for (int i = 0; i < 81; i++) check(g.notes[i] == 0, "notlar temizlenmedi");
+    check(!g.noteMode, "notlar gizlenince not kipi kapanmadi");
     check(game_fill_notes(&g), "notlar tekrar dolmadi");
+    check(g.noteMode && !g.cornerMode, "not kipi acilmadi");
+    int gone = 0;
+    for (int d = 1; d <= 9; d++) if (d != right && (g.notes[cell] & sudoku_bit(d))) gone = d;
+    int lost = gone ? sudoku_bit(gone) : 0;
+    game_select(&g, cell);
+    if (gone) check(game_enter(&g, gone), "not elenmedi");
+    check(game_fill_notes(&g) && g.notes[cell] == 0 && !g.noteMode, "notlar gizlenmedi");
+    Game back;
+    game_init(&back);
+    char *hiddenText = game_encode(&g, 0);
+    check(game_decode(&back, hiddenText), "gizli notlu kayit okunmadi");
+    free(hiddenText);
+    check(game_fill_notes(&back) && back.notes[cell] == (sudoku_candidates(back.value, cell) & ~lost), "kayittan eleme geri gelmedi");
+    game_free(&back);
+    check(game_undo(&g) && g.noteMode && g.notes[cell] == (sudoku_candidates(g.value, cell) & ~lost), "gizleme geri alinmadi");
+    check(game_fill_notes(&g) && game_fill_notes(&g) && g.notes[cell] == (sudoku_candidates(g.value, cell) & ~lost), "eleme kayboldu");
+    game_select(&g, cell);
+    if (gone) check(game_enter(&g, gone), "elenen not geri yazilmadi");
     check(game_hint(&g, e) && game_hint_active(&g) && g.hintKind == HINT_PLACE, "yerlestirme ipucusu gelmedi");
     int hc = g.hintCell;
     int hd = g.hintDigit;

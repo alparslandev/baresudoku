@@ -14,7 +14,7 @@ final class Game {
     final int[] corner = new int[81];
     final int[] color = new int[81];
     final ArrayList<int[]> history = new ArrayList<int[]>();
-    private final int[] record = new int[324];
+    private final int[] record = new int[328];
     private int recordLength;
     boolean active;
     boolean solved;
@@ -254,28 +254,72 @@ final class Game {
             notes[r[i]] = r[i + 2];
             corner[r[i]] = r[i + 3];
         }
+        if (isSweep(r)) {
+            noteMode = hidesNotes(r);
+            cornerMode = false;
+        }
         if (sticky == 0 && brush == NONE) selected = r[0];
         return true;
     }
 
-    boolean fillNotes() {
-        if (!active || over()) return false;
+    private static boolean isSweep(int[] r) {
+        return r.length >= 8 && r[0] == r[r.length - 4];
+    }
+
+    private static boolean hidesNotes(int[] r) {
+        for (int i = 0; i < r.length; i += 4) if (r[i + 2] == 0) return false;
+        return true;
+    }
+
+    private int[] lastSweep() {
+        for (int k = history.size() - 1; k >= 0; k--) if (isSweep(history.get(k))) return history.get(k);
+        return null;
+    }
+
+    private boolean commitSweep() {
+        if (recordLength == 0) return false;
+        for (int i = 0; i < 4; i++) record[recordLength++] = record[i];
+        return commit();
+    }
+
+    private boolean lacksNotes() {
+        for (int i = 0; i < 81; i++) if (value[i] == 0 && notes[i] == 0 && Sudoku.candidates(value, i) != 0) return true;
+        return false;
+    }
+
+    private void showNotes() {
+        int[] sweep = lastSweep();
+        boolean hidden = sweep != null && hidesNotes(sweep);
+        int[] kept = new int[81];
+        for (int i = 0; hidden && i < sweep.length; i += 4) kept[sweep[i]] = sweep[i + 2];
         for (int i = 0; i < 81; i++) {
             if (value[i] != 0) continue;
-            int m = Sudoku.candidates(value, i);
-            if (notes[i] != m) {
-                touch(i);
-                notes[i] = m;
-            }
+            int open = Sudoku.candidates(value, i);
+            int m = sweep == null ? open : hidden ? (notes[i] | kept[i]) & open : notes[i];
+            if (m == 0) m = open;
+            if (notes[i] == m) continue;
+            touch(i);
+            notes[i] = m;
         }
-        if (commit()) return true;
+    }
+
+    private void hideNotes() {
         for (int i = 0; i < 81; i++) {
-            if (value[i] == 0 && notes[i] != 0) {
-                touch(i);
-                notes[i] = 0;
-            }
+            if (value[i] != 0 || notes[i] == 0) continue;
+            touch(i);
+            notes[i] = 0;
         }
-        return commit();
+    }
+
+    boolean fillNotes() {
+        if (!active || over()) return false;
+        boolean show = lacksNotes();
+        if (show) showNotes();
+        else hideNotes();
+        if (!commitSweep()) return false;
+        noteMode = show;
+        cornerMode = false;
+        return true;
     }
 
     static final int HINT_NONE = 0;

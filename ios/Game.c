@@ -302,6 +302,30 @@ int64_t game_time(const Game *g, int64_t now) {
     return g->elapsed + (g->running ? now - g->runningSince : 0);
 }
 
+static int isSweep(const int *r, int n) {
+    return n >= 8 && r[0] == r[n - 4];
+}
+
+static int hidesNotes(const int *r, int n) {
+    for (int i = 0; i < n; i += 4) if (r[i + 2] == 0) return 0;
+    return 1;
+}
+
+static const int *lastSweep(const Game *g, int *length) {
+    for (int k = g->histCount - 1; k >= 0; k--) {
+        const int *r = g->hist + g->recStart[k];
+        *length = (k + 1 < g->histCount ? g->recStart[k + 1] : g->histLen) - g->recStart[k];
+        if (isSweep(r, *length)) return r;
+    }
+    return NULL;
+}
+
+static int commitSweep(Game *g) {
+    if (g->recordLength == 0) return 0;
+    for (int i = 0; i < 4; i++) g->record[g->recordLength++] = g->record[i];
+    return commit(g);
+}
+
 int game_undo(Game *g) {
     if (!g->active || game_over(g) || g->histCount == 0) return 0;
     int start = g->recStart[g->histCount - 1];
@@ -312,30 +336,55 @@ int game_undo(Game *g) {
         g->notes[r[i]] = r[i + 2];
         g->corner[r[i]] = r[i + 3];
     }
+    if (isSweep(r, n)) {
+        g->noteMode = hidesNotes(r, n);
+        g->cornerMode = 0;
+    }
     if (g->sticky == 0 && g->brush == GAME_NONE) g->selected = r[0];
     g->histLen = start;
     g->histCount--;
     return 1;
 }
 
-int game_fill_notes(Game *g) {
-    if (!g->active || game_over(g)) return 0;
+static int lacksNotes(const Game *g) {
+    for (int i = 0; i < g->size; i++) if (g->value[i] == 0 && g->notes[i] == 0 && game_candidates(g, i) != 0) return 1;
+    return 0;
+}
+
+static void showNotes(Game *g) {
+    int n = 0;
+    const int *sweep = lastSweep(g, &n);
+    int hidden = sweep && hidesNotes(sweep, n);
+    int kept[81] = {0};
+    for (int i = 0; hidden && i < n; i += 4) kept[sweep[i]] = sweep[i + 2];
     for (int i = 0; i < g->size; i++) {
         if (g->value[i] != 0) continue;
-        int m = game_candidates(g, i);
-        if (g->notes[i] != m) {
-            touch(g, i);
-            g->notes[i] = m;
-        }
+        int open = game_candidates(g, i);
+        int m = !sweep ? open : hidden ? (g->notes[i] | kept[i]) & open : g->notes[i];
+        if (m == 0) m = open;
+        if (g->notes[i] == m) continue;
+        touch(g, i);
+        g->notes[i] = m;
     }
-    if (commit(g)) return 1;
+}
+
+static void hideNotes(Game *g) {
     for (int i = 0; i < g->size; i++) {
-        if (g->value[i] == 0 && g->notes[i] != 0) {
-            touch(g, i);
-            g->notes[i] = 0;
-        }
+        if (g->value[i] != 0 || g->notes[i] == 0) continue;
+        touch(g, i);
+        g->notes[i] = 0;
     }
-    return commit(g);
+}
+
+int game_fill_notes(Game *g) {
+    if (!g->active || game_over(g)) return 0;
+    int show = lacksNotes(g);
+    if (show) showNotes(g);
+    else hideNotes(g);
+    if (!commitSweep(g)) return 0;
+    g->noteMode = show;
+    g->cornerMode = 0;
+    return 1;
 }
 
 int game_hint_active(const Game *g) {
@@ -531,21 +580,21 @@ int game_decode(Game *g, const char *text) {
     int width = extended ? 4 : 3;
     clearHistory(g);
     for (int k = 0; k < count; k++) {
-        int values[324];
-        int quads[324];
+        int values[328];
+        int quads[328];
         int len = 0;
         char *rec = f[12 + k];
         char *part;
         while ((part = strsep(&rec, ",")) != NULL) {
             int v;
-            if (len >= 324 || !parseInt(part, &v)) goto done;
+            if (len >= 328 || !parseInt(part, &v)) goto done;
             values[len++] = v;
         }
         if (len == 0 || len % width != 0) goto done;
         int qlen = 0;
         for (int i = 0; i < len; i += width) {
             int cornerMask = extended ? values[i + 3] : 0;
-            if (values[i] < 0 || values[i] >= g->size || values[i + 1] < 0 || values[i + 1] > g->n || values[i + 2] < 0 || values[i + 2] > g->all || cornerMask < 0 || cornerMask > g->all || qlen + 4 > 324) goto done;
+            if (values[i] < 0 || values[i] >= g->size || values[i + 1] < 0 || values[i + 1] > g->n || values[i + 2] < 0 || values[i + 2] > g->all || cornerMask < 0 || cornerMask > g->all || qlen + 4 > 328) goto done;
             quads[qlen++] = values[i];
             quads[qlen++] = values[i + 1];
             quads[qlen++] = values[i + 2];

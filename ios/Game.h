@@ -25,7 +25,7 @@ typedef struct Game {
     int *recStart;
     int histCount;
     int recCap;
-    int record[324];
+    int record[328];
     int recordLength;
     int active;
     int solved;
