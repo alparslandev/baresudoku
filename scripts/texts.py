@@ -11,7 +11,7 @@ HEADER = os.path.join(ROOT, "ios", "Texts.h")
 SUPPORT = os.path.join(ROOT, "android", "support", "src", "com", "baresudoku", "SupportTexts.java")
 SUPPORT_KEYS = ["support", "supporter", "supportFree", "become", "tip", "restore", "thanks", "storeFail", "nothing", "storeWaitAny", "storeOffAny"]
 PLISTS = [os.path.join(ROOT, "ios", "Info.plist"), os.path.join(ROOT, "ios", "Info-tv.plist")]
-ANDROID_LAST = "mistakes"
+ANDROID_LAST = "resume"
 BLOCK = "\x1e"
 BUNDLE_CODES = {"tl": "fil"}
 

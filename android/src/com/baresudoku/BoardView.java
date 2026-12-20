@@ -65,6 +65,7 @@ class BoardView extends View implements Runnable {
     static final int S_THEME_NAME = S_MASTER + 15;
     static final int S_LIMIT = S_MASTER + 20;
     static final int S_MISTAKES = S_MASTER + 21;
+    static final int S_RESUME = S_MASTER + 22;
     static final int THEMES = 5;
     static final int PAPER = 4;
     static final int PAPER_BG = 0xFFF3E9D2;
@@ -99,7 +100,7 @@ class BoardView extends View implements Runnable {
         "Nested Forcing Net", "Sashimi X-Wing", "Sashimi Swordfish", "Sashimi Jellyfish", "Master",
         "Daily Sudoku", "Share", "Play Sudoku", "Statistics", "Solved", "Best time", "Average time", "Daily streak",
         "Explain", "Show timer", "Color", "Corner", "★ Rate Bare Sudoku", "Theme", "Blue", "Green", "Purple", "Teal", "Beige",
-        "Mistake limit", "Mistakes"};
+        "Mistake limit", "Mistakes", "Continue"};
     static final String[] DIGITS = {"", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
     final MainActivity host;
