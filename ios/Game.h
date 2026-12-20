@@ -88,5 +88,7 @@ void game_pause(Game *g, int64_t now);
 int64_t game_time(const Game *g, int64_t now);
 char *game_encode(const Game *g, int64_t now);
 int game_decode(Game *g, const char *text);
+int game_half(const char *text, int level);
+int game_load_half(Game *g, const char *text, int level);
 
 #endif

@@ -646,3 +646,22 @@ done:
     free(copy);
     return ok;
 }
+
+int game_half(const char *text, int level) {
+    if (text == NULL || *text == 0) return 0;
+    Game *probe = malloc(sizeof(Game));
+    game_init(probe);
+    int ok = game_decode(probe, text) && probe->active && !game_over(probe) && probe->level == level;
+    game_free(probe);
+    free(probe);
+    return ok;
+}
+
+int game_load_half(Game *g, const char *text, int level) {
+    if (g->shaped || !game_half(text, level)) return 0;
+    int showErrors = g->showErrors, limited = g->limited;
+    int ok = game_decode(g, text);
+    g->showErrors = showErrors;
+    g->limited = limited;
+    return ok;
+}

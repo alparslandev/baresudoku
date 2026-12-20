@@ -584,6 +584,62 @@ static void variantTests(void) {
 
 static Sudoku engine;
 
+static void halfTests(Sudoku *e) {
+    int puzzle[81];
+    sudoku_generate(e, 2, puzzle);
+    Game g;
+    game_init(&g);
+    game_start(&g, puzzle, e->solution, 2);
+    g.showErrors = 0;
+    g.limited = 1;
+    int cell = firstEmpty(puzzle);
+    game_select(&g, cell);
+    check(game_enter(&g, e->solution[cell]), "yarim oyuna rakam girilmedi");
+    g.elapsed = 5000;
+    char *half = game_encode(&g, 0);
+    check(game_half(half, 2) && !game_half(half, 1) && !game_half(NULL, 2) && !game_half("", 2) && !game_half("bozuk", 2), "yarim oyun tanimi yanlis");
+    Game h;
+    game_init(&h);
+    h.showErrors = 1;
+    h.limited = 0;
+    check(game_load_half(&h, half, 2) && h.active && h.level == 2 && h.value[cell] == e->solution[cell] && h.elapsed == 5000, "yarim oyun yuklenmedi");
+    check(h.showErrors && !h.limited, "yarim oyun ayarlari ezdi");
+    int before[81];
+    memcpy(before, h.value, sizeof(before));
+    check(!game_load_half(&h, half, 3) && !game_load_half(&h, "bozuk", 2) && h.active && memcmp(before, h.value, sizeof(before)) == 0, "gecersiz yarim oyun mevcut oyunu bozdu");
+    for (int i = 0; i < 81; i++) if (g.value[i] == 0) {
+        game_select(&g, i);
+        game_enter(&g, e->solution[i]);
+    }
+    char *solved = game_encode(&g, 0);
+    check(g.solved && !game_half(solved, 2), "cozulen oyun yarim sayildi");
+    Game lost;
+    game_init(&lost);
+    game_start(&lost, puzzle, e->solution, 2);
+    lost.limited = 1;
+    for (int k = 0; k < GAME_MISTAKES; k++) {
+        int c = GAME_NONE;
+        for (int i = 0; i < 81 && c < 0; i++) if (lost.value[i] == 0) c = i;
+        game_select(&lost, c);
+        game_enter(&lost, e->solution[c] == 9 ? 1 : e->solution[c] + 1);
+        if (!game_lost(&lost)) game_erase(&lost);
+    }
+    char *lostText = game_encode(&lost, 0);
+    check(game_lost(&lost) && !game_half(lostText, 2), "kaybedilen oyun yarim sayildi");
+    Game idle;
+    game_init(&idle);
+    char *idleText = game_encode(&idle, 0);
+    check(!game_half(idleText, 0), "oyunsuz kayit yarim sayildi");
+    free(half);
+    free(solved);
+    free(lostText);
+    free(idleText);
+    game_free(&g);
+    game_free(&h);
+    game_free(&lost);
+    game_free(&idle);
+}
+
 int main(int argc, char **argv) {
     int n = argc > 1 ? atoi(argv[1]) : 100;
     sudoku_init(&engine, 20260929);
@@ -617,6 +673,7 @@ int main(int argc, char **argv) {
     }
     gameTests(&engine);
     mistakeTests(&engine);
+    halfTests(&engine);
     eraseTests(&engine);
     stickyTests(&engine);
     cornerTests(&engine);
