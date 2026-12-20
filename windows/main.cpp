@@ -3001,6 +3001,57 @@ static void dailyTest() {
     else PostMessageW(window, WM_CLOSE, 0, 0);
 }
 
+static int halfGivens[81];
+
+static int filledCells() {
+    int n = 0;
+    for (int i = 0; i < 81; i++) if (game.value[i] != 0) n++;
+    return n;
+}
+
+static void halvesTest(int step) {
+    static int filled, errors;
+    if (step == 0) {
+        openMenuForTest();
+        pressMenu(400);
+    } else if (step == 1) {
+        pressTool(4);
+        pressTool(4);
+        filled = filledCells();
+        memcpy(halfGivens, game.given, sizeof halfGivens);
+        openMenuForTest();
+        pressMenu(401);
+    } else if (step == 2) {
+        fprintf(stderr, "halves medium: level=%d g0=%d g1=%d\n", game.level, prefStr("g0")[0] != 0, prefStr("g1")[0] != 0);
+        openMenuForTest();
+        pressMenu(405);
+        errors = game.showErrors;
+        layoutMenu();
+        fprintf(stderr, "halves menu: row0=%d,%d row1=%d\n", menuItemCount[0], menuItems[0][1], menuItemCount[1]);
+        pressMenu(470);
+    } else if (step == 3) {
+        bool same = memcmp(halfGivens, game.given, sizeof halfGivens) == 0;
+        fprintf(stderr, "halves resumed: level=%d same=%d filled=%d/%d errors=%d/%d g0=%d g1=%d menu=%d\n", game.level, same, filledCells(), filled, game.showErrors, errors, prefStr("g0")[0] != 0, prefStr("g1")[0] != 0, menuOpen);
+        openMenuForTest();
+        pressMenu(400);
+    } else if (step == 4) {
+        bool same = memcmp(halfGivens, game.given, sizeof halfGivens) == 0;
+        fprintf(stderr, "halves new easy: level=%d same=%d g0=%d g1=%d\n", game.level, same, prefStr("g0")[0] != 0, prefStr("g1")[0] != 0);
+        openMenuForTest();
+        pressMenu(409);
+        layoutMenu();
+        int pairs = 0;
+        for (int row = 0; row < menuRows; row++) if (menuItemCount[row] == 2 && menuItems[row][1] >= 470 && menuItems[row][1] < 475) pairs++;
+        fprintf(stderr, "halves daily menu: resume rows=%d\n", pairs);
+        pressMenu(409);
+        pressMenu(471);
+    } else {
+        fprintf(stderr, "halves medium again: level=%d g0=%d g1=%d menu=%d\n", game.level, prefStr("g0")[0] != 0, prefStr("g1")[0] != 0, menuOpen);
+    }
+    if (step < 5) selftestNext(400);
+    else PostMessageW(window, WM_CLOSE, 0, 0);
+}
+
 static void selftestRun() {
     int step = selftestStep++;
     if (pendingLevel >= 0) {
@@ -3066,6 +3117,10 @@ static void selftestRun() {
     }
     if (strcmp(selftestMode, "daily") == 0) {
         dailyTest();
+        return;
+    }
+    if (strcmp(selftestMode, "halves") == 0) {
+        halvesTest(step);
         return;
     }
     if (step == 0) pressMenu(400);
