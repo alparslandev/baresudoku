@@ -219,9 +219,15 @@ int game_enter(Game *g, int d) {
 
 int game_key(Game *g, int d) {
     if (d < 1 || d > g->n) return 0;
-    if (g->sticky == 0 && game_can_edit(g) && (g->noteMode ? g->value[g->selected] == 0 : g->value[g->selected] != d)) return game_enter(g, d);
-    g->sticky = g->sticky == d || game_remaining(g, d) <= 0 ? 0 : d;
-    if (g->sticky != 0) g->selected = GAME_NONE;
+    if (g->sticky != 0) {
+        g->sticky = g->sticky == d || game_remaining(g, d) <= 0 ? 0 : d;
+        return 0;
+    }
+    if (g->selected != GAME_NONE) {
+        if (game_can_edit(g) && (g->noteMode ? g->value[g->selected] == 0 : g->value[g->selected] != d)) return game_enter(g, d);
+        return 0;
+    }
+    g->sticky = game_remaining(g, d) <= 0 ? 0 : d;
     return 0;
 }
 
@@ -233,6 +239,11 @@ int game_tap(Game *g, int cell) {
     }
     if (g->sticky == 0) {
         g->selected = cell == g->selected ? GAME_NONE : cell;
+        return 0;
+    }
+    int v = g->value[cell];
+    if (v != 0 && (g->noteMode || !game_wrong(g, cell))) {
+        if (game_remaining(g, v) > 0) g->sticky = v;
         return 0;
     }
     g->selected = cell;

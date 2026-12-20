@@ -109,9 +109,15 @@ final class Game {
     }
 
     boolean key(int d) {
-        if (sticky == 0 && canEdit() && (noteMode ? value[selected] == 0 : value[selected] != d)) return enter(d);
-        sticky = sticky == d || remaining(d) <= 0 ? 0 : d;
-        if (sticky != 0) selected = NONE;
+        if (sticky != 0) {
+            sticky = sticky == d || remaining(d) <= 0 ? 0 : d;
+            return false;
+        }
+        if (selected != NONE) {
+            if (canEdit() && (noteMode ? value[selected] == 0 : value[selected] != d)) return enter(d);
+            return false;
+        }
+        sticky = remaining(d) <= 0 ? 0 : d;
         return false;
     }
 
@@ -123,6 +129,11 @@ final class Game {
         }
         if (sticky == 0) {
             selected = cell == selected ? NONE : cell;
+            return false;
+        }
+        int v = value[cell];
+        if (v != 0 && (noteMode || !wrong(cell))) {
+            if (remaining(v) > 0) sticky = v;
             return false;
         }
         selected = cell;
