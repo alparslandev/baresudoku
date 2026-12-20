@@ -316,6 +316,33 @@ static void saveGame() {
     prefSet("da", dailyArchive ? "1" : "0");
 }
 
+static const char *halfKey(int level) {
+    static char key[8];
+    snprintf(key, sizeof key, "g%d", level);
+    return key;
+}
+
+static bool playingHalf() {
+    return game.active && !game_over(&game) && !variant && !dailyDate[0];
+}
+
+static bool hasHalf(int level) {
+    return prefStr(halfKey(level))[0] != 0 || (playingHalf() && game.level == level);
+}
+
+static void stashHalf() {
+    if (!playingHalf()) return;
+    char *encoded = game_encode(&game, nowMs());
+    prefSet(halfKey(game.level), encoded);
+    free(encoded);
+}
+
+static void loadHalves() {
+    for (int level = 0; level < SUDOKU_LEVELS; level++) {
+        if (!game_half(prefStr(halfKey(level)), level) || (playingHalf() && game.level == level)) prefSet(halfKey(level), "");
+    }
+}
+
 static void loadStats(int *a) {
     const char *s = prefStr("st");
     for (int i = 0; i < SUDOKU_LEVELS * 4; i++) {
@@ -1815,7 +1842,7 @@ static void buildMenu() {
     if (solved) addMenuRow(&n, 412, -1);
     if (solved && reviewOffered) addMenuRow(&n, 413, -1);
     if (dailyMenu && !solved) addMenuRow(&n, 415, 416);
-    for (int level = 0; level < levels; level++) addMenuRow(&n, 400 + level, -1);
+    for (int level = 0; level < levels; level++) addMenuRow(&n, 400 + level, !variants && !dailyMenu && hasHalf(level) ? 470 + level : -1);
     addMenuRow(&n, 405, 408);
     addMenuRow(&n, 419, -1);
     addMenuRow(&n, 409, variants ? 417 : 411);
@@ -1968,6 +1995,7 @@ static bool menuEnabled(int target) {
 
 static Str menuLabel(int target) {
     if (target < 405) return format(L"%ls", levelName(target - 400));
+    if (target >= 470 && target < 470 + SUDOKU_LEVELS) return format(L"%ls", text[S_RESUME]);
     if (target == 405) return format(L"%ls: %ls", text[S_ERRORS], text[game.showErrors ? S_ON : S_OFF]);
     if (target == 408) return format(L"%ls: %ls", text[S_TIMER], text[showTimer ? S_ON : S_OFF]);
     if (target == 419) return game.limited ? format(L"%ls: %d", text[S_LIMIT], GAME_MISTAKES) : format(L"%ls: %ls", text[S_LIMIT], text[S_OFF]);
@@ -2451,6 +2479,8 @@ static DWORD WINAPI generateThread(void *arg) {
 }
 
 static void generated(Job *job) {
+    stashHalf();
+    if (!job->shaped && !job->day[0]) prefSet(halfKey(job->level), "");
     useVariant(job->shaped);
     game_start(&game, job->puzzle, job->shaped ? job->shaped->solution : job->worker->solution, job->level);
     game.rating = job->shaped ? 0 : job->worker->rating;
@@ -2468,6 +2498,31 @@ static void generated(Job *job) {
     invalidate();
 }
 
+static void resumeHalf(int level) {
+    if (!(playingHalf() && game.level == level)) {
+        char *half = _strdup(prefStr(halfKey(level)));
+        if (!game_half(half, level)) {
+            free(half);
+            prefSet(halfKey(level), "");
+            invalidate();
+            return;
+        }
+        stashHalf();
+        useVariant(NULL);
+        game_load_half(&game, half, level);
+        free(half);
+        prefSet(halfKey(level), "");
+        dailyDate[0] = 0;
+        dailyArchive = false;
+        recorded = false;
+        reviewOffered = false;
+        pricesFetched = false;
+        game.rating = sudoku_rate(&engine, game.given);
+        saveGame();
+    }
+    closeMenu();
+}
+
 static void menuAction(int t) {
     if (variantsOpen) {
         if (t >= 450 && t <= 452) {
@@ -2483,6 +2538,8 @@ static void menuAction(int t) {
     }
     if (t >= 400 && t < 405) {
         startGame(t - 400);
+    } else if (t >= 470 && t < 470 + SUDOKU_LEVELS && menuKind < 0 && !dailyMenu) {
+        resumeHalf(t - 470);
     } else if (t == 405) {
         game.showErrors = !game.showErrors;
         saveGame();
@@ -3255,6 +3312,7 @@ static void restoreState() {
     if (theme < 0) theme = 0;
     if (theme > THEMES - 1) theme = THEMES - 1;
     dailyArchive = game.active && strcmp(prefStr("da"), "1") == 0;
+    loadHalves();
     memcpy(dailyDay, dailyMenu ? dailyDate : todayKey().s, 11);
     recorded = game.solved;
     if (game.active && !variant) game.rating = sudoku_rate(&engine, game.given);
