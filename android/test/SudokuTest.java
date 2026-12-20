@@ -38,11 +38,50 @@ final class SudokuTest {
         }
         gameTests(engine);
         mistakeTests(engine);
+        halfTests(engine);
         eraseTests(engine);
         stickyTests(engine);
         cornerTests(engine);
         System.out.println(failures == 0 ? "TAMAM" : "HATA: " + failures);
         if (failures != 0) System.exit(1);
+    }
+
+    static void halfTests(Sudoku e) {
+        int[] puzzle = e.generate(2);
+        Game g = new Game();
+        g.start(puzzle, e.solution, 2);
+        g.showErrors = false;
+        g.limited = true;
+        int cell = firstEmpty(puzzle);
+        g.select(cell);
+        check(g.enter(e.solution[cell]), "yarim oyuna rakam girilmedi");
+        g.elapsed = 5000;
+        String half = g.encode(0);
+        check(Game.half(half, 2) && !Game.half(half, 1) && !Game.half(null, 2) && !Game.half("", 2) && !Game.half("bozuk", 2), "yarim oyun tanimi yanlis");
+        Game h = new Game();
+        h.showErrors = true;
+        h.limited = false;
+        check(h.loadHalf(half, 2) && h.active && h.level == 2 && h.value[cell] == e.solution[cell] && h.elapsed == 5000, "yarim oyun yuklenmedi");
+        check(h.showErrors && !h.limited, "yarim oyun ayarlari ezdi");
+        int[] before = h.value.clone();
+        check(!h.loadHalf(half, 3) && !h.loadHalf("bozuk", 2) && h.active && Arrays.equals(before, h.value), "gecersiz yarim oyun mevcut oyunu bozdu");
+        for (int i = 0; i < 81; i++) {
+            if (g.value[i] != 0) continue;
+            g.select(i);
+            g.enter(e.solution[i]);
+        }
+        check(g.solved && !Game.half(g.encode(0), 2), "cozulen oyun yarim sayildi");
+        Game lost = new Game();
+        lost.start(puzzle, e.solution, 2);
+        lost.limited = true;
+        for (int k = 0; k < Game.MISTAKE_LIMIT; k++) {
+            int c = firstEmpty(lost.value);
+            lost.select(c);
+            lost.enter(e.solution[c] == 9 ? 1 : e.solution[c] + 1);
+            if (!lost.lost()) lost.erase();
+        }
+        check(lost.lost() && !Game.half(lost.encode(0), 2), "kaybedilen oyun yarim sayildi");
+        check(!Game.half(new Game().encode(0), 0), "oyunsuz kayit yarim sayildi");
     }
 
     static int verifiedRate(Sudoku e, int[] puzzle, int[] solution) {

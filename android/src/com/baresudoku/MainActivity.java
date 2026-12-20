@@ -29,6 +29,7 @@ public class MainActivity extends Activity implements Runnable {
     static boolean recorded;
     static boolean reviewOffered;
     static boolean questBuild;
+    static final String[] halves = new String[Sudoku.LEVELS];
 
     BoardView view;
     boolean resumed;
@@ -40,6 +41,7 @@ public class MainActivity extends Activity implements Runnable {
             game.decode(prefs.getString("g", null));
             dailyDate = game.active ? prefs.getString("dd", "") : "";
             dailyMenu = !dailyDate.isEmpty() && !game.solved;
+            loadHalves();
             showTimer = !"0".equals(prefs.getString("t", "1"));
             theme = Math.max(0, Math.min(BoardView.THEMES - 1, prefs.getInt("th", 0)));
             recorded = game.solved;
@@ -104,6 +106,51 @@ public class MainActivity extends Activity implements Runnable {
         synchronized (game) {
             prefs.edit().putString("g", game.encode(SystemClock.elapsedRealtime())).putString("dd", dailyDate).apply();
         }
+    }
+
+    static boolean playingHalf() {
+        return game.active && !game.over() && dailyDate.isEmpty();
+    }
+
+    static boolean hasHalf(int level) {
+        return halves[level] != null || (playingHalf() && game.level == level);
+    }
+
+    static void loadHalves() {
+        for (int level = 0; level < Sudoku.LEVELS; level++) {
+            String s = prefs.getString("g" + level, null);
+            halves[level] = Game.half(s, level) && !(playingHalf() && game.level == level) ? s : null;
+        }
+    }
+
+    static void putHalf(int level, String s) {
+        halves[level] = s;
+        if (s == null) prefs.edit().remove("g" + level).apply();
+        else prefs.edit().putString("g" + level, s).apply();
+    }
+
+    static void stashHalf() {
+        if (playingHalf()) putHalf(game.level, game.encode(SystemClock.elapsedRealtime()));
+    }
+
+    static boolean resumeHalf(int level) {
+        synchronized (game) {
+            if (playingHalf() && game.level == level) return true;
+            String s = halves[level];
+            if (!Game.half(s, level)) {
+                putHalf(level, null);
+                return false;
+            }
+            stashHalf();
+            game.loadHalf(s, level);
+            putHalf(level, null);
+        }
+        dailyDate = "";
+        recorded = false;
+        reviewOffered = false;
+        save();
+        rateSaved();
+        return true;
     }
 
     static String today() {
@@ -278,6 +325,8 @@ public class MainActivity extends Activity implements Runnable {
         if (!day.isEmpty()) worker.seed(dailySeed(day, level));
         int[] puzzle = worker.generate(level);
         synchronized (game) {
+            stashHalf();
+            if (day.isEmpty()) putHalf(level, null);
             game.start(puzzle, worker.solution, level);
             game.rating = worker.rating;
         }

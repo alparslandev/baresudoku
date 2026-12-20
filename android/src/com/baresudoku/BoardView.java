@@ -875,7 +875,7 @@ class BoardView extends View implements Runnable {
         int k = 0;
         if (rate) rows[k++] = new int[] {413};
         if (solved) rows[k++] = new int[] {412};
-        for (int level = 0; level < 5; level++) rows[k++] = new int[] {400 + level};
+        for (int level = 0; level < 5; level++) rows[k++] = !MainActivity.dailyMenu && MainActivity.hasHalf(level) ? new int[] {400 + level, 470 + level} : new int[] {400 + level};
         rows[k++] = new int[] {405, 408};
         rows[k++] = new int[] {419};
         rows[k++] = new int[] {409, 411};
@@ -1033,6 +1033,9 @@ class BoardView extends View implements Runnable {
     void menuAction(int t) {
         if (t >= 400 && t < 405) {
             startGame(t - 400);
+        } else if (t >= 470 && t < 475 && !MainActivity.dailyMenu) {
+            if (MainActivity.resumeHalf(t - 470)) closeMenu();
+            else invalidate();
         } else if (t == 405) {
             game.showErrors = !game.showErrors;
             MainActivity.save();
@@ -1208,6 +1211,7 @@ class BoardView extends View implements Runnable {
         if (id == 412) return text[S_SHARE];
         if (id == 413) return text[S_RATE];
         if (id == 441) return text[S_THEME];
+        if (id >= 470 && id < 475) return text[S_RESUME];
         if (id >= 460) return text[S_THEME_NAME + id - 460];
         return text[id == 406 ? S_RESTART : S_CANCEL];
     }
@@ -1288,6 +1292,7 @@ class BoardView extends View implements Runnable {
         if (id == 430) return statsSummary();
         if (id == 431) return text[S_CANCEL];
         if (id == 410) return String.join(". ", titleTexts());
+        if (id >= 470 && id < 475) return text[S_RESUME] + ", " + levelName(id - 470);
         if (id >= 400) return menuLabel(id);
         if (id == 301) return game.active ? (MainActivity.showTimer ? levelText() + ", " + clock(game.time(SystemClock.elapsedRealtime())) : levelText()) + (game.limited ? ", " + mistakesLine() : "") : "";
         if (id == 300) return text[S_NEW];

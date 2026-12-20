@@ -508,5 +508,20 @@ final class Game {
         }
     }
 
+    static boolean half(String s, int level) {
+        if (s == null || s.isEmpty()) return false;
+        Game probe = new Game();
+        return probe.decode(s) && probe.active && !probe.over() && probe.level == level;
+    }
+
+    boolean loadHalf(String s, int level) {
+        if (!half(s, level)) return false;
+        boolean errors = showErrors, limit = limited;
+        boolean ok = decode(s);
+        showErrors = errors;
+        limited = limit;
+        return ok;
+    }
+
     boolean running;
 }
