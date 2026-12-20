@@ -1211,7 +1211,7 @@ static int activeTheme(void) {
     if (game.active && !generating && game.limited) {
         NSString *count = [self mistakeCount];
         CGFloat clock = showTimer ? textWidth([self clockString:game_time(&game, nowMs())], size, 2) / 2 + size * 0.6 + textWidth(count, size, 2) / 2 : 0;
-        drawText(count, topX + topW / 2 + clock, cy, size, game.mistakes > 0 ? cWrong : cMuted, 2);
+        drawText(count, topX + topW / 2 + clock, cy, size, cWrong, 2);
     }
     CGFloat mx = topX + topW - topH * 0.45;
     CGContextRef c = UIGraphicsGetCurrentContext();
@@ -1262,7 +1262,9 @@ static int activeTheme(void) {
 }
 
 - (NSString *)mistakeCount {
-    return [NSString stringWithFormat:@"\u2715 %d/%d", game.mistakes, GAME_MISTAKES];
+    NSMutableString *s = [NSMutableString string];
+    for (int i = 0; i < GAME_MISTAKES; i++) [s appendString:i < GAME_MISTAKES - game.mistakes ? @"\u2665\uFE0E" : @"\u2661"];
+    return s;
 }
 
 - (NSString *)mistakesLine {

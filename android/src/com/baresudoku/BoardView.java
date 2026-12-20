@@ -852,9 +852,9 @@ class BoardView extends View implements Runnable {
             drawText(c, clock(game.time(SystemClock.elapsedRealtime())), topX + topW / 2, cy, size, highContrast ? (paused ? cMuted : cKeyText) : paused ? (cMuted & 0x00FFFFFF) | 0x66000000 : cMuted, Typeface.MONOSPACE);
         }
         if (game.active && !generating && game.limited) {
-            String count = "\u2715 " + game.mistakes + "/" + Game.MISTAKE_LIMIT;
+            String count = hearts();
             float shift = MainActivity.showTimer ? width(clock(game.time(SystemClock.elapsedRealtime())), size, Typeface.MONOSPACE) / 2 + size * 0.6f + width(count, size, Typeface.MONOSPACE) / 2 : 0;
-            drawText(c, count, topX + topW / 2 + shift, cy, size, game.mistakes > 0 ? cWrong : cMuted, Typeface.MONOSPACE);
+            drawText(c, count, topX + topW / 2 + shift, cy, size, cWrong, Typeface.MONOSPACE);
         }
         float mx = topX + topW - topH * 0.45f;
         paint.setStyle(Paint.Style.STROKE);
@@ -889,6 +889,12 @@ class BoardView extends View implements Runnable {
         boolean solved = game.active && game.solved;
         boolean dated = solved ? !MainActivity.dailyDate.isEmpty() : MainActivity.dailyMenu;
         return 2 + (solved ? 1 : 0) + (dated ? 1 : 0) + (bestLine() != null ? 1 : 0) + (solved && game.limited ? 1 : 0);
+    }
+
+    private String hearts() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < Game.MISTAKE_LIMIT; i++) sb.append(i < Game.MISTAKE_LIMIT - game.mistakes ? "\u2665\uFE0E" : "\u2661");
+        return sb.toString();
     }
 
     private String mistakesLine() {

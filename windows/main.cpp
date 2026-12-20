@@ -1778,9 +1778,10 @@ static void drawTop(bool generating) {
         drawText(clock.s, topX + topW / 2, cy, size, highContrast ? (paused ? cMuted : cKeyText) : paused ? withAlpha(cMuted, 0.4f) : cMuted, 2);
     }
     if (game.active && !generating && game.limited) {
-        Str count = format(L"\u2715 %d/%d", game.mistakes, GAME_MISTAKES);
+        Str count = format(L"%ls", L"");
+        for (int i = 0; i < GAME_MISTAKES; i++) count = format(L"%ls%ls", count.s, i < GAME_MISTAKES - game.mistakes ? L"\u2665\uFE0E" : L"\u2661");
         float shift = showTimer ? textWidth(clockString(game_time(&game, nowMs())).s, size, 2) / 2 + size * 0.6f + textWidth(count.s, size, 2) / 2 : 0;
-        drawText(count.s, topX + topW / 2 + shift, cy, size, game.mistakes > 0 ? cWrong : cMuted, 2);
+        drawText(count.s, topX + topW / 2 + shift, cy, size, cWrong, 2);
     }
     float mx = topX + topW - topH * 0.45f;
     pathBegin();
