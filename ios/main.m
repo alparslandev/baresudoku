@@ -157,6 +157,37 @@ static void saveGame(void) {
     free(encoded);
 }
 
+static NSString *halves[SUDOKU_LEVELS];
+
+static BOOL playingHalf(void) {
+    return game.active && !game_over(&game) && !variant && dailyDate.length == 0;
+}
+
+static BOOL hasHalf(int level) {
+    return halves[level] != nil || (playingHalf() && game.level == level);
+}
+
+static void putHalf(int level, NSString *half) {
+    halves[level] = half;
+    NSString *key = [NSString stringWithFormat:@"g%d", level];
+    if (half) [[NSUserDefaults standardUserDefaults] setObject:half forKey:key];
+    else [[NSUserDefaults standardUserDefaults] removeObjectForKey:key];
+}
+
+static void stashHalf(void) {
+    if (!playingHalf()) return;
+    char *encoded = game_encode(&game, nowMs());
+    putHalf(game.level, [NSString stringWithUTF8String:encoded]);
+    free(encoded);
+}
+
+static void loadHalves(NSUserDefaults *defaults) {
+    for (int level = 0; level < SUDOKU_LEVELS; level++) {
+        NSString *half = [defaults stringForKey:[NSString stringWithFormat:@"g%d", level]];
+        halves[level] = half && game_half(half.UTF8String, level) && !(playingHalf() && game.level == level) ? half : nil;
+    }
+}
+
 static NSString *dateKey(NSDate *date) {
     NSDateComponents *c = [[NSCalendar currentCalendar] components:NSCalendarUnitYear | NSCalendarUnitMonth | NSCalendarUnitDay fromDate:date];
     return [NSString stringWithFormat:@"%04ld-%02ld-%02ld", (long)c.year, (long)c.month, (long)c.day];
@@ -1244,7 +1275,11 @@ static int activeTheme(void) {
     if (solved && [self canShare]) { menuItems[n][0] = 412; menuItemCount[n++] = 1; }
     if (solved && [self canShare]) { menuItems[n][0] = 418; menuItemCount[n++] = 1; }
     if (dailyMenu && !solved && supporter) { menuItems[n][0] = 415; menuItems[n][1] = 416; menuItemCount[n++] = 2; }
-    for (int level = 0; level < levels; level++) { menuItems[n][0] = 400 + level; menuItemCount[n++] = 1; }
+    for (int level = 0; level < levels; level++) {
+        menuItems[n][0] = 400 + level;
+        menuItems[n][1] = 470 + level;
+        menuItemCount[n++] = !variants && !dailyMenu && hasHalf(level) ? 2 : 1;
+    }
     menuItems[n][0] = 405; menuItems[n][1] = 408; menuItemCount[n++] = 2;
     menuItems[n][0] = 419; menuItemCount[n++] = 1;
     menuItems[n][0] = 409; menuItems[n][1] = variants ? 417 : 411; menuItemCount[n++] = 2;
@@ -1469,6 +1504,8 @@ static int activeTheme(void) {
     }
     if (t >= 400 && t < 405) {
         [self startGame:t - 400];
+    } else if (t >= 470 && t < 470 + SUDOKU_LEVELS && menuKind < 0 && !dailyMenu) {
+        [self resumeHalf:t - 470];
     } else if (t == 405) {
         game.showErrors = !game.showErrors;
         saveGame();
@@ -1824,6 +1861,8 @@ static int activeTheme(void) {
             sudoku_generate(worker, level, puzzle);
         }
         dispatch_async(dispatch_get_main_queue(), ^{
+            stashHalf();
+            if (!shaped && !day.length) putHalf(level, nil);
             useVariant(shaped);
             game_start(&game, puzzle, shaped ? shaped->solution : worker->solution, level);
             game.rating = shaped ? 0 : worker->rating;
@@ -1840,6 +1879,29 @@ static int activeTheme(void) {
             UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, nil);
         });
     });
+}
+
+- (void)resumeHalf:(int)level {
+    if (!(playingHalf() && game.level == level)) {
+        NSString *half = halves[level];
+        if (!half || !game_half(half.UTF8String, level)) {
+            putHalf(level, nil);
+            [self setNeedsDisplay];
+            UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, nil);
+            return;
+        }
+        stashHalf();
+        useVariant(NULL);
+        game_load_half(&game, half.UTF8String, level);
+        putHalf(level, nil);
+        dailyDate = @"";
+        dailyArchive = NO;
+        recorded = NO;
+        pricesFetched = NO;
+        game.rating = sudoku_rate(&engine, game.given);
+        saveGame();
+    }
+    [self closeMenu];
 }
 
 - (void)openMenu {
@@ -2059,6 +2121,7 @@ static int activeTheme(void) {
 
 - (NSString *)menuLabel:(int)target {
     if (target < 405) return [self levelName:target - 400];
+    if (target >= 470 && target < 470 + SUDOKU_LEVELS) return text[S_RESUME];
     if (target == 405) return [NSString stringWithFormat:@"%@: %@", text[S_ERRORS], text[game.showErrors ? S_ON : S_OFF]];
     if (target == 408) return [NSString stringWithFormat:@"%@: %@", text[S_TIMER], text[showTimer ? S_ON : S_OFF]];
     if (target == 419) return [NSString stringWithFormat:@"%@: %@", text[S_LIMIT], game.limited ? [NSString stringWithFormat:@"%d", GAME_MISTAKES] : text[S_OFF]];
@@ -2158,7 +2221,8 @@ static int activeTheme(void) {
                 int target = menuItems[row][item];
                 UIAccessibilityTraits traits = target == 441 ? UIAccessibilityTraitStaticText : [self menuEnabled:target] ? UIAccessibilityTraitButton : UIAccessibilityTraitButton | UIAccessibilityTraitNotEnabled;
                 if (target == 460 + activeTheme()) traits |= UIAccessibilityTraitSelected;
-                [list addObject:[self axElement:target frame:[self menuItemRect:row item:item] label:[self menuLabel:target] value:nil traits:traits]];
+                NSString *label = target >= 470 && target < 470 + SUDOKU_LEVELS ? [NSString stringWithFormat:@"%@, %@", text[S_RESUME], [self levelName:target - 470]] : [self menuLabel:target];
+                [list addObject:[self axElement:target frame:[self menuItemRect:row item:item] label:label value:nil traits:traits]];
             }
         }
         return list;
@@ -2493,6 +2557,7 @@ static int activeTheme(void) {
     tipped = [defaults boolForKey:@"tp"];
     theme = MAX(0, MIN(THEMES - 1, (int)[defaults integerForKey:@"th"]));
     dailyArchive = game.active && [defaults boolForKey:@"da"];
+    loadHalves(defaults);
     dailyDay = dailyMenu ? dailyDate : todayKey();
     products = [NSMutableDictionary dictionary];
     store = [Store new];
