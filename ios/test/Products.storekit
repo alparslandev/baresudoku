@@ -1,0 +1,75 @@
+{
+  "identifier": "593AD268",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "66303F5F",
+      "localizations": [
+        {
+          "description": "Supporter",
+          "displayName": "Supporter",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.baresudoku.supporter",
+      "referenceName": "Supporter",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "C938DAB5",
+      "localizations": [
+        {
+          "description": "Tip 1",
+          "displayName": "Tip 1",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.baresudoku.tip.small",
+      "referenceName": "Tip 1",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "9AC1F443",
+      "localizations": [
+        {
+          "description": "Tip 2",
+          "displayName": "Tip 2",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.baresudoku.tip.medium",
+      "referenceName": "Tip 2",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "7.99",
+      "familyShareable": false,
+      "internalID": "71649C74",
+      "localizations": [
+        {
+          "description": "Tip 3",
+          "displayName": "Tip 3",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.baresudoku.tip.large",
+      "referenceName": "Tip 3",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {
+    "_locale": "en_US",
+    "_storefront": "USA"
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

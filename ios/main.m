@@ -400,6 +400,10 @@ static void strokeSetup(CGContextRef c, UIColor *color, CGFloat width) {
 
 static BoardView *current;
 
+@interface SupporterTransactions : NSObject
++ (void)observe:(NSString *)product changed:(void (^)(BOOL))changed;
+@end
+
 @interface Store : NSObject <SKProductsRequestDelegate, SKPaymentTransactionObserver>
 @end
 
@@ -409,9 +413,10 @@ static SKProductsRequest *productsRequest;
 static BOOL productsAsked;
 static int storeStatus;
 
-static void unlockSupporter(void) {
-    supporter = YES;
-    [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"sp"];
+static void setSupporter(BOOL active) {
+    supporter = active;
+    [[NSUserDefaults standardUserDefaults] setBool:active forKey:@"sp"];
+    if (!active && storeStatus == S_THANKS) storeStatus = 0;
 }
 
 static void rememberTip(void) {
@@ -467,7 +472,7 @@ static void rememberTip(void) {
     for (SKPaymentTransaction *transaction in transactions) {
         SKPaymentTransactionState state = transaction.transactionState;
         if (state == SKPaymentTransactionStatePurchased || state == SKPaymentTransactionStateRestored) {
-            if ([transaction.payment.productIdentifier isEqualToString:SUPPORTER_PRODUCT]) unlockSupporter();
+            if ([transaction.payment.productIdentifier isEqualToString:SUPPORTER_PRODUCT]) setSupporter(YES);
             else rememberTip();
             storeStatus = S_THANKS;
             [queue finishTransaction:transaction];
@@ -478,6 +483,12 @@ static void rememberTip(void) {
             storeStatus = S_STORE_WAIT;
         }
     }
+    [current storeChanged];
+}
+
+- (void)paymentQueue:(SKPaymentQueue *)queue didRevokeEntitlementsForProductIdentifiers:(NSArray<NSString *> *)identifiers {
+    if (![identifiers containsObject:SUPPORTER_PRODUCT]) return;
+    setSupporter(NO);
     [current storeChanged];
 }
 
@@ -1719,6 +1730,12 @@ static int activeTheme(void) {
 }
 
 - (void)storeChanged {
+    if (!supporter) {
+        variantsOpen = NO;
+        menuKind = -1;
+        if (dailyMenu) dailyDay = todayKey();
+        menuCursor = 0;
+    }
     [self applyTheme];
     [self setNeedsDisplay];
     NSString *status = supportOpen ? [self supportStatus] : nil;
@@ -1837,8 +1854,8 @@ static int activeTheme(void) {
     statsOpen = NO;
     supportOpen = NO;
     idle = NO;
-    int kind = menuKind;
-    NSString *day = dailyMenu && kind < 0 ? dailyDay : @"";
+    int kind = supporter ? menuKind : -1;
+    NSString *day = dailyMenu && kind < 0 ? (supporter ? dailyDay : todayKey()) : @"";
     BOOL archive = day.length > 0 && ![day isEqualToString:todayKey()];
     game_pause(&game, nowMs());
     [self stopTimer];
@@ -2347,7 +2364,7 @@ static int activeTheme(void) {
     if (step == 0) { [self snapshot:@"support-0-menu"]; [self press:[self menuPointOf:413]]; }
     else if (step == 1) [self snapshot:@"support-1"];
     else if (step == 2) { [self layoutSupport]; CGRect r = [self supportRect:446]; [self press:CGPointMake(CGRectGetMidX(r), CGRectGetMidY(r))]; }
-    else if (step == 3) { unlockSupporter(); [self applyTheme]; [self press:[self menuPointOf:413]]; [self layoutSupport]; CGRect r = [self supportRect:461]; [self press:CGPointMake(CGRectGetMidX(r), CGRectGetMidY(r))]; [self snapshot:@"support-2-supporter"]; }
+    else if (step == 3) { setSupporter(YES); [self applyTheme]; [self press:[self menuPointOf:413]]; [self layoutSupport]; CGRect r = [self supportRect:461]; [self press:CGPointMake(CGRectGetMidX(r), CGRectGetMidY(r))]; [self snapshot:@"support-2-supporter"]; }
     else if (step == 4) { [self closeSupport]; [self press:[self menuPointOf:409]]; [self press:[self menuPointOf:415]]; [self snapshot:@"support-3-archive"]; }
     else if (step == 5) [self press:[self menuPointOf:401]];
     else if (step == 6) [self snapshot:@"support-4-board"];
@@ -2363,7 +2380,7 @@ static int activeTheme(void) {
         [self performSelector:@selector(variants:) withObject:stepNumber afterDelay:0.5];
         return;
     }
-    if (step == 0) unlockSupporter();
+    if (step == 0) setSupporter(YES);
     static const int menuSteps[3][2] = {{450, 401}, {451, 402}, {452, 400}};
     CGPoint hint = CGPointMake(toolX[4] + toolW / 2, toolY + toolH / 2);
     int round = step / 5, phase = step % 5;
@@ -2551,17 +2568,26 @@ static int activeTheme(void) {
     if (!game.active) useVariant(NULL);
     dailyDate = game.active ? ([defaults stringForKey:@"dd"] ?: @"") : @"";
     dailyMenu = dailyDate.length > 0 && !game.solved;
-    menuKind = variant ? variant->shape.kind : -1;
-    showTimer = ![[defaults stringForKey:@"t"] isEqualToString:@"0"];
     supporter = [defaults boolForKey:@"sp"];
+    menuKind = supporter && variant ? variant->shape.kind : -1;
+    showTimer = ![[defaults stringForKey:@"t"] isEqualToString:@"0"];
     tipped = [defaults boolForKey:@"tp"];
     theme = MAX(0, MIN(THEMES - 1, (int)[defaults integerForKey:@"th"]));
     dailyArchive = game.active && [defaults boolForKey:@"da"];
+<<<<<<< Updated upstream
     loadHalves(defaults);
     dailyDay = dailyMenu ? dailyDate : todayKey();
+=======
+    dailyDay = supporter && dailyMenu ? dailyDate : todayKey();
+>>>>>>> Stashed changes
     products = [NSMutableDictionary dictionary];
     store = [Store new];
     [[SKPaymentQueue defaultQueue] addTransactionObserver:store];
+    [SupporterTransactions observe:SUPPORTER_PRODUCT changed:^(BOOL active) {
+        if (supporter == active) return;
+        setSupporter(active);
+        [current storeChanged];
+    }];
     recorded = game.solved;
     if (game.active && !variant) game.rating = sudoku_rate(&engine, game.given);
     [[NSNotificationCenter defaultCenter] addObserverForName:UIWindowDidBecomeVisibleNotification object:nil queue:nil usingBlock:^(NSNotification *note) {

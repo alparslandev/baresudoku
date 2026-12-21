@@ -5,6 +5,9 @@
 	};
 	objectVersion = 56;
 	objects = {
+		BA00000B = {isa = PBXBuildFile; fileRef = BA00001E; };
+		BA00000C = {isa = PBXBuildFile; fileRef = BA00001E; };
+		BA00001E = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupporterTransactions.swift; sourceTree = "<group>"; };
 		BA000001 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = BA000011 /* main.m */; };
 		BA000002 /* Sudoku.c in Sources */ = {isa = PBXBuildFile; fileRef = BA000012 /* Sudoku.c */; };
 		BA000003 /* Game.c in Sources */ = {isa = PBXBuildFile; fileRef = BA000013 /* Game.c */; };
@@ -41,6 +44,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BA000001 /* main.m in Sources */,
+				BA00000B,
 				BA000002 /* Sudoku.c in Sources */,
 				BA000003 /* Game.c in Sources */,
 				BA000009 /* Variant.c in Sources */,
@@ -60,6 +64,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BA000005 /* main.m in Sources */,
+				BA00000C,
 				BA000006 /* Sudoku.c in Sources */,
 				BA000007 /* Game.c in Sources */,
 				BA00000A /* Variant.c in Sources */,
@@ -81,10 +86,25 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BA000070 = {isa = PBXNativeTarget; buildConfigurationList = BA000071; buildPhases = (BA000072, BA000073, BA000074); buildRules = (); dependencies = (BA000075); name = StoreTests; productName = StoreTests; productReference = BA000076; productType = "com.apple.product-type.bundle.ui-testing"; };
+		BA000071 = {isa = XCConfigurationList; buildConfigurations = (BA000077, BA000078); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		BA000072 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (BA000079); runOnlyForDeploymentPostprocessing = 0; };
+		BA000073 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		BA000074 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (BA00007A); runOnlyForDeploymentPostprocessing = 0; };
+		BA000075 = {isa = PBXTargetDependency; target = BA000040; targetProxy = BA00007D; };
+		BA000076 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = StoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BA000079 = {isa = PBXBuildFile; fileRef = BA00007B; };
+		BA00007A = {isa = PBXBuildFile; fileRef = BA00007C; };
+		BA00007B = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = test/StoreTests.m; sourceTree = "<group>"; };
+		BA00007C = {isa = PBXFileReference; lastKnownFileType = text; path = test/Products.storekit; sourceTree = "<group>"; };
+		BA00007D = {isa = PBXContainerItemProxy; containerPortal = BA000041; proxyType = 1; remoteGlobalIDString = BA000040; remoteInfo = BareSudoku; };
+		BA000077 = {isa = XCBuildConfiguration; buildSettings = {GCC_ENABLE_OBJC_EXCEPTIONS = YES; GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; PRODUCT_BUNDLE_IDENTIFIER = com.baresudoku.StoreTests; PRODUCT_NAME = StoreTests; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; TARGETED_DEVICE_FAMILY = "1,2"; TEST_TARGET_NAME = BareSudoku; }; name = Debug; };
+		BA000078 = {isa = XCBuildConfiguration; buildSettings = {GCC_ENABLE_OBJC_EXCEPTIONS = YES; GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; PRODUCT_BUNDLE_IDENTIFIER = com.baresudoku.StoreTests; PRODUCT_NAME = StoreTests; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; TARGETED_DEVICE_FAMILY = "1,2"; TEST_TARGET_NAME = BareSudoku; }; name = Release; };
 		BA000030 = {
 			isa = PBXGroup;
 			children = (
 				BA000011 /* main.m */,
+				BA00001E,
 				BA000012 /* Sudoku.c */,
 				BA000014 /* Sudoku.h */,
 				BA000013 /* Game.c */,
@@ -96,6 +116,8 @@
 				BA000018 /* Mac.entitlements */,
 				BA00001A /* Assets-tv.xcassets */,
 				BA00001B /* Info-tv.plist */,
+				BA00007B,
+				BA00007C,
 				BA000031 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -105,6 +127,7 @@
 			children = (
 				BA000010 /* BareSudoku.app */,
 				BA000019 /* BareSudokuTV.app */,
+				BA000076,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -172,6 +195,7 @@
 			targets = (
 				BA000040 /* BareSudoku */,
 				BA000042 /* BareSudokuTV */,
+				BA000070,
 			);
 		};
 		BA000060 /* Debug */ = {
@@ -179,6 +203,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
+				SWIFT_VERSION = 5.0;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				COPY_PHASE_STRIP = NO;
@@ -203,6 +228,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
+				SWIFT_VERSION = 5.0;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				COPY_PHASE_STRIP = YES;
