@@ -410,7 +410,10 @@ static void stickyTests(Sudoku *e) {
     s.showErrors = 1;
     game_select(&s, a);
     check(game_key(&s, d) && game_settled(&s, a), "dogru rakam yerlesmedi");
-    check(!game_key(&s, other) && !game_erase(&s) && s.value[a] == d, "dogru rakam degisti ya da silindi");
+    check(!game_key(&s, other) && s.value[a] == d && s.selected == GAME_NONE && s.sticky == other, "dogru karede rakam kilitlenmedi");
+    s.sticky = 0;
+    game_select(&s, a);
+    check(!game_erase(&s) && s.value[a] == d, "dogru rakam silindi");
     s.sticky = other;
     check(!game_tap(&s, a) && s.value[a] == d && s.sticky == d, "kilitliyken dogru rakam degisti");
     s.sticky = 0;

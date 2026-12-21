@@ -115,7 +115,8 @@ final class Game {
         }
         if (selected != NONE) {
             if (canEdit() && (noteMode ? value[selected] == 0 : value[selected] != d)) return enter(d);
-            return false;
+            if (!active || over() || !settled(selected)) return false;
+            selected = NONE;
         }
         sticky = remaining(d) <= 0 ? 0 : d;
         return false;

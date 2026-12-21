@@ -508,7 +508,10 @@ final class SudokuTest {
         s.showErrors = true;
         s.select(a);
         check(s.key(d) && s.settled(a), "dogru rakam yerlesmedi");
-        check(!s.key(other) && !s.erase() && s.value[a] == d, "dogru rakam degisti ya da silindi");
+        check(!s.key(other) && s.value[a] == d && s.selected == Game.NONE && s.sticky == other, "dogru karede rakam kilitlenmedi");
+        s.sticky = 0;
+        s.select(a);
+        check(!s.erase() && s.value[a] == d, "dogru rakam silindi");
         s.sticky = other;
         check(!s.tap(a) && s.value[a] == d && s.sticky == d, "kilitliyken dogru rakam degisti");
         s.sticky = 0;
