@@ -2574,12 +2574,8 @@ static int activeTheme(void) {
     tipped = [defaults boolForKey:@"tp"];
     theme = MAX(0, MIN(THEMES - 1, (int)[defaults integerForKey:@"th"]));
     dailyArchive = game.active && [defaults boolForKey:@"da"];
-<<<<<<< Updated upstream
     loadHalves(defaults);
-    dailyDay = dailyMenu ? dailyDate : todayKey();
-=======
     dailyDay = supporter && dailyMenu ? dailyDate : todayKey();
->>>>>>> Stashed changes
     products = [NSMutableDictionary dictionary];
     store = [Store new];
     [[SKPaymentQueue defaultQueue] addTransactionObserver:store];
