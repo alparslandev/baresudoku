@@ -364,6 +364,11 @@ static void stickyTests(Sudoku *e) {
     check(!game_key(&g, d) && g.sticky == d && g.value[b] == d && g.selected == GAME_NONE, "secili hucrede ayni tus kilitlemedi");
     g.sticky = 0;
     game_select(&g, b);
+    g.noteMode = 1;
+    check(!game_key(&g, d) && g.sticky == d && g.value[b] == d && g.selected == GAME_NONE, "not modunda ayni tus kilitlemedi");
+    g.noteMode = 0;
+    g.sticky = 0;
+    game_select(&g, b);
     check(game_key(&g, other) && g.value[b] == other && g.sticky == 0, "secili hucrede baska tus yazmadi");
     check(game_erase(&g) && g.value[b] == 0, "secili hucre silinmedi");
     check(!game_tap(&g, b) && g.selected == GAME_NONE, "secili hucreye dokununca secim kalkmadi");
@@ -373,6 +378,9 @@ static void stickyTests(Sudoku *e) {
     int givenDigit = puzzle[given];
     check(!game_tap(&g, given) && g.selected == given, "verilen hucre secilmedi");
     check(!game_key(&g, other) && g.sticky == 0 && g.selected == given, "verilen hucre seciliyken tus kilitledi");
+    check(!game_key(&g, givenDigit) && g.selected == GAME_NONE && g.sticky == (game_remaining(&g, givenDigit) > 0 ? givenDigit : 0), "verilen hucrede ayni tus kilitlemedi");
+    g.sticky = 0;
+    game_select(&g, given);
     check(!game_tap(&g, given) && g.selected == GAME_NONE, "verilen hucrede secim kalkmadi");
     check(!game_key(&g, other) && g.sticky == other, "secim yokken kilitlenmedi");
     check(!game_tap(&g, given) && g.value[given] == givenDigit && g.selected == GAME_NONE

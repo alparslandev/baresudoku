@@ -464,6 +464,11 @@ final class SudokuTest {
         check(!g.key(d) && g.sticky == d && g.value[b] == d && g.selected == Game.NONE, "secili hucrede ayni tus kilitlemedi");
         g.sticky = 0;
         g.select(b);
+        g.noteMode = true;
+        check(!g.key(d) && g.sticky == d && g.value[b] == d && g.selected == Game.NONE, "not modunda ayni tus kilitlemedi");
+        g.noteMode = false;
+        g.sticky = 0;
+        g.select(b);
         check(g.key(other) && g.value[b] == other && g.sticky == 0, "secili hucrede baska tus yazmadi");
         check(g.erase() && g.value[b] == 0, "secili hucre silinmedi");
         check(!g.tap(b) && g.selected == Game.NONE, "secili hucreye dokununca secim kalkmadi");
@@ -473,6 +478,9 @@ final class SudokuTest {
         int givenDigit = puzzle[given];
         check(!g.tap(given) && g.selected == given, "verilen hucre secilmedi");
         check(!g.key(other) && g.sticky == 0 && g.selected == given, "verilen hucre seciliyken tus kilitledi");
+        check(!g.key(givenDigit) && g.selected == Game.NONE && g.sticky == (g.remaining(givenDigit) > 0 ? givenDigit : 0), "verilen hucrede ayni tus kilitlemedi");
+        g.sticky = 0;
+        g.select(given);
         check(!g.tap(given) && g.selected == Game.NONE, "verilen hucrede secim kalkmadi");
         check(!g.key(other) && g.sticky == other, "secim yokken kilitlenmedi");
         check(!g.tap(given) && g.value[given] == givenDigit && g.selected == Game.NONE
