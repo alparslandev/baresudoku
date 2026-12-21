@@ -461,7 +461,9 @@ final class SudokuTest {
         check(!g.key(d) && g.sticky == 0 && g.value[b] == d, "tusa tekrar basinca kilit acilmadi");
         check(g.undo() && g.value[b] == 0 && g.selected == b, "kilitli yazim geri alinamadi");
         check(g.key(d) && g.value[b] == d && g.sticky == 0, "secili hucreye tusla yazilmadi");
-        check(!g.key(d) && g.sticky == 0 && g.value[b] == d && g.selected == b, "secili hucrede ayni tus kilitledi veya rakami degistirdi");
+        check(!g.key(d) && g.sticky == d && g.value[b] == d && g.selected == Game.NONE, "secili hucrede ayni tus kilitlemedi");
+        g.sticky = 0;
+        g.select(b);
         check(g.key(other) && g.value[b] == other && g.sticky == 0, "secili hucrede baska tus yazmadi");
         check(g.erase() && g.value[b] == 0, "secili hucre silinmedi");
         check(!g.tap(b) && g.selected == Game.NONE, "secili hucreye dokununca secim kalkmadi");

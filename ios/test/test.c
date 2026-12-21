@@ -361,7 +361,9 @@ static void stickyTests(Sudoku *e) {
     check(!game_key(&g, d) && g.sticky == 0 && g.value[b] == d, "tusa tekrar basinca kilit acilmadi");
     check(game_undo(&g) && g.value[b] == 0 && g.selected == b, "kilitli yazim geri alinamadi");
     check(game_key(&g, d) && g.value[b] == d && g.sticky == 0, "secili hucreye tusla yazilmadi");
-    check(!game_key(&g, d) && g.sticky == 0 && g.value[b] == d && g.selected == b, "secili hucrede ayni tus kilitledi veya rakami degistirdi");
+    check(!game_key(&g, d) && g.sticky == d && g.value[b] == d && g.selected == GAME_NONE, "secili hucrede ayni tus kilitlemedi");
+    g.sticky = 0;
+    game_select(&g, b);
     check(game_key(&g, other) && g.value[b] == other && g.sticky == 0, "secili hucrede baska tus yazmadi");
     check(game_erase(&g) && g.value[b] == 0, "secili hucre silinmedi");
     check(!game_tap(&g, b) && g.selected == GAME_NONE, "secili hucreye dokununca secim kalkmadi");

@@ -225,7 +225,7 @@ int game_key(Game *g, int d) {
     }
     if (g->selected != GAME_NONE) {
         if (game_can_edit(g) && (g->noteMode ? g->value[g->selected] == 0 : g->value[g->selected] != d)) return game_enter(g, d);
-        if (!g->active || game_over(g) || !game_settled(g, g->selected)) return 0;
+        if (!g->active || game_over(g) || g->given[g->selected] != 0 || (!game_settled(g, g->selected) && (g->noteMode || g->value[g->selected] != d))) return 0;
         g->selected = GAME_NONE;
     }
     g->sticky = game_remaining(g, d) <= 0 ? 0 : d;
