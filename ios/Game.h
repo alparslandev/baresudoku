@@ -74,6 +74,7 @@ int game_erase(Game *g);
 void game_cycle_notes(Game *g);
 int game_paint(Game *g, int k);
 int game_undo(Game *g);
+int game_clear_notes(Game *g);
 int game_fill_notes(Game *g);
 int game_hint_active(const Game *g);
 int game_lit(const Game *g, const VariantShape *shape, int cell);

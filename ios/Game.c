@@ -263,6 +263,7 @@ int game_erase(Game *g) {
         g->selected = GAME_NONE;
         return changed;
     }
+    if (g->selected == GAME_NONE && g->sticky == 0) return game_clear_notes(g);
     if (!game_can_edit(g) || (g->value[g->selected] == 0 && g->notes[g->selected] == 0 && g->corner[g->selected] == 0)) return 0;
     touch(g, g->selected);
     if (g->value[g->selected] != 0) lift(g, g->selected);
@@ -399,6 +400,17 @@ static void hideNotes(Game *g) {
         touch(g, i);
         g->notes[i] = 0;
     }
+}
+
+int game_clear_notes(Game *g) {
+    if (!g->active || game_over(g)) return 0;
+    for (int i = 0; i < 81; i++) {
+        if (g->value[i] != 0 || (g->notes[i] == 0 && g->corner[i] == 0)) continue;
+        touch(g, i);
+        g->notes[i] = 0;
+        g->corner[i] = 0;
+    }
+    return commitSweep(g);
 }
 
 int game_fill_notes(Game *g) {

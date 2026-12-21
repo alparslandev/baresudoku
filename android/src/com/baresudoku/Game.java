@@ -153,6 +153,7 @@ final class Game {
             selected = NONE;
             return changed;
         }
+        if (selected == NONE && sticky == 0) return clearNotes();
         if (!canEdit() || (value[selected] == 0 && notes[selected] == 0 && corner[selected] == 0)) return false;
         touch(selected);
         if (value[selected] != 0) lift(selected);
@@ -334,6 +335,17 @@ final class Game {
             touch(i);
             notes[i] = 0;
         }
+    }
+
+    boolean clearNotes() {
+        if (!active || over()) return false;
+        for (int i = 0; i < 81; i++) {
+            if (value[i] != 0 || (notes[i] == 0 && corner[i] == 0)) continue;
+            touch(i);
+            notes[i] = 0;
+            corner[i] = 0;
+        }
+        return commitSweep();
     }
 
     boolean fillNotes() {

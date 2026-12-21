@@ -430,6 +430,9 @@ static void stickyTests(Sudoku *e) {
     q.noteMode = 1;
     q.sticky = d;
     check(game_tap(&q, a) && q.notes[a] != 0 && game_erase(&q) && q.notes[a] == 0 && q.sticky == d, "kilitliyken sil son notu silmedi");
+    q.sticky = 0;
+    game_select(&q, a);
+    check(game_key(&q, d) && q.notes[a] != 0 && !game_tap(&q, a) && q.selected == GAME_NONE && game_erase(&q) && q.notes[a] == 0 && game_undo(&q) && q.notes[a] != 0, "secim yokken sil notlari temizlemedi");
     game_free(&q);
     printf("Rakam once testleri gecti\n");
 }

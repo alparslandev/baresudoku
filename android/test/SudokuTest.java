@@ -526,6 +526,9 @@ final class SudokuTest {
         q.noteMode = true;
         q.sticky = d;
         check(q.tap(a) && q.notes[a] != 0 && q.erase() && q.notes[a] == 0 && q.sticky == d, "kilitliyken sil son notu silmedi");
+        q.sticky = 0;
+        q.select(a);
+        check(q.key(d) && q.notes[a] != 0 && !q.tap(a) && q.selected == Game.NONE && q.erase() && q.notes[a] == 0 && q.undo() && q.notes[a] != 0, "secim yokken sil notlari temizlemedi");
         System.out.println("Rakam once testleri gecti");
     }
 
