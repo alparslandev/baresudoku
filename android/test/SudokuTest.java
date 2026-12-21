@@ -503,6 +503,19 @@ final class SudokuTest {
         }
         check(g.solved && g.sticky == 0, "cozulunce kilit acilmadi");
         check(!g.tap(a) && !g.key(d) && g.sticky == 0, "cozulmus oyunda kilit calisti");
+        Game s = new Game();
+        s.start(puzzle, e.solution, 0);
+        s.showErrors = true;
+        s.select(a);
+        check(s.key(d) && s.settled(a), "dogru rakam yerlesmedi");
+        check(!s.key(other) && !s.erase() && s.value[a] == d, "dogru rakam degisti ya da silindi");
+        s.sticky = other;
+        check(!s.tap(a) && s.value[a] == d && s.sticky == d, "kilitliyken dogru rakam degisti");
+        s.sticky = 0;
+        check(s.undo() && s.value[a] == 0, "dogru rakam geri alinamadi");
+        s.showErrors = false;
+        s.select(a);
+        check(s.key(d) && !s.settled(a) && s.key(other) && s.value[a] == other, "yanlislar gizliyken rakam degismedi");
         System.out.println("Rakam once testleri gecti");
     }
 

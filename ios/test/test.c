@@ -404,6 +404,21 @@ static void stickyTests(Sudoku *e) {
     check(g.solved && g.sticky == 0, "cozulunce kilit acilmadi");
     check(!game_tap(&g, a) && !game_key(&g, d) && g.sticky == 0, "cozulmus oyunda kilit calisti");
     game_free(&g);
+    Game s;
+    game_init(&s);
+    game_start(&s, puzzle, e->solution, 0);
+    s.showErrors = 1;
+    game_select(&s, a);
+    check(game_key(&s, d) && game_settled(&s, a), "dogru rakam yerlesmedi");
+    check(!game_key(&s, other) && !game_erase(&s) && s.value[a] == d, "dogru rakam degisti ya da silindi");
+    s.sticky = other;
+    check(!game_tap(&s, a) && s.value[a] == d && s.sticky == d, "kilitliyken dogru rakam degisti");
+    s.sticky = 0;
+    check(game_undo(&s) && s.value[a] == 0, "dogru rakam geri alinamadi");
+    s.showErrors = 0;
+    game_select(&s, a);
+    check(game_key(&s, d) && !game_settled(&s, a) && game_key(&s, other) && s.value[a] == other, "yanlislar gizliyken rakam degismedi");
+    game_free(&s);
     printf("Rakam once testleri gecti\n");
 }
 

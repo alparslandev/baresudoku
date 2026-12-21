@@ -81,6 +81,7 @@ int game_hint_variant(Game *g, Variant *v);
 int game_key(Game *g, int d);
 int game_tap(Game *g, int cell);
 int game_conflict(const Game *g, int cell);
+int game_settled(const Game *g, int cell);
 int game_wrong(const Game *g, int cell);
 int game_remaining(const Game *g, int d);
 void game_resume(Game *g, int64_t now);

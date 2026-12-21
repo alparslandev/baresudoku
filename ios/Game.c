@@ -100,7 +100,7 @@ int game_over(const Game *g) {
 }
 
 int game_can_edit(const Game *g) {
-    return g->active && !game_over(g) && g->selected >= 0 && g->given[g->selected] == 0;
+    return g->active && !game_over(g) && g->selected >= 0 && g->given[g->selected] == 0 && !game_settled(g, g->selected);
 }
 
 void game_select(Game *g, int cell) {
@@ -289,6 +289,10 @@ int game_conflict(const Game *g, int cell) {
     const int *peers = peersOf(g, cell, &count);
     for (int k = 0; k < count; k++) if (g->value[peers[k]] == v) return 1;
     return 0;
+}
+
+int game_settled(const Game *g, int cell) {
+    return (g->showErrors || g->limited) && g->given[cell] == 0 && g->value[cell] != 0 && g->value[cell] == g->solution[cell];
 }
 
 int game_wrong(const Game *g, int cell) {

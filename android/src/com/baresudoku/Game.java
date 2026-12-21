@@ -68,7 +68,7 @@ final class Game {
     }
 
     boolean canEdit() {
-        return active && !over() && selected >= 0 && given[selected] == 0;
+        return active && !over() && selected >= 0 && given[selected] == 0 && !settled(selected);
     }
 
     void select(int cell) {
@@ -227,6 +227,10 @@ final class Game {
         if (v == 0) return false;
         for (int p : Sudoku.PEERS[cell]) if (value[p] == v) return true;
         return false;
+    }
+
+    boolean settled(int cell) {
+        return (showErrors || limited) && given[cell] == 0 && value[cell] != 0 && value[cell] == solution[cell];
     }
 
     boolean wrong(int cell) {
