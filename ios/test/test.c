@@ -424,6 +424,13 @@ static void stickyTests(Sudoku *e) {
     game_select(&s, a);
     check(game_key(&s, d) && !game_settled(&s, a) && game_key(&s, other) && s.value[a] == other, "yanlislar gizliyken rakam degismedi");
     game_free(&s);
+    Game q;
+    game_init(&q);
+    game_start(&q, puzzle, e->solution, 0);
+    q.noteMode = 1;
+    q.sticky = d;
+    check(game_tap(&q, a) && q.notes[a] != 0 && game_erase(&q) && q.notes[a] == 0 && q.sticky == d, "kilitliyken sil son notu silmedi");
+    game_free(&q);
     printf("Rakam once testleri gecti\n");
 }
 

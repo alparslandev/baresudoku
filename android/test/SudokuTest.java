@@ -521,6 +521,11 @@ final class SudokuTest {
         s.showErrors = false;
         s.select(a);
         check(s.key(d) && !s.settled(a) && s.key(other) && s.value[a] == other, "yanlislar gizliyken rakam degismedi");
+        Game q = new Game();
+        q.start(puzzle, e.solution, 0);
+        q.noteMode = true;
+        q.sticky = d;
+        check(q.tap(a) && q.notes[a] != 0 && q.erase() && q.notes[a] == 0 && q.sticky == d, "kilitliyken sil son notu silmedi");
         System.out.println("Rakam once testleri gecti");
     }
 

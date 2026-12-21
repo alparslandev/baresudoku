@@ -27,6 +27,7 @@ final class Game {
     int rating;
     int selected = NONE;
     int sticky;
+    int recent = NONE;
     int brush = NONE;
     long elapsed;
     long runningSince;
@@ -53,6 +54,7 @@ final class Game {
         cornerMode = false;
         selected = NONE;
         sticky = 0;
+        recent = NONE;
         brush = NONE;
         elapsed = 0;
         running = false;
@@ -140,10 +142,17 @@ final class Game {
         selected = cell;
         boolean changed = enter(sticky);
         selected = NONE;
+        recent = cell;
         return changed;
     }
 
     boolean erase() {
+        if (selected == NONE && sticky != 0 && recent != NONE) {
+            selected = recent;
+            boolean changed = erase();
+            selected = NONE;
+            return changed;
+        }
         if (!canEdit() || (value[selected] == 0 && notes[selected] == 0 && corner[selected] == 0)) return false;
         touch(selected);
         if (value[selected] != 0) lift(selected);

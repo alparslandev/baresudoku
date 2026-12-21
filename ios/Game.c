@@ -7,6 +7,7 @@ void game_init(Game *g) {
     memset(g, 0, sizeof(*g));
     g->showErrors = 1;
     g->selected = GAME_NONE;
+    g->recent = GAME_NONE;
     g->brush = GAME_NONE;
     g->hintCell = GAME_NONE;
     game_set_shape(g, NULL);
@@ -74,6 +75,7 @@ void game_restart(Game *g) {
     g->cornerMode = 0;
     g->selected = GAME_NONE;
     g->sticky = 0;
+    g->recent = GAME_NONE;
     g->brush = GAME_NONE;
     g->elapsed = 0;
     g->running = 0;
@@ -250,10 +252,17 @@ int game_tap(Game *g, int cell) {
     g->selected = cell;
     int changed = game_enter(g, g->sticky);
     g->selected = GAME_NONE;
+    g->recent = cell;
     return changed;
 }
 
 int game_erase(Game *g) {
+    if (g->selected == GAME_NONE && g->sticky != 0 && g->recent != GAME_NONE) {
+        g->selected = g->recent;
+        int changed = game_erase(g);
+        g->selected = GAME_NONE;
+        return changed;
+    }
     if (!game_can_edit(g) || (g->value[g->selected] == 0 && g->notes[g->selected] == 0 && g->corner[g->selected] == 0)) return 0;
     touch(g, g->selected);
     if (g->value[g->selected] != 0) lift(g, g->selected);
