@@ -70,7 +70,11 @@
 "reveal",
 "cage",
 "storeWaitAny",
-"storeOffAny"
+"storeOffAny",
+"settings",
+"navy",
+"olive",
+"pink"
 ],
 "languages": {
 "en": [
@@ -144,7 +148,11 @@
 "This cell is #",
 "Cage sum: #",
 "Waiting for the store…",
-"The store is not available"
+"The store is not available",
+"Settings",
+"Navy",
+"Olive",
+"Pink"
 ],
 "tr": [
 "Kolay",
@@ -217,7 +225,11 @@
 "Bu hücre #",
 "Kafes toplamı: #",
 "Mağaza bekleniyor…",
-"Mağazaya ulaşılamıyor"
+"Mağazaya ulaşılamıyor",
+"Ayarlar",
+"Lacivert",
+"Zeytin",
+"Pembe"
 ],
 "az": [
 "Asan",
@@ -290,7 +302,11 @@
 "Bu xanada #",
 "Qəfəs cəmi: #",
 "Mağaza gözlənilir…",
-"Mağazaya qoşulmaq mümkün deyil"
+"Mağazaya qoşulmaq mümkün deyil",
+"Ayarlar",
+"Tünd göy",
+"Zeytun",
+"Çəhrayı"
 ],
 "de": [
 "Leicht",
@@ -363,7 +379,11 @@
 "In dieses Feld gehört die #",
 "Käfigsumme: #",
 "Warten auf den Store…",
-"Der Store ist nicht erreichbar"
+"Der Store ist nicht erreichbar",
+"Einstellungen",
+"Marine",
+"Oliv",
+"Rosa"
 ],
 "fr": [
 "Facile",
@@ -436,7 +456,11 @@
 "Cette case est un #",
 "Somme de la cage : #",
 "En attente de la boutique…",
-"La boutique n'est pas disponible"
+"La boutique n'est pas disponible",
+"Réglages",
+"Marine",
+"Olive",
+"Rose"
 ],
 "es": [
 "Fácil",
@@ -509,7 +533,11 @@
 "Esta casilla es un #",
 "Suma de la jaula: #",
 "Esperando a la tienda…",
-"La tienda no está disponible"
+"La tienda no está disponible",
+"Ajustes",
+"Marino",
+"Oliva",
+"Rosa"
 ],
 "pt": [
 "Fácil",
@@ -582,7 +610,11 @@
 "Esta célula é um #",
 "Soma da jaula: #",
 "À espera da loja…",
-"A loja não está disponível"
+"A loja não está disponível",
+"Ajustes",
+"Marinho",
+"Oliva",
+"Rosa"
 ],
 "it": [
 "Facile",
@@ -655,7 +687,11 @@
 "Questa casella è un #",
 "Somma della gabbia: #",
 "In attesa dello store…",
-"Store non disponibile"
+"Store non disponibile",
+"Impostazioni",
+"Blu notte",
+"Oliva",
+"Rosa"
 ],
 "nl": [
 "Makkelijk",
@@ -728,7 +764,11 @@
 "Dit vakje is een #",
 "Som van de kooi: #",
 "Wachten op de winkel…",
-"De winkel is niet beschikbaar"
+"De winkel is niet beschikbaar",
+"Instellingen",
+"Marine",
+"Olijf",
+"Roze"
 ],
 "pl": [
 "Łatwy",
@@ -801,7 +841,11 @@
 "W tym polu jest #",
 "Suma klatki: #",
 "Oczekiwanie na sklep…",
-"Sklep jest niedostępny"
+"Sklep jest niedostępny",
+"Ustawienia",
+"Granatowy",
+"Oliwkowy",
+"Różowy"
 ],
 "cs": [
 "Lehká",
@@ -874,7 +918,11 @@
 "Do tohoto políčka patří #",
 "Součet v kleci: #",
 "Čeká se na obchod…",
-"Obchod není dostupný"
+"Obchod není dostupný",
+"Nastavení",
+"Námořnická",
+"Olivová",
+"Růžová"
 ],
 "sk": [
 "Ľahká",
@@ -947,7 +995,11 @@
 "Do tohto políčka patrí #",
 "Súčet v klietke: #",
 "Čaká sa na obchod…",
-"Obchod nie je dostupný"
+"Obchod nie je dostupný",
+"Nastavenia",
+"Námornícka",
+"Olivová",
+"Ružová"
 ],
 "hu": [
 "Könnyű",
@@ -1020,7 +1072,11 @@
 "Ez a mező: #",
 "Ketrec összege: #",
 "Várakozás az áruházra…",
-"Az áruház nem érhető el"
+"Az áruház nem érhető el",
+"Beállítások",
+"Sötétkék",
+"Olíva",
+"Rózsaszín"
 ],
 "ro": [
 "Ușor",
@@ -1093,7 +1149,11 @@
 "Această celulă este #",
 "Suma cuștii: #",
 "Se așteaptă magazinul…",
-"Magazinul nu este disponibil"
+"Magazinul nu este disponibil",
+"Setări",
+"Bleumarin",
+"Măsliniu",
+"Roz"
 ],
 "el": [
 "Εύκολο",
@@ -1166,7 +1226,11 @@
 "Σε αυτό το κελί μπαίνει το #",
 "Άθροισμα κλουβιού: #",
 "Αναμονή για το κατάστημα…",
-"Το κατάστημα δεν είναι διαθέσιμο"
+"Το κατάστημα δεν είναι διαθέσιμο",
+"Ρυθμίσεις",
+"Ναυτικό μπλε",
+"Λαδί",
+"Ροζ"
 ],
 "sv": [
 "Lätt",
@@ -1239,7 +1303,11 @@
 "Den här cellen ska vara #",
 "Summa i buren: #",
 "Väntar på butiken…",
-"Det går inte att nå butiken"
+"Det går inte att nå butiken",
+"Inställningar",
+"Marinblå",
+"Oliv",
+"Rosa"
 ],
 "da": [
 "Let",
@@ -1312,7 +1380,11 @@
 "Dette felt skal være #",
 "Sum i buret: #",
 "Venter på butikken…",
-"Butikken er ikke tilgængelig"
+"Butikken er ikke tilgængelig",
+"Indstillinger",
+"Marineblå",
+"Oliven",
+"Lyserød"
 ],
 "nb": [
 "Lett",
@@ -1385,7 +1457,11 @@
 "Denne ruten skal være #",
 "Sum i buret: #",
 "Venter på butikken…",
-"Butikken er ikke tilgjengelig"
+"Butikken er ikke tilgjengelig",
+"Innstillinger",
+"Marineblå",
+"Oliven",
+"Rosa"
 ],
 "fi": [
 "Helppo",
@@ -1458,7 +1534,11 @@
 "Tähän ruutuun kuuluu #",
 "Häkin summa: #",
 "Odotetaan kauppaa…",
-"Kauppa ei ole käytettävissä"
+"Kauppa ei ole käytettävissä",
+"Asetukset",
+"Laivastonsininen",
+"Oliivi",
+"Pinkki"
 ],
 "ru": [
 "Легко",
@@ -1531,7 +1611,11 @@
 "В этой клетке #",
 "Сумма в группе: #",
 "Ожидание магазина…",
-"Магазин недоступен"
+"Магазин недоступен",
+"Настройки",
+"Тёмно-синий",
+"Оливковый",
+"Розовый"
 ],
 "uk": [
 "Легко",
@@ -1604,7 +1688,11 @@
 "У цій клітинці #",
 "Сума в групі: #",
 "Очікування магазину…",
-"Магазин недоступний"
+"Магазин недоступний",
+"Налаштування",
+"Темно-синій",
+"Оливковий",
+"Рожевий"
 ],
 "bg": [
 "Лесно",
@@ -1677,7 +1765,11 @@
 "В тази клетка е #",
 "Сбор в групата: #",
 "Изчакване на магазина…",
-"Магазинът не е достъпен"
+"Магазинът не е достъпен",
+"Настройки",
+"Тъмносин",
+"Маслинен",
+"Розов"
 ],
 "sr": [
 "Lako",
@@ -1750,7 +1842,11 @@
 "U ovom polju je #",
 "Zbir u kavezu: #",
 "Čeka se prodavnica…",
-"Prodavnica nije dostupna"
+"Prodavnica nije dostupna",
+"Podešavanja",
+"Tamnoplava",
+"Maslinasta",
+"Ružičasta"
 ],
 "hr": [
 "Lako",
@@ -1823,7 +1919,11 @@
 "U ovom polju je #",
 "Zbroj kaveza: #",
 "Čeka se trgovina…",
-"Trgovina nije dostupna"
+"Trgovina nije dostupna",
+"Postavke",
+"Tamnoplava",
+"Maslinasta",
+"Ružičasta"
 ],
 "ar": [
 "سهل",
@@ -1896,7 +1996,11 @@
 "رقم هذه الخانة هو #",
 "مجموع القفص: #",
 "في انتظار المتجر…",
-"تعذّر الوصول إلى المتجر"
+"تعذّر الوصول إلى المتجر",
+"الإعدادات",
+"كحلي",
+"زيتوني",
+"وردي"
 ],
 "fa": [
 "آسان",
@@ -1969,7 +2073,11 @@
 "این خانه # است",
 "مجموع قفس: #",
 "در انتظار فروشگاه…",
-"فروشگاه در دسترس نیست"
+"فروشگاه در دسترس نیست",
+"تنظیمات",
+"سرمه‌ای",
+"زیتونی",
+"صورتی"
 ],
 "he": [
 "קל",
@@ -2042,7 +2150,11 @@
 "התא הזה הוא #",
 "סכום הכלוב: #",
 "ממתין לחנות…",
-"לא ניתן להתחבר לחנות"
+"לא ניתן להתחבר לחנות",
+"הגדרות",
+"כחול כהה",
+"זית",
+"ורוד"
 ],
 "hi": [
 "आसान",
@@ -2115,7 +2227,11 @@
 "इस खाने में # आएगा",
 "केज का योग: #",
 "स्टोर की प्रतीक्षा हो रही है…",
-"स्टोर उपलब्ध नहीं है"
+"स्टोर उपलब्ध नहीं है",
+"सेटिंग्स",
+"गहरा नीला",
+"जैतूनी",
+"गुलाबी"
 ],
 "bn": [
 "সহজ",
@@ -2188,7 +2304,11 @@
 "এই ঘরে # বসবে",
 "খাঁচার যোগফল: #",
 "স্টোরের জন্য অপেক্ষা করা হচ্ছে…",
-"স্টোর পাওয়া যাচ্ছে না"
+"স্টোর পাওয়া যাচ্ছে না",
+"সেটিংস",
+"গাঢ় নীল",
+"জলপাই",
+"গোলাপি"
 ],
 "id": [
 "Mudah",
@@ -2261,7 +2381,11 @@
 "Sel ini adalah #",
 "Jumlah kandang: #",
 "Menunggu toko…",
-"Tidak dapat terhubung ke toko"
+"Tidak dapat terhubung ke toko",
+"Pengaturan",
+"Biru dongker",
+"Zaitun",
+"Merah muda"
 ],
 "ms": [
 "Mudah",
@@ -2334,7 +2458,11 @@
 "Petak ini ialah #",
 "Jumlah sangkar: #",
 "Menunggu kedai…",
-"Tidak dapat menyambung ke kedai"
+"Tidak dapat menyambung ke kedai",
+"Tetapan",
+"Biru tua",
+"Zaitun",
+"Merah jambu"
 ],
 "vi": [
 "Dễ",
@@ -2407,7 +2535,11 @@
 "Ô này là số #",
 "Tổng của lồng: #",
 "Đang chờ cửa hàng…",
-"Không thể kết nối với cửa hàng"
+"Không thể kết nối với cửa hàng",
+"Cài đặt",
+"Xanh navy",
+"Ô liu",
+"Hồng"
 ],
 "th": [
 "ง่าย",
@@ -2480,7 +2612,11 @@
 "ช่องนี้คือ #",
 "ผลรวมของกรง: #",
 "กำลังรอร้านค้า…",
-"ไม่สามารถเชื่อมต่อกับร้านค้าได้"
+"ไม่สามารถเชื่อมต่อกับร้านค้าได้",
+"การตั้งค่า",
+"กรมท่า",
+"มะกอก",
+"ชมพู"
 ],
 "ja": [
 "簡単",
@@ -2553,7 +2689,11 @@
 "このマスは#です",
 "ケージの合計は#",
 "ストアの応答を待っています…",
-"ストアに接続できません"
+"ストアに接続できません",
+"設定",
+"ネイビー",
+"オリーブ",
+"ピンク"
 ],
 "ko": [
 "쉬움",
@@ -2626,7 +2766,11 @@
 "이 칸은 #입니다",
 "케이지 합계: #",
 "스토어 응답을 기다리는 중…",
-"스토어에 연결할 수 없습니다"
+"스토어에 연결할 수 없습니다",
+"설정",
+"네이비",
+"올리브",
+"핑크"
 ],
 "zh-Hans": [
 "简单",
@@ -2699,7 +2843,11 @@
 "这一格是 #",
 "虚线框总和：#",
 "正在等待商店…",
-"无法连接到商店"
+"无法连接到商店",
+"设置",
+"藏青",
+"橄榄",
+"粉色"
 ],
 "zh-Hant": [
 "簡單",
@@ -2772,7 +2920,11 @@
 "這一格是 #",
 "虛線框總和：#",
 "正在等待商店…",
-"無法連線到商店"
+"無法連線到商店",
+"設定",
+"藏青",
+"橄欖",
+"粉紅"
 ],
 "ur": [
 "آسان",
@@ -2845,7 +2997,11 @@
 "یہاں # آئے گا",
 "پنجرے کا مجموعہ: #",
 "اسٹور کا انتظار ہے…",
-"اسٹور دستیاب نہیں ہے"
+"اسٹور دستیاب نہیں ہے",
+"ترتیبات",
+"گہرا نیلا",
+"زیتونی",
+"گلابی"
 ],
 "ta": [
 "எளிது",
@@ -2918,7 +3074,11 @@
 "இந்தக் கட்டத்தில் # வரும்",
 "கூண்டின் கூட்டுத்தொகை: #",
 "ஸ்டோருக்காகக் காத்திருக்கிறது…",
-"ஸ்டோர் கிடைக்கவில்லை"
+"ஸ்டோர் கிடைக்கவில்லை",
+"அமைப்புகள்",
+"கருநீலம்",
+"ஆலிவ்",
+"இளஞ்சிவப்பு"
 ],
 "te": [
 "సులభం",
@@ -2991,7 +3151,11 @@
 "ఈ గడిలో # వస్తుంది",
 "కేజ్ మొత్తం: #",
 "స్టోర్ కోసం వేచి ఉంది…",
-"స్టోర్ అందుబాటులో లేదు"
+"స్టోర్ అందుబాటులో లేదు",
+"సెట్టింగ్‌లు",
+"ముదురు నీలం",
+"ఆలివ్",
+"గులాబీ"
 ],
 "tl": [
 "Madali",
@@ -3064,7 +3228,11 @@
 "# ang sagot sa cell na ito",
 "Kabuuan ng cage: #",
 "Hinihintay ang tindahan…",
-"Hindi available ang tindahan"
+"Hindi available ang tindahan",
+"Mga setting",
+"Navy",
+"Olibo",
+"Rosas"
 ],
 "ca": [
 "Fàcil",
@@ -3137,7 +3305,11 @@
 "Aquesta casella és un #",
 "Suma de la gàbia: #",
 "Esperant la botiga…",
-"La botiga no està disponible"
+"La botiga no està disponible",
+"Configuració",
+"Blau marí",
+"Oliva",
+"Rosa"
 ],
 "sl": [
 "Lahko",
@@ -3210,7 +3382,11 @@
 "V tem polju je #",
 "Vsota kletke: #",
 "Čakam na trgovino…",
-"Trgovina ni na voljo"
+"Trgovina ni na voljo",
+"Nastavitve",
+"Mornarsko modra",
+"Olivna",
+"Roza"
 ],
 "lt": [
 "Lengva",
@@ -3283,7 +3459,11 @@
 "Šiame langelyje yra #",
 "Narvo suma: #",
 "Laukiama parduotuvės…",
-"Parduotuvė nepasiekiama"
+"Parduotuvė nepasiekiama",
+"Nustatymai",
+"Tamsiai mėlyna",
+"Alyvuogių",
+"Rožinė"
 ],
 "lv": [
 "Viegli",
@@ -3356,7 +3536,11 @@
 "Šajā rūtiņā ir #",
 "Būra summa: #",
 "Gaida veikalu…",
-"Veikals nav pieejams"
+"Veikals nav pieejams",
+"Iestatījumi",
+"Tumši zila",
+"Olīvu",
+"Rozā"
 ],
 "ky": [
 "Жеңил",
@@ -3429,7 +3613,11 @@
 "Бул уячада #",
 "Тор суммасы: #",
 "Дүкөн күтүлүүдө…",
-"Дүкөнгө туташуу мүмкүн эмес"
+"Дүкөнгө туташуу мүмкүн эмес",
+"Жөндөөлөр",
+"Кочкул көк",
+"Зайтун",
+"Кызгылт"
 ],
 "kk": [
 "Оңай",
@@ -3502,7 +3690,11 @@
 "Бұл ұяшықта #",
 "Тор қосындысы: #",
 "Дүкен күтілуде…",
-"Дүкенге қосылу мүмкін емес"
+"Дүкенге қосылу мүмкін емес",
+"Баптаулар",
+"Қою көк",
+"Зәйтүн",
+"Қызғылт"
 ],
 "uz": [
 "Oson",
@@ -3575,7 +3767,11 @@
 "Bu katakda #",
 "Qafas yigʻindisi: #",
 "Doʻkon kutilmoqda…",
-"Doʻkonga ulanib boʻlmadi"
+"Doʻkonga ulanib boʻlmadi",
+"Sozlamalar",
+"To‘q ko‘k",
+"Zaytun",
+"Pushti"
 ],
 "tk": [
 "Aňsat",
@@ -3648,7 +3844,11 @@
 "Bu öýjük #",
 "Kapasa jemi: #",
 "Dükanyň jogabyna garaşylýar…",
-"Dükan elýeterli däl"
+"Dükan elýeterli däl",
+"Sazlamalar",
+"Goýy gök",
+"Zeýtun",
+"Gülgüne"
 ],
 "tt": [
 "Җиңел",
@@ -3721,7 +3921,11 @@
 "Бу шакмакта #",
 "Читлек суммасы: #",
 "Кибет көтелә…",
-"Кибет белән элемтә юк"
+"Кибет белән элемтә юк",
+"Көйләүләр",
+"Куе зәңгәр",
+"Зәйтүн",
+"Алсу"
 ],
 "ba": [
 "Еңел",
@@ -3794,7 +3998,11 @@
 "Был шаҡмаҡта #",
 "Ситлек суммаһы: #",
 "Магазин көтөлә…",
-"Магазин менән бәйләнеш юҡ"
+"Магазин менән бәйләнеш юҡ",
+"Көйләүҙәр",
+"Ҡуйы күк",
+"Зәйтүн",
+"Ҡыҙғылт"
 ],
 "ug": [
 "ئاسان",
@@ -3867,7 +4075,11 @@
 "بۇ يەرگە # قويۇلىدۇ",
 "قەپەس يىغىندىسى: #",
 "دۇكان كۈتۈلۈۋاتىدۇ…",
-"دۇكانغا ئۇلانغىلى بولمىدى"
+"دۇكانغا ئۇلانغىلى بولمىدى",
+"تەڭشەكلەر",
+"توق كۆك",
+"زەيتۇن",
+"ھال رەڭ"
 ],
 "kaa": [
 "Ańsat",
@@ -3940,7 +4152,11 @@
 "Bul ketekshe #",
 "Qápes qosındısı: #",
 "Dúkan kútilmekte…",
-"Dúkan qoljetimli emes"
+"Dúkan qoljetimli emes",
+"Sazlawlar",
+"Qoyıw kók",
+"Zaytun",
+"Qızǵılt"
 ],
 "crh": [
 "Qolay",
@@ -4013,7 +4229,11 @@
 "Bu ücre #",
 "Qafes yeküni: #",
 "Dükân beklene…",
-"Dükân ile bağ yoq"
+"Dükân ile bağ yoq",
+"Ayarlar",
+"Qoyu kök",
+"Zeytün",
+"Pembe"
 ],
 "sah": [
 "Чэпчэки",
@@ -4086,7 +4306,11 @@
 "Бу клеткаҕа # туруохтаах",
 "Бөлөх суумата: #",
 "Маҕаһыын кэтэһиллэр…",
-"Маҕаһыын билигин үлэлээбэт"
+"Маҕаһыын билигин үлэлээбэт",
+"Туруоруулар",
+"Хойуу күөх",
+"Оливка",
+"Розовай"
 ],
 "kum": [
 "Енгил",
@@ -4159,7 +4383,11 @@
 "Бу клеткада #",
 "Бёлюкню жамы: #",
 "Магазин гёзлене…",
-"Магазин булан байлав ёкъ"
+"Магазин булан байлав ёкъ",
+"Созламалар",
+"Къара гёк",
+"Зайтун",
+"Къызгъылт"
 ],
 "azb": [
 "آسان",
@@ -4232,7 +4460,11 @@
 "بو خانانین رقمی #",
 "قفس جمعی: #",
 "مغازه گؤزلنیلیر…",
-"مغازه ایله باغلانتی یوخدور"
+"مغازه ایله باغلانتی یوخدور",
+"تنظیملر",
+"توند گؤی",
+"زیتون",
+"چهرایی"
 ],
 "et": [
 "Lihtne",
@@ -4305,7 +4537,11 @@
 "Selles lahtris on #",
 "Puuri summa: #",
 "Poodi ootamine…",
-"Pood pole saadaval"
+"Pood pole saadaval",
+"Seaded",
+"Meresinine",
+"Oliiv",
+"Roosa"
 ],
 "qxq": [
 "آسان",
@@ -4378,7 +4614,11 @@
 "بو خانه‌نین رقمی #",
 "قفس جمعی: #",
 "مغازه گؤزلنیر…",
-"مغازه باغلانتیسی یوخدور"
+"مغازه باغلانتیسی یوخدور",
+"تنظیملر",
+"توند گؤی",
+"زیتون",
+"چهرایی"
 ]
 }
 }

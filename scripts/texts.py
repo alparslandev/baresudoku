@@ -12,6 +12,7 @@ SUPPORT = os.path.join(ROOT, "android", "support", "src", "com", "baresudoku", "
 SUPPORT_KEYS = ["support", "supporter", "supportFree", "become", "tip", "restore", "thanks", "storeFail", "nothing", "storeWaitAny", "storeOffAny"]
 PLISTS = [os.path.join(ROOT, "ios", "Info.plist"), os.path.join(ROOT, "ios", "Info-tv.plist")]
 ANDROID_LAST = "resume"
+ANDROID_TAIL = ["settings", "navy", "olive", "pink"]
 BLOCK = "\x1e"
 BUNDLE_CODES = {"tl": "fil"}
 
@@ -45,12 +46,13 @@ def java_literal(text):
 
 
 def write_java(keys, languages):
-    count = keys.index(ANDROID_LAST) + 1
+    picked = list(range(keys.index(ANDROID_LAST) + 1)) + [keys.index(key) for key in ANDROID_TAIL]
+    count = len(picked)
     codes = [code for code in languages if code != "en"]
     lines = ["package com.baresudoku;", "", "final class Texts {", "    static final int KEYS = %d;" % count,
              "    static final String[] CODES = {%s};" % ", ".join(java_literal(code) for code in codes),
              "    static final String[] PACKS = {"]
-    lines += ["        %s," % java_literal("\n".join(languages[code][:count])) for code in codes]
+    lines += ["        %s," % java_literal("\n".join(languages[code][i] for i in picked)) for code in codes]
     lines += ["    };", "}", ""]
     open(JAVA, "w", encoding="utf-8").write("\n".join(lines))
     return count, len(codes)

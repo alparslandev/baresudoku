@@ -31,13 +31,7 @@ final class SupportView extends BoardView {
     static final String[] HEARTS = {"♥", "♥♥", "♥♥♥"};
     static final float BUTTONS_TOP = 2.3f;
     static final int FETCH_CELLS_LEFT = 10;
-    static final long OFFER_DELAY_MS = 1500;
     final String[] words;
-    final Runnable offer = new Runnable() {
-        public void run() {
-            offerSupport();
-        }
-    };
     boolean supportOpen;
     boolean pricesFetched;
     float supportX;
@@ -59,12 +53,10 @@ final class SupportView extends BoardView {
 
     int[][] buildMenuSpec() {
         int[][] rows = super.buildMenuSpec();
+        if (menuPage != PAGE_MAIN || (game.active && game.solved && MainActivity.reviewOffered)) return rows;
         int[][] out = new int[rows.length + 1][];
-        int k = 0;
-        for (int[] row : rows) {
-            out[k++] = row;
-            if (row[0] == 441) out[k++] = new int[] {MENU_ROW};
-        }
+        out[0] = new int[] {MENU_ROW};
+        System.arraycopy(rows, 0, out, 1, rows.length);
         return out;
     }
 
@@ -98,7 +90,7 @@ final class SupportView extends BoardView {
         super.finish(changed);
         if (!game.active) return;
         if (game.solved) {
-            if (!wasRecorded && MainActivity.recorded && !MainActivity.reviewOffered) offerSupportSoon();
+            if (!wasRecorded && MainActivity.recorded) Store.load(host);
             return;
         }
         int left = 0;
@@ -109,18 +101,6 @@ final class SupportView extends BoardView {
             pricesFetched = true;
             Store.load(host);
         }
-    }
-
-    void offerSupportSoon() {
-        if (Store.paid()) return;
-        Store.load(host);
-        removeCallbacks(offer);
-        postDelayed(offer, OFFER_DELAY_MS);
-    }
-
-    void offerSupport() {
-        if (Store.paid()) return;
-        if (game.active && game.solved && MainActivity.pendingLevel < 0 && !statsOpen && !supportOpen) openSupport();
     }
 
     void openSupport() {

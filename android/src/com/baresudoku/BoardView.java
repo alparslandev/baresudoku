@@ -66,21 +66,31 @@ class BoardView extends View implements Runnable {
     static final int S_LIMIT = S_MASTER + 20;
     static final int S_MISTAKES = S_MASTER + 21;
     static final int S_RESUME = S_MASTER + 22;
-    static final int THEMES = 5;
+    static final int S_SETTINGS = S_MASTER + 23;
+    static final int S_THEME_LATER = S_MASTER + 24;
+    static final int THEMES = 8;
     static final int PAPER = 4;
+    static final int NAVY = 5;
+    static final int OLIVE = 6;
+    static final int PINK = 7;
     static final int PAPER_BG = 0xFFF3E9D2;
+    static final int[] FULL_BG = {PAPER_BG, 0xFF101A2E, 0xFFE8ECDC, 0xFFF9E9EE};
     static final float ENTERED_SHADE = 0.2f;
     static final Typeface ENTERED_FACE = Build.VERSION.SDK_INT >= 28 ? Typeface.create(Typeface.DEFAULT, 600, false) : Typeface.create("sans-serif-medium", Typeface.NORMAL);
     static final int[][] THEME_LIGHT = {{0xFF1A73E8, 0xFFD2E3FC, 0xFFAECBFA, 0xFFEEF3FC}, {0xFF188038, 0xFFCEEAD6, 0xFFA8DAB5, 0xFFEEF7F0},
         {0xFF8430CE, 0xFFE9D2FD, 0xFFD7AEFB, 0xFFF6EEFC}, {0xFF00796B, 0xFFC8EBE7, 0xFF9ED9D1, 0xFFEDF7F6},
-        {0xFF8A4B14, 0xFFE3CC9C, 0xFFD4B47A, 0xFFEADCBD}};
+        {0xFF8A4B14, 0xFFE3CC9C, 0xFFD4B47A, 0xFFEADCBD}, {0xFF7FA6FF, 0xFF253559, 0xFF344B80, 0xFF17223B},
+        {0xFF5A6B1F, 0xFFCCD8AD, 0xFFB2C487, 0xFFDFE5CF}, {0xFFA53A6C, 0xFFEFC8D6, 0xFFE3A5BD, 0xFFF4DFE6}};
     static final int[][] THEME_DARK = {{0xFF8AB4F8, 0xFF2B3A55, 0xFF3B5A8A, 0xFF1E2430}, {0xFF81C995, 0xFF24402E, 0xFF2F5E3F, 0xFF1C2620},
         {0xFFC58AF9, 0xFF3A2B55, 0xFF553B8A, 0xFF241E30}, {0xFF6FD3C6, 0xFF1F4541, 0xFF2A615B, 0xFF1A2726},
-        {0xFF8A4B14, 0xFFE3CC9C, 0xFFD4B47A, 0xFFEADCBD}};
-    static final int[] ACCENT_HC_LIGHT = {0xFF1353A7, 0xFF13662D, 0xFF6C27A9, 0xFF006358, 0xFF6B3609};
-    static final int[] ACCENT_HC_DARK = {0xFFB9D2FB, 0xFF9ED5AD, 0xFFD4A7FA, 0xFF8FDDD3, 0xFF6B3609};
+        {0xFF8A4B14, 0xFFE3CC9C, 0xFFD4B47A, 0xFFEADCBD}, {0xFF7FA6FF, 0xFF253559, 0xFF344B80, 0xFF17223B},
+        {0xFF5A6B1F, 0xFFCCD8AD, 0xFFB2C487, 0xFFDFE5CF}, {0xFFA53A6C, 0xFFEFC8D6, 0xFFE3A5BD, 0xFFF4DFE6}};
+    static final int[] ACCENT_HC_LIGHT = {0xFF1353A7, 0xFF13662D, 0xFF6C27A9, 0xFF006358, 0xFF6B3609, 0xFFB9CCFF, 0xFF3F4C12, 0xFF7A2550};
+    static final int[] ACCENT_HC_DARK = {0xFFB9D2FB, 0xFF9ED5AD, 0xFFD4A7FA, 0xFF8FDDD3, 0xFF6B3609, 0xFFB9CCFF, 0xFF3F4C12, 0xFF7A2550};
     static final int[] PALETTE_LIGHT = {0, 0xFFF1D854, 0xFF85DF99, 0xFF79D2FE, 0xFFFFB9CB, 0xFFFFC295, 0xFFC2B9FF};
     static final int[] PALETTE_PAPER = {0, 0xFFEAC95F, 0xFF96D197, 0xFF82C9FA, 0xFFFFA8C2, 0xFFFEB684, 0xFFC6B5FE};
+    static final int[] PALETTE_OLIVE = {0, 0xFFE6CC63, 0xFF9FCF8F, 0xFF8CC6E6, 0xFFF2AEBB, 0xFFF5B98A, 0xFFC3B6EA};
+    static final int[] PALETTE_PINK = {0, 0xFFECD06A, 0xFF9FD6A3, 0xFF8EC8F2, 0xFFF6A3BD, 0xFFFBB98F, 0xFFC9B4F5};
     static final int[] PALETTE_DARK = {0, 0xFF524703, 0xFF085123, 0xFF004A6D, 0xFF712849, 0xFF703505, 0xFF49317A};
     static final int TOOLS = 6;
     static final long IDLE_MS = 60000;
@@ -100,7 +110,7 @@ class BoardView extends View implements Runnable {
         "Nested Forcing Net", "Sashimi X-Wing", "Sashimi Swordfish", "Sashimi Jellyfish", "Master",
         "Daily Sudoku", "Share", "Play Sudoku", "Statistics", "Solved", "Best time", "Average time", "Daily streak",
         "Explain", "Show timer", "Color", "Corner", "★ Rate Bare Sudoku", "Theme", "Blue", "Green", "Purple", "Teal", "Beige",
-        "Mistake limit", "Mistakes", "Continue"};
+        "Mistake limit", "Mistakes", "Continue", "Settings", "Navy", "Olive", "Pink"};
     static final String[] DIGITS = {"", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
     final MainActivity host;
@@ -198,8 +208,9 @@ class BoardView extends View implements Runnable {
     }
 
     void applyColors() {
-        boolean paper = MainActivity.theme == PAPER;
-        dark = systemDark && !paper;
+        int theme = MainActivity.theme;
+        boolean paper = theme == PAPER;
+        dark = theme == NAVY || (systemDark && theme < PAPER);
         if (dark) {
             cBg = 0xFF121212;
             cLine = 0xFF3A3A3A;
@@ -242,6 +253,38 @@ class BoardView extends View implements Runnable {
             cPanel = 0xFFF8F1E2;
             cCorner = 0xFFA33B0A;
             palette = PALETTE_PAPER;
+        } else if (theme == NAVY) {
+            cBg = FULL_BG[1];
+            cLine = 0xFF2A3756;
+            cThick = 0xFFC3CCE0;
+            cGiven = cKeyText = 0xFFE8EDF7;
+            cWrong = 0xFFFF8A80;
+            cNote = cMuted = 0xFF97A3BB;
+            cKey = cPanel = 0xFF1B2741;
+        } else if (theme == OLIVE) {
+            cBg = FULL_BG[2];
+            cLine = 0xFFBCC6A6;
+            cThick = 0xFF2F3826;
+            cGiven = cKeyText = 0xFF1F2617;
+            cWrong = 0xFFB3261E;
+            cNote = 0xFF5C6650;
+            cKey = 0xFFDBE1CB;
+            cMuted = 0xFF8A937C;
+            cPanel = 0xFFF2F5EA;
+            cCorner = 0xFF9A3A0A;
+            palette = PALETTE_OLIVE;
+        } else if (theme == PINK) {
+            cBg = FULL_BG[3];
+            cLine = 0xFFE0BCCB;
+            cThick = 0xFF3F2A33;
+            cGiven = cKeyText = 0xFF2D1C23;
+            cWrong = 0xFFC62828;
+            cNote = 0xFF765A65;
+            cKey = 0xFFF1D9E1;
+            cMuted = 0xFFA38893;
+            cPanel = 0xFFFDF3F6;
+            cCorner = 0xFFA33B0A;
+            palette = PALETTE_PINK;
         }
         highContrast = Build.VERSION.SDK_INT >= 34 && ((UiModeManager) host.getSystemService(Context.UI_MODE_SERVICE)).getContrast() > 0f;
         if (highContrast && dark) {
@@ -826,6 +869,14 @@ class BoardView extends View implements Runnable {
     int menuRows;
     int[][] menuSpec = new int[0][];
 
+    static final int NEW_GAME = 418;
+    static final int SETTINGS = 421;
+    static final int BACK = 422;
+    static final int PAGE_MAIN = 0;
+    static final int PAGE_LEVELS = 1;
+    static final int PAGE_SETTINGS = 2;
+    int menuPage;
+
     boolean overlay() {
         return menuOpen || (game.active && game.solved);
     }
@@ -869,27 +920,44 @@ class BoardView extends View implements Runnable {
 
     int[][] buildMenuSpec() {
         boolean solved = game.active && game.solved;
-        boolean rate = solved && MainActivity.reviewOffered;
-        int n = (solved ? 1 : 0) + (rate ? 1 : 0) + 9 + (cancellable() ? 1 : 0);
-        int[][] rows = new int[n][];
-        int k = 0;
-        if (rate) rows[k++] = new int[] {413};
-        if (solved) rows[k++] = new int[] {412};
-        for (int level = 0; level < 5; level++) rows[k++] = !MainActivity.dailyMenu && MainActivity.hasHalf(level) ? new int[] {400 + level, 470 + level} : new int[] {400 + level};
-        rows[k++] = new int[] {405, 408};
-        rows[k++] = new int[] {419};
-        rows[k++] = new int[] {409, 411};
-        rows[k++] = new int[] {441, 460, 461, 462, 463, 464};
-        if (cancellable()) {
-            rows[k++] = new int[] {406, 407};
+        java.util.ArrayList<int[]> rows = new java.util.ArrayList<>();
+        if (menuPage == PAGE_LEVELS) {
+            for (int level = 0; level < 5; level++) rows.add(!MainActivity.dailyMenu && MainActivity.hasHalf(level) ? new int[] {400 + level, 470 + level} : new int[] {400 + level});
+            if (cancellable()) rows.add(new int[] {406});
+            rows.add(new int[] {BACK});
+        } else if (menuPage == PAGE_SETTINGS) {
+            rows.add(new int[] {405, 408});
+            rows.add(new int[] {419});
+            int[] themes = new int[THEMES + 1];
+            themes[0] = 441;
+            for (int k = 0; k < THEMES; k++) themes[k + 1] = 460 + k;
+            rows.add(themes);
+            rows.add(new int[] {BACK});
+        } else if (solved) {
+            if (MainActivity.reviewOffered) rows.add(new int[] {413});
+            rows.add(new int[] {412});
+            rows.add(new int[] {NEW_GAME});
+            rows.add(new int[] {411});
+        } else {
+            rows.add(new int[] {NEW_GAME});
+            rows.add(new int[] {411});
+            rows.add(new int[] {409});
+            rows.add(new int[] {SETTINGS});
+            if (cancellable()) rows.add(new int[] {407});
         }
-        return rows;
+        return rows.toArray(new int[0][]);
+    }
+
+    private boolean titleDated() {
+        boolean solved = game.active && game.solved;
+        if (menuPage == PAGE_LEVELS) return MainActivity.dailyMenu;
+        return menuPage == PAGE_MAIN && solved && !MainActivity.dailyDate.isEmpty();
     }
 
     private int titleLines() {
-        boolean solved = game.active && game.solved;
-        boolean dated = solved ? !MainActivity.dailyDate.isEmpty() : MainActivity.dailyMenu;
-        return 2 + (solved ? 1 : 0) + (dated ? 1 : 0) + (bestLine() != null ? 1 : 0) + (solved && game.limited ? 1 : 0);
+        boolean main = menuPage == PAGE_MAIN;
+        boolean solved = main && game.active && game.solved;
+        return 1 + (solved ? 1 : 0) + (titleDated() ? 1 : 0) + (main && bestLine() != null ? 1 : 0) + (solved && game.limited ? 1 : 0);
     }
 
     private String hearts() {
@@ -936,12 +1004,18 @@ class BoardView extends View implements Runnable {
         return new RectF(x, ry, x + w, ry + menuRowH);
     }
 
+    private float themeDotW(float side) {
+        float span = menuW - 2 * side - menuRowH * 0.1f;
+        return Math.min(menuRowH, span / (THEMES + 2.2f));
+    }
+
     private RectF themeItemRect(int row, int item, float side) {
         float ry = menuRowY(row);
+        float unit = themeDotW(side);
         float right = menuX + menuW - side - menuRowH * 0.1f;
-        if (item == 0) return new RectF(menuX + side, ry, right - THEMES * menuRowH, ry + menuRowH);
-        float x = right - (THEMES - item + 1) * menuRowH;
-        return new RectF(x, ry, x + menuRowH, ry + menuRowH);
+        if (item == 0) return new RectF(menuX + side, ry, right - THEMES * unit, ry + menuRowH);
+        float x = right - (THEMES - item + 1) * unit;
+        return new RectF(x, ry, x + unit, ry + menuRowH);
     }
 
     private void drawThemeRow(Canvas c, int row, float inset) {
@@ -951,21 +1025,22 @@ class BoardView extends View implements Runnable {
         RectF label = menuItemRect(row, 0);
         String name = text[S_THEME] + ":";
         drawText(c, name, label.centerX(), label.centerY(), fit(name, menuRowH * 0.4f, label.width() * 0.9f), cKeyText, Typeface.DEFAULT);
-        float dot = menuRowH * 0.26f;
+        float unit = themeDotW(side);
+        float dot = unit * 0.28f;
         for (int theme = 0; theme < THEMES; theme++) {
             RectF r = menuItemRect(row, theme + 1);
             float x = r.centerX();
             float y = r.centerY();
             if (theme == MainActivity.theme) {
-                float ring = dot + menuRowH * 0.09f;
+                float ring = dot + unit * 0.1f;
                 fillRect(c, x - ring, y - ring, x + ring, y + ring, cKeyText, ring);
-                ring -= menuRowH * 0.04f;
+                ring -= unit * 0.045f;
                 fillRect(c, x - ring, y - ring, x + ring, y + ring, cKey, ring);
             }
             fillRect(c, x - dot, y - dot, x + dot, y + dot, themeAccent(theme), dot);
-            if (theme == PAPER) {
+            if (theme >= PAPER) {
                 float paperDot = dot * 0.72f;
-                fillRect(c, x - paperDot, y - paperDot, x + paperDot, y + paperDot, PAPER_BG, paperDot);
+                fillRect(c, x - paperDot, y - paperDot, x + paperDot, y + paperDot, FULL_BG[theme - PAPER], paperDot);
             }
         }
     }
@@ -975,16 +1050,18 @@ class BoardView extends View implements Runnable {
     }
 
     private String[] titleTexts() {
-        boolean solved = game.active && game.solved;
+        boolean main = menuPage == PAGE_MAIN;
+        boolean solved = main && game.active && game.solved;
         String[] lines = new String[titleLines()];
         int k = 0;
-        lines[k++] = game.active && game.lost() ? mistakesLine() : text[solved ? S_SOLVED : MainActivity.dailyMenu ? S_DAILY : S_TITLE];
+        if (menuPage == PAGE_LEVELS) lines[k++] = text[MainActivity.dailyMenu ? S_DAILY : S_NEW];
+        else if (menuPage == PAGE_SETTINGS) lines[k++] = text[S_SETTINGS];
+        else lines[k++] = game.active && game.lost() ? mistakesLine() : text[solved ? S_SOLVED : S_TITLE];
         if (solved) lines[k++] = levelText() + "  " + clock(game.time(0));
-        if (solved ? !MainActivity.dailyDate.isEmpty() : MainActivity.dailyMenu) lines[k++] = dateText(solved ? MainActivity.dailyDate : MainActivity.today());
-        String best = bestLine();
+        if (titleDated()) lines[k++] = dateText(solved ? MainActivity.dailyDate : MainActivity.today());
+        String best = main ? bestLine() : null;
         if (best != null) lines[k++] = best;
         if (solved && game.limited) lines[k++] = mistakesLine();
-        lines[k] = text[S_NEW];
         return lines;
     }
 
@@ -1030,8 +1107,21 @@ class BoardView extends View implements Runnable {
         return -1;
     }
 
+    void showPage(int page) {
+        menuPage = page;
+        invalidate();
+        sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
+    }
+
     void menuAction(int t) {
-        if (t >= 400 && t < 405) {
+        if (t == NEW_GAME) {
+            MainActivity.dailyMenu = false;
+            showPage(PAGE_LEVELS);
+        } else if (t == SETTINGS) {
+            showPage(PAGE_SETTINGS);
+        } else if (t == BACK || (t == 499 && menuPage != PAGE_MAIN)) {
+            showPage(PAGE_MAIN);
+        } else if (t >= 400 && t < 405) {
             startGame(t - 400);
         } else if (t >= 470 && t < 475 && !MainActivity.dailyMenu) {
             if (MainActivity.resumeHalf(t - 470)) closeMenu();
@@ -1050,9 +1140,8 @@ class BoardView extends View implements Runnable {
             MainActivity.prefs.edit().putString("t", MainActivity.showTimer ? "1" : "0").apply();
             invalidate();
         } else if (t == 409) {
-            MainActivity.dailyMenu = !MainActivity.dailyMenu;
-            invalidate();
-            sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
+            MainActivity.dailyMenu = true;
+            showPage(PAGE_LEVELS);
         } else if (t >= 460 && t < 460 + THEMES) {
             MainActivity.theme = t - 460;
             MainActivity.prefs.edit().putInt("th", MainActivity.theme).apply();
@@ -1165,6 +1254,7 @@ class BoardView extends View implements Runnable {
     private void startGame(int level) {
         if (MainActivity.pendingLevel >= 0) return;
         menuOpen = false;
+        menuPage = PAGE_MAIN;
         statsOpen = false;
         idle = false;
         game.pause(SystemClock.elapsedRealtime());
@@ -1177,6 +1267,7 @@ class BoardView extends View implements Runnable {
 
     private void openMenu() {
         menuOpen = true;
+        menuPage = PAGE_MAIN;
         game.pause(SystemClock.elapsedRealtime());
         removeCallbacks(this);
         invalidate();
@@ -1185,6 +1276,7 @@ class BoardView extends View implements Runnable {
 
     private void closeMenu() {
         menuOpen = false;
+        menuPage = PAGE_MAIN;
         statsOpen = false;
         idle = false;
         lastInput = SystemClock.elapsedRealtime();
@@ -1206,13 +1298,16 @@ class BoardView extends View implements Runnable {
         if (id == 405) return text[S_ERRORS] + ": " + text[game.showErrors ? S_ON : S_OFF];
         if (id == 408) return text[S_TIMER] + ": " + text[MainActivity.showTimer ? S_ON : S_OFF];
         if (id == 419) return text[S_LIMIT] + ": " + (game.limited ? String.valueOf(Game.MISTAKE_LIMIT) : text[S_OFF]);
-        if (id == 409) return text[MainActivity.dailyMenu ? S_PLAY : S_DAILY];
+        if (id == 409) return text[S_DAILY];
+        if (id == NEW_GAME) return text[S_NEW];
+        if (id == SETTINGS) return text[S_SETTINGS];
+        if (id == BACK) return text[S_CANCEL];
         if (id == 411) return text[S_STATS];
         if (id == 412) return text[S_SHARE];
         if (id == 413) return text[S_RATE];
         if (id == 441) return text[S_THEME];
         if (id >= 470 && id < 475) return text[S_RESUME];
-        if (id >= 460) return text[S_THEME_NAME + id - 460];
+        if (id >= 460) return id - 460 < PAPER + 1 ? text[S_THEME_NAME + id - 460] : text[S_THEME_LATER + id - 465];
         return text[id == 406 ? S_RESTART : S_CANCEL];
     }
 
@@ -1387,6 +1482,10 @@ class BoardView extends View implements Runnable {
     boolean back() {
         if (statsOpen) {
             closeStats();
+            return true;
+        }
+        if (overlay() && menuPage != PAGE_MAIN) {
+            showPage(PAGE_MAIN);
             return true;
         }
         if (menuOpen && cancellable()) {
