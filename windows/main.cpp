@@ -34,7 +34,7 @@ static_assert(sizeof(TEXT_SLOTS) == TEXT_KEYS, "TEXT_SLOTS");
 
 enum { IDLE_MS = 60000, MENU_MAX = 13, TOOLS = 6, TITLE_MAX = 6 };
 enum { WM_GENERATED = WM_APP + 1 };
-enum { TIMER_CLOCK = 1, TIMER_SELFTEST = 2, TIMER_STORE = 3, TIMER_OFFER = 4 };
+enum { TIMER_CLOCK = 1, TIMER_SELFTEST = 2, TIMER_STORE = 3 };
 enum { PREF_MAX = 32, LOG_MAX = 800 };
 static const int REVIEW_EVERY = 2;
 static const char ARCHIVE_FIRST[] = "2025-01-01";
@@ -817,7 +817,7 @@ static int menuRows;
 static int menuItems[MENU_MAX][THEMES + 1], menuItemCount[MENU_MAX];
 static float statsX, statsW, statsTop, statsRowH;
 static int statsLines;
-static int menuCursor;
+static int menuCursor, menuPage;
 static bool keyboardFocus;
 static bool shared;
 
@@ -845,7 +845,7 @@ static void applyTitleBar() {
 
 static void applyTheme() {
     bool paper = theme == PAPER;
-    dark = !paper && (forcedDark >= 0 ? forcedDark == 1 : systemDark());
+    dark = theme == NAVY || (theme < PAPER && (forcedDark >= 0 ? forcedDark == 1 : systemDark()));
     if (dark) {
         cBg = 0xFF121212; cLine = 0xFF3A3A3A; cThick = 0xFFB0B0B0; cGiven = 0xFFF0F0F0;
         cWrong = 0xFFF28B82; cNote = 0xFFA0A0A0; cKey = 0xFF1F1F1F; cKeyText = 0xFFF0F0F0;
@@ -859,6 +859,17 @@ static void applyTheme() {
         cBg = PAPER_BG; cLine = 0xFFCDBC99; cThick = 0xFF3E3426; cGiven = 0xFF2A2219;
         cWrong = 0xFFB3261E; cNote = 0xFF6A5D4D; cKey = 0xFFE8DCC0; cKeyText = 0xFF2A2219;
         cMuted = 0xFF9C8E76; cPanel = 0xFFF8F1E2; cCorner = 0xFFA33B0A; cDiag = 0xFFECE0C4;
+    } else if (theme == NAVY) {
+        cBg = FULL_BG[1]; cLine = 0xFF2A3756; cThick = 0xFFC3CCE0; cGiven = cKeyText = 0xFFE8EDF7;
+        cWrong = 0xFFFF8A80; cNote = cMuted = 0xFF97A3BB; cKey = cPanel = 0xFF1B2741; cDiag = 0xFF1E2A47;
+    } else if (theme == OLIVE) {
+        cBg = FULL_BG[2]; cLine = 0xFFBCC6A6; cThick = 0xFF2F3826; cGiven = cKeyText = 0xFF1F2617;
+        cWrong = 0xFFB3261E; cNote = 0xFF5C6650; cKey = 0xFFDBE1CB; cMuted = 0xFF8A937C;
+        cPanel = 0xFFF2F5EA; cCorner = 0xFF9A3A0A; cDiag = 0xFFDDE3CB;
+    } else if (theme == PINK) {
+        cBg = FULL_BG[3]; cLine = 0xFFE0BCCB; cThick = 0xFF3F2A33; cGiven = cKeyText = 0xFF2D1C23;
+        cWrong = 0xFFC62828; cNote = 0xFF765A65; cKey = 0xFFF1D9E1; cMuted = 0xFFA38893;
+        cPanel = 0xFFFDF3F6; cCorner = 0xFFA33B0A; cDiag = 0xFFF3DCE4;
     }
     const uint32_t *tone = dark ? THEME_DARK[theme] : THEME_LIGHT[theme];
     cAccent = tone[0];
@@ -876,7 +887,7 @@ static void applyTheme() {
     cSame = tone[1];
     cSelected = tone[2];
     cUnit = tone[3];
-    for (int k = 1; k <= GAME_COLORS; k++) palette[k] = dark ? PALETTE_DARK[k] : paper ? PALETTE_PAPER[k] : PALETTE_LIGHT[k];
+    for (int k = 1; k <= GAME_COLORS; k++) palette[k] = dark ? PALETTE_DARK[k] : paper ? PALETTE_PAPER[k] : theme == OLIVE ? PALETTE_OLIVE[k] : theme == PINK ? PALETTE_PINK[k] : PALETTE_LIGHT[k];
     applyTitleBar();
 }
 
@@ -1838,20 +1849,40 @@ static void buildMenu() {
     }
     bool solved = game.active && game.solved;
     bool variants = menuKind >= 0;
-    int levels = variants ? VARIANT_LEVELS : SUDOKU_LEVELS;
-    if (solved) addMenuRow(&n, 412, -1);
-    if (solved && reviewOffered) addMenuRow(&n, 413, -1);
-    if (dailyMenu && !solved) addMenuRow(&n, 415, 416);
-    for (int level = 0; level < levels; level++) addMenuRow(&n, 400 + level, !variants && !dailyMenu && hasHalf(level) ? 470 + level : -1);
-    addMenuRow(&n, 405, 408);
-    addMenuRow(&n, 419, -1);
-    addMenuRow(&n, 409, variants ? 417 : 411);
-    menuItems[n][0] = 441;
-    for (int k = 0; k < THEMES; k++) menuItems[n][k + 1] = 460 + k;
-    menuItemCount[n++] = THEMES + 1;
-    if (variants) addMenuRow(&n, 414, -1);
-    else addMenuRow(&n, 417, 414);
-    if (cancellable()) addMenuRow(&n, 406, 407);
+    if (menuPage == PAGE_LEVELS) {
+        int levels = variants ? VARIANT_LEVELS : SUDOKU_LEVELS;
+        if (dailyMenu) addMenuRow(&n, 415, 416);
+        for (int level = 0; level < levels; level++) addMenuRow(&n, 400 + level, !variants && !dailyMenu && hasHalf(level) ? 470 + level : -1);
+        if (!dailyMenu) addMenuRow(&n, variants ? MENU_CLASSIC : 417, variants ? 417 : -1);
+        if (cancellable()) addMenuRow(&n, 406, -1);
+        addMenuRow(&n, MENU_BACK, -1);
+        menuRows = n;
+        return;
+    }
+    if (menuPage == PAGE_SETTINGS) {
+        addMenuRow(&n, 405, 408);
+        addMenuRow(&n, 419, -1);
+        menuItems[n][0] = 441;
+        for (int k = 0; k < THEMES; k++) menuItems[n][k + 1] = 460 + k;
+        menuItemCount[n++] = THEMES + 1;
+        addMenuRow(&n, MENU_BACK, -1);
+        menuRows = n;
+        return;
+    }
+    addMenuRow(&n, 414, -1);
+    if (solved) {
+        addMenuRow(&n, 412, -1);
+        if (reviewOffered) addMenuRow(&n, 413, -1);
+        addMenuRow(&n, MENU_NEW, -1);
+        addMenuRow(&n, 411, -1);
+        menuRows = n;
+        return;
+    }
+    addMenuRow(&n, MENU_NEW, -1);
+    addMenuRow(&n, 411, -1);
+    addMenuRow(&n, 409, -1);
+    addMenuRow(&n, MENU_SETTINGS, -1);
+    if (cancellable()) addMenuRow(&n, 407, -1);
     menuRows = n;
 }
 
@@ -1890,10 +1921,14 @@ static Box menuRowRect(int row) {
     return rectOf(menuX + side, menuRowY(row), menuW - 2 * side, menuRowH);
 }
 
+static float themeUnit(Box row) {
+    return fminf(row.h, (row.w - row.h * 0.1f) / (THEMES + 2.2f));
+}
+
 static Box themeRect(int item, Box row) {
-    float h = row.h, right = row.x + row.w - h * 0.1f;
-    if (item == 0) return rectOf(row.x, row.y, right - THEMES * h - row.x, h);
-    return rectOf(right - (THEMES - item + 1) * h, row.y, h, h);
+    float h = row.h, right = row.x + row.w - h * 0.1f, unit = themeUnit(row);
+    if (item == 0) return rectOf(row.x, row.y, right - THEMES * unit - row.x, h);
+    return rectOf(right - (THEMES - item + 1) * unit, row.y, unit, h);
 }
 
 static Box menuItemRect(int row, int item) {
@@ -1915,17 +1950,17 @@ static void drawThemeRow(Box row) {
     Box label = themeRect(0, row);
     Str name = format(L"%ls:", text[S_THEME]);
     drawText(name.s, label.x + label.w / 2, label.y + label.h / 2, fit(name.s, h * 0.4f, label.w * 0.9f), cKeyText, 0);
-    float dot = h * 0.26f;
+    float unit = themeUnit(row), dot = unit * 0.28f;
     for (int k = 0; k < THEMES; k++) {
         Box r = themeRect(k + 1, row);
         float x = r.x + r.w / 2, y = r.y + r.h / 2;
         if (k == theme) {
-            float ring = dot + h * 0.09f;
+            float ring = dot + unit * 0.1f;
             fillCircle(x, y, ring, cKeyText);
-            fillCircle(x, y, ring - h * 0.04f, cKey);
+            fillCircle(x, y, ring - unit * 0.045f, cKey);
         }
         fillCircle(x, y, dot, themeAccent(k));
-        if (k == PAPER) fillCircle(x, y, dot * 0.72f, PAPER_BG);
+        if (k >= PAPER) fillCircle(x, y, dot * 0.72f, FULL_BG[k - PAPER]);
     }
 }
 
@@ -1969,21 +2004,31 @@ static int titleTexts(Str *lines) {
         lines[count++] = format(L"%ls", text[S_VARIANTS]);
         return count;
     }
+    if (menuPage == PAGE_SETTINGS) {
+        lines[count++] = format(L"%ls", text[S_SETTINGS]);
+        return count;
+    }
+    if (menuPage == PAGE_LEVELS) {
+        if (dailyMenu) {
+            lines[count++] = format(L"%ls", text[S_DAILY]);
+            Str date = dateText(dailyDay);
+            lines[count++] = daySolved(dailyDay) ? format(L"%ls ✓", date.s) : date;
+        } else {
+            lines[count++] = format(L"%ls", menuKind >= 0 ? text[S_VARIANT_NAME + menuKind] : text[S_NEW]);
+        }
+        return count;
+    }
     bool solved = game.active && game.solved;
     Str mistakes = format(L"%ls: %d/%d", text[S_MISTAKES], game.mistakes, GAME_MISTAKES);
-    lines[count++] = game.active && game_lost(&game) ? mistakes : format(L"%ls", solved ? text[S_SOLVED] : dailyMenu ? text[S_DAILY] : menuKind >= 0 ? text[S_VARIANT_NAME + menuKind] : text[S_TITLE]);
+    lines[count++] = game.active && game_lost(&game) ? mistakes : format(L"%ls", solved ? text[S_SOLVED] : text[S_TITLE]);
     if (solved) {
         Str level = levelText(), clock = clockString(game_time(&game, 0));
         lines[count++] = variant ? format(L"%ls · %ls  %ls", gameName(), level.s, clock.s) : format(L"%ls  %ls", level.s, clock.s);
         if (dailyDate[0]) lines[count++] = dateText(dailyDate);
-    } else if (dailyMenu) {
-        Str date = dateText(dailyDay);
-        lines[count++] = daySolved(dailyDay) ? format(L"%ls ✓", date.s) : date;
     }
     int best = bestSeconds();
     if (best > 0) lines[count++] = format(L"%ls: %ls", text[S_BEST], clockString((int64_t)best * 1000).s);
     if (solved && game.limited) lines[count++] = mistakes;
-    lines[count++] = format(L"%ls", text[S_NEW]);
     return count;
 }
 
@@ -1999,7 +2044,11 @@ static Str menuLabel(int target) {
     if (target == 405) return format(L"%ls: %ls", text[S_ERRORS], text[game.showErrors ? S_ON : S_OFF]);
     if (target == 408) return format(L"%ls: %ls", text[S_TIMER], text[showTimer ? S_ON : S_OFF]);
     if (target == 419) return game.limited ? format(L"%ls: %d", text[S_LIMIT], GAME_MISTAKES) : format(L"%ls: %ls", text[S_LIMIT], text[S_OFF]);
-    if (target == 409) return format(L"%ls", text[dailyMenu || menuKind >= 0 ? S_PLAY : S_DAILY]);
+    if (target == 409) return format(L"%ls", text[S_DAILY]);
+    if (target == MENU_CLASSIC) return format(L"%ls", text[S_PLAY]);
+    if (target == MENU_NEW) return format(L"%ls", text[S_NEW]);
+    if (target == MENU_SETTINGS) return format(L"%ls", text[S_SETTINGS]);
+    if (target == MENU_BACK) return format(L"%ls", text[S_CANCEL]);
     if (target == 417) return format(L"%ls", text[S_VARIANTS]);
     if (target >= 450 && target <= 452) return format(L"%ls", text[S_VARIANT_NAME + VARIANT_ORDER[target - 450]]);
     if (target == 411) return format(L"%ls", text[S_STATS]);
@@ -2251,16 +2300,6 @@ static void moveSupportCursor(int dir) {
     invalidate();
 }
 
-static void offerSupport() {
-    if (supporter || tipped) return;
-    if (game.active && game.solved && pendingLevel < 0 && !statsOpen && !supportOpen) openSupport();
-}
-
-static void offerSupportSoon() {
-    if (supporter || tipped) return;
-    if (window) SetTimer(window, TIMER_OFFER, 1500, NULL);
-}
-
 static void paintAll() {
     fillAll(cBg);
     textBackdrop = cBg;
@@ -2306,6 +2345,7 @@ static int targetAt(float x, float y) {
 
 static void openMenu() {
     menuOpen = true;
+    menuPage = PAGE_MAIN;
     variantsOpen = false;
     menuCursor = 0;
     shared = false;
@@ -2316,6 +2356,7 @@ static void openMenu() {
 
 static void closeMenu() {
     menuOpen = false;
+    menuPage = PAGE_MAIN;
     statsOpen = false;
     variantsOpen = false;
     shared = false;
@@ -2341,7 +2382,6 @@ static void finish(bool changed) {
             dailyMenu = false;
             reviewOffered = reviewDue();
             storeLoad();
-            if (!reviewOffered) offerSupportSoon();
         }
     } else if (game.active && game_lost(&game)) {
         game_pause(&game, nowMs());
@@ -2443,6 +2483,7 @@ struct Job {
 static void startGame(int level) {
     if (pendingLevel >= 0) return;
     menuOpen = false;
+    menuPage = PAGE_MAIN;
     statsOpen = false;
     supportOpen = false;
     idle = false;
@@ -2523,6 +2564,12 @@ static void resumeHalf(int level) {
     closeMenu();
 }
 
+static void showPage(int page) {
+    menuPage = page;
+    menuCursor = 0;
+    invalidate();
+}
+
 static void menuAction(int t) {
     if (variantsOpen) {
         if (t >= 450 && t <= 452) {
@@ -2531,12 +2578,27 @@ static void menuAction(int t) {
         }
         if ((t >= 450 && t <= 453) || t == 499) {
             variantsOpen = false;
+            menuPage = PAGE_LEVELS;
             menuCursor = 0;
             invalidate();
         }
         return;
     }
-    if (t >= 400 && t < 405) {
+    if (t == MENU_NEW || t == 409) {
+        dailyMenu = t == 409;
+        if (dailyMenu) {
+            menuKind = -1;
+            memcpy(dailyDay, todayKey().s, 11);
+        }
+        showPage(PAGE_LEVELS);
+    } else if (t == MENU_SETTINGS) {
+        showPage(PAGE_SETTINGS);
+    } else if (t == MENU_BACK || (t == 499 && menuPage != PAGE_MAIN)) {
+        showPage(PAGE_MAIN);
+    } else if (t == MENU_CLASSIC) {
+        menuKind = -1;
+        showPage(PAGE_LEVELS);
+    } else if (t >= 400 && t < 405) {
         startGame(t - 400);
     } else if (t >= 470 && t < 470 + SUDOKU_LEVELS && menuKind < 0 && !dailyMenu) {
         resumeHalf(t - 470);
@@ -2551,14 +2613,6 @@ static void menuAction(int t) {
     } else if (t == 408) {
         showTimer = !showTimer;
         prefSet("t", showTimer ? "1" : "0");
-        invalidate();
-    } else if (t == 409) {
-        if (menuKind >= 0) menuKind = -1;
-        else {
-            dailyMenu = !dailyMenu;
-            memcpy(dailyDay, todayKey().s, 11);
-        }
-        menuCursor = 0;
         invalidate();
     } else if (t == 417) {
         variantsOpen = true;
@@ -2712,6 +2766,10 @@ static bool handleKey(WPARAM vk) {
         }
         if (escape && variantsOpen) {
             menuAction(453);
+            return true;
+        }
+        if (escape && menuPage != PAGE_MAIN) {
+            menuAction(MENU_BACK);
             return true;
         }
         if (escape && cancellable()) {
@@ -2868,6 +2926,13 @@ static void press(float x, float y) {
 static void pressMenu(int target) {
     layoutMenu();
     Box r = menuRectOf(target);
+    if (r.w <= 0 && !variantsOpen) {
+        bool levels = (target >= 400 && target < 405) || (target >= 470 && target < 475) || target == 415 || target == 416 || target == 417 || target == 406 || target == MENU_CLASSIC;
+        bool settings = target == 405 || target == 408 || target == 419 || (target >= 460 && target < 460 + THEMES);
+        menuPage = levels ? PAGE_LEVELS : settings ? PAGE_SETTINGS : PAGE_MAIN;
+        layoutMenu();
+        r = menuRectOf(target);
+    }
     press(r.x + r.w / 2, r.y + r.h / 2);
 }
 
@@ -2930,8 +2995,7 @@ static void supportTest() {
             delay = 2200;
         }
     } else if (phase == 6) {
-        snapshot("support-4-auto-open");
-        pressSupport(446);
+        snapshot("support-4-card");
         pressMenu(400);
     } else if (phase == 8) {
         snapshot("support-5-rate-no-auto-open");
@@ -3043,7 +3107,7 @@ static void halvesTest(int step) {
         int pairs = 0;
         for (int row = 0; row < menuRows; row++) if (menuItemCount[row] == 2 && menuItems[row][1] >= 470 && menuItems[row][1] < 475) pairs++;
         fprintf(stderr, "halves daily menu: resume rows=%d\n", pairs);
-        pressMenu(409);
+        pressMenu(MENU_NEW);
         pressMenu(471);
     } else {
         fprintf(stderr, "halves medium again: level=%d g0=%d g1=%d menu=%d\n", game.level, prefStr("g0")[0] != 0, prefStr("g1")[0] != 0, menuOpen);
@@ -3113,6 +3177,29 @@ static void selftestRun() {
     }
     if (strcmp(selftestMode, "support") == 0) {
         supportTest();
+        return;
+    }
+    if (strcmp(selftestMode, "themes") == 0) {
+        if (step == 0) pressMenu(400);
+        else if (step == 1) { pressMenuButton(); snapshot("themes-main"); }
+        else if (step == 2) { pressMenu(MENU_NEW); snapshot("themes-new"); }
+        else if (step == 3) { pressMenu(MENU_BACK); pressMenu(MENU_SETTINGS); snapshot("themes-settings"); }
+        else if (step <= 6) {
+            pressMenu(460 + NAVY + step - 4);
+            char name[16];
+            snprintf(name, sizeof name, "themes-menu-%d", NAVY + step - 4);
+            snapshot(name);
+            pressMenu(MENU_BACK);
+            pressMenu(407);
+            pressCell(40);
+            snprintf(name, sizeof name, "themes-%d", NAVY + step - 4);
+            snapshot(name);
+            pressMenuButton();
+            pressMenu(MENU_SETTINGS);
+        }
+        fprintf(stderr, "themestest %d: theme=%d page=%d menu=%d rows=%d\n", step, theme, menuPage, menuOpen, menuRows);
+        if (step < 6) selftestNext(500);
+        else PostMessageW(window, WM_CLOSE, 0, 0);
         return;
     }
     if (strcmp(selftestMode, "daily") == 0) {
@@ -3210,8 +3297,6 @@ static LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             selftestRun();
         } else if (wParam == TIMER_STORE) {
             storePoll();
-        } else if (wParam == TIMER_OFFER) {
-            offerSupport();
         }
         return 0;
     case WM_ACTIVATE:
