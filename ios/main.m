@@ -7,25 +7,32 @@
 #include "Variant.h"
 #include "Texts.h"
 
-enum { THEMES = 5, PAPER = 4, TIPS = 3 };
+enum { THEMES = 8, PAPER = 4, NAVY = 5, OLIVE = 6, PINK = 7, TIPS = 3 };
+enum { PAGE_MAIN, PAGE_LEVELS, PAGE_SETTINGS };
+enum { MENU_SETTINGS = 421, MENU_BACK = 422, MENU_NEW = 423, MENU_CLASSIC = 425 };
 enum { S_UNDO = 4, S_ERASE, S_NOTE, S_FILL, S_HINT, S_NEW, S_ERRORS, S_ON, S_OFF, S_CANCEL, S_SOLVED, S_PREPARING,
     S_WRONG, S_NAKED, S_ROW, S_COL, S_BOX, S_AGAIN, S_TECH, S_TITLE = 28, S_RESTART = 29, S_ROWLABEL = 30, S_COLLABEL = 31, S_LEFT = 32, S_TECH_EXTRA = 33,
     S_MASTER = S_TECH_EXTRA + SUDOKU_TECH_COUNT - 7, S_DAILY, S_SHARE, S_PLAY, S_STATS, S_PLAYED, S_BEST, S_AVERAGE, S_STREAK,
     S_EXPLAIN, S_TIMER, S_COLOR, S_CORNER, S_RATE, S_SUPPORT, S_SUPPORTER, S_SUPPORT_FREE, S_SUPPORT_PERKS, S_BECOME,
     S_TIP, S_RESTORE, S_THANKS, S_STORE_WAIT, S_STORE_FAIL, S_STORE_OFF, S_NOTHING, S_THEME, S_THEME_NAME,
     S_PREV_DAY = S_THEME_NAME + THEMES, S_NEXT_DAY, S_VARIANTS, S_DIAG, S_REVEAL, S_CAGE, S_STORE_WAIT_ANY, S_STORE_OFF_ANY,
-    S_VARIANT_NAME, S_LIMIT = S_VARIANT_NAME + 3, S_MISTAKES, S_RESUME };
+    S_VARIANT_NAME, S_LIMIT = S_VARIANT_NAME + 3, S_MISTAKES, S_RESUME, S_SETTINGS };
 enum { IDLE_MS = 60000, MENU_MAX = 14, TOOLS = 6 };
 static const uint32_t PALETTE_LIGHT[7] = {0, 0xFFF1D854, 0xFF85DF99, 0xFF79D2FE, 0xFFFFB9CB, 0xFFFFC295, 0xFFC2B9FF};
 static const uint32_t PALETTE_DARK[7] = {0, 0xFF524703, 0xFF085123, 0xFF004A6D, 0xFF712849, 0xFF703505, 0xFF49317A};
 static const uint32_t THEME_LIGHT[THEMES][4] = {{0xFF1A73E8, 0xFFD2E3FC, 0xFFAECBFA, 0xFFEEF3FC}, {0xFF188038, 0xFFCEEAD6, 0xFFA8DAB5, 0xFFEEF7F0},
-    {0xFF8430CE, 0xFFE9D2FD, 0xFFD7AEFB, 0xFFF6EEFC}, {0xFF00796B, 0xFFC8EBE7, 0xFF9ED9D1, 0xFFEDF7F6}, {0xFF8A4B14, 0xFFE3CC9C, 0xFFD4B47A, 0xFFEADCBD}};
+    {0xFF8430CE, 0xFFE9D2FD, 0xFFD7AEFB, 0xFFF6EEFC}, {0xFF00796B, 0xFFC8EBE7, 0xFF9ED9D1, 0xFFEDF7F6}, {0xFF8A4B14, 0xFFE3CC9C, 0xFFD4B47A, 0xFFEADCBD},
+    {0xFF7FA6FF, 0xFF253559, 0xFF344B80, 0xFF17223B}, {0xFF5A6B1F, 0xFFCCD8AD, 0xFFB2C487, 0xFFDFE5CF}, {0xFFA53A6C, 0xFFEFC8D6, 0xFFE3A5BD, 0xFFF4DFE6}};
 static const uint32_t THEME_DARK[THEMES][4] = {{0xFF8AB4F8, 0xFF2B3A55, 0xFF3B5A8A, 0xFF1E2430}, {0xFF81C995, 0xFF24402E, 0xFF2F5E3F, 0xFF1C2620},
-    {0xFFC58AF9, 0xFF3A2B55, 0xFF553B8A, 0xFF241E30}, {0xFF6FD3C6, 0xFF1F4541, 0xFF2A615B, 0xFF1A2726}, {0xFF8A4B14, 0xFFE3CC9C, 0xFFD4B47A, 0xFFEADCBD}};
-static const uint32_t ACCENT_HC_LIGHT[THEMES] = {0xFF1353A7, 0xFF13662D, 0xFF6C27A9, 0xFF006358, 0xFF6B3609};
-static const uint32_t ACCENT_HC_DARK[THEMES] = {0xFFB9D2FB, 0xFF9ED5AD, 0xFFD4A7FA, 0xFF8FDDD3, 0xFF6B3609};
+    {0xFFC58AF9, 0xFF3A2B55, 0xFF553B8A, 0xFF241E30}, {0xFF6FD3C6, 0xFF1F4541, 0xFF2A615B, 0xFF1A2726}, {0xFF8A4B14, 0xFFE3CC9C, 0xFFD4B47A, 0xFFEADCBD},
+    {0xFF7FA6FF, 0xFF253559, 0xFF344B80, 0xFF17223B}, {0xFF5A6B1F, 0xFFCCD8AD, 0xFFB2C487, 0xFFDFE5CF}, {0xFFA53A6C, 0xFFEFC8D6, 0xFFE3A5BD, 0xFFF4DFE6}};
+static const uint32_t ACCENT_HC_LIGHT[THEMES] = {0xFF1353A7, 0xFF13662D, 0xFF6C27A9, 0xFF006358, 0xFF6B3609, 0xFFB9CCFF, 0xFF3F4C12, 0xFF7A2550};
+static const uint32_t ACCENT_HC_DARK[THEMES] = {0xFFB9D2FB, 0xFF9ED5AD, 0xFFD4A7FA, 0xFF8FDDD3, 0xFF6B3609, 0xFFB9CCFF, 0xFF3F4C12, 0xFF7A2550};
 static const uint32_t PALETTE_PAPER[7] = {0, 0xFFEAC95F, 0xFF96D197, 0xFF82C9FA, 0xFFFFA8C2, 0xFFFEB684, 0xFFC6B5FE};
+static const uint32_t PALETTE_OLIVE[7] = {0, 0xFFE6CC63, 0xFF9FCF8F, 0xFF8CC6E6, 0xFFF2AEBB, 0xFFF5B98A, 0xFFC3B6EA};
+static const uint32_t PALETTE_PINK[7] = {0, 0xFFECD06A, 0xFF9FD6A3, 0xFF8EC8F2, 0xFFF6A3BD, 0xFFFBB98F, 0xFFC9B4F5};
 static const uint32_t PAPER_BG = 0xFFF3E9D2;
+static const uint32_t FULL_BG[4] = {PAPER_BG, 0xFF101A2E, 0xFFE8ECDC, 0xFFF9E9EE};
 static const float ENTERED_SHADE = 0.2f;
 static const int VARIANT_ORDER[3] = {VARIANT_KIND_KILLER, VARIANT_KIND_DIAGONAL, VARIANT_KIND_MINI};
 static NSString *const SUPPORTER_PRODUCT = @"com.baresudoku.supporter";
@@ -52,16 +59,17 @@ static NSString *const EN[] = {@"Easy", @"Medium", @"Hard", @"Expert", @"Undo", 
     @"Explain", @"Show timer", @"Color", @"Corner", @"★ Rate Bare Sudoku", @"\u2665 Support Bare Sudoku", @"\u2665 Supporter",
     @"Bare Sudoku stays free, with no ads.", @"Supporters get Killer, Diagonal, Mini\u00a06\u00d76, themes and the daily archive.", @"Become a supporter",
     @"Tip", @"Restore purchases", @"Thank you for your support!", @"Waiting for the App Store\u2026", @"Purchase failed",
-    @"App Store is not available", @"No purchases to restore", @"Theme", @"Blue", @"Green", @"Purple", @"Teal", @"Beige",
+    @"App Store is not available", @"No purchases to restore", @"Theme", @"Blue", @"Green", @"Purple", @"Teal", @"Beige", @"Navy", @"Olive", @"Pink",
     @"\u2039 Previous day", @"Next day \u203a", @"Variants", @"Only place for # in this diagonal", @"This cell is #",
-    @"Cage sum: #", @"Waiting for the store\u2026", @"The store is not available", @"Diagonal Sudoku", @"Killer Sudoku", @"Mini Sudoku 6\u00d76", @"Mistake limit", @"Mistakes", @"Continue"};
+    @"Cage sum: #", @"Waiting for the store\u2026", @"The store is not available", @"Diagonal Sudoku", @"Killer Sudoku", @"Mini Sudoku 6\u00d76", @"Mistake limit", @"Mistakes", @"Continue", @"Settings"};
 enum { TEXT_TOTAL = sizeof(EN) / sizeof(EN[0]) };
 static const unsigned char TEXT_SLOTS[] = {0, 1, 2, 3, S_UNDO, S_ERASE, S_NOTE, S_FILL, S_HINT, S_NEW, S_ERRORS, S_ON, S_OFF, S_CANCEL, S_SOLVED,
     S_PREPARING, S_WRONG, S_NAKED, S_ROW, S_COL, S_BOX, S_AGAIN, S_TECH, S_TECH + 1, S_RESTART, S_ROWLABEL, S_COLLABEL, S_LEFT,
     S_MASTER, S_DAILY, S_SHARE, S_PLAY, S_STATS, S_PLAYED, S_BEST, S_AVERAGE, S_STREAK, S_EXPLAIN, S_TIMER, S_COLOR, S_CORNER,
     S_RATE, S_THEME, S_THEME_NAME, S_THEME_NAME + 1, S_THEME_NAME + 2, S_THEME_NAME + 3, S_THEME_NAME + 4, S_LIMIT, S_MISTAKES, S_RESUME,
     S_SUPPORT, S_SUPPORTER, S_SUPPORT_FREE, S_SUPPORT_PERKS, S_BECOME, S_TIP, S_RESTORE, S_THANKS, S_STORE_WAIT, S_STORE_FAIL,
-    S_STORE_OFF, S_NOTHING, S_PREV_DAY, S_NEXT_DAY, S_VARIANTS, S_DIAG, S_REVEAL, S_CAGE, S_STORE_WAIT_ANY, S_STORE_OFF_ANY};
+    S_STORE_OFF, S_NOTHING, S_PREV_DAY, S_NEXT_DAY, S_VARIANTS, S_DIAG, S_REVEAL, S_CAGE, S_STORE_WAIT_ANY, S_STORE_OFF_ANY,
+    S_SETTINGS, S_THEME_NAME + 5, S_THEME_NAME + 6, S_THEME_NAME + 7};
 _Static_assert(sizeof(TEXT_SLOTS) == TEXT_KEYS, "TEXT_SLOTS");
 static NSString *localized[TEXT_TOTAL];
 static NSString *const DIGITS[] = {@"", @"1", @"2", @"3", @"4", @"5", @"6", @"7", @"8", @"9"};
@@ -76,8 +84,6 @@ static BOOL dailyMenu;
 static BOOL showTimer = YES;
 static BOOL recorded;
 static BOOL pricesFetched;
-static BOOL reviewWatched, reviewInterrupted;
-static __weak UIWindow *reviewWindow;
 static BOOL supporter, tipped;
 static int theme;
 static NSString *dailyDay = @"";
@@ -360,7 +366,8 @@ static void strokeSetup(CGContextRef c, UIColor *color, CGFloat width) {
 @interface BoardView : UIView {
     NSString *const *text;
     NSString *langCode;
-    BOOL dark, highContrast, paperStyle;
+    BOOL dark, highContrast;
+    int forcedStyle, menuPage;
     UIColor *cBg, *cLine, *cThick, *cGiven, *cEntered, *cWrong, *cNote, *cUnit, *cSame, *cSelected, *cKey, *cKeyText, *cMuted, *cPanel, *cDim, *cAccent, *cCorner, *cDiag;
     UIColor *palette[7];
     CGFloat insetL, insetT, insetR, insetB;
@@ -602,11 +609,12 @@ static int activeTheme(void) {
 - (void)applyTheme {
     int active = activeTheme();
     BOOL paper = active == PAPER;
-    if (paper != paperStyle && self.window) {
-        paperStyle = paper;
-        self.window.overrideUserInterfaceStyle = paper ? UIUserInterfaceStyleLight : UIUserInterfaceStyleUnspecified;
+    int forced = active == NAVY ? 2 : active >= PAPER ? 1 : 0;
+    if (forced != forcedStyle && self.window) {
+        forcedStyle = forced;
+        self.window.overrideUserInterfaceStyle = forced == 2 ? UIUserInterfaceStyleDark : forced == 1 ? UIUserInterfaceStyleLight : UIUserInterfaceStyleUnspecified;
     }
-    dark = !paper && self.traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark;
+    dark = active == NAVY || (active < PAPER && self.traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark);
     if (dark) {
         cBg = rgb(0xFF121212); cLine = rgb(0xFF3A3A3A); cThick = rgb(0xFFB0B0B0); cGiven = rgb(0xFFF0F0F0);
         cWrong = rgb(0xFFF28B82); cNote = rgb(0xFFA0A0A0); cKey = rgb(0xFF1F1F1F); cKeyText = rgb(0xFFF0F0F0);
@@ -620,6 +628,17 @@ static int activeTheme(void) {
         cBg = rgb(PAPER_BG); cLine = rgb(0xFFCDBC99); cThick = rgb(0xFF3E3426); cGiven = rgb(0xFF2A2219);
         cWrong = rgb(0xFFB3261E); cNote = rgb(0xFF6A5D4D); cKey = rgb(0xFFE8DCC0); cKeyText = rgb(0xFF2A2219);
         cMuted = rgb(0xFF9C8E76); cPanel = rgb(0xFFF8F1E2); cCorner = rgb(0xFFA33B0A); cDiag = rgb(0xFFECE0C4);
+    } else if (active == NAVY) {
+        cBg = rgb(FULL_BG[1]); cLine = rgb(0xFF2A3756); cThick = rgb(0xFFC3CCE0); cGiven = cKeyText = rgb(0xFFE8EDF7);
+        cWrong = rgb(0xFFFF8A80); cNote = cMuted = rgb(0xFF97A3BB); cKey = cPanel = rgb(0xFF1B2741); cDiag = rgb(0xFF1E2A47);
+    } else if (active == OLIVE) {
+        cBg = rgb(FULL_BG[2]); cLine = rgb(0xFFBCC6A6); cThick = rgb(0xFF2F3826); cGiven = cKeyText = rgb(0xFF1F2617);
+        cWrong = rgb(0xFFB3261E); cNote = rgb(0xFF5C6650); cKey = rgb(0xFFDBE1CB); cMuted = rgb(0xFF8A937C);
+        cPanel = rgb(0xFFF2F5EA); cCorner = rgb(0xFF9A3A0A); cDiag = rgb(0xFFDDE3CB);
+    } else if (active == PINK) {
+        cBg = rgb(FULL_BG[3]); cLine = rgb(0xFFE0BCCB); cThick = rgb(0xFF3F2A33); cGiven = cKeyText = rgb(0xFF2D1C23);
+        cWrong = rgb(0xFFC62828); cNote = rgb(0xFF765A65); cKey = rgb(0xFFF1D9E1); cMuted = rgb(0xFFA38893);
+        cPanel = rgb(0xFFFDF3F6); cCorner = rgb(0xFFA33B0A); cDiag = rgb(0xFFF3DCE4);
     }
     int toneIndex = active;
     const uint32_t *tone = dark ? THEME_DARK[toneIndex] : THEME_LIGHT[toneIndex];
@@ -638,7 +657,7 @@ static int activeTheme(void) {
     cSame = rgb(tone[1]);
     cSelected = rgb(tone[2]);
     cUnit = rgb(tone[3]);
-    for (int k = 1; k <= GAME_COLORS; k++) palette[k] = rgb(dark ? PALETTE_DARK[k] : paper ? PALETTE_PAPER[k] : PALETTE_LIGHT[k]);
+    for (int k = 1; k <= GAME_COLORS; k++) palette[k] = rgb(dark ? PALETTE_DARK[k] : paper ? PALETTE_PAPER[k] : active == OLIVE ? PALETTE_OLIVE[k] : active == PINK ? PALETTE_PINK[k] : PALETTE_LIGHT[k]);
     self.backgroundColor = cBg;
 }
 
@@ -1051,7 +1070,8 @@ static int activeTheme(void) {
             recorded = YES;
             if (!variant) recordSolved(game.level, (int)(game_time(&game, now) / 1000), dailyDate, dailyArchive);
             dailyMenu = NO;
-            if (![self requestReviewIfDue]) [self offerSupportSoon];
+            [self requestReviewIfDue];
+            [store load];
         }
     } else if (game.active && game_lost(&game)) {
         game_pause(&game, nowMs());
@@ -1273,34 +1293,51 @@ static int activeTheme(void) {
 #endif
 }
 
+- (void)addMenuRow:(int)a second:(int)b {
+    menuItems[menuRows][0] = a;
+    menuItems[menuRows][1] = b;
+    menuItemCount[menuRows++] = b ? 2 : 1;
+}
+
 - (void)buildMenu {
-    int n = 0;
+    menuRows = 0;
     if (variantsOpen) {
-        for (int k = 0; k < 4; k++) { menuItems[n][0] = 450 + k; menuItemCount[n++] = 1; }
-        menuRows = n;
+        for (int k = 0; k < 4; k++) [self addMenuRow:450 + k second:0];
         return;
     }
     BOOL solved = game.active && game.solved;
     BOOL variants = menuKind >= 0;
-    int levels = variants ? VARIANT_LEVELS : SUDOKU_LEVELS;
-    if (solved && [self canShare]) { menuItems[n][0] = 412; menuItemCount[n++] = 1; }
-    if (solved && [self canShare]) { menuItems[n][0] = 418; menuItemCount[n++] = 1; }
-    if (dailyMenu && !solved && supporter) { menuItems[n][0] = 415; menuItems[n][1] = 416; menuItemCount[n++] = 2; }
-    for (int level = 0; level < levels; level++) {
-        menuItems[n][0] = 400 + level;
-        menuItems[n][1] = 470 + level;
-        menuItemCount[n++] = !variants && !dailyMenu && hasHalf(level) ? 2 : 1;
+    if (menuPage == PAGE_LEVELS) {
+        int levels = variants ? VARIANT_LEVELS : SUDOKU_LEVELS;
+        if (dailyMenu && supporter) [self addMenuRow:415 second:416];
+        for (int level = 0; level < levels; level++) [self addMenuRow:400 + level second:!variants && !dailyMenu && hasHalf(level) ? 470 + level : 0];
+        if (supporter && !dailyMenu) [self addMenuRow:variants ? MENU_CLASSIC : 417 second:variants ? 417 : 0];
+        if ([self cancellable]) [self addMenuRow:406 second:0];
+        [self addMenuRow:MENU_BACK second:0];
+        return;
     }
-    menuItems[n][0] = 405; menuItems[n][1] = 408; menuItemCount[n++] = 2;
-    menuItems[n][0] = 419; menuItemCount[n++] = 1;
-    menuItems[n][0] = 409; menuItems[n][1] = variants ? 417 : 411; menuItemCount[n++] = 2;
-    menuItems[n][0] = 441;
-    for (int slot = 0; slot < [self themeCount]; slot++) menuItems[n][slot + 1] = 460 + [self themeAt:slot];
-    menuItemCount[n++] = [self themeCount] + 1;
-    if (supporter && !variants) { menuItems[n][0] = 417; menuItems[n][1] = 413; menuItemCount[n++] = 2; }
-    else { menuItems[n][0] = 413; menuItemCount[n++] = 1; }
-    if ([self cancellable]) { menuItems[n][0] = 406; menuItems[n][1] = 407; menuItemCount[n++] = 2; }
-    menuRows = n;
+    if (menuPage == PAGE_SETTINGS) {
+        [self addMenuRow:405 second:408];
+        [self addMenuRow:419 second:0];
+        menuItems[menuRows][0] = 441;
+        for (int slot = 0; slot < [self themeCount]; slot++) menuItems[menuRows][slot + 1] = 460 + [self themeAt:slot];
+        menuItemCount[menuRows++] = [self themeCount] + 1;
+        [self addMenuRow:MENU_BACK second:0];
+        return;
+    }
+    [self addMenuRow:413 second:0];
+    if (solved) {
+        if ([self canShare]) [self addMenuRow:412 second:0];
+        if ([self canShare]) [self addMenuRow:418 second:0];
+        [self addMenuRow:MENU_NEW second:0];
+        [self addMenuRow:411 second:0];
+        return;
+    }
+    [self addMenuRow:MENU_NEW second:0];
+    [self addMenuRow:411 second:0];
+    [self addMenuRow:409 second:0];
+    [self addMenuRow:MENU_SETTINGS second:0];
+    if ([self cancellable]) [self addMenuRow:407 second:0];
 }
 
 - (int)titleLines {
@@ -1363,11 +1400,16 @@ static int activeTheme(void) {
     return supporter || slot == 0 ? slot : PAPER;
 }
 
+- (CGFloat)themeUnit:(CGRect)row {
+    CGFloat h = row.size.height;
+    return MIN(h, (row.size.width - h * 0.1) / (THEMES + 2.2));
+}
+
 - (CGRect)themeRect:(int)item inRow:(CGRect)row {
-    CGFloat h = row.size.height, right = CGRectGetMaxX(row) - h * 0.1;
+    CGFloat h = row.size.height, right = CGRectGetMaxX(row) - h * 0.1, unit = [self themeUnit:row];
     int n = [self themeCount];
-    if (item == 0) return CGRectMake(row.origin.x, row.origin.y, right - n * h - row.origin.x, h);
-    return CGRectMake(right - (n - item + 1) * h, row.origin.y, h, h);
+    if (item == 0) return CGRectMake(row.origin.x, row.origin.y, right - n * unit - row.origin.x, h);
+    return CGRectMake(right - (n - item + 1) * unit, row.origin.y, unit, h);
 }
 
 - (UIColor *)themeAccent:(int)k {
@@ -1381,19 +1423,19 @@ static int activeTheme(void) {
     CGRect label = [self themeRect:0 inRow:row];
     NSString *name = [text[S_THEME] stringByAppendingString:@":"];
     drawText(name, CGRectGetMidX(label), CGRectGetMidY(label), fit(name, h * 0.4, label.size.width * 0.9), cKeyText, 0);
-    CGFloat dot = h * 0.26;
+    CGFloat unit = [self themeUnit:row], dot = unit * 0.28;
     for (int slot = 0; slot < [self themeCount]; slot++) {
         int k = [self themeAt:slot];
         CGRect r = [self themeRect:slot + 1 inRow:row];
         CGFloat x = CGRectGetMidX(r), y = CGRectGetMidY(r);
         if (k == activeTheme()) {
-            CGFloat ring = dot + h * 0.09;
+            CGFloat ring = dot + unit * 0.1;
             fillRect(x - ring, y - ring, x + ring, y + ring, cKeyText, ring);
-            ring -= h * 0.04;
+            ring -= unit * 0.045;
             fillRect(x - ring, y - ring, x + ring, y + ring, cKey, ring);
         }
         fillRect(x - dot, y - dot, x + dot, y + dot, [self themeAccent:k], dot);
-        if (k == PAPER) fillRect(x - dot * 0.72, y - dot * 0.72, x + dot * 0.72, y + dot * 0.72, rgb(PAPER_BG), dot * 0.72);
+        if (k >= PAPER) fillRect(x - dot * 0.72, y - dot * 0.72, x + dot * 0.72, y + dot * 0.72, rgb(FULL_BG[k - PAPER]), dot * 0.72);
     }
 }
 
@@ -1438,19 +1480,19 @@ static int activeTheme(void) {
 
 - (NSArray *)titleTexts {
     if (variantsOpen) return @[text[S_VARIANTS]];
+    if (menuPage == PAGE_SETTINGS) return @[text[S_SETTINGS]];
+    if (menuPage == PAGE_LEVELS) {
+        if (dailyMenu) return @[text[S_DAILY], daySolved(dailyDay) ? [NSString stringWithFormat:@"%@ \u2713", [self dateText:dailyDay]] : [self dateText:dailyDay]];
+        return @[menuKind >= 0 ? text[S_VARIANT_NAME + menuKind] : text[S_NEW]];
+    }
     BOOL solved = game.active && game.solved;
     NSMutableArray *lines = [NSMutableArray array];
-    [lines addObject:game.active && game_lost(&game) ? [self mistakesLine] : solved ? text[S_SOLVED] : dailyMenu ? text[S_DAILY] : menuKind >= 0 ? text[S_VARIANT_NAME + menuKind] : text[S_TITLE]];
+    [lines addObject:game.active && game_lost(&game) ? [self mistakesLine] : solved ? text[S_SOLVED] : text[S_TITLE]];
     if (solved) [lines addObject:[NSString stringWithFormat:@"%@%@  %@", variant ? [[self gameName] stringByAppendingString:@" \u00b7 "] : @"", [self levelText], [self clockString:game_time(&game, 0)]]];
-    if (solved) {
-        if (dailyDate.length) [lines addObject:[self dateText:dailyDate]];
-    } else if (dailyMenu) {
-        [lines addObject:daySolved(dailyDay) ? [NSString stringWithFormat:@"%@ \u2713", [self dateText:dailyDay]] : [self dateText:dailyDay]];
-    }
+    if (solved && dailyDate.length) [lines addObject:[self dateText:dailyDate]];
     NSString *best = [self bestLine];
     if (best) [lines addObject:best];
     if (solved && game.limited) [lines addObject:[self mistakesLine]];
-    [lines addObject:text[S_NEW]];
     return lines;
 }
 
@@ -1507,13 +1549,28 @@ static int activeTheme(void) {
         }
         if ((t >= 450 && t <= 453) || t == 499) {
             variantsOpen = NO;
+            menuPage = PAGE_LEVELS;
             menuCursor = 0;
             [self setNeedsDisplay];
             UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, nil);
         }
         return;
     }
-    if (t >= 400 && t < 405) {
+    if (t == MENU_NEW || t == 409) {
+        dailyMenu = t == 409;
+        if (dailyMenu) {
+            menuKind = -1;
+            dailyDay = todayKey();
+        }
+        [self showPage:PAGE_LEVELS];
+    } else if (t == MENU_SETTINGS) {
+        [self showPage:PAGE_SETTINGS];
+    } else if (t == MENU_BACK || (t == 499 && menuPage != PAGE_MAIN)) {
+        [self showPage:PAGE_MAIN];
+    } else if (t == MENU_CLASSIC) {
+        menuKind = -1;
+        [self showPage:PAGE_LEVELS];
+    } else if (t >= 400 && t < 405) {
         [self startGame:t - 400];
     } else if (t >= 470 && t < 470 + SUDOKU_LEVELS && menuKind < 0 && !dailyMenu) {
         [self resumeHalf:t - 470];
@@ -1530,14 +1587,6 @@ static int activeTheme(void) {
         showTimer = !showTimer;
         [[NSUserDefaults standardUserDefaults] setObject:showTimer ? @"1" : @"0" forKey:@"t"];
         [self setNeedsDisplay];
-    } else if (t == 409) {
-        if (menuKind >= 0) menuKind = -1;
-        else {
-            dailyMenu = !dailyMenu;
-            dailyDay = todayKey();
-        }
-        [self setNeedsDisplay];
-        UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, nil);
     } else if (t == 417 && supporter) {
         variantsOpen = YES;
         menuCursor = 0;
@@ -1570,6 +1619,13 @@ static int activeTheme(void) {
     }
 }
 
+- (void)showPage:(int)page {
+    menuPage = page;
+    menuCursor = 0;
+    [self setNeedsDisplay];
+    UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, nil);
+}
+
 - (NSString *)shareText {
     NSString *result = [NSString stringWithFormat:@"%@ \u00b7 %@", [self levelText], [self clockString:game_time(&game, 0)]];
     if (variant) return [NSString stringWithFormat:@"%@ \u00b7 %@\n%@%@", [self gameName], result, SITE, [self langPath]];
@@ -1599,30 +1655,10 @@ static int activeTheme(void) {
     if (!reviewDue(total)) return NO;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         UIWindowScene *scene = self.window.windowScene;
-        reviewWindow = nil;
-        reviewInterrupted = NO;
-        reviewWatched = YES;
         if (scene) [SKStoreReviewController requestReviewInScene:scene];
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            reviewWatched = NO;
-            if (!reviewInterrupted && (!reviewWindow || reviewWindow.hidden)) [self offerSupport];
-        });
     });
     return YES;
 #endif
-}
-
-- (void)offerSupport {
-    if (supporter || tipped) return;
-    if (game.active && game.solved && pendingLevel < 0 && !statsOpen && !supportOpen) [self openSupport];
-}
-
-- (void)offerSupportSoon {
-    if (supporter || tipped) return;
-    [store load];
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        [self offerSupport];
-    });
 }
 
 - (void)layoutStats {
@@ -1851,6 +1887,7 @@ static int activeTheme(void) {
 - (void)startGame:(int)level {
     if (pendingLevel >= 0) return;
     menuOpen = NO;
+    menuPage = PAGE_MAIN;
     statsOpen = NO;
     supportOpen = NO;
     idle = NO;
@@ -1923,6 +1960,7 @@ static int activeTheme(void) {
 
 - (void)openMenu {
     menuOpen = YES;
+    menuPage = PAGE_MAIN;
     variantsOpen = NO;
     menuCursor = 0;
     game_pause(&game, nowMs());
@@ -1933,6 +1971,7 @@ static int activeTheme(void) {
 
 - (void)closeMenu {
     menuOpen = NO;
+    menuPage = PAGE_MAIN;
     statsOpen = NO;
     supportOpen = NO;
     variantsOpen = NO;
@@ -2076,6 +2115,10 @@ static int activeTheme(void) {
             [self menuAction:453];
             return YES;
         }
+        if ((menu || escape) && menuPage != PAGE_MAIN) {
+            [self menuAction:MENU_BACK];
+            return YES;
+        }
         if ((menu || escape || play) && [self cancellable]) {
             [self closeMenu];
             return YES;
@@ -2142,7 +2185,11 @@ static int activeTheme(void) {
     if (target == 405) return [NSString stringWithFormat:@"%@: %@", text[S_ERRORS], text[game.showErrors ? S_ON : S_OFF]];
     if (target == 408) return [NSString stringWithFormat:@"%@: %@", text[S_TIMER], text[showTimer ? S_ON : S_OFF]];
     if (target == 419) return [NSString stringWithFormat:@"%@: %@", text[S_LIMIT], game.limited ? [NSString stringWithFormat:@"%d", GAME_MISTAKES] : text[S_OFF]];
-    if (target == 409) return text[dailyMenu || menuKind >= 0 ? S_PLAY : S_DAILY];
+    if (target == 409) return text[S_DAILY];
+    if (target == MENU_CLASSIC) return text[S_PLAY];
+    if (target == MENU_NEW) return text[S_NEW];
+    if (target == MENU_SETTINGS) return text[S_SETTINGS];
+    if (target == MENU_BACK) return text[S_CANCEL];
     if (target == 417) return text[S_VARIANTS];
     if (target >= 450 && target <= 452) return text[S_VARIANT_NAME + VARIANT_ORDER[target - 450]];
     if (target == 411) return text[S_STATS];
@@ -2311,6 +2358,15 @@ static int activeTheme(void) {
 - (CGPoint)menuPointOf:(int)target {
     [self layoutMenu];
     CGRect r = [self menuRectOf:target];
+#ifdef SELFTEST
+    if (CGRectIsEmpty(r) && !variantsOpen) {
+        BOOL levels = (target >= 400 && target < 405) || (target >= 470 && target < 475) || target == 415 || target == 416 || target == 417 || target == 406 || target == MENU_CLASSIC;
+        BOOL settings = target == 405 || target == 408 || target == 419 || (target >= 460 && target < 460 + THEMES);
+        menuPage = levels ? PAGE_LEVELS : settings ? PAGE_SETTINGS : PAGE_MAIN;
+        [self layoutMenu];
+        r = [self menuRectOf:target];
+    }
+#endif
     return CGPointMake(CGRectGetMidX(r), CGRectGetMidY(r));
 }
 
@@ -2356,6 +2412,19 @@ static int activeTheme(void) {
     }
     NSLog(@"solvetest %d: active=%d solved=%d", step, game.active, game.solved);
     if (!game.solved && step < 400) [self performSelector:@selector(solveTest:) withObject:@(step + 1) afterDelay:0.3];
+}
+
+- (void)themesTest:(NSNumber *)stepNumber {
+    int step = stepNumber.intValue;
+    if (pendingLevel >= 0) {
+        [self performSelector:@selector(themesTest:) withObject:stepNumber afterDelay:0.5];
+        return;
+    }
+    if (step == 0) { setSupporter(YES); [self applyTheme]; [self press:[self menuPointOf:401]]; }
+    else if (step == 1) { [self press:CGPointMake(topX + topW - topH * 0.45, topY + topH / 2)]; [self press:[self menuPointOf:MENU_SETTINGS]]; [self snapshot:@"themes-settings"]; }
+    else if (step <= 4) { [self setTheme:NAVY + step - 2]; [self press:[self menuPointOf:MENU_BACK]]; [self press:[self menuPointOf:407]]; [self press:CGPointMake(boardX + cell * 4.5, boardY + cell * 4.5)]; [self snapshot:[NSString stringWithFormat:@"themes-%d", NAVY + step - 2]]; [self press:CGPointMake(topX + topW - topH * 0.45, topY + topH / 2)]; [self press:[self menuPointOf:MENU_SETTINGS]]; }
+    NSLog(@"themestest %d: theme=%d page=%d menu=%d", step, theme, menuPage, menuOpen);
+    if (step < 4) [self performSelector:@selector(themesTest:) withObject:@(step + 1) afterDelay:1.0];
 }
 
 - (void)supportTest:(NSNumber *)stepNumber {
@@ -2541,13 +2610,12 @@ static int activeTheme(void) {
     if (getenv("BARESUDOKU_SELFTEST") && !started) {
         started = YES;
         const char *mode = getenv("BARESUDOKU_SELFTEST");
-        SEL run = strcmp(mode, "demo") == 0 ? @selector(demo:) : strcmp(mode, "solve") == 0 ? @selector(solveTest:) : strcmp(mode, "support") == 0 ? @selector(supportTest:) : strcmp(mode, "variants") == 0 ? @selector(variants:) : strcmp(mode, "color") == 0 ? @selector(colorTest:) : strcmp(mode, "cross") == 0 ? @selector(crossTest:) : strcmp(mode, "lives") == 0 ? @selector(livesTest:) : @selector(selftest:);
+        SEL run = strcmp(mode, "demo") == 0 ? @selector(demo:) : strcmp(mode, "solve") == 0 ? @selector(solveTest:) : strcmp(mode, "support") == 0 ? @selector(supportTest:) : strcmp(mode, "variants") == 0 ? @selector(variants:) : strcmp(mode, "color") == 0 ? @selector(colorTest:) : strcmp(mode, "cross") == 0 ? @selector(crossTest:) : strcmp(mode, "lives") == 0 ? @selector(livesTest:) : strcmp(mode, "themes") == 0 ? @selector(themesTest:) : @selector(selftest:);
         [current performSelector:run withObject:@0 afterDelay:1.5];
     }
 #endif
 }
 - (void)sceneWillResignActive:(UIScene *)scene {
-    if (reviewWatched) reviewInterrupted = YES;
     [current hidden];
     saveGame();
 }
@@ -2586,11 +2654,7 @@ static int activeTheme(void) {
     }];
     recorded = game.solved;
     if (game.active && !variant) game.rating = sudoku_rate(&engine, game.given);
-    [[NSNotificationCenter defaultCenter] addObserverForName:UIWindowDidBecomeVisibleNotification object:nil queue:nil usingBlock:^(NSNotification *note) {
-        if (reviewWatched && note.object != current.window) reviewWindow = note.object;
-    }];
     [[NSNotificationCenter defaultCenter] addObserverForName:UIWindowDidResignKeyNotification object:nil queue:nil usingBlock:^(NSNotification *note) {
-        if (reviewWatched && note.object == current.window) reviewInterrupted = YES;
         [current focusChanged:NO];
     }];
     [[NSNotificationCenter defaultCenter] addObserverForName:UIWindowDidBecomeKeyNotification object:nil queue:nil usingBlock:^(NSNotification *note) { [current focusChanged:YES]; }];
