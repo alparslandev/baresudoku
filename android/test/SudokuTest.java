@@ -44,6 +44,7 @@ final class SudokuTest {
         cornerTests(engine);
         finishTests(engine);
         redoTests(engine);
+        assistTests(engine);
         System.out.println(failures == 0 ? "TAMAM" : "HATA: " + failures);
         if (failures != 0) System.exit(1);
     }
@@ -410,7 +411,7 @@ final class SudokuTest {
         Game h = new Game();
         check(h.decode(saved) && h.limited && h.mistakes == 2 && saved.equals(h.encode(0)), "hata hakki kaydi gidip gelmedi");
         Game old = new Game();
-        String legacy = saved.substring(0, saved.lastIndexOf('|', saved.lastIndexOf('|') - 1));
+        String legacy = saved.substring(0, saved.lastIndexOf('|', saved.lastIndexOf('|', saved.lastIndexOf('|') - 1) - 1));
         check(old.decode(legacy) && old.active && !old.limited && old.mistakes == 0, "hata hakkisiz eski kayit okunmadi");
         g.select(cell);
         check(g.enter(right) && g.mistakes == 2, "dogru rakam sayildi");
@@ -435,6 +436,43 @@ final class SudokuTest {
         idle.limited = true;
         Game idleCopy = new Game();
         check(idleCopy.decode(idle.encode(0)) && !idleCopy.active && idleCopy.limited, "oyunsuz kayitta hata hakki ayari kayboldu");
+    }
+
+    static void assistTests(Sudoku e) {
+        int[] puzzle = e.generate(2);
+        Game g = new Game();
+        g.start(puzzle, e.solution, 2);
+        g.limited = true;
+        check(!g.assisted, "yeni oyun ipuclu basladi");
+        int cell = firstEmpty(puzzle);
+        g.select(cell);
+        int wrong = e.solution[cell] == 9 ? 1 : e.solution[cell] + 1;
+        check(g.enter(wrong) && g.undo() && !g.assisted, "hamle ve geri al ipucu sayildi");
+        check(g.fillNotes() && !g.assisted, "not doldurma ipucu sayildi");
+        Game h = new Game();
+        check(h.decode(g.encode(0)) && h.active && !h.assisted && h.limited, "ipucusuz kayit okunmadi");
+        check(g.hint(e) && g.assisted, "ipucu isaretlenmedi");
+        g.mistakes = 1;
+        String aided = g.encode(0);
+        check(h.decode(aided) && h.assisted && h.limited && h.mistakes == 1 && aided.equals(h.encode(0)), "ipucu isareti kayittan donmedi");
+        Game legacy = new Game();
+        check(legacy.decode(aided.substring(0, aided.lastIndexOf('|'))) && legacy.active && !legacy.assisted && legacy.limited && legacy.mistakes == 1, "ipucu alansiz eski kayit okunmadi");
+        g.restart();
+        check(g.assisted, "bastan baslatma ipucu isaretini sildi");
+        check(Game.half(aided, 2), "ipuclu yarim oyun taninmadi");
+        Game half = new Game();
+        check(half.loadHalf(aided, 2) && half.assisted, "yarim oyun ipucu isaretini kaybetti");
+        g.start(puzzle, e.solution, 2);
+        check(!g.assisted, "yeni oyun ipucu isaretini tasidi");
+        Game wrongHint = new Game();
+        wrongHint.start(puzzle, e.solution, 2);
+        wrongHint.select(cell);
+        check(wrongHint.enter(wrong) && wrongHint.hint(e) && wrongHint.hintKind == Game.HINT_WRONG && wrongHint.assisted, "yanlis gosteren ipucu isaretlenmedi");
+        Game idle = new Game();
+        idle.limited = true;
+        idle.assisted = true;
+        Game idleCopy = new Game();
+        check(idleCopy.decode(idle.encode(0)) && !idleCopy.active && idleCopy.limited, "oyunsuz kayitta hata hakki yeni alanla kayboldu");
     }
 
     static void gameTests(Sudoku e) {

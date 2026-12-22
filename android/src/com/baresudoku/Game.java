@@ -23,6 +23,7 @@ final class Game {
     boolean cornerMode;
     boolean showErrors = true;
     boolean limited;
+    boolean assisted;
     int mistakes;
     int level;
     int rating;
@@ -38,6 +39,7 @@ final class Game {
         System.arraycopy(full, 0, solution, 0, 81);
         level = newLevel;
         rating = 0;
+        assisted = false;
         active = true;
         restart();
     }
@@ -446,6 +448,12 @@ final class Game {
     }
 
     boolean hint(Sudoku engine) {
+        boolean done = hintStep(engine);
+        if (done) assisted = true;
+        return done;
+    }
+
+    private boolean hintStep(Sudoku engine) {
         if (!active || over()) return false;
         sticky = 0;
         brush = NONE;
@@ -503,6 +511,7 @@ final class Game {
         appendDigits(sb, color);
         sb.append('|').append(cornerMode ? 1 : 0);
         sb.append('|').append(limited ? 1 : 0).append('|').append(mistakes);
+        sb.append('|').append(assisted ? 1 : 0);
         return sb.toString();
     }
 
@@ -545,8 +554,10 @@ final class Game {
         try {
             String[] f = s.split("\\|", -1);
             if (f.length < 12) return false;
+            int stated = stated(f[11]);
+            boolean tagged = stated >= 0 && f.length == 18 + stated;
             showErrors = f[3].equals("1");
-            limited = f.length >= 17 && f[f.length - 2].equals("1");
+            limited = f.length >= 17 && f[f.length - (tagged ? 3 : 2)].equals("1");
             if (!f[0].equals("1")) return true;
             int lvl = Integer.parseInt(f[1]);
             int sel = Integer.parseInt(f[5]);
@@ -557,7 +568,7 @@ final class Game {
             readDigits(f[9], value);
             if (!readMasks(f[10], notes)) return false;
             int n = Integer.parseInt(f[11]);
-            boolean lives = n >= 0 && f.length == 17 + n;
+            boolean lives = n >= 0 && (f.length == 17 + n || tagged);
             boolean extended = n >= 0 && (f.length == 15 + n || lives);
             if (n < 0 || (!extended && f.length != 12 + n)) return false;
             int width = extended ? 4 : 3;
@@ -591,6 +602,7 @@ final class Game {
             rating = 0;
             solved = f[2].equals("1");
             mistakes = lapses;
+            assisted = tagged && f[17 + n].equals("1");
             noteMode = f[4].equals("1");
             cornerMode = noteMode && cornerMode;
             selected = sel;
@@ -603,6 +615,14 @@ final class Game {
         } catch (RuntimeException e) {
             active = false;
             return false;
+        }
+    }
+
+    private static int stated(String s) {
+        try {
+            return Integer.parseInt(s);
+        } catch (NumberFormatException e) {
+            return -1;
         }
     }
 
