@@ -6,6 +6,7 @@
 #include "Game.h"
 #include "Variant.h"
 #include "Texts.h"
+#include "Awake.h"
 
 enum { THEMES = 8, PAPER = 4, NAVY = 5, OLIVE = 6, PINK = 7, TIPS = 3 };
 enum { PAGE_MAIN, PAGE_LEVELS, PAGE_SETTINGS };
@@ -17,7 +18,7 @@ enum { S_UNDO = 4, S_ERASE, S_NOTE, S_FILL, S_HINT, S_NEW, S_ERRORS, S_ON, S_OFF
     S_TIP, S_RESTORE, S_THANKS, S_STORE_WAIT, S_STORE_FAIL, S_STORE_OFF, S_NOTHING, S_THEME, S_THEME_NAME,
     S_PREV_DAY = S_THEME_NAME + THEMES, S_NEXT_DAY, S_VARIANTS, S_DIAG, S_REVEAL, S_CAGE, S_STORE_WAIT_ANY, S_STORE_OFF_ANY,
     S_VARIANT_NAME, S_LIMIT = S_VARIANT_NAME + 3, S_MISTAKES, S_RESUME, S_SETTINGS, S_FINISH, S_REDO };
-enum { IDLE_MS = 60000, MENU_MAX = 14, TOOLS = 6 };
+enum { MENU_MAX = 14, TOOLS = 6 };
 enum { ROW_NONE, ROW_FINISH, ROW_REDO, ROW_TARGET = 303, REDO_KEY = 304 };
 static const uint32_t PALETTE_LIGHT[7] = {0, 0xFFF1D854, 0xFF85DF99, 0xFF79D2FE, 0xFFFFB9CB, 0xFFFFC295, 0xFFC2B9FF};
 static const uint32_t PALETTE_DARK[7] = {0, 0xFF524703, 0xFF085123, 0xFF004A6D, 0xFF712849, 0xFF703505, 0xFF49317A};
@@ -381,7 +382,6 @@ static void strokeSetup(CGContextRef c, UIColor *color, CGFloat width) {
     CGFloat keyDigit, keyCount, keySlopTop, keySlopBottom, keySlopSide, keyInset;
     BOOL menuOpen, wasGenerating, statsOpen, idle, colorMode, variantsOpen;
     int layoutN;
-    int64_t lastInput;
     int downTarget;
     NSTimer *timer;
     CGFloat menuX, menuW, menuTop, menuRowH, menuTitleH;
@@ -582,7 +582,7 @@ static NSString *loadTexts(void) {
     cursor = 40;
     menuOpen = !game.active && pendingLevel < 0;
     wasGenerating = pendingLevel >= 0;
-    lastInput = nowMs();
+    awake_input(nowMs());
     self.contentMode = UIViewContentModeRedraw;
 #if !TARGET_OS_TV
     self.multipleTouchEnabled = NO;
@@ -791,7 +791,7 @@ static int activeTheme(void) {
     BOOL generating = pendingLevel >= 0;
     if (wasGenerating && !generating) {
         wasGenerating = NO;
-        lastInput = nowMs();
+        awake_input(nowMs());
         [self resumeIfAllowed];
     }
     [self drawTop:generating];
@@ -1118,7 +1118,7 @@ static int activeTheme(void) {
 }
 
 - (void)shown {
-    lastInput = nowMs();
+    awake_input(nowMs());
     [self resumeIfAllowed];
 }
 
@@ -1145,7 +1145,7 @@ static int activeTheme(void) {
 }
 
 - (void)input {
-    lastInput = nowMs();
+    awake_input(nowMs());
     if (idle) {
         idle = NO;
         [self resumeIfAllowed];
@@ -1161,19 +1161,26 @@ static int activeTheme(void) {
 - (void)stopTimer {
     [timer invalidate];
     timer = nil;
+    awake_release();
 }
 
 - (void)run {
-    [self stopTimer];
-    if (!game.running) return;
+    [timer invalidate];
+    timer = nil;
+    if (!game.running) {
+        awake_release();
+        return;
+    }
     int64_t now = nowMs();
-    if (now - lastInput >= IDLE_MS) {
+    if (awake_expired(now)) {
         idle = YES;
         game_pause(&game, now);
+        awake_release();
         saveGame();
         [self setNeedsDisplay];
         return;
     }
+    awake_hold();
     [self setNeedsDisplay];
     timer = [NSTimer scheduledTimerWithTimeInterval:1 target:self selector:@selector(run) userInfo:nil repeats:NO];
 }
@@ -2030,7 +2037,7 @@ static int activeTheme(void) {
     supportOpen = NO;
     variantsOpen = NO;
     idle = NO;
-    lastInput = nowMs();
+    awake_input(nowMs());
     [self resumeIfAllowed];
     UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, nil);
 }

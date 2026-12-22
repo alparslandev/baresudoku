@@ -18,6 +18,8 @@
 		BA000008 /* Assets-tv.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BA00001A /* Assets-tv.xcassets */; };
 		BA000009 /* Variant.c in Sources */ = {isa = PBXBuildFile; fileRef = BA00001C /* Variant.c */; };
 		BA00000A /* Variant.c in Sources */ = {isa = PBXBuildFile; fileRef = BA00001C /* Variant.c */; };
+		BA000080 /* Awake.m in Sources */ = {isa = PBXBuildFile; fileRef = BA000082 /* Awake.m */; };
+		BA000081 /* Awake.m in Sources */ = {isa = PBXBuildFile; fileRef = BA000082 /* Awake.m */; };
 		BA000010 /* BareSudoku.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BareSudoku.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BA000011 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		BA000012 /* Sudoku.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = Sudoku.c; sourceTree = "<group>"; };
@@ -32,6 +34,8 @@
 		BA00001B /* Info-tv.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-tv.plist"; sourceTree = "<group>"; };
 		BA00001C /* Variant.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = Variant.c; sourceTree = "<group>"; };
 		BA00001D /* Variant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Variant.h; sourceTree = "<group>"; };
+		BA000082 /* Awake.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Awake.m; sourceTree = "<group>"; };
+		BA000083 /* Awake.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Awake.h; sourceTree = "<group>"; };
 		BA000020 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -48,6 +52,7 @@
 				BA000002 /* Sudoku.c in Sources */,
 				BA000003 /* Game.c in Sources */,
 				BA000009 /* Variant.c in Sources */,
+				BA000080 /* Awake.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -68,6 +73,7 @@
 				BA000006 /* Sudoku.c in Sources */,
 				BA000007 /* Game.c in Sources */,
 				BA00000A /* Variant.c in Sources */,
+				BA000081 /* Awake.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -111,6 +117,8 @@
 				BA000015 /* Game.h */,
 				BA00001C /* Variant.c */,
 				BA00001D /* Variant.h */,
+				BA000082 /* Awake.m */,
+				BA000083 /* Awake.h */,
 				BA000016 /* Assets.xcassets */,
 				BA000017 /* Info.plist */,
 				BA000018 /* Mac.entitlements */,

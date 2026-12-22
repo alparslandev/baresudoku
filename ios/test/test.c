@@ -4,6 +4,7 @@
 #include <time.h>
 #include "../Sudoku.h"
 #include "../Game.h"
+#include "../Awake.h"
 
 static int failures;
 static const char *LEVEL_NAMES[] = {"Kolay", "Orta", "Zor", "Uzman", "Usta"};
@@ -778,6 +779,22 @@ static void redoTests(Sudoku *e) {
     game_free(&g);
 }
 
+static void awakeTests(void) {
+    check(AWAKE_IDLE_PAUSE_MS == 180000, "hareketsizlik siniri 3 dakika degil");
+    int64_t start = 1000000;
+    awake_input(start);
+    check(!awake_expired(start), "girisle ayni anda sure dolmus");
+    check(!awake_expired(start + AWAKE_IDLE_PAUSE_MS - 1), "sinirdan once sure dolmus");
+    check(awake_expired(start + AWAKE_IDLE_PAUSE_MS), "sinirda sure dolmadi");
+    awake_input(start + 120000);
+    check(!awake_expired(start + AWAKE_IDLE_PAUSE_MS), "yeni giris sureyi yenilemedi");
+    check(awake_expired(start + 120000 + AWAKE_IDLE_PAUSE_MS), "yeni giristen sonra sure dolmadi");
+    awake_hold();
+    awake_hold();
+    awake_release();
+    awake_release();
+}
+
 static void variantFinishTests(void) {
     for (int kind = 0; kind < 3; kind++) {
         Variant *v = &variantA;
@@ -899,6 +916,7 @@ int main(int argc, char **argv) {
     finishTests(&engine);
     redoTests(&engine);
     variantFinishTests();
+    awakeTests();
     printf("%s\n", failures == 0 ? "TAMAM" : "HATA");
     return failures == 0 ? 0 : 1;
 }
