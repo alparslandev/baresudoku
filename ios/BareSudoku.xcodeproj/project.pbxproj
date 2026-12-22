@@ -44,6 +44,8 @@
 		BA000121 /* Timer.m in Sources */ = {isa = PBXBuildFile; fileRef = BA00011F /* Timer.m */; };
 		BA000123 /* Share.m in Sources */ = {isa = PBXBuildFile; fileRef = BA000122 /* Share.m */; };
 		BA000124 /* Share.m in Sources */ = {isa = PBXBuildFile; fileRef = BA000122 /* Share.m */; };
+		BA000126 /* BoardDrawing.m in Sources */ = {isa = PBXBuildFile; fileRef = BA000125 /* BoardDrawing.m */; };
+		BA000127 /* BoardDrawing.m in Sources */ = {isa = PBXBuildFile; fileRef = BA000125 /* BoardDrawing.m */; };
 		BA000010 /* BareSudoku.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BareSudoku.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BA000011 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		BA000012 /* Sudoku.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = Sudoku.c; sourceTree = "<group>"; };
@@ -73,6 +75,7 @@
 		BA00011C /* Input.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Input.m; sourceTree = "<group>"; };
 		BA00011F /* Timer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Timer.m; sourceTree = "<group>"; };
 		BA000122 /* Share.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Share.m; sourceTree = "<group>"; };
+		BA000125 /* BoardDrawing.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BoardDrawing.m; sourceTree = "<group>"; };
 		BA000083 /* Awake.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Awake.h; sourceTree = "<group>"; };
 		BA000020 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
@@ -91,6 +94,7 @@
 				BA000003 /* Game.c in Sources */,
 				BA000009 /* Variant.c in Sources */,
 				BA000080 /* Awake.m in Sources */,
+				BA000126 /* BoardDrawing.m in Sources */,
 				BA000123 /* Share.m in Sources */,
 				BA000120 /* Timer.m in Sources */,
 				BA00011D /* Input.m in Sources */,
@@ -124,6 +128,7 @@
 				BA000007 /* Game.c in Sources */,
 				BA00000A /* Variant.c in Sources */,
 				BA000081 /* Awake.m in Sources */,
+				BA000127 /* BoardDrawing.m in Sources */,
 				BA000124 /* Share.m in Sources */,
 				BA000121 /* Timer.m in Sources */,
 				BA00011E /* Input.m in Sources */,
@@ -180,6 +185,7 @@
 				BA00001C /* Variant.c */,
 				BA00001D /* Variant.h */,
 				BA000082 /* Awake.m */,
+				BA000125 /* BoardDrawing.m */,
 				BA000122 /* Share.m */,
 				BA00011F /* Timer.m */,
 				BA00011C /* Input.m */,

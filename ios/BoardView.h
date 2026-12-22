@@ -63,7 +63,6 @@ enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK
 - (void)act:(int)t;
 - (void)finish:(BOOL)changed;
 - (NSString *)gameName;
-- (NSString *)hintMessage;
 - (void)layoutMenu;
 - (NSString *)levelText;
 - (void)menuAction:(int)t;
@@ -79,7 +78,6 @@ enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK
 - (void)syncLayout;
 - (CGRect)targetRect:(int)t;
 - (NSArray *)titleTexts;
-- (NSString *)toolLabel:(int)i;
 - (BOOL)cancellable;
 - (int)menuFlatCount;
 - (int)menuFlatTarget:(int)index;
@@ -87,6 +85,8 @@ enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK
 - (void)openMenu;
 - (int)targetAt:(CGPoint)p;
 - (CGRect)menuRectOf:(int)target;
+- (NSString *)mistakeCount;
+- (CGRect)rowRect;
 @end
 
 @interface BoardView (Leaderboard)
@@ -239,6 +239,20 @@ extern BOOL showTimer;
 - (BOOL)canShare;
 - (NSString *)shareText;
 - (void)share;
+@end
+
+@interface BoardView (BoardDrawing)
+- (void)drawBoard;
+- (void)drawCages:(const VariantShape *)shape;
+- (void)drawKeys;
+- (void)drawCrossed:(int)d x:(CGFloat)nx y:(CGFloat)ny size:(CGFloat)size;
+- (NSString *)hintMessage;
+- (void)drawRowAction;
+- (void)drawMessage;
+- (void)drawIcon:(int)kind cx:(CGFloat)cx cy:(CGFloat)cy size:(CGFloat)s color:(UIColor *)color;
+- (NSString *)toolLabel:(int)i;
+- (void)drawTools;
+- (void)drawTop:(BOOL)generating;
 @end
 
 #endif
