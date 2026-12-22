@@ -57,14 +57,12 @@ enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK
     int demoDigit;
 #endif
 }
-- (BOOL)handlePress:(UIPress *)press;
 - (void)shown;
 - (void)hidden;
 - (void)focusChanged:(BOOL)focused;
 - (void)closeMenu;
 - (NSString *)levelName:(int)level;
 - (NSString *)clockString:(int64_t)ms;
-- (void)drawRing:(CGRect)r;
 - (void)addMenuRow:(int)a second:(int)b;
 - (void)act:(int)t;
 - (BOOL)explainable;
@@ -88,6 +86,12 @@ enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK
 - (CGRect)targetRect:(int)t;
 - (NSArray *)titleTexts;
 - (NSString *)toolLabel:(int)i;
+- (BOOL)cancellable;
+- (int)menuFlatCount;
+- (int)menuFlatTarget:(int)index;
+- (int)menuTargetAt:(CGPoint)p;
+- (void)openMenu;
+- (int)targetAt:(CGPoint)p;
 @end
 
 @interface BoardView (Leaderboard)
@@ -204,4 +208,20 @@ int activeTheme(void);
 
 extern int pendingLevel;
 extern BOOL showTimer;
+@interface BoardView (Input)
+- (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
+- (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
+- (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
+- (void)downAt:(CGPoint)p;
+- (void)moveAt:(CGPoint)p;
+- (void)upAt:(CGPoint)p;
+- (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
+- (void)moveSelection:(int)dir;
+- (int)neighborOf:(int)from dir:(int)dir;
+- (void)drawRing:(CGRect)r;
+- (void)moveCursor:(int)dir;
+- (void)swipe:(UISwipeGestureRecognizer *)g;
+- (BOOL)handlePress:(UIPress *)press;
+@end
+
 #endif
