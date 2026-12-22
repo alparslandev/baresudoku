@@ -21,8 +21,7 @@ import java.util.Locale;
 
 import static com.baresudoku.Words.*;
 
-class BoardView extends View implements Runnable {
-
+class BoardView extends View {
     final MainActivity host;
     final Game game;
     final Words words;
@@ -34,8 +33,7 @@ class BoardView extends View implements Runnable {
     boolean menuOpen;
     boolean statsOpen;
     boolean colorMode;
-    boolean idle;
-    final Awake awake;
+    final Timer timer;
     int downTarget = -1;
     BoardNodes nodes;
     int hovered = -1;
@@ -44,9 +42,9 @@ class BoardView extends View implements Runnable {
     BoardView(MainActivity activity) {
         super(activity);
         host = activity;
-        awake = new Awake(activity.getWindow(), SystemClock.elapsedRealtime());
         game = MainActivity.game;
         game.brush = Game.NONE;
+        timer = new Timer(this);
         systemDark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         words = new Words(game);
         text = words.text;
@@ -90,8 +88,8 @@ class BoardView extends View implements Runnable {
         boolean generating = MainActivity.pendingLevel >= 0;
         if (wasGenerating && !generating) {
             wasGenerating = false;
-            awake.input(SystemClock.elapsedRealtime());
-            resumeIfAllowed();
+            timer.awake.input(SystemClock.elapsedRealtime());
+            timer.resume();
             sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
         }
         drawTop(c, generating);
@@ -288,7 +286,7 @@ class BoardView extends View implements Runnable {
         int action = e.getActionMasked();
         float x = e.getX();
         float y = e.getY();
-        if (action == MotionEvent.ACTION_DOWN) input();
+        if (action == MotionEvent.ACTION_DOWN) timer.input();
         if (overlay()) {
             if (action == MotionEvent.ACTION_DOWN) {
                 downTarget = statsOpen ? statsTarget(x, y) : menuTarget(x, y);
@@ -358,7 +356,7 @@ class BoardView extends View implements Runnable {
         if (game.solved) {
             long now = SystemClock.elapsedRealtime();
             game.pause(now);
-            stopClock();
+            timer.stop();
             if (!MainActivity.recorded) {
                 MainActivity.recorded = true;
                 int seconds = (int) (game.time(now) / 1000);
@@ -369,7 +367,7 @@ class BoardView extends View implements Runnable {
             }
         } else if (game.active && game.lost()) {
             game.pause(SystemClock.elapsedRealtime());
-            stopClock();
+            timer.stop();
             if (changed && !menuOpen) openMenu();
         }
         if (changed) Saves.save();
@@ -378,68 +376,6 @@ class BoardView extends View implements Runnable {
         if (message != null && !message.equals(axLastMessage)) announceForAccessibility(message);
         axLastMessage = message;
         sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
-    }
-
-    void shown() {
-        awake.input(SystemClock.elapsedRealtime());
-        resumeIfAllowed();
-    }
-
-    void hidden() {
-        game.pause(SystemClock.elapsedRealtime());
-        stopClock();
-    }
-
-    void focusChanged(boolean hasFocus) {
-        if (hasFocus) {
-            resumeIfAllowed();
-            return;
-        }
-        game.pause(SystemClock.elapsedRealtime());
-        stopClock();
-        Saves.save();
-        invalidate();
-    }
-
-    private void input() {
-        awake.input(SystemClock.elapsedRealtime());
-        if (idle) {
-            idle = false;
-            resumeIfAllowed();
-        }
-    }
-
-    private void resumeIfAllowed() {
-        if (!overlay() && !idle && host.resumed && hasWindowFocus() && MainActivity.pendingLevel < 0) {
-            game.resume(SystemClock.elapsedRealtime());
-        }
-        run();
-        invalidate();
-    }
-
-    private void stopClock() {
-        removeCallbacks(this);
-        awake.release();
-    }
-
-    public void run() {
-        removeCallbacks(this);
-        if (!game.running) {
-            awake.release();
-            return;
-        }
-        long now = SystemClock.elapsedRealtime();
-        if (awake.expired(now)) {
-            idle = true;
-            game.pause(now);
-            awake.release();
-            Saves.save();
-            invalidate();
-            return;
-        }
-        awake.hold();
-        invalidate();
-        postDelayed(this, 1000);
     }
 
     private void drawMessage(Canvas c) {
@@ -952,9 +888,9 @@ class BoardView extends View implements Runnable {
         menuOpen = false;
         menuPage = PAGE_MAIN;
         statsOpen = false;
-        idle = false;
+        timer.idle = false;
         game.pause(SystemClock.elapsedRealtime());
-        stopClock();
+        timer.stop();
         wasGenerating = true;
         host.generate(level, Daily.menu);
         invalidate();
@@ -965,7 +901,7 @@ class BoardView extends View implements Runnable {
         menuOpen = true;
         menuPage = PAGE_MAIN;
         game.pause(SystemClock.elapsedRealtime());
-        stopClock();
+        timer.stop();
         invalidate();
         sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
     }
@@ -974,9 +910,9 @@ class BoardView extends View implements Runnable {
         menuOpen = false;
         menuPage = PAGE_MAIN;
         statsOpen = false;
-        idle = false;
-        awake.input(SystemClock.elapsedRealtime());
-        resumeIfAllowed();
+        timer.idle = false;
+        timer.awake.input(SystemClock.elapsedRealtime());
+        timer.resume();
         sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
     }
 
@@ -1162,7 +1098,7 @@ class BoardView extends View implements Runnable {
 
     void activate(int t) {
         if (MainActivity.pendingLevel >= 0 || t < 0) return;
-        input();
+        timer.input();
         if (overlay()) {
             if (statsOpen) {
                 if (t == 431) closeStats();

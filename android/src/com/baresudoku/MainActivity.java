@@ -78,19 +78,19 @@ public class MainActivity extends Activity implements Runnable {
     protected void onResume() {
         super.onResume();
         resumed = true;
-        view.shown();
+        view.timer.shown();
     }
 
     protected void onPause() {
         super.onPause();
         resumed = false;
-        view.hidden();
+        view.timer.hidden();
         Saves.save();
     }
 
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        view.focusChanged(hasFocus);
+        view.timer.focusChanged(hasFocus);
     }
 
     protected void onDestroy() {
