@@ -58,11 +58,12 @@ enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK
 - (void)shown;
 - (void)hidden;
 - (void)focusChanged:(BOOL)focused;
-- (void)storeChanged;
 - (void)closeMenu;
 - (NSString *)levelName:(int)level;
 - (NSString *)clockString:(int64_t)ms;
 - (void)drawRing:(CGRect)r;
+- (void)addMenuRow:(int)a second:(int)b;
+- (void)applyTheme;
 @end
 
 @interface BoardView (Leaderboard)
@@ -130,4 +131,22 @@ void recordSolved(int level, int seconds, NSString *day, BOOL archive);
 - (void)closeStats;
 @end
 
+@interface BoardView (Support)
+- (void)addSupportRows;
+- (void)storeChanged;
+- (NSString *)supportStatus;
+- (NSString *)supportLabel:(int)target spoken:(BOOL)spoken;
+- (BOOL)requestReviewIfDue;
+- (void)supportAction:(int)t;
+@end
+
+extern BOOL supporter, tipped;
+extern int storeStatus;
+void setSupporter(BOOL active);
+void startStore(void);
+void loadStore(void);
+BOOL pricesDue(void);
+
+extern BoardView *current;
+extern int menuKind;
 #endif

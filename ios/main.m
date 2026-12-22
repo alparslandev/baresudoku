@@ -22,9 +22,6 @@ static const uint32_t PAPER_BG = 0xFFF3E9D2;
 static const uint32_t FULL_BG[4] = {PAPER_BG, 0xFF101A2E, 0xFFE8ECDC, 0xFFF9E9EE};
 static const float ENTERED_SHADE = 0.2f;
 static const int VARIANT_ORDER[3] = {VARIANT_KIND_KILLER, VARIANT_KIND_DIAGONAL, VARIANT_KIND_MINI};
-static NSString *const SUPPORTER_PRODUCT = @"com.baresudoku.supporter";
-static NSString *const TIP_PRODUCTS[TIPS] = {@"com.baresudoku.tip.small", @"com.baresudoku.tip.medium", @"com.baresudoku.tip.large"};
-static NSString *const TIP_HEARTS[TIPS] = {@"\u2665", @"\u2665\u2665", @"\u2665\u2665\u2665"};
 static NSString *const ARCHIVE_FIRST = @"2025-01-01";
 static const CGFloat TEXT_ROW_SCALE = 0.62;
 
@@ -60,34 +57,14 @@ _Static_assert(sizeof(TEXT_SLOTS) == TEXT_KEYS, "TEXT_SLOTS");
 static NSString *localized[TEXT_TOTAL];
 static NSString *const DIGITS[] = {@"", @"1", @"2", @"3", @"4", @"5", @"6", @"7", @"8", @"9"};
 
-static int menuKind = -1;
+int menuKind = -1;
 static int pendingLevel = -1;
 static BOOL showTimer = YES;
 BOOL recorded;
 BOOL pricesFetched;
-static BOOL supporter, tipped;
 static int theme;
 static NSString *const SITE = @"https://baresudoku.com/";
-static NSString *const REVIEW_URL = @"https://apps.apple.com/app/id6817510508?action=write-review";
 
-
-static const int PRICE_FETCH_CELLS_LEFT = 10;
-
-static int cellsLeft(void) {
-    int left = 0;
-    for (int i = 0; i < game.size; i++) if (!game.value[i]) left++;
-    return left;
-}
-
-static const int REVIEW_EVERY = 2;
-
-static BOOL reviewDue(int solvedTotal) {
-    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-    int asked = (int)[defaults integerForKey:@"rv"];
-    if (solvedTotal < REVIEW_EVERY || solvedTotal - asked < REVIEW_EVERY) return NO;
-    [defaults setInteger:solvedTotal forKey:@"rv"];
-    return YES;
-}
 
 static NSString *digitString(const int *values) {
     char buf[82];
@@ -106,119 +83,7 @@ static uint32_t shadeToward(uint32_t color, uint32_t target, float amount) {
 }
 
 
-static BoardView *current;
-
-@interface SupporterTransactions : NSObject
-+ (void)observe:(NSString *)product changed:(void (^)(BOOL))changed;
-@end
-
-@interface Store : NSObject <SKProductsRequestDelegate, SKPaymentTransactionObserver>
-@end
-
-static Store *store;
-static NSMutableDictionary<NSString *, SKProduct *> *products;
-static SKProductsRequest *productsRequest;
-static BOOL productsAsked;
-static int storeStatus;
-
-static void setSupporter(BOOL active) {
-    supporter = active;
-    [[NSUserDefaults standardUserDefaults] setBool:active forKey:@"sp"];
-    if (!active && storeStatus == S_THANKS) storeStatus = 0;
-}
-
-static void rememberTip(void) {
-    tipped = YES;
-    [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"tp"];
-}
-
-@implementation Store
-- (void)load {
-    if (productsRequest || products.count > 0) return;
-    productsAsked = YES;
-    NSMutableSet *ids = [NSMutableSet setWithObject:SUPPORTER_PRODUCT];
-    for (int i = 0; i < TIPS; i++) [ids addObject:TIP_PRODUCTS[i]];
-    productsRequest = [[SKProductsRequest alloc] initWithProductIdentifiers:ids];
-    productsRequest.delegate = self;
-    [productsRequest start];
-}
-
-- (void)productsRequest:(SKProductsRequest *)request didReceiveResponse:(SKProductsResponse *)response {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        for (SKProduct *product in response.products) products[product.productIdentifier] = product;
-        productsRequest = nil;
-        [current storeChanged];
-    });
-}
-
-- (void)request:(SKRequest *)request didFailWithError:(NSError *)error {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        productsRequest = nil;
-        [current storeChanged];
-    });
-}
-
-- (void)buy:(NSString *)identifier {
-    SKProduct *product = products[identifier];
-    if (!product || ![SKPaymentQueue canMakePayments]) {
-        storeStatus = S_STORE_OFF;
-        [self load];
-    } else {
-        storeStatus = S_STORE_WAIT;
-        [[SKPaymentQueue defaultQueue] addPayment:[SKPayment paymentWithProduct:product]];
-    }
-    [current storeChanged];
-}
-
-- (void)restore {
-    storeStatus = S_STORE_WAIT;
-    [[SKPaymentQueue defaultQueue] restoreCompletedTransactions];
-    [current storeChanged];
-}
-
-- (void)paymentQueue:(SKPaymentQueue *)queue updatedTransactions:(NSArray<SKPaymentTransaction *> *)transactions {
-    for (SKPaymentTransaction *transaction in transactions) {
-        SKPaymentTransactionState state = transaction.transactionState;
-        if (state == SKPaymentTransactionStatePurchased || state == SKPaymentTransactionStateRestored) {
-            if ([transaction.payment.productIdentifier isEqualToString:SUPPORTER_PRODUCT]) setSupporter(YES);
-            else rememberTip();
-            storeStatus = S_THANKS;
-            [queue finishTransaction:transaction];
-        } else if (state == SKPaymentTransactionStateFailed) {
-            storeStatus = transaction.error.code == SKErrorPaymentCancelled ? 0 : S_STORE_FAIL;
-            [queue finishTransaction:transaction];
-        } else if (state == SKPaymentTransactionStateDeferred) {
-            storeStatus = S_STORE_WAIT;
-        }
-    }
-    [current storeChanged];
-}
-
-- (void)paymentQueue:(SKPaymentQueue *)queue didRevokeEntitlementsForProductIdentifiers:(NSArray<NSString *> *)identifiers {
-    if (![identifiers containsObject:SUPPORTER_PRODUCT]) return;
-    setSupporter(NO);
-    [current storeChanged];
-}
-
-- (void)paymentQueueRestoreCompletedTransactionsFinished:(SKPaymentQueue *)queue {
-    if (storeStatus == S_STORE_WAIT) storeStatus = supporter ? S_THANKS : S_NOTHING;
-    [current storeChanged];
-}
-
-- (void)paymentQueue:(SKPaymentQueue *)queue restoreCompletedTransactionsFailedWithError:(NSError *)error {
-    storeStatus = error.code == SKErrorPaymentCancelled ? 0 : S_STORE_FAIL;
-    [current storeChanged];
-}
-@end
-
-static NSString *priceOf(NSString *identifier) {
-    SKProduct *product = products[identifier];
-    if (!product) return nil;
-    NSNumberFormatter *formatter = [NSNumberFormatter new];
-    formatter.numberStyle = NSNumberFormatterCurrencyStyle;
-    formatter.locale = product.priceLocale;
-    return [formatter stringFromNumber:product.price];
-}
+BoardView *current;
 
 @interface BoardElement : UIAccessibilityElement
 @property (nonatomic) int target;
@@ -799,15 +664,15 @@ static int activeTheme(void) {
             if (ranked && !variant && !dailyDate.length && !game.assisted) postScore(game.level, seconds);
             dailyMenu = NO;
             [self requestReviewIfDue];
-            [store load];
+            loadStore();
         }
     } else if (game.active && game_lost(&game)) {
         game_pause(&game, nowMs());
         [self stopTimer];
         if (changed && !menuOpen) [self openMenu];
-    } else if (game.active && !pricesFetched && cellsLeft() <= PRICE_FETCH_CELLS_LEFT) {
+    } else if (game.active && !pricesFetched && pricesDue()) {
         pricesFetched = YES;
-        [store load];
+        loadStore();
     }
     if (changed) saveGame();
     [self setNeedsDisplay];
@@ -1059,17 +924,6 @@ static int activeTheme(void) {
     menuItems[menuRows][1] = b;
     menuScale[menuRows] = a == MENU_PERKS || a == MENU_STATUS ? TEXT_ROW_SCALE : 1;
     menuItemCount[menuRows++] = b ? 2 : 1;
-}
-
-- (void)addSupportRows {
-    if (!supporter) {
-        [self addMenuRow:MENU_PERKS second:0];
-        [self addMenuRow:MENU_BUY second:0];
-    }
-    for (int i = 0; i < TIPS; i++) menuItems[menuRows][i] = MENU_TIP + i;
-    menuScale[menuRows] = 1;
-    menuItemCount[menuRows++] = TIPS;
-    if ([self supportStatus]) [self addMenuRow:MENU_STATUS second:0];
 }
 
 - (void)buildMenu {
@@ -1391,18 +1245,8 @@ static int activeTheme(void) {
         UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, nil);
     } else if (t == 412 && game.active && game.solved) {
         [self share];
-    } else if (t == MENU_BUY && !supporter) {
-        [store buy:SUPPORTER_PRODUCT];
-    } else if (t >= MENU_TIP && t < MENU_TIP + TIPS) {
-        [store buy:TIP_PRODUCTS[t - MENU_TIP]];
-    } else if (t == MENU_RESTORE) {
-        [store restore];
     } else if (t == MENU_BOARD) {
         [self openBoard];
-    } else if (t == 418 && game.active && game.solved) {
-#if !TARGET_OS_TV
-        [[UIApplication sharedApplication] openURL:[NSURL URLWithString:REVIEW_URL] options:@{} completionHandler:nil];
-#endif
     } else if ((t == 415 || t == 416) && supporter && [self menuEnabled:t]) {
         dailyDay = shiftDay(dailyDay, t == 415 ? -1 : 1);
         [self setNeedsDisplay];
@@ -1413,6 +1257,8 @@ static int activeTheme(void) {
         [self closeMenu];
     } else if ((t == 407 || t == 499) && [self cancellable]) {
         [self closeMenu];
+    } else {
+        [self supportAction:t];
     }
 }
 
@@ -1441,59 +1287,10 @@ static int activeTheme(void) {
 #endif
 }
 
-- (BOOL)requestReviewIfDue {
-#if TARGET_OS_TV
-    return NO;
-#else
-    int a[SUDOKU_LEVELS * 4];
-    loadStats(a);
-    int total = 0;
-    for (int level = 0; level < SUDOKU_LEVELS; level++) total += a[level * 4 + 1];
-    if (!reviewDue(total)) return NO;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        UIWindowScene *scene = self.window.windowScene;
-        if (scene) [SKStoreReviewController requestReviewInScene:scene];
-    });
-    return YES;
-#endif
-}
-
 - (BOOL)menuEnabled:(int)target {
     if (target == 415) return [dailyDay compare:ARCHIVE_FIRST] == NSOrderedDescending;
     if (target == 416) return [dailyDay compare:todayKey()] == NSOrderedAscending;
     return YES;
-}
-
-- (void)storeChanged {
-    if (!supporter) {
-        variantsOpen = NO;
-        menuKind = -1;
-        if (dailyMenu) dailyDay = todayKey();
-        menuCursor = 0;
-    }
-    [self applyTheme];
-    [self setNeedsDisplay];
-    NSString *status = menuOpen || (game.active && game.solved) ? [self supportStatus] : nil;
-    if (status && ![status isEqualToString:axLastMessage]) UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, status);
-    if (status) axLastMessage = status;
-    UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, nil);
-}
-
-- (NSString *)supportStatus {
-    if (storeStatus) return text[storeStatus];
-    if (productsAsked && products.count == 0) return text[S_STORE_OFF];
-    return nil;
-}
-
-- (NSString *)supportLabel:(int)target spoken:(BOOL)spoken {
-    if (target == MENU_BUY) {
-        NSString *price = priceOf(SUPPORTER_PRODUCT);
-        return price ? [NSString stringWithFormat:@"%@ \u00b7 %@", text[S_BECOME], price] : text[S_BECOME];
-    }
-    int i = target - MENU_TIP;
-    NSString *price = priceOf(TIP_PRODUCTS[i]);
-    if (spoken) return price ? [NSString stringWithFormat:@"%@, %@", text[S_TIP], price] : [NSString stringWithFormat:@"%@ %d", text[S_TIP], i + 1];
-    return price ? [NSString stringWithFormat:@"%@ %@", TIP_HEARTS[i], price] : TIP_HEARTS[i];
 }
 
 - (void)startGame:(int)level {
@@ -1553,7 +1350,7 @@ static int activeTheme(void) {
     variantsOpen = NO;
     menuCursor = 0;
     storeStatus = 0;
-    [store load];
+    loadStore();
     game_pause(&game, nowMs());
     [self stopTimer];
     [self setNeedsDisplay];
@@ -2308,14 +2105,7 @@ static int activeTheme(void) {
     loadHalves(defaults);
     startBoard();
     dailyDay = supporter && dailyMenu ? dailyDate : todayKey();
-    products = [NSMutableDictionary dictionary];
-    store = [Store new];
-    [[SKPaymentQueue defaultQueue] addTransactionObserver:store];
-    [SupporterTransactions observe:SUPPORTER_PRODUCT changed:^(BOOL active) {
-        if (supporter == active) return;
-        setSupporter(active);
-        [current storeChanged];
-    }];
+    startStore();
     recorded = game.solved;
     if (game.active && !variant) game.rating = sudoku_rate(&engine, game.given);
     [[NSNotificationCenter defaultCenter] addObserverForName:UIWindowDidResignKeyNotification object:nil queue:nil usingBlock:^(NSNotification *note) {
