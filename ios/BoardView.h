@@ -68,12 +68,30 @@ enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK
 - (CGRect)rowRect;
 @end
 
-@interface BoardView (Leaderboard)
-- (void)openBoard;
-@end
+extern NSString *localized[];
+extern NSString *const DIGITS[];
+NSString *loadTexts(void);
 
-void startBoard(void);
-void postScore(int level, int seconds);
+UIColor *rgb(uint32_t argb);
+CGFloat textWidth(NSString *s, CGFloat size, int style);
+CGFloat fit(NSString *s, CGFloat size, CGFloat maxWidth);
+void drawText(NSString *s, CGFloat cx, CGFloat cy, CGFloat size, UIColor *color, int style);
+void fillRect(CGFloat l, CGFloat t, CGFloat r, CGFloat b, UIColor *color, CGFloat radius);
+void strokeSetup(CGContextRef c, UIColor *color, CGFloat width);
+void drawLabel(NSString *label, int glyph, CGRect r, CGFloat size, UIColor *color, int style);
+
+extern int theme;
+BOOL themeOpen(int k);
+int activeTheme(void);
+
+@interface BoardView (Theme)
+- (void)applyTheme;
+- (int)themeCount;
+- (int)themeAt:(int)slot;
+- (CGRect)themeRect:(int)item inRow:(CGRect)row;
+- (void)drawThemeRow:(CGRect)row;
+- (void)setTheme:(int)value;
+@end
 
 extern Game game;
 extern Sudoku engine;
@@ -94,10 +112,6 @@ void loadHalves(NSUserDefaults *defaults);
 - (void)resumeHalf:(int)level;
 @end
 
-extern BOOL recorded;
-
-extern BOOL pricesFetched;
-
 extern BOOL dailyMenu;
 extern NSString *dailyDay;
 NSString *todayKey(void);
@@ -111,14 +125,6 @@ int dailyStreak(void);
 - (NSString *)dateText:(NSString *)day;
 @end
 
-UIColor *rgb(uint32_t argb);
-CGFloat textWidth(NSString *s, CGFloat size, int style);
-CGFloat fit(NSString *s, CGFloat size, CGFloat maxWidth);
-void drawText(NSString *s, CGFloat cx, CGFloat cy, CGFloat size, UIColor *color, int style);
-void fillRect(CGFloat l, CGFloat t, CGFloat r, CGFloat b, UIColor *color, CGFloat radius);
-void strokeSetup(CGContextRef c, UIColor *color, CGFloat width);
-void drawLabel(NSString *label, int glyph, CGRect r, CGFloat size, UIColor *color, int style);
-
 void loadStats(int *a);
 void recordStart(int level);
 void recordSolved(int level, int seconds, NSString *day, BOOL archive);
@@ -126,20 +132,10 @@ void recordSolved(int level, int seconds, NSString *day, BOOL archive);
 @interface BoardView (Stats)
 - (void)layoutStats;
 - (CGRect)statsCloseRect;
-- (NSArray *)statsRow:(int)level stats:(const int *)a;
 - (void)drawStats;
 - (int)statsTargetAt:(CGPoint)p;
 - (NSString *)statsSummary;
 - (void)closeStats;
-@end
-
-@interface BoardView (Support)
-- (void)addSupportRows;
-- (void)storeChanged;
-- (NSString *)supportStatus;
-- (NSString *)supportLabel:(int)target spoken:(BOOL)spoken;
-- (BOOL)requestReviewIfDue;
-- (void)supportAction:(int)t;
 @end
 
 extern BOOL supporter, tipped;
@@ -149,113 +145,37 @@ void startStore(void);
 void loadStore(void);
 BOOL pricesDue(void);
 
-extern BoardView *current;
-extern int menuKind;
-
-extern NSString *localized[];
-extern NSString *const DIGITS[];
-NSString *loadTexts(void);
-
-extern int theme;
-BOOL themeOpen(int k);
-int activeTheme(void);
-
-@interface BoardView (Theme)
-- (void)applyTheme;
-- (int)themeCount;
-- (int)themeAt:(int)slot;
-- (CGFloat)themeUnit:(CGRect)row;
-- (CGRect)themeRect:(int)item inRow:(CGRect)row;
-- (UIColor *)themeAccent:(int)k;
-- (void)drawThemeRow:(CGRect)row;
-- (void)setTheme:(int)value;
+@interface BoardView (Support)
+- (void)storeChanged;
+- (void)addSupportRows;
+- (NSString *)supportStatus;
+- (NSString *)supportLabel:(int)target spoken:(BOOL)spoken;
+- (BOOL)requestReviewIfDue;
+- (void)supportAction:(int)t;
 @end
 
-@interface BoardView (Accessibility)
-- (BOOL)isAccessibilityElement;
-- (BoardElement *)axElement:(int)key frame:(CGRect)frame label:(NSString *)label value:(NSString *)value traits:(UIAccessibilityTraits)traits;
-- (NSString *)cellValue:(int)i;
-- (NSString *)cageLabel:(int)i;
-- (NSArray *)accessibilityElements;
-- (void)activateTarget:(int)t;
+void startBoard(void);
+void postScore(int level, int seconds);
+
+@interface BoardView (Leaderboard)
+- (void)openBoard;
 @end
 
-extern int pendingLevel;
 extern BOOL showTimer;
-@interface BoardView (Input)
-- (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
-- (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
-- (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
-- (void)downAt:(CGPoint)p;
-- (void)moveAt:(CGPoint)p;
-- (void)upAt:(CGPoint)p;
-- (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event;
-- (void)moveSelection:(int)dir;
-- (int)neighborOf:(int)from dir:(int)dir;
-- (void)drawRing:(CGRect)r;
-- (void)moveCursor:(int)dir;
-- (void)swipe:(UISwipeGestureRecognizer *)g;
-- (BOOL)handlePress:(UIPress *)press;
-@end
-
-@interface BoardView (Timer)
-- (void)shown;
-- (void)hidden;
-- (void)focusChanged:(BOOL)focused;
-- (BOOL)focused;
-- (void)input;
-- (void)resumeIfAllowed;
-- (void)stopTimer;
-- (void)run;
-- (NSString *)clockString:(int64_t)ms;
-@end
-
-
-@interface BoardView (Share)
-- (void)explain;
-- (BOOL)explainable;
-- (NSString *)langPath;
-- (BOOL)canShare;
-- (NSString *)shareText;
-- (void)share;
-@end
-
-@interface BoardView (BoardDrawing)
-- (void)drawBoard;
-- (void)drawCages:(const VariantShape *)shape;
-- (void)drawKeys;
-- (void)drawCrossed:(int)d x:(CGFloat)nx y:(CGFloat)ny size:(CGFloat)size;
-- (NSString *)hintMessage;
-- (void)drawRowAction;
-- (void)drawMessage;
-- (void)drawIcon:(int)kind cx:(CGFloat)cx cy:(CGFloat)cy size:(CGFloat)s color:(UIColor *)color;
-- (NSString *)toolLabel:(int)i;
-- (void)drawTools;
-- (void)drawTop:(BOOL)generating;
-@end
 
 @interface BoardView (Settings)
 - (void)addSettingsRows;
 - (void)settingsAction:(int)t;
 @end
 
-@interface BoardView (Play)
-- (void)act:(int)t;
-- (void)finish:(BOOL)changed;
-- (void)startGame:(int)level;
-@end
-
+extern int menuKind;
 
 @interface BoardView (Menu)
 - (BOOL)cancellable;
 - (void)addMenuRow:(int)a second:(int)b;
-- (void)buildMenu;
-- (int)titleLines;
 - (NSString *)mistakeCount;
 - (NSString *)mistakesLine;
-- (NSString *)bestLine;
 - (void)layoutMenu;
-- (CGFloat)menuRowY:(int)row;
 - (CGRect)menuItemRect:(int)row item:(int)item;
 - (CGRect)menuRowRect:(int)row;
 - (BOOL)menuText:(int)target;
@@ -267,15 +187,65 @@ extern BOOL showTimer;
 - (void)drawMenu;
 - (int)menuTargetAt:(CGPoint)p;
 - (void)menuAction:(int)t;
-- (void)showPage:(int)page;
 - (BOOL)menuEnabled:(int)target;
 - (void)openMenu;
 - (void)closeMenu;
 - (NSString *)levelName:(int)level;
 - (NSString *)levelText;
-- (int)menuGlyph:(int)target;
 - (NSString *)menuLabel:(int)target;
 @end
+
+extern BOOL recorded;
+extern BOOL pricesFetched;
+extern int pendingLevel;
+
+@interface BoardView (Play)
+- (void)act:(int)t;
+- (void)finish:(BOOL)changed;
+- (void)startGame:(int)level;
+@end
+
+@interface BoardView (Timer)
+- (void)shown;
+- (void)hidden;
+- (void)focusChanged:(BOOL)focused;
+- (void)input;
+- (void)resumeIfAllowed;
+- (void)stopTimer;
+- (NSString *)clockString:(int64_t)ms;
+@end
+
+@interface BoardView (Input)
+- (void)downAt:(CGPoint)p;
+- (void)upAt:(CGPoint)p;
+- (void)drawRing:(CGRect)r;
+- (void)swipe:(UISwipeGestureRecognizer *)g;
+- (BOOL)handlePress:(UIPress *)press;
+@end
+
+@interface BoardView (BoardDrawing)
+- (void)drawBoard;
+- (void)drawKeys;
+- (NSString *)hintMessage;
+- (void)drawMessage;
+- (NSString *)toolLabel:(int)i;
+- (void)drawTools;
+- (void)drawTop:(BOOL)generating;
+@end
+
+@interface BoardView (Accessibility)
+- (void)activateTarget:(int)t;
+- (NSArray *)accessibilityElements;
+@end
+
+@interface BoardView (Share)
+- (void)explain;
+- (BOOL)explainable;
+- (BOOL)canShare;
+- (void)share;
+@end
+
+extern BoardView *current;
 
 #ifdef SELFTEST
 @interface BoardView (Selftest)

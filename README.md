@@ -35,7 +35,7 @@ The signing key lives in `~/.baresudoku`; back it up, updates are only possible 
 
 ## Apple platforms (`ios/`)
 
-The engine is C (`Sudoku.c`, `Game.c`), the interface is Objective-C drawn by hand (`main.m`). No storyboards, no Swift, no libraries. One Xcode project, two targets: `BareSudoku` builds for iPhone, iPad, Mac (Mac Catalyst) and Apple Vision Pro; `BareSudokuTV` builds for Apple TV, where a cursor ring follows the Siri Remote (swipe or arrows to move, Select to tap, Menu to close the menu). Hardware keyboards on iPad and Mac: digits, arrows, Backspace, N notes, U undo, F fill notes, H hint, Esc unlocks a digit or opens the menu. The signed iPhone package is about 55 KB (installed about 150 KB, most of it Mach-O page alignment and the icon catalog Apple requires), the Mac package about 115 KB, the Apple TV package about 225 KB (layered icons and top shelf images). Needs Xcode 26 with the tvOS and visionOS platforms installed.
+The engine is C (`Sudoku.c`, `Game.c`), the interface is Objective-C drawn by hand (`BoardView.m` with one category file per topic such as `Menu.m`, `BoardDrawing.m`, `Input.m`; `main.m` only starts the app). No storyboards, no Swift, no libraries. One Xcode project, two targets: `BareSudoku` builds for iPhone, iPad, Mac (Mac Catalyst) and Apple Vision Pro; `BareSudokuTV` builds for Apple TV, where a cursor ring follows the Siri Remote (swipe or arrows to move, Select to tap, Menu to close the menu). Hardware keyboards on iPad and Mac: digits, arrows, Backspace, N notes, U undo, F fill notes, H hint, Esc unlocks a digit or opens the menu. The signed iPhone package is about 55 KB (installed about 150 KB, most of it Mach-O page alignment and the icon catalog Apple requires), the Mac package about 115 KB, the Apple TV package about 225 KB (layered icons and top shelf images). Needs Xcode 26 with the tvOS and visionOS platforms installed.
 
 ```sh
 ios/test.sh        # the same engine and game state checks, compiled with clang
@@ -48,7 +48,7 @@ The icon is generated from `ios/icon.svg` (the site favicon); `ios/store/` holds
 
 ## Windows (`windows/`)
 
-Win32 C++ on the same C engine as the Apple apps (`ios/*.c`), drawn with GDI+ and DirectWrite, no libraries. Texts come from `ios/main.m` and `ios/Texts.h` at build time. Everything in the game is open; the Microsoft Store version also offers tips and the Supporter pack as Store add-ons.
+Win32 C++ on the same C engine as the Apple apps (`ios/*.c`), drawn with GDI+ and DirectWrite, no libraries. Texts and colors come from `ios/Language.m`, `ios/Theme.m`, `ios/Menu.m`, `ios/BoardView.h` and `ios/Texts.h` at build time. Everything in the game is open; the Microsoft Store version also offers tips and the Supporter pack as Store add-ons.
 
 ```sh
 windows/build.sh    # windows/build/BareSudoku.exe, cross-compiled with mingw-w64 (Homebrew), prints the size in bytes
