@@ -37,12 +37,12 @@ final class SupportView extends BoardView {
     }
 
     boolean supportShown() {
-        return menuPage == PAGE_MAIN && !(game.active && game.solved && Review.offered);
+        return menu.page == Menu.PAGE_MAIN && !(game.active && game.solved && Review.offered);
     }
 
     int[][] buildMenuSpec() {
         int[][] rows = super.buildMenuSpec();
-        if (menuPage == PAGE_SETTINGS) {
+        if (menu.page == Menu.PAGE_SETTINGS) {
             int[][] out = new int[rows.length + 1][];
             System.arraycopy(rows, 0, out, 0, rows.length - 1);
             out[rows.length - 1] = new int[] {RESTORE_BUTTON};

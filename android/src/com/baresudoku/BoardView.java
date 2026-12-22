@@ -31,10 +31,11 @@ class BoardView extends View {
     final Colors colors = new Colors();
     final Layout layout = new Layout();
     final Stats stats = new Stats(this);
-    boolean menuOpen;
     boolean colorMode;
     final Timer timer;
+    final Menu menu;
     int downTarget = -1;
+    boolean wasGenerating;
     BoardNodes nodes;
     int hovered = -1;
     String axLastMessage;
@@ -48,8 +49,9 @@ class BoardView extends View {
         systemDark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         words = new Words(game);
         text = words.text;
+        menu = new Menu(this);
         applyColors();
-        menuOpen = !game.active && MainActivity.pendingLevel < 0;
+        menu.open = !game.active && MainActivity.pendingLevel < 0;
         wasGenerating = MainActivity.pendingLevel >= 0;
     }
 
@@ -64,23 +66,6 @@ class BoardView extends View {
 
     private void arrange(int w, int h) {
         layout.arrange(w, h, getResources().getDisplayMetrics().density);
-    }
-
-    int menuGlyph(int id) {
-        if (id == 413) return Pen.G_STAR;
-        if (id == 412) return Pen.G_SHARE;
-        if (id == NEW_GAME) return Pen.G_PLUS;
-        if (id == 411) return Pen.G_CHART;
-        if (id == 409) return Pen.G_CALENDAR;
-        if (id == SETTINGS) return Pen.G_GEAR;
-        if (id == BOARD) return Pen.G_TROPHY;
-        if (id == 407) return Pen.G_BACK;
-        if (id == BACK) return Pen.G_BACK;
-        if (id == 406) return Pen.G_RESTORE;
-        if (id == 405) return Pen.G_EYE;
-        if (id == 408) return Pen.G_CLOCK;
-        if (id == 419) return Pen.G_HEART;
-        return Pen.G_NONE;
     }
 
     protected void onDraw(Canvas c) {
@@ -103,7 +88,7 @@ class BoardView extends View {
         drawKeys(c);
         if (overlay()) {
             if (stats.open) stats.draw(c);
-            else drawMenu(c);
+            else menu.draw(c);
         }
     }
 
@@ -289,9 +274,9 @@ class BoardView extends View {
         if (action == MotionEvent.ACTION_DOWN) timer.input();
         if (overlay()) {
             if (action == MotionEvent.ACTION_DOWN) {
-                downTarget = stats.open ? stats.target(x, y) : menuTarget(x, y);
+                downTarget = stats.open ? stats.target(x, y) : menu.target(x, y);
             } else if (action == MotionEvent.ACTION_UP) {
-                int t = stats.open ? stats.target(x, y) : menuTarget(x, y);
+                int t = stats.open ? stats.target(x, y) : menu.target(x, y);
                 if (t == downTarget) {
                     if (stats.open) stats.close();
                     else menuAction(downTarget);
@@ -342,7 +327,7 @@ class BoardView extends View {
         else if (t == 203) changed = game.fillNotes();
         else if (t == 204) changed = game.hint(MainActivity.engine);
         else if (t == 300) {
-            openMenu();
+            menu.show();
             return;
         } else if (t == 302) {
             host.open(SITE + words.langPath + "solver/?p=" + digits(game.value) + "&hint=" + game.hintCell + "&tech=" + game.hintTech + "&d=" + game.hintDigit);
@@ -368,7 +353,7 @@ class BoardView extends View {
         } else if (game.active && game.lost()) {
             game.pause(SystemClock.elapsedRealtime());
             timer.stop();
-            if (changed && !menuOpen) openMenu();
+            if (changed && !menu.open) menu.show();
         }
         if (changed) Saves.save();
         invalidate();
@@ -477,30 +462,24 @@ class BoardView extends View {
         }
     }
 
-    boolean wasGenerating;
-    float menuX;
-    float menuW;
-    float menuTop;
-    float menuRowH;
-    float menuTitleH;
-    int menuRows;
-    int[][] menuSpec = new int[0][];
-
-    static final int NEW_GAME = 418;
-    static final int SETTINGS = 421;
-    static final int BACK = 422;
-    static final int BOARD = 424;
-    static final int PAGE_MAIN = 0;
-    static final int PAGE_LEVELS = 1;
-    static final int PAGE_SETTINGS = 2;
-    int menuPage;
-
-    boolean overlay() {
-        return menuOpen || (game.active && game.solved);
+    int[][] buildMenuSpec() {
+        return menu.buildSpec();
     }
 
-    private boolean cancellable() {
-        return game.active && !game.solved;
+    String menuLabel(int id) {
+        return menu.label(id);
+    }
+
+    int menuGlyph(int id) {
+        return menu.glyph(id);
+    }
+
+    void menuAction(int t) {
+        menu.action(t);
+    }
+
+    boolean overlay() {
+        return menu.open || (game.active && game.solved);
     }
 
     private void drawTop(Canvas c, boolean generating) {
@@ -530,77 +509,6 @@ class BoardView extends View {
         }
     }
 
-    int[][] buildMenuSpec() {
-        boolean solved = game.active && game.solved;
-        java.util.ArrayList<int[]> rows = new java.util.ArrayList<>();
-        if (menuPage == PAGE_LEVELS) {
-            for (int level = 0; level < 5; level++) rows.add(!Daily.menu && Saves.hasHalf(level) ? new int[] {400 + level, 470 + level} : new int[] {400 + level});
-            if (cancellable()) rows.add(new int[] {406});
-            rows.add(new int[] {BACK});
-        } else if (menuPage == PAGE_SETTINGS) {
-            rows.add(new int[] {405, 408});
-            rows.add(new int[] {419});
-            int[] themes = new int[Colors.THEMES + 1];
-            themes[0] = 441;
-            for (int k = 0; k < Colors.THEMES; k++) themes[k + 1] = 460 + k;
-            rows.add(themes);
-            rows.add(new int[] {BACK});
-        } else if (solved) {
-            if (Review.offered) rows.add(new int[] {413});
-            rows.add(new int[] {412});
-            rows.add(new int[] {NEW_GAME});
-            if (Flavor.board()) rows.add(new int[] {BOARD});
-            rows.add(new int[] {411});
-        } else {
-            rows.add(new int[] {NEW_GAME});
-            if (Flavor.board()) rows.add(new int[] {BOARD});
-            rows.add(new int[] {411});
-            rows.add(new int[] {409});
-            rows.add(new int[] {SETTINGS});
-            if (cancellable()) rows.add(new int[] {407});
-        }
-        return rows.toArray(new int[0][]);
-    }
-
-    private boolean titleDated() {
-        boolean solved = game.active && game.solved;
-        if (menuPage == PAGE_LEVELS) return Daily.menu;
-        return menuPage == PAGE_MAIN && solved && !Daily.date.isEmpty();
-    }
-
-    private int titleLines() {
-        boolean main = menuPage == PAGE_MAIN;
-        boolean solved = main && game.active && game.solved;
-        return 1 + (solved ? 1 : 0) + (titleDated() ? 1 : 0) + (main && bestLine() != null ? 1 : 0) + (solved && game.limited ? 1 : 0);
-    }
-
-    private String bestLine() {
-        if (!game.active || !game.solved) return null;
-        int best = Stats.read()[game.level * 4 + 3];
-        return best > 0 ? text[S_BEST] + ": " + clock(best * 1000L) : null;
-    }
-
-    private void layoutMenu(int w, int h) {
-        float base = Math.min(w - layout.insetL - layout.insetR, h - layout.insetT - layout.insetB);
-        menuW = base * 0.82f;
-        menuSpec = buildMenuSpec();
-        menuRows = menuSpec.length;
-        float span = 0;
-        for (int[] row : menuSpec) span += rowScale(row[0]);
-        float titleRows = 0.4f + titleLines() * 0.6f;
-        menuRowH = Math.min(base * 0.095f, (h - layout.insetT - layout.insetB) * 0.94f / (titleRows + span + 0.4f));
-        menuTitleH = menuRowH * titleRows;
-        float total = menuTitleH + span * menuRowH + menuRowH * 0.4f;
-        menuX = layout.insetL + (w - layout.insetL - layout.insetR - menuW) / 2;
-        menuTop = layout.insetT + (h - layout.insetT - layout.insetB - total) / 2;
-    }
-
-    private float menuRowY(int row) {
-        float y = menuTop + menuTitleH;
-        for (int k = 0; k < row && k < menuSpec.length; k++) y += rowScale(menuSpec[k][0]) * menuRowH;
-        return y;
-    }
-
     float rowScale(int id) {
         return 1;
     }
@@ -615,242 +523,6 @@ class BoardView extends View {
 
     boolean menuStrong(int id) {
         return false;
-    }
-
-    private RectF menuItemRect(int row, int item) {
-        int n = menuSpec[row].length;
-        float side = menuRowH * 0.4f;
-        if (menuSpec[row][0] == 441) return themeItemRect(row, item, side);
-        float gap = menuRowH * 0.12f;
-        float w = (menuW - 2 * side - gap * (n - 1)) / n;
-        float x = menuX + side + item * (w + gap);
-        float ry = menuRowY(row);
-        return new RectF(x, ry, x + w, ry + menuRowH * rowScale(menuSpec[row][0]));
-    }
-
-    private float themeDotW(float side) {
-        float span = menuW - 2 * side - menuRowH * 0.1f;
-        return Math.min(menuRowH, span / (Colors.THEMES + 2.2f));
-    }
-
-    private RectF themeItemRect(int row, int item, float side) {
-        float ry = menuRowY(row);
-        float unit = themeDotW(side);
-        float right = menuX + menuW - side - menuRowH * 0.1f;
-        if (item == 0) return new RectF(menuX + side, ry, right - Colors.THEMES * unit, ry + menuRowH);
-        float x = right - (Colors.THEMES - item + 1) * unit;
-        return new RectF(x, ry, x + unit, ry + menuRowH);
-    }
-
-    private void drawThemeRow(Canvas c, int row, float inset) {
-        float ry = menuRowY(row);
-        float side = menuRowH * 0.4f;
-        pen.fillRect(c, menuX + side, ry + inset, menuX + menuW - side, ry + menuRowH - inset, colors.key, menuRowH * 0.25f);
-        RectF label = menuItemRect(row, 0);
-        String name = text[S_THEME] + ":";
-        pen.drawText(c, name, label.centerX(), label.centerY(), pen.fit(name, menuRowH * 0.4f, label.width() * 0.9f), colors.keyText, Typeface.DEFAULT);
-        float unit = themeDotW(side);
-        float dot = unit * 0.28f;
-        for (int theme = 0; theme < Colors.THEMES; theme++) {
-            RectF r = menuItemRect(row, theme + 1);
-            float x = r.centerX();
-            float y = r.centerY();
-            if (theme == MainActivity.theme) {
-                float ring = dot + unit * 0.1f;
-                pen.fillRect(c, x - ring, y - ring, x + ring, y + ring, colors.keyText, ring);
-                ring -= unit * 0.045f;
-                pen.fillRect(c, x - ring, y - ring, x + ring, y + ring, colors.key, ring);
-            }
-            pen.fillRect(c, x - dot, y - dot, x + dot, y + dot, colors.themeAccent(theme), dot);
-            if (theme >= Colors.PAPER) {
-                float paperDot = dot * 0.72f;
-                pen.fillRect(c, x - paperDot, y - paperDot, x + paperDot, y + paperDot, Colors.FULL_BG[theme - Colors.PAPER], paperDot);
-            }
-        }
-    }
-
-    private String dateText(String day) {
-        return java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG, Locale.getDefault()).format(Daily.parseDate(day).getTime());
-    }
-
-    private String[] titleTexts() {
-        boolean main = menuPage == PAGE_MAIN;
-        boolean solved = main && game.active && game.solved;
-        String[] lines = new String[titleLines()];
-        int k = 0;
-        if (menuPage == PAGE_LEVELS) lines[k++] = text[Daily.menu ? S_DAILY : S_NEW];
-        else if (menuPage == PAGE_SETTINGS) lines[k++] = text[S_SETTINGS];
-        else lines[k++] = game.active && game.lost() ? words.mistakesLine() : text[solved ? S_SOLVED : S_TITLE];
-        if (solved) lines[k++] = words.levelText() + "  " + clock(game.time(0));
-        if (titleDated()) lines[k++] = dateText(solved ? Daily.date : Daily.today());
-        String best = main ? bestLine() : null;
-        if (best != null) lines[k++] = best;
-        if (solved && game.limited) lines[k++] = words.mistakesLine();
-        return lines;
-    }
-
-    void drawMenu(Canvas c) {
-        c.drawColor(colors.dim);
-        layoutMenu(getWidth(), getHeight());
-        float bottom = menuRowY(menuRows) + menuRowH * 0.4f;
-        pen.fillRect(c, menuX, menuTop, menuX + menuW, bottom, colors.panel, menuRowH * 0.3f);
-        boolean solved = game.active && game.solved;
-        float cx = menuX + menuW / 2;
-        String[] lines = titleTexts();
-        float y = menuTop + menuRowH * 0.7f;
-        pen.drawText(c, lines[0], cx, y, pen.fit(lines[0], menuRowH * 0.5f, menuW * 0.9f), colors.keyText, Typeface.DEFAULT_BOLD);
-        for (int k = 1; k < lines.length; k++) {
-            y += menuRowH * 0.6f;
-            boolean result = solved && k == 1;
-            pen.drawText(c, lines[k], cx, y, pen.fit(lines[k], menuRowH * (result ? 0.38f : 0.34f), menuW * 0.9f), result ? colors.accent : colors.muted, Typeface.DEFAULT);
-        }
-        float inset = menuRowH * 0.08f;
-        for (int row = 0; row < menuRows; row++) {
-            if (menuSpec[row][0] == 441) {
-                drawThemeRow(c, row, inset);
-                continue;
-            }
-            for (int item = 0; item < menuSpec[row].length; item++) {
-                int id = menuSpec[row][item];
-                RectF r = menuItemRect(row, item);
-                String label = menuLabel(id);
-                if (menuText(id)) {
-                    if (label != null) pen.drawText(c, label, cx, r.centerY(), pen.fit(label, r.height() * 0.5f, menuW * 0.9f), menuTextColor(id), Typeface.DEFAULT);
-                    continue;
-                }
-                boolean strong = menuStrong(id);
-                pen.fillRect(c, r.left, r.top + inset, r.right, r.bottom - inset, strong ? colors.accent : colors.key, menuRowH * 0.25f);
-                pen.drawLabel(c, label, menuGlyph(id), r, menuRowH * 0.4f, strong ? colors.bg : colors.keyText, strong ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-            }
-        }
-    }
-
-    int menuTarget(float x, float y) {
-        layoutMenu(getWidth(), getHeight());
-        float bottom = menuRowY(menuRows) + menuRowH * 0.4f;
-        if (x < menuX || x > menuX + menuW || y < menuTop || y > bottom) return 499;
-        for (int row = 0; row < menuRows; row++) {
-            for (int item = 0; item < menuSpec[row].length; item++) {
-                if (menuItemRect(row, item).contains(x, y)) return menuSpec[row][item];
-            }
-        }
-        return -1;
-    }
-
-    void showPage(int page) {
-        menuPage = page;
-        invalidate();
-        sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
-    }
-
-    void menuAction(int t) {
-        if (t == NEW_GAME) {
-            Daily.menu = false;
-            showPage(PAGE_LEVELS);
-        } else if (t == SETTINGS) {
-            showPage(PAGE_SETTINGS);
-        } else if (t == BOARD) {
-            Flavor.openBoard(host);
-        } else if (t == BACK || (t == 499 && menuPage != PAGE_MAIN)) {
-            showPage(PAGE_MAIN);
-        } else if (t >= 400 && t < 405) {
-            startGame(t - 400);
-        } else if (t >= 470 && t < 475 && !Daily.menu) {
-            if (Saves.resumeHalf(t - 470)) closeMenu();
-            else invalidate();
-        } else if (t == 405) {
-            game.showErrors = !game.showErrors;
-            Saves.save();
-            invalidate();
-        } else if (t == 419) {
-            game.limited = !game.limited;
-            Saves.save();
-            invalidate();
-            sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
-        } else if (t == 408) {
-            MainActivity.showTimer = !MainActivity.showTimer;
-            MainActivity.prefs.edit().putString("t", MainActivity.showTimer ? "1" : "0").apply();
-            invalidate();
-        } else if (t == 409) {
-            Daily.menu = true;
-            showPage(PAGE_LEVELS);
-        } else if (t >= 460 && t < 460 + Colors.THEMES) {
-            MainActivity.theme = t - 460;
-            MainActivity.prefs.edit().putInt("th", MainActivity.theme).apply();
-            applyColors();
-            invalidate();
-            sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
-        } else if (t == 411) {
-            stats.show();
-        } else if (t == 412 && game.active && game.solved) {
-            host.share(shareText());
-        } else if (t == 413 && game.active && game.solved) {
-            Review.tapped(host);
-        } else if (t == 406 && cancellable()) {
-            game.restart();
-            Saves.save();
-            closeMenu();
-        } else if ((t == 407 || t == 499) && cancellable()) {
-            closeMenu();
-        }
-    }
-
-    private String shareText() {
-        String result = words.levelText() + " \u00b7 " + clock(game.time(0));
-        if (!Daily.date.isEmpty()) return text[S_DAILY] + " " + dateText(Daily.date) + " \u00b7 " + result + "\n" + SITE + words.langPath + "daily/";
-        return text[S_TITLE] + " \u00b7 " + result + "\n" + SITE + words.langPath + "?p=" + digits(game.given);
-    }
-
-    private void startGame(int level) {
-        if (MainActivity.pendingLevel >= 0) return;
-        menuOpen = false;
-        menuPage = PAGE_MAIN;
-        stats.open = false;
-        timer.idle = false;
-        game.pause(SystemClock.elapsedRealtime());
-        timer.stop();
-        wasGenerating = true;
-        host.generate(level, Daily.menu);
-        invalidate();
-        sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
-    }
-
-    private void openMenu() {
-        menuOpen = true;
-        menuPage = PAGE_MAIN;
-        game.pause(SystemClock.elapsedRealtime());
-        timer.stop();
-        invalidate();
-        sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
-    }
-
-    private void closeMenu() {
-        menuOpen = false;
-        menuPage = PAGE_MAIN;
-        stats.open = false;
-        timer.idle = false;
-        timer.awake.input(SystemClock.elapsedRealtime());
-        timer.resume();
-        sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
-    }
-
-    String menuLabel(int id) {
-        if (id < 405) return words.levelName(id - 400);
-        if (id == 405) return text[S_ERRORS] + ": " + text[game.showErrors ? S_ON : S_OFF];
-        if (id == 408) return text[S_TIMER] + ": " + text[MainActivity.showTimer ? S_ON : S_OFF];
-        if (id == 419) return text[S_LIMIT] + ": " + (game.limited ? String.valueOf(Game.MISTAKE_LIMIT) : text[S_OFF]);
-        if (id == 409) return text[S_DAILY];
-        if (id == NEW_GAME) return text[S_NEW];
-        if (id == SETTINGS) return text[S_SETTINGS];
-        if (id == BACK) return text[S_CANCEL];
-        if (id == BOARD) return text[S_LEADERBOARD];
-        if (id == 411) return text[S_STATS];
-        if (id == 412) return text[S_SHARE];
-        if (id == 413) return text[S_RATE];
-        if (id == 441) return text[S_THEME];
-        if (id >= 470 && id < 475) return text[S_RESUME];
-        if (id >= 460) return id - 460 < Colors.PAPER + 1 ? text[S_THEME_NAME + id - 460] : text[S_THEME_LATER + id - 465];
-        return text[id == 406 ? S_RESTART : S_CANCEL];
     }
 
     public AccessibilityNodeProvider getAccessibilityNodeProvider() {
@@ -874,7 +546,7 @@ class BoardView extends View {
         if (MainActivity.pendingLevel >= 0) return -1;
         if (overlay()) {
             if (stats.open) return stats.target(x, y);
-            int t = menuTarget(x, y);
+            int t = menu.target(x, y);
             return t >= 400 && t < 499 ? t : -1;
         }
         return target(x, y);
@@ -894,13 +566,13 @@ class BoardView extends View {
         if (MainActivity.pendingLevel >= 0) return new int[] {420};
         if (overlay()) {
             if (stats.open) return new int[] {430, 431};
-            layoutMenu(getWidth(), getHeight());
+            menu.arrange(getWidth(), getHeight());
             int n = 1;
-            for (int[] row : menuSpec) n += row.length;
+            for (int[] row : menu.spec) n += row.length;
             int[] ids = new int[n];
             int k = 0;
             ids[k++] = 410;
-            for (int[] row : menuSpec) for (int id : row) ids[k++] = id;
+            for (int[] row : menu.spec) for (int id : row) ids[k++] = id;
             return ids;
         }
         boolean hint = game.active && game.hintActive();
@@ -931,7 +603,7 @@ class BoardView extends View {
         if (id == 420) return text[S_PREPARING];
         if (id == 430) return stats.summary();
         if (id == 431) return text[S_CANCEL];
-        if (id == 410) return String.join(". ", titleTexts());
+        if (id == 410) return String.join(". ", menu.titleTexts());
         if (id >= 470 && id < 475) return text[S_RESUME] + ", " + words.levelName(id - 470);
         if (id >= 400) return menuLabel(id);
         if (id == 301) return game.active ? (MainActivity.showTimer ? words.levelText() + ", " + clock(game.time(SystemClock.elapsedRealtime())) : words.levelText()) + (game.limited ? ", " + words.mistakesLine() : "") : "";
@@ -988,12 +660,12 @@ class BoardView extends View {
     Rect axRect(int id) {
         if (id == 420) return new Rect(0, 0, getWidth(), getHeight());
         if (id == 430 || id == 431) return stats.bounds(id);
-        if (id == 410) return new Rect((int) menuX, (int) menuTop, (int) (menuX + menuW), (int) (menuTop + menuTitleH));
+        if (id == 410) return new Rect((int) menu.panelX, (int) menu.top, (int) (menu.panelX + menu.panelW), (int) (menu.top + menu.titleH));
         if (id >= 400) {
-            for (int row = 0; row < menuRows; row++) {
-                for (int item = 0; item < menuSpec[row].length; item++) {
-                    if (menuSpec[row][item] != id) continue;
-                    RectF r = menuItemRect(row, item);
+            for (int row = 0; row < menu.rowCount; row++) {
+                for (int item = 0; item < menu.spec[row].length; item++) {
+                    if (menu.spec[row][item] != id) continue;
+                    RectF r = menu.itemRect(row, item);
                     return new Rect((int) r.left, (int) r.top, (int) r.right, (int) r.bottom);
                 }
             }
@@ -1029,12 +701,12 @@ class BoardView extends View {
             stats.close();
             return true;
         }
-        if (overlay() && menuPage != PAGE_MAIN) {
-            showPage(PAGE_MAIN);
+        if (overlay() && menu.page != Menu.PAGE_MAIN) {
+            menu.showPage(Menu.PAGE_MAIN);
             return true;
         }
-        if (menuOpen && cancellable()) {
-            closeMenu();
+        if (menu.open && menu.cancellable()) {
+            menu.hide();
             return true;
         }
         return false;
