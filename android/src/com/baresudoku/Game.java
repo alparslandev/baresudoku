@@ -33,10 +33,37 @@ final class Game {
     int brush = NONE;
     long elapsed;
     long runningSince;
+    int size = 81;
+    int n = 9;
+    int all = Sudoku.ALL;
+    int[][] peers = Sudoku.PEERS;
+
+    void setShape(Variant.Shape shape) {
+        size = shape == null ? 81 : shape.size;
+        n = shape == null ? 9 : shape.n;
+        all = shape == null ? Sudoku.ALL : shape.all;
+        peers = Sudoku.PEERS;
+        if (shape == null) return;
+        peers = new int[shape.size][];
+        for (int c = 0; c < shape.size; c++) peers[c] = Arrays.copyOfRange(shape.peerCells, c * Variant.MAX_PEERS, c * Variant.MAX_PEERS + shape.peerCount[c]);
+    }
+
+    int candidatesOf(int cell) {
+        int used = 0;
+        for (int p : peers[cell]) if (value[p] != 0) used |= Sudoku.bit(value[p]);
+        return all & ~used;
+    }
+
+    boolean sees(int a, int b) {
+        for (int p : peers[a]) if (p == b) return true;
+        return false;
+    }
 
     void start(int[] puzzle, int[] full, int newLevel) {
-        System.arraycopy(puzzle, 0, given, 0, 81);
-        System.arraycopy(full, 0, solution, 0, 81);
+        Arrays.fill(given, 0);
+        Arrays.fill(solution, 0);
+        System.arraycopy(puzzle, 0, given, 0, size);
+        System.arraycopy(full, 0, solution, 0, size);
         level = newLevel;
         rating = 0;
         assisted = false;
@@ -100,7 +127,7 @@ final class Game {
         notes[c] = 0;
         corner[c] = 0;
         int b = Sudoku.bit(d);
-        for (int p : Sudoku.PEERS[c]) {
+        for (int p : peers[c]) {
             if (((notes[p] | corner[p]) & b) != 0) {
                 touch(p);
                 notes[p] &= ~b;
@@ -115,6 +142,7 @@ final class Game {
     }
 
     boolean key(int d) {
+        if (d < 1 || d > n) return false;
         if (sticky != 0) {
             sticky = sticky == d || remaining(d) <= 0 ? 0 : d;
             return false;
@@ -205,14 +233,14 @@ final class Game {
             int p = r[i];
             int back = r[i + 2] & b & ~notes[p];
             int backCorner = r[i + 3] & b & ~corner[p];
-            if ((back | backCorner) == 0 || value[p] != 0 || (Sudoku.candidates(value, p) & b) == 0) continue;
+            if ((back | backCorner) == 0 || value[p] != 0 || (candidatesOf(p) & b) == 0) continue;
             touch(p);
             notes[p] |= back;
             corner[p] |= backCorner;
         }
         int[] own = entryOf(c, true);
         if (own != null) {
-            int open = Sudoku.candidates(value, c);
+            int open = candidatesOf(c);
             notes[c] = own[2] & open;
             corner[c] = own[3] & open;
         }
@@ -235,7 +263,7 @@ final class Game {
     }
 
     private void checkSolved() {
-        for (int i = 0; i < 81; i++) if (value[i] != solution[i]) return;
+        for (int i = 0; i < size; i++) if (value[i] != solution[i]) return;
         solved = true;
         selected = NONE;
     }
@@ -243,7 +271,7 @@ final class Game {
     boolean conflict(int cell) {
         int v = value[cell];
         if (v == 0) return false;
-        for (int p : Sudoku.PEERS[cell]) if (value[p] == v) return true;
+        for (int p : peers[cell]) if (value[p] == v) return true;
         return false;
     }
 
@@ -256,9 +284,9 @@ final class Game {
     }
 
     int remaining(int d) {
-        int n = 9;
-        for (int v : value) if (v == d) n--;
-        return n;
+        int left = n;
+        for (int i = 0; i < size; i++) if (value[i] == d) left--;
+        return left;
     }
 
     void resume(long now) {
@@ -333,12 +361,12 @@ final class Game {
     boolean finishable() {
         if (!active || over()) return false;
         int empty = 0;
-        for (int i = 0; i < 81; i++) {
+        for (int i = 0; i < size; i++) {
             if (value[i] != 0) {
                 if (value[i] != solution[i]) return false;
                 continue;
             }
-            if (Sudoku.candidates(value, i) != Sudoku.bit(solution[i])) return false;
+            if (candidatesOf(i) != Sudoku.bit(solution[i])) return false;
             empty++;
         }
         return empty > 0;
@@ -346,7 +374,7 @@ final class Game {
 
     boolean finish() {
         if (!finishable()) return false;
-        for (int i = 0; i < 81; i++) {
+        for (int i = 0; i < size; i++) {
             if (value[i] != 0) continue;
             touch(i);
             value[i] = solution[i];
@@ -382,7 +410,7 @@ final class Game {
     }
 
     private boolean lacksNotes() {
-        for (int i = 0; i < 81; i++) if (value[i] == 0 && notes[i] == 0 && Sudoku.candidates(value, i) != 0) return true;
+        for (int i = 0; i < size; i++) if (value[i] == 0 && notes[i] == 0 && candidatesOf(i) != 0) return true;
         return false;
     }
 
@@ -391,9 +419,9 @@ final class Game {
         boolean hidden = sweep != null && hidesNotes(sweep);
         int[] kept = new int[81];
         for (int i = 0; hidden && i < sweep.length; i += 4) kept[sweep[i]] = sweep[i + 2];
-        for (int i = 0; i < 81; i++) {
+        for (int i = 0; i < size; i++) {
             if (value[i] != 0) continue;
-            int open = Sudoku.candidates(value, i);
+            int open = candidatesOf(i);
             int m = sweep == null ? open : hidden ? (notes[i] | kept[i]) & open : notes[i];
             if (m == 0) m = open;
             if (notes[i] == m) continue;
@@ -403,7 +431,7 @@ final class Game {
     }
 
     private void hideNotes() {
-        for (int i = 0; i < 81; i++) {
+        for (int i = 0; i < size; i++) {
             if (value[i] != 0 || notes[i] == 0) continue;
             touch(i);
             notes[i] = 0;
@@ -448,12 +476,18 @@ final class Game {
     }
 
     boolean hint(Sudoku engine) {
-        boolean done = hintStep(engine);
+        boolean done = hintStep(engine, null);
         if (done) assisted = true;
         return done;
     }
 
-    private boolean hintStep(Sudoku engine) {
+    boolean hint(Variant engine) {
+        boolean done = hintStep(null, engine);
+        if (done) assisted = true;
+        return done;
+    }
+
+    private boolean hintStep(Sudoku engine, Variant variant) {
         if (!active || over()) return false;
         sticky = 0;
         brush = NONE;
@@ -464,7 +498,7 @@ final class Game {
             return enter(hintDigit);
         }
         hintKind = HINT_NONE;
-        for (int i = 0; i < 81; i++) {
+        for (int i = 0; i < size; i++) {
             if (given[i] == 0 && value[i] != 0 && value[i] != solution[i]) {
                 hintKind = HINT_WRONG;
                 hintCell = i;
@@ -473,13 +507,22 @@ final class Game {
                 return true;
             }
         }
-        if (!engine.hint(value, given)) return false;
-        System.arraycopy(engine.hintCross, 0, hintCross, 0, 81);
+        if (variant != null) {
+            if (!variant.hint(value, given)) return false;
+            Arrays.fill(hintCross, 0);
+            hintCell = variant.stepCell;
+            hintDigit = variant.stepDigit;
+            hintTech = variant.hintTech;
+            hintUnit = variant.stepUnit;
+        } else {
+            if (!engine.hint(value, given)) return false;
+            System.arraycopy(engine.hintCross, 0, hintCross, 0, 81);
+            hintCell = engine.stepCell;
+            hintDigit = engine.stepDigit;
+            hintTech = engine.hintTech;
+            hintUnit = engine.stepUnit;
+        }
         hintKind = HINT_PLACE;
-        hintCell = engine.stepCell;
-        hintDigit = engine.stepDigit;
-        hintTech = engine.hintTech;
-        hintUnit = engine.stepUnit;
         selected = hintCell;
         hintMoves = history.size();
         return true;
@@ -490,13 +533,13 @@ final class Game {
         sb.append(active ? 1 : 0).append('|').append(level).append('|').append(solved ? 1 : 0).append('|')
             .append(showErrors ? 1 : 0).append('|').append(noteMode ? 1 : 0).append('|').append(selected).append('|')
             .append(time(now)).append('|');
-        appendDigits(sb, given);
+        appendDigits(sb, given, size);
         sb.append('|');
-        appendDigits(sb, solution);
+        appendDigits(sb, solution, size);
         sb.append('|');
-        appendDigits(sb, value);
+        appendDigits(sb, value, size);
         sb.append('|');
-        appendMasks(sb, notes);
+        appendMasks(sb, notes, size);
         sb.append('|').append(history.size());
         for (int[] r : history) {
             sb.append('|');
@@ -506,42 +549,45 @@ final class Game {
             }
         }
         sb.append('|');
-        appendMasks(sb, corner);
+        appendMasks(sb, corner, size);
         sb.append('|');
-        appendDigits(sb, color);
+        appendDigits(sb, color, size);
         sb.append('|').append(cornerMode ? 1 : 0);
         sb.append('|').append(limited ? 1 : 0).append('|').append(mistakes);
         sb.append('|').append(assisted ? 1 : 0);
         return sb.toString();
     }
 
-    private static void appendMasks(StringBuilder sb, int[] masks) {
-        for (int m : masks) {
+    private static void appendMasks(StringBuilder sb, int[] masks, int size) {
+        for (int i = 0; i < size; i++) {
+            int m = masks[i];
             sb.append((char) ('0' + (m >> 6))).append((char) ('0' + ((m >> 3) & 7))).append((char) ('0' + (m & 7)));
         }
     }
 
-    private static boolean readMasks(String s, int[] masks) {
-        if (s.length() != 243) return false;
-        for (int i = 0; i < 81; i++) {
+    private boolean readMasks(String s, int[] masks) {
+        if (s.length() != size * 3) return false;
+        Arrays.fill(masks, 0);
+        for (int i = 0; i < size; i++) {
             int m = 0;
             for (int k = 0; k < 3; k++) {
                 int o = s.charAt(i * 3 + k) - '0';
                 if (o < 0 || o > 7) return false;
                 m = (m << 3) | o;
             }
-            masks[i] = m;
+            masks[i] = m & all;
         }
         return true;
     }
 
-    private static void appendDigits(StringBuilder sb, int[] a) {
-        for (int v : a) sb.append((char) ('0' + v));
+    private static void appendDigits(StringBuilder sb, int[] a, int size) {
+        for (int i = 0; i < size; i++) sb.append((char) ('0' + a[i]));
     }
 
-    private static void readDigits(String s, int[] a) {
-        if (s.length() != 81) throw new IllegalArgumentException();
-        for (int i = 0; i < 81; i++) {
+    private void readDigits(String s, int[] a) {
+        if (s.length() != size) throw new IllegalArgumentException();
+        Arrays.fill(a, 0);
+        for (int i = 0; i < size; i++) {
             int v = s.charAt(i) - '0';
             if (v < 0 || v > 9) throw new IllegalArgumentException();
             a[i] = v;
@@ -562,7 +608,7 @@ final class Game {
             int lvl = Integer.parseInt(f[1]);
             int sel = Integer.parseInt(f[5]);
             long time = Long.parseLong(f[6]);
-            if (lvl < 0 || lvl >= Sudoku.LEVELS || sel < NONE || sel > 80 || time < 0) return false;
+            if (lvl < 0 || lvl >= Sudoku.LEVELS || sel < NONE || sel >= size || time < 0) return false;
             readDigits(f[7], given);
             readDigits(f[8], solution);
             readDigits(f[9], value);
@@ -592,7 +638,7 @@ final class Game {
             if (extended) {
                 if (!readMasks(f[12 + n], corner)) return false;
                 readDigits(f[13 + n], color);
-                for (int i = 0; i < 81; i++) if (color[i] > COLORS) return false;
+                for (int i = 0; i < size; i++) if (color[i] > COLORS) return false;
                 cornerMode = f[14 + n].equals("1");
             }
             int lapses = lives ? Integer.parseInt(f[16 + n]) : 0;
