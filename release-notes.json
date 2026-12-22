@@ -1,4 +1,4 @@
 {
-  "en": "Each level now keeps its own unfinished game: pick Continue next to it. The menu is simpler, with New game and Settings on their own pages. Three new themes: Navy, Olive and Pink. Tap the selected cell's number again to lock that number. Mistakes show as three hearts, and a small card shows your result when you finish.",
-  "tr": "Her seviye yarım kalan oyununu artık ayrı saklar: yanındaki Devam et ile sürdür. Menü sadeleşti, Yeni oyun ve Ayarlar kendi sayfasında. Üç yeni tema: Lacivert, Zeytin ve Pembe. Seçili karedeki rakama tekrar basınca o rakam kilitlenir. Yanlış hakkı üç kalple görünür, bitirince küçük bir kart sonucunu gösterir."
+  "en": "When every empty cell has only one candidate left, Finish fills them in one tap, and Redo brings back what you undid. The screen stays on while you play. Supporters now get Killer, Diagonal and Mini 6x6, every theme and the daily archive. The finish card shows how many mistakes you made and your previous best time.",
+  "tr": "Her boş karede tek aday kalınca Bitir hepsini tek dokunuşla doldurur, İleri al geri aldığını geri getirir. Oyun sürerken ekran kararmaz. Destekçiler artık Killer, Diagonal ve Mini 6x6 oyunlarını, bütün temaları ve günlük arşivi açar. Bitiş kartı kaç yanlış yaptığını ve önceki en iyi süreni gösterir."
 }
