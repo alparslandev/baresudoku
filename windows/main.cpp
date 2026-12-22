@@ -2,7 +2,6 @@
 
 static_assert(sizeof(TEXT_SLOTS) == TEXT_KEYS, "TEXT_SLOTS");
 
-enum { PREF_MAX = 32 };
 enum { LOG_MAX = 800 };
 static const int REVIEW_EVERY = 2;
 static const char ARCHIVE_FIRST[] = "2025-01-01";
@@ -38,92 +37,6 @@ Str widen(const char *s) {
     MultiByteToWideChar(CP_UTF8, 0, s, -1, out.s, 512);
     out.s[511] = 0;
     return out;
-}
-
-static char *prefKey[PREF_MAX], *prefValue[PREF_MAX];
-static int prefCount;
-static bool prefDirty;
-static wchar_t prefPath[MAX_PATH + 32], prefTemp[MAX_PATH + 32];
-
-static const char *prefGet(const char *key) {
-    for (int i = 0; i < prefCount; i++) if (strcmp(prefKey[i], key) == 0) return prefValue[i];
-    return NULL;
-}
-
-const char *prefStr(const char *key) {
-    const char *v = prefGet(key);
-    return v ? v : "";
-}
-
-int prefInt(const char *key) {
-    return atoi(prefStr(key));
-}
-
-void prefSet(const char *key, const char *value) {
-    for (int i = 0; i < prefCount; i++) {
-        if (strcmp(prefKey[i], key) != 0) continue;
-        if (strcmp(prefValue[i], value) == 0) return;
-        free(prefValue[i]);
-        prefValue[i] = _strdup(value);
-        prefDirty = true;
-        return;
-    }
-    if (prefCount == PREF_MAX) return;
-    prefKey[prefCount] = _strdup(key);
-    prefValue[prefCount++] = _strdup(value);
-    prefDirty = true;
-}
-
-void prefSetInt(const char *key, int value) {
-    char buf[16];
-    snprintf(buf, sizeof buf, "%d", value);
-    prefSet(key, buf);
-}
-
-void prefsOpen() {
-    const char *custom = getenv("BARESUDOKU_PREFS");
-    if (custom) {
-        MultiByteToWideChar(CP_UTF8, 0, custom, -1, prefPath, MAX_PATH);
-    } else {
-        PWSTR base = NULL;
-        if (SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, NULL, &base) != S_OK) return;
-        _snwprintf(prefPath, MAX_PATH, L"%ls\\BareSudoku", base);
-        CoTaskMemFree(base);
-        CreateDirectoryW(prefPath, NULL);
-        wcscat(prefPath, L"\\prefs.txt");
-    }
-    _snwprintf(prefTemp, MAX_PATH + 31, L"%ls.tmp", prefPath);
-    FILE *f = _wfopen(prefPath, L"rb");
-    if (!f) return;
-    fseek(f, 0, SEEK_END);
-    long size = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    char *data = (char *)malloc((size_t)size + 1);
-    size_t got = fread(data, 1, (size_t)size, f);
-    fclose(f);
-    data[got] = 0;
-    for (char *line = data; line && *line;) {
-        char *next = strchr(line, '\n');
-        if (next) *next++ = 0;
-        char *eq = strchr(line, '=');
-        if (eq) {
-            *eq = 0;
-            prefSet(line, eq + 1);
-        }
-        line = next;
-    }
-    free(data);
-    prefDirty = false;
-}
-
-void prefsFlush() {
-    if (!prefDirty || !prefPath[0]) return;
-    FILE *f = _wfopen(prefTemp, L"wb");
-    if (!f) return;
-    for (int i = 0; i < prefCount; i++) fprintf(f, "%s=%s\n", prefKey[i], prefValue[i]);
-    bool ok = fflush(f) == 0;
-    fclose(f);
-    if (ok && MoveFileExW(prefTemp, prefPath, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) prefDirty = false;
 }
 
 uint32_t random32() {
