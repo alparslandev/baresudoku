@@ -10,9 +10,17 @@
         <intent>
             <action android:name="com.google.android.apps.play.billingtestcompanion.BillingOverrideService.BIND" />
         </intent>
+        <package android:name="com.google.android.gms" />
+        <package android:name="com.android.vending" />
     </queries>
     <application>
         <meta-data android:name="com.google.android.play.billingclient.version" android:value="9.2.1" />
         <activity android:name="com.android.billingclient.api.ProxyBillingActivity" android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <meta-data android:name="com.google.android.gms.version" android:value="@integer/google_play_services_version" />
+        <meta-data android:name="com.google.android.gms.games.version" android:value="@string/play_games_sdk_version" />
+        <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/game_services_project_id" />
+        <activity android:name="com.google.android.gms.common.api.GoogleApiActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity android:name="com.google.android.gms.games.internal.v2.resolution.GamesResolutionActivity" android:exported="false" android:theme="@style/Theme.Games.Transparent" />
+        <activity android:name="com.google.android.gms.games.internal.v2.appshortcuts.PlayGamesAppShortcutsActivity" android:exported="true" android:theme="@style/Theme.Games.Transparent" />
     </application>
 </manifest>

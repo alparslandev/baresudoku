@@ -10,4 +10,14 @@ final class Flavor {
     static void result(MainActivity host, int request, int result, Intent data) {
         Store.result(host, request, result, data);
     }
+
+    static boolean board() {
+        return false;
+    }
+
+    static void openBoard(MainActivity host) {
+    }
+
+    static void postScore(MainActivity host, int level, int seconds) {
+    }
 }

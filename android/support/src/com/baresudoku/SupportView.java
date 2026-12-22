@@ -64,6 +64,10 @@ final class SupportView extends BoardView {
         return id == MENU_ROW ? title() : super.menuLabel(id);
     }
 
+    int menuGlyph(int id) {
+        return id == MENU_ROW ? G_HEART : super.menuGlyph(id);
+    }
+
     void menuAction(int t) {
         if (supportOpen) supportAction(t);
         else if (t == MENU_ROW) openSupport();
@@ -202,7 +206,8 @@ final class SupportView extends BoardView {
             boolean buy = id == BUY;
             fillRect(c, r.left, r.top + inset, r.right, r.bottom - inset, buy ? cAccent : cKey, h * 0.25f);
             String label = supportLabel(id, false);
-            drawText(c, label, r.centerX(), r.centerY(), fit(label, h * 0.4f, r.width() * 0.9f), buy ? cBg : cKeyText, buy ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            int glyph = buy ? G_HEART : id == RESTORE_BUTTON ? G_RESTORE : id == CLOSE ? G_CLOSE : G_NONE;
+            drawLabel(c, label, glyph, r, h * 0.4f, buy ? cBg : cKeyText, buy ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         }
         String status = supportStatus();
         if (status != null) drawText(c, status, cx, supportTop + h * (tipsRow() + 2.4f), fit(status, h * 0.34f, supportW * 0.9f), Store.shownStatus() == THANKS ? cAccent : cMuted, Typeface.DEFAULT);

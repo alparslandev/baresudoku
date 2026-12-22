@@ -446,6 +446,98 @@ class BoardView extends View implements Runnable {
         c.drawText(s, cx, cy - (paint.ascent() + paint.descent()) / 2, paint);
     }
 
+    static final int G_NONE = -1, G_HEART = 0, G_PLUS = 1, G_PLAY = 2, G_CHART = 3, G_CALENDAR = 4, G_GEAR = 5, G_BACK = 6, G_SHARE = 7, G_CLOSE = 8, G_TROPHY = 9, G_STAR = 10, G_EYE = 11, G_CLOCK = 12, G_RESTORE = 13;
+    static final float[] GLYPH_PATHS = {
+        0, 0, 0.56f, 2, -0.16f, 0.44f, -0.62f, 0.14f, -0.62f, -0.2f, 2, -0.62f, -0.44f, -0.44f, -0.58f, -0.26f, -0.58f, 2, -0.13f, -0.58f, -0.03f, -0.5f, 0, -0.4f, 2, 0.03f, -0.5f, 0.13f, -0.58f, 0.26f, -0.58f, 2, 0.44f, -0.58f, 0.62f, -0.44f, 0.62f, -0.2f, 2, 0.62f, 0.14f, 0.16f, 0.44f, 0, 0.56f, 3,
+        0, 0, -0.58f, 1, 0, 0.58f, 0, -0.58f, 0, 1, 0.58f, 0,
+        0, -0.32f, -0.56f, 1, 0.56f, 0, 1, -0.32f, 0.56f, 3,
+        0, -0.62f, 0.6f, 1, 0.62f, 0.6f, 0, -0.36f, 0.36f, 1, -0.36f, 0.06f, 0, 0, 0.36f, 1, 0, -0.56f, 0, 0.36f, 0.36f, 1, 0.36f, -0.22f,
+        0, -0.58f, -0.42f, 1, 0.58f, -0.42f, 1, 0.58f, 0.6f, 1, -0.58f, 0.6f, 3, 0, -0.58f, -0.1f, 1, 0.58f, -0.1f, 0, -0.28f, -0.64f, 1, -0.28f, -0.3f, 0, 0.28f, -0.64f, 1, 0.28f, -0.3f, 5, 0.24f, 0.27f, 0.1f,
+        0, 0.425f, -0.114f, 1, 0.622f, -0.099f, 1, 0.622f, 0.099f, 1, 0.425f, 0.114f, 1, 0.381f, 0.22f, 1, 0.51f, 0.37f, 1, 0.37f, 0.51f, 1, 0.22f, 0.381f, 1, 0.114f, 0.425f, 1, 0.099f, 0.622f, 1, -0.099f, 0.622f, 1, -0.114f, 0.425f, 1, -0.22f, 0.381f, 1, -0.37f, 0.51f, 1, -0.51f, 0.37f, 1, -0.381f, 0.22f, 1, -0.425f, 0.114f, 1, -0.622f, 0.099f, 1, -0.622f, -0.099f, 1, -0.425f, -0.114f, 1, -0.381f, -0.22f, 1, -0.51f, -0.37f, 1, -0.37f, -0.51f, 1, -0.22f, -0.381f, 1, -0.114f, -0.425f, 1, -0.099f, -0.622f, 1, 0.099f, -0.622f, 1, 0.114f, -0.425f, 1, 0.22f, -0.381f, 1, 0.37f, -0.51f, 1, 0.51f, -0.37f, 1, 0.381f, -0.22f, 3, 4, 0, 0, 0.17f,
+        0, 0.2f, -0.52f, 1, -0.32f, 0, 1, 0.2f, 0.52f,
+        0, -0.24f, -0.16f, 1, -0.5f, -0.16f, 1, -0.5f, 0.62f, 1, 0.5f, 0.62f, 1, 0.5f, -0.16f, 1, 0.24f, -0.16f, 0, 0, 0.22f, 1, 0, -0.64f, 0, -0.25f, -0.4f, 1, 0, -0.64f, 1, 0.25f, -0.4f,
+        0, -0.46f, -0.46f, 1, 0.46f, 0.46f, 0, 0.46f, -0.46f, 1, -0.46f, 0.46f,
+        0, -0.38f, -0.58f, 1, 0.38f, -0.58f, 1, 0.38f, -0.2f, 2, 0.38f, 0.05f, 0.2f, 0.2f, 0, 0.2f, 2, -0.2f, 0.2f, -0.38f, 0.05f, -0.38f, -0.2f, 3, 0, 0.38f, -0.46f, 1, 0.6f, -0.46f, 1, 0.6f, -0.32f, 2, 0.6f, -0.16f, 0.5f, -0.07f, 0.37f, -0.06f, 0, -0.38f, -0.46f, 1, -0.6f, -0.46f, 1, -0.6f, -0.32f, 2, -0.6f, -0.16f, -0.5f, -0.07f, -0.37f, -0.06f, 0, 0, 0.2f, 1, 0, 0.6f, 0, -0.3f, 0.6f, 1, 0.3f, 0.6f,
+        0, 0, -0.6f, 1, 0.165f, -0.167f, 1, 0.628f, -0.144f, 1, 0.266f, 0.147f, 1, 0.388f, 0.594f, 1, 0, 0.34f, 1, -0.388f, 0.594f, 1, -0.266f, 0.147f, 1, -0.628f, -0.144f, 1, -0.165f, -0.167f, 3,
+        0, -0.64f, 0, 2, -0.38f, -0.44f, 0.38f, -0.44f, 0.64f, 0, 2, 0.38f, 0.44f, -0.38f, 0.44f, -0.64f, 0, 3, 4, 0, 0, 0.18f,
+        4, 0, 0.07f, 0.52f, 0, -0.16f, -0.62f, 1, 0.16f, -0.62f, 0, 0, -0.62f, 1, 0, -0.45f, 0, 0, 0.07f, 1, 0.2f, -0.13f,
+        0, 0.45f, -0.21f, 2, 0.555f, -0.028f, 0.541f, 0.2f, 0.413f, 0.367f, 2, 0.285f, 0.533f, 0.069f, 0.607f, -0.135f, 0.552f, 2, -0.338f, 0.498f, -0.488f, 0.326f, -0.516f, 0.118f, 2, -0.543f, -0.091f, -0.442f, -0.295f, -0.26f, -0.4f, 0, 0.398f, 0.085f, 1, 0.45f, -0.21f, 1, 0.732f, -0.107f
+    };
+    static final int[] GLYPH_START = {0, 46, 58, 68, 92, 127, 228, 237, 270, 282, 350, 381, 403, 425, 465};
+
+    void drawGlyph(Canvas c, int kind, float cx, float cy, float s, int color) {
+        paint.setColor(color);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(s * 0.18f);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStrokeJoin(Paint.Join.ROUND);
+        path.reset();
+        float[] v = GLYPH_PATHS;
+        int i = GLYPH_START[kind], end = GLYPH_START[kind + 1];
+        while (i < end) {
+            int op = (int) v[i++];
+            if (op == 0) path.moveTo(cx + v[i] * s, cy + v[i + 1] * s);
+            else if (op == 1) path.lineTo(cx + v[i] * s, cy + v[i + 1] * s);
+            else if (op == 2) path.cubicTo(cx + v[i] * s, cy + v[i + 1] * s, cx + v[i + 2] * s, cy + v[i + 3] * s, cx + v[i + 4] * s, cy + v[i + 5] * s);
+            else if (op == 3) path.close();
+            else if (op == 4) path.addCircle(cx + v[i] * s, cy + v[i + 1] * s, v[i + 2] * s, Path.Direction.CW);
+            else {
+                c.drawPath(path, paint);
+                path.reset();
+                paint.setStyle(Paint.Style.FILL);
+                c.drawCircle(cx + v[i] * s, cy + v[i + 1] * s, v[i + 2] * s, paint);
+                paint.setStyle(Paint.Style.STROKE);
+            }
+            i += op == 2 ? 6 : op >= 4 ? 3 : op == 3 ? 0 : 2;
+        }
+        c.drawPath(path, paint);
+        paint.setStyle(Paint.Style.FILL);
+    }
+
+    static String glyphless(String label, int glyph) {
+        String mark = glyph == G_HEART ? "\u2665 " : glyph == G_STAR ? "\u2605 " : null;
+        return mark != null && label.startsWith(mark) ? label.substring(mark.length()) : label;
+    }
+
+    void drawLabel(Canvas c, String label, int glyph, RectF r, float size, int color, Typeface face) {
+        float maxWidth = r.width() * 0.9f, cy = r.centerY();
+        if (glyph != G_NONE) {
+            String bare = glyphless(label, glyph);
+            float font = fit(bare, size, maxWidth), wide = width(bare, font, face);
+            float s = font * 0.62f, gap = font * 0.42f, room = s * 1.3f + gap;
+            float spare = maxWidth - wide;
+            if (spare < room && spare >= room * 0.6f) {
+                s *= spare / room;
+                gap *= spare / room;
+                room = spare;
+            }
+            if (spare >= room) {
+                float left = r.centerX() - (wide + room) / 2;
+                drawGlyph(c, glyph, left + s * 0.65f, cy, s, color);
+                drawText(c, bare, left + room + wide / 2, cy, font, color, face);
+                return;
+            }
+        }
+        drawText(c, label, r.centerX(), cy, fit(label, size, maxWidth), color, face);
+    }
+
+    int menuGlyph(int id) {
+        if (id == 413) return G_STAR;
+        if (id == 412) return G_SHARE;
+        if (id == NEW_GAME) return G_PLUS;
+        if (id == 411) return G_CHART;
+        if (id == 409) return G_CALENDAR;
+        if (id == SETTINGS) return G_GEAR;
+        if (id == BOARD) return G_TROPHY;
+        if (id == 407) return G_PLAY;
+        if (id == BACK) return G_BACK;
+        if (id == 406) return G_RESTORE;
+        if (id == 405) return G_EYE;
+        if (id == 408) return G_CLOCK;
+        if (id == 419) return G_HEART;
+        return G_NONE;
+    }
+
     void fillRect(Canvas c, float l, float t, float r, float b, int color, float radius) {
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(color);
@@ -736,7 +828,9 @@ class BoardView extends View implements Runnable {
             stopClock();
             if (!MainActivity.recorded) {
                 MainActivity.recorded = true;
-                MainActivity.recordSolved(game.level, (int) (game.time(now) / 1000), MainActivity.dailyDate);
+                int seconds = (int) (game.time(now) / 1000);
+                MainActivity.recordSolved(game.level, seconds, MainActivity.dailyDate);
+                if (MainActivity.ranked && MainActivity.dailyDate.isEmpty() && !game.assisted) Flavor.postScore(host, game.level, seconds);
                 MainActivity.dailyMenu = false;
                 MainActivity.offerReviewIfDue();
             }
@@ -942,6 +1036,7 @@ class BoardView extends View implements Runnable {
     static final int NEW_GAME = 418;
     static final int SETTINGS = 421;
     static final int BACK = 422;
+    static final int BOARD = 424;
     static final int PAGE_MAIN = 0;
     static final int PAGE_LEVELS = 1;
     static final int PAGE_SETTINGS = 2;
@@ -998,6 +1093,7 @@ class BoardView extends View implements Runnable {
         } else if (menuPage == PAGE_SETTINGS) {
             rows.add(new int[] {405, 408});
             rows.add(new int[] {419});
+            if (Flavor.board()) rows.add(new int[] {BOARD});
             int[] themes = new int[THEMES + 1];
             themes[0] = 441;
             for (int k = 0; k < THEMES; k++) themes[k + 1] = 460 + k;
@@ -1160,7 +1256,7 @@ class BoardView extends View implements Runnable {
                 RectF r = menuItemRect(row, item);
                 String label = menuLabel(menuSpec[row][item]);
                 fillRect(c, r.left, r.top + inset, r.right, r.bottom - inset, cKey, menuRowH * 0.25f);
-                drawText(c, label, r.centerX(), r.centerY(), fit(label, menuRowH * 0.4f, r.width() * 0.9f), cKeyText, Typeface.DEFAULT);
+                drawLabel(c, label, menuGlyph(menuSpec[row][item]), r, menuRowH * 0.4f, cKeyText, Typeface.DEFAULT);
             }
         }
     }
@@ -1189,6 +1285,8 @@ class BoardView extends View implements Runnable {
             showPage(PAGE_LEVELS);
         } else if (t == SETTINGS) {
             showPage(PAGE_SETTINGS);
+        } else if (t == BOARD) {
+            Flavor.openBoard(host);
         } else if (t == BACK || (t == 499 && menuPage != PAGE_MAIN)) {
             showPage(PAGE_MAIN);
         } else if (t >= 400 && t < 405) {
@@ -1293,7 +1391,7 @@ class BoardView extends View implements Runnable {
         String streak = text[S_STREAK] + ": " + MainActivity.streak();
         drawText(c, streak, cx, y + statsRowH * 1.1f, fit(streak, statsRowH * 0.38f, statsW * 0.9f), cMuted, Typeface.DEFAULT);
         fillRect(c, close.left, close.top + statsRowH * 0.08f, close.right, close.bottom - statsRowH * 0.08f, cKey, statsRowH * 0.25f);
-        drawText(c, text[S_CANCEL], close.centerX(), close.centerY(), fit(text[S_CANCEL], statsRowH * 0.4f, close.width() * 0.9f), cKeyText, Typeface.DEFAULT);
+        drawLabel(c, text[S_CANCEL], G_CLOSE, close, statsRowH * 0.4f, cKeyText, Typeface.DEFAULT);
     }
 
     private int statsTarget(float x, float y) {
@@ -1372,6 +1470,7 @@ class BoardView extends View implements Runnable {
         if (id == NEW_GAME) return text[S_NEW];
         if (id == SETTINGS) return text[S_SETTINGS];
         if (id == BACK) return text[S_CANCEL];
+        if (id == BOARD) return text[S_LEADERBOARD];
         if (id == 411) return text[S_STATS];
         if (id == 412) return text[S_SHARE];
         if (id == 413) return text[S_RATE];

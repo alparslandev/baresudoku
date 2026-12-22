@@ -4,9 +4,22 @@ import android.content.Intent;
 
 final class Flavor {
     static BoardView view(MainActivity host) {
+        Board.start(host);
         return new SupportView(host);
     }
 
     static void result(MainActivity host, int request, int result, Intent data) {
+    }
+
+    static boolean board() {
+        return Board.started;
+    }
+
+    static void openBoard(MainActivity host) {
+        Board.open(host);
+    }
+
+    static void postScore(MainActivity host, int level, int seconds) {
+        Board.post(host, level, seconds);
     }
 }

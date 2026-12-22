@@ -11,9 +11,11 @@ PW=$(cat "$HOME/.baresudoku/password")
 CACHE="${BILLING_CACHE:-$HOME/.baresudoku/billing}"
 OUT=build/bundle
 rm -rf "$OUT"
-mkdir -p "$CACHE" "$OUT/aar" "$OUT/classes" "$OUT/base/manifest" "$OUT/base/dex"
+mkdir -p "$CACHE" "$OUT/aar" "$OUT/classes" "$OUT/gen" "$OUT/base/manifest" "$OUT/base/dex"
 LIBS=
 RULES=
+OVERLAYS=
+PACKAGES=
 while read -r URL SUM; do
   [ -n "$URL" ] || continue
   FILE="$CACHE/$(basename "$URL")"
@@ -33,13 +35,22 @@ while read -r URL SUM; do
       unzip -q -o "$FILE" -d "$DIR"
       LIBS="$LIBS $DIR/classes.jar"
       [ -f "$DIR/proguard.txt" ] && RULES="$RULES --pg-conf $DIR/proguard.txt"
+      if grep -qx "$URL $SUM" play/games.lock && [ -d "$DIR/res" ]; then
+        "$BT/aapt2" compile --dir "$DIR/res" -o "$OUT/res-$(basename "$FILE" .aar).zip"
+        OVERLAYS="$OVERLAYS -R $OUT/res-$(basename "$FILE" .aar).zip"
+        PACKAGES="$PACKAGES:$(sed -n 's/.*package="\([^"]*\)".*/\1/p' "$DIR/AndroidManifest.xml" | head -n 1)"
+      fi
       ;;
   esac
-done < play/billing.lock
+done <<EOF
+$(cat play/billing.lock play/games.lock)
+EOF
 python3 -I manifest.py AndroidManifest.xml "$OUT/manifest.xml" "" "" play/AndroidManifest.xml
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
-"$BT/aapt2" link --proto-format -o "$OUT/linked.zip" -I "$JAR" --manifest "$OUT/manifest.xml" --proguard "$OUT/aapt.pro" "$OUT/res.zip"
-javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" -cp "$(echo $LIBS | tr ' ' ':')" -d "$OUT/classes" $(find src support/src play/src -name '*.java' ! -path src/com/baresudoku/Flavor.java | sort)
+"$BT/aapt2" compile --dir play/res -o "$OUT/res-play.zip"
+"$BT/aapt2" link --proto-format -o "$OUT/linked.zip" -I "$JAR" --manifest "$OUT/manifest.xml" --proguard "$OUT/aapt.pro" \
+  --java "$OUT/gen" --extra-packages "${PACKAGES#:}" --auto-add-overlay "$OUT/res.zip" $OVERLAYS -R "$OUT/res-play.zip"
+javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" -cp "$(echo $LIBS | tr ' ' ':')" -d "$OUT/classes" $(find src support/src play/src "$OUT/gen" -name '*.java' ! -path src/com/baresudoku/Flavor.java | sort)
 if ! java -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 --release --min-api 26 --lib "$JAR" --pg-conf proguard.pro --pg-conf play/proguard.pro $RULES --pg-conf "$OUT/aapt.pro" --output "$OUT/base/dex" $(find "$OUT/classes" -name '*.class' | sort) $LIBS > "$OUT/r8.log" 2>&1; then
   cat "$OUT/r8.log" >&2
   exit 1

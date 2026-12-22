@@ -29,6 +29,7 @@ public class MainActivity extends Activity implements Runnable {
     static boolean recorded;
     static boolean reviewOffered;
     static boolean questBuild;
+    static boolean ranked;
     static final String[] halves = new String[Sudoku.LEVELS];
 
     BoardView view;
@@ -45,6 +46,7 @@ public class MainActivity extends Activity implements Runnable {
             showTimer = !"0".equals(prefs.getString("t", "1"));
             theme = Math.max(0, Math.min(BoardView.THEMES - 1, prefs.getInt("th", 0)));
             recorded = game.solved;
+            ranked = game.active && prefs.getBoolean("gr", false);
             questBuild = builtForQuest();
             if (game.active) rateSaved();
         }
@@ -104,7 +106,7 @@ public class MainActivity extends Activity implements Runnable {
 
     static void save() {
         synchronized (game) {
-            prefs.edit().putString("g", game.encode(SystemClock.elapsedRealtime())).putString("dd", dailyDate).apply();
+            prefs.edit().putString("g", game.encode(SystemClock.elapsedRealtime())).putString("dd", dailyDate).putBoolean("gr", ranked).apply();
         }
     }
 
@@ -146,6 +148,7 @@ public class MainActivity extends Activity implements Runnable {
             putHalf(level, null);
         }
         dailyDate = "";
+        ranked = false;
         recorded = false;
         reviewOffered = false;
         save();
@@ -331,6 +334,7 @@ public class MainActivity extends Activity implements Runnable {
             game.rating = worker.rating;
         }
         dailyDate = day;
+        ranked = day.isEmpty();
         recorded = false;
         reviewOffered = false;
         recordStart(level);
