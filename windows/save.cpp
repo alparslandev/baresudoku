@@ -114,9 +114,9 @@ void restoreState() {
         if (strlen(dd) == 10) memcpy(dailyDate, dd, 11);
     }
     dailyMenu = dailyDate[0] != 0 && !game.solved;
-    menuKind = variant ? variant->shape.kind : -1;
     showTimer = strcmp(prefStr("t"), "0") != 0;
     supporter = strcmp(prefStr("sp"), "1") == 0;
+    menuKind = supporter && variant ? variant->shape.kind : -1;
     tipped = strcmp(prefStr("tp"), "1") == 0;
     theme = prefInt("th");
     if (theme < 0) theme = 0;

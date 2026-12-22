@@ -308,7 +308,23 @@ void selftestRun() {
         static const int menuSteps[3][2] = {{450, 401}, {451, 402}, {452, 400}};
         int round = step / 5, phase = step % 5;
         if (round < 3) {
-            if (phase == 0) { if (!menuOpen) pressMenuButton(); pressMenu(417); }
+            if (phase == 0) {
+                if (round == 0) {
+                    supporter = false;
+                    menuKind = -1;
+                    if (!menuOpen) pressMenuButton();
+                    menuPage = PAGE_LEVELS;
+                    layoutMenu();
+                    bool offered = menuRectOf(417).w > 0;
+                    snapshot("v-locked");
+                    pressMenu(417);
+                    fprintf(stderr, "variants locked: offered=%d opened=%d\n", offered, variantsOpen);
+                    variantsOpen = false;
+                    supporter = true;
+                }
+                if (!menuOpen) pressMenuButton();
+                pressMenu(417);
+            }
             else if (phase == 1) pressMenu(menuSteps[round][0]);
             else if (phase == 2) pressMenu(menuSteps[round][1]);
             else if (phase == 3) { pressTool(4); char name[16]; snprintf(name, sizeof name, "v%d-hint", round); snapshot(name); }

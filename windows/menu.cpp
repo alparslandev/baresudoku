@@ -46,7 +46,7 @@ static void buildMenu() {
         int levels = variants ? VARIANT_LEVELS : SUDOKU_LEVELS;
         if (dailyMenu) addMenuRow(&n, 415, 416);
         for (int level = 0; level < levels; level++) addMenuRow(&n, 400 + level, !variants && !dailyMenu && hasHalf(level) ? 470 + level : -1);
-        if (!dailyMenu) addMenuRow(&n, variants ? MENU_CLASSIC : 417, variants ? 417 : -1);
+        if (supporter && !dailyMenu) addMenuRow(&n, variants ? MENU_CLASSIC : 417, variants ? 417 : -1);
         if (cancellable()) addMenuRow(&n, 406, -1);
         addMenuRow(&n, MENU_BACK, -1);
         menuRows = n;
@@ -431,7 +431,7 @@ void menuAction(int t) {
         showTimer = !showTimer;
         prefSet("t", showTimer ? "1" : "0");
         invalidate();
-    } else if (t == 417) {
+    } else if (t == 417 && supporter) {
         variantsOpen = true;
         menuCursor = 0;
         invalidate();
