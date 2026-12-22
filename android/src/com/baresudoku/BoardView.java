@@ -529,7 +529,7 @@ class BoardView extends View implements Runnable {
         if (id == 409) return G_CALENDAR;
         if (id == SETTINGS) return G_GEAR;
         if (id == BOARD) return G_TROPHY;
-        if (id == 407) return G_PLAY;
+        if (id == 407) return G_BACK;
         if (id == BACK) return G_BACK;
         if (id == 406) return G_RESTORE;
         if (id == 405) return G_EYE;
@@ -1093,7 +1093,6 @@ class BoardView extends View implements Runnable {
         } else if (menuPage == PAGE_SETTINGS) {
             rows.add(new int[] {405, 408});
             rows.add(new int[] {419});
-            if (Flavor.board()) rows.add(new int[] {BOARD});
             int[] themes = new int[THEMES + 1];
             themes[0] = 441;
             for (int k = 0; k < THEMES; k++) themes[k + 1] = 460 + k;
@@ -1103,9 +1102,11 @@ class BoardView extends View implements Runnable {
             if (MainActivity.reviewOffered) rows.add(new int[] {413});
             rows.add(new int[] {412});
             rows.add(new int[] {NEW_GAME});
+            if (Flavor.board()) rows.add(new int[] {BOARD});
             rows.add(new int[] {411});
         } else {
             rows.add(new int[] {NEW_GAME});
+            if (Flavor.board()) rows.add(new int[] {BOARD});
             rows.add(new int[] {411});
             rows.add(new int[] {409});
             rows.add(new int[] {SETTINGS});
@@ -1147,16 +1148,36 @@ class BoardView extends View implements Runnable {
         menuW = base * 0.82f;
         menuSpec = buildMenuSpec();
         menuRows = menuSpec.length;
+        float span = 0;
+        for (int[] row : menuSpec) span += rowScale(row[0]);
         float titleRows = 0.4f + titleLines() * 0.6f;
-        menuRowH = Math.min(base * 0.095f, (h - insetT - insetB) * 0.94f / (titleRows + menuRows + 0.4f));
+        menuRowH = Math.min(base * 0.095f, (h - insetT - insetB) * 0.94f / (titleRows + span + 0.4f));
         menuTitleH = menuRowH * titleRows;
-        float total = menuTitleH + menuRows * menuRowH + menuRowH * 0.4f;
+        float total = menuTitleH + span * menuRowH + menuRowH * 0.4f;
         menuX = insetL + (w - insetL - insetR - menuW) / 2;
         menuTop = insetT + (h - insetT - insetB - total) / 2;
     }
 
     private float menuRowY(int row) {
-        return menuTop + menuTitleH + row * menuRowH;
+        float y = menuTop + menuTitleH;
+        for (int k = 0; k < row && k < menuSpec.length; k++) y += rowScale(menuSpec[k][0]) * menuRowH;
+        return y;
+    }
+
+    float rowScale(int id) {
+        return 1;
+    }
+
+    boolean menuText(int id) {
+        return false;
+    }
+
+    int menuTextColor(int id) {
+        return cMuted;
+    }
+
+    boolean menuStrong(int id) {
+        return false;
     }
 
     private RectF menuItemRect(int row, int item) {
@@ -1167,7 +1188,7 @@ class BoardView extends View implements Runnable {
         float w = (menuW - 2 * side - gap * (n - 1)) / n;
         float x = menuX + side + item * (w + gap);
         float ry = menuRowY(row);
-        return new RectF(x, ry, x + w, ry + menuRowH);
+        return new RectF(x, ry, x + w, ry + menuRowH * rowScale(menuSpec[row][0]));
     }
 
     private float themeDotW(float side) {
@@ -1253,10 +1274,16 @@ class BoardView extends View implements Runnable {
                 continue;
             }
             for (int item = 0; item < menuSpec[row].length; item++) {
+                int id = menuSpec[row][item];
                 RectF r = menuItemRect(row, item);
-                String label = menuLabel(menuSpec[row][item]);
-                fillRect(c, r.left, r.top + inset, r.right, r.bottom - inset, cKey, menuRowH * 0.25f);
-                drawLabel(c, label, menuGlyph(menuSpec[row][item]), r, menuRowH * 0.4f, cKeyText, Typeface.DEFAULT);
+                String label = menuLabel(id);
+                if (menuText(id)) {
+                    if (label != null) drawText(c, label, cx, r.centerY(), fit(label, r.height() * 0.5f, menuW * 0.9f), menuTextColor(id), Typeface.DEFAULT);
+                    continue;
+                }
+                boolean strong = menuStrong(id);
+                fillRect(c, r.left, r.top + inset, r.right, r.bottom - inset, strong ? cAccent : cKey, menuRowH * 0.25f);
+                drawLabel(c, label, menuGlyph(id), r, menuRowH * 0.4f, strong ? cBg : cKeyText, strong ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             }
         }
     }
@@ -1391,7 +1418,7 @@ class BoardView extends View implements Runnable {
         String streak = text[S_STREAK] + ": " + MainActivity.streak();
         drawText(c, streak, cx, y + statsRowH * 1.1f, fit(streak, statsRowH * 0.38f, statsW * 0.9f), cMuted, Typeface.DEFAULT);
         fillRect(c, close.left, close.top + statsRowH * 0.08f, close.right, close.bottom - statsRowH * 0.08f, cKey, statsRowH * 0.25f);
-        drawLabel(c, text[S_CANCEL], G_CLOSE, close, statsRowH * 0.4f, cKeyText, Typeface.DEFAULT);
+        drawLabel(c, text[S_CANCEL], G_BACK, close, statsRowH * 0.4f, cKeyText, Typeface.DEFAULT);
     }
 
     private int statsTarget(float x, float y) {
@@ -1551,7 +1578,7 @@ class BoardView extends View implements Runnable {
     boolean axClickable(int id) {
         if (id == 302) return explainable();
         if (id == ROW_TARGET) return rowAction() != ROW_NONE;
-        return id != 301 && id != 410 && id != 420 && id != 430 && id != 441;
+        return id != 301 && id != 410 && id != 420 && id != 430 && id != 441 && !menuText(id);
     }
 
     String axLabel(int id) {

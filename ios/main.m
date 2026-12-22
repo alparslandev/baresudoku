@@ -11,11 +11,12 @@
 
 enum { THEMES = 8, PAPER = 4, NAVY = 5, OLIVE = 6, PINK = 7, TIPS = 3 };
 enum { PAGE_MAIN, PAGE_LEVELS, PAGE_SETTINGS };
-enum { MENU_SETTINGS = 421, MENU_BACK = 422, MENU_NEW = 423, MENU_BOARD = 424, MENU_CLASSIC = 425 };
+enum { MENU_SETTINGS = 421, MENU_BACK = 422, MENU_NEW = 423, MENU_BOARD = 424, MENU_CLASSIC = 425, MENU_PERKS = 426,
+    MENU_TIP = 442, MENU_RESTORE = 445, MENU_STATUS = 447, MENU_BUY = 448 };
 enum { S_UNDO = 4, S_ERASE, S_NOTE, S_FILL, S_HINT, S_NEW, S_ERRORS, S_ON, S_OFF, S_CANCEL, S_SOLVED, S_PREPARING,
     S_WRONG, S_NAKED, S_ROW, S_COL, S_BOX, S_AGAIN, S_TECH, S_TITLE = 28, S_RESTART = 29, S_ROWLABEL = 30, S_COLLABEL = 31, S_LEFT = 32, S_TECH_EXTRA = 33,
     S_MASTER = S_TECH_EXTRA + SUDOKU_TECH_COUNT - 7, S_DAILY, S_SHARE, S_PLAY, S_STATS, S_PLAYED, S_BEST, S_AVERAGE, S_STREAK,
-    S_EXPLAIN, S_TIMER, S_COLOR, S_CORNER, S_RATE, S_SUPPORT, S_SUPPORTER, S_SUPPORT_FREE, S_SUPPORT_PERKS, S_BECOME,
+    S_EXPLAIN, S_TIMER, S_COLOR, S_CORNER, S_RATE, S_SUPPORT_PERKS, S_BECOME,
     S_TIP, S_RESTORE, S_THANKS, S_STORE_WAIT, S_STORE_FAIL, S_STORE_OFF, S_NOTHING, S_THEME, S_THEME_NAME,
     S_PREV_DAY = S_THEME_NAME + THEMES, S_NEXT_DAY, S_VARIANTS, S_DIAG, S_REVEAL, S_CAGE, S_STORE_WAIT_ANY, S_STORE_OFF_ANY,
     S_VARIANT_NAME, S_LIMIT = S_VARIANT_NAME + 3, S_MISTAKES, S_RESUME, S_SETTINGS, S_FINISH, S_REDO, S_LEADERBOARD };
@@ -42,8 +43,7 @@ static NSString *const SUPPORTER_PRODUCT = @"com.baresudoku.supporter";
 static NSString *const TIP_PRODUCTS[TIPS] = {@"com.baresudoku.tip.small", @"com.baresudoku.tip.medium", @"com.baresudoku.tip.large"};
 static NSString *const TIP_HEARTS[TIPS] = {@"\u2665", @"\u2665\u2665", @"\u2665\u2665\u2665"};
 static NSString *const ARCHIVE_FIRST = @"2025-01-01";
-static const CGFloat SUPPORT_BUTTONS_TOP = 3.2;
-static const CGFloat SUPPORT_PANEL_ROWS = SUPPORT_BUTTONS_TOP + 5.2;
+static const CGFloat TEXT_ROW_SCALE = 0.62;
 
 static NSString *const EN[] = {@"Easy", @"Medium", @"Hard", @"Expert", @"Undo", @"Erase", @"Notes", @"Fill notes", @"Hint",
     @"New game", @"Show mistakes", @"On", @"Off", @"Cancel", @"Solved!", @"Preparing…", @"This digit is wrong",
@@ -59,8 +59,8 @@ static NSString *const EN[] = {@"Easy", @"Medium", @"Hard", @"Expert", @"Undo", 
     @"Nishio Forcing Chain", @"Cell Forcing Chain", @"Unit Forcing Chain", @"Dynamic Forcing Net",
     @"Nested Forcing Net", @"Sashimi X-Wing", @"Sashimi Swordfish", @"Sashimi Jellyfish", @"Master",
     @"Daily Sudoku", @"Share", @"Play Sudoku", @"Statistics", @"Solved", @"Best time", @"Average time", @"Daily streak",
-    @"Explain", @"Show timer", @"Color", @"Corner", @"★ Rate Bare Sudoku", @"\u2665 Support Bare Sudoku", @"\u2665 Supporter",
-    @"Bare Sudoku stays free, with no ads.", @"Supporters get Killer, Diagonal, Mini\u00a06\u00d76, themes and the daily archive.", @"Become a supporter",
+    @"Explain", @"Show timer", @"Color", @"Corner", @"★ Rate Bare Sudoku",
+    @"For supporters: Killer, Diagonal, Mini, themes, archive", @"Become a supporter",
     @"Tip", @"Restore purchases", @"Thank you for your support!", @"Waiting for the App Store\u2026", @"Purchase failed",
     @"App Store is not available", @"No purchases to restore", @"Theme", @"Blue", @"Green", @"Purple", @"Teal", @"Beige", @"Navy", @"Olive", @"Pink",
     @"\u2039 Previous day", @"Next day \u203a", @"Variants", @"Only place for # in this diagonal", @"This cell is #",
@@ -70,7 +70,7 @@ static const unsigned char TEXT_SLOTS[] = {0, 1, 2, 3, S_UNDO, S_ERASE, S_NOTE, 
     S_PREPARING, S_WRONG, S_NAKED, S_ROW, S_COL, S_BOX, S_AGAIN, S_TECH, S_TECH + 1, S_RESTART, S_ROWLABEL, S_COLLABEL, S_LEFT,
     S_MASTER, S_DAILY, S_SHARE, S_PLAY, S_STATS, S_PLAYED, S_BEST, S_AVERAGE, S_STREAK, S_EXPLAIN, S_TIMER, S_COLOR, S_CORNER,
     S_RATE, S_THEME, S_THEME_NAME, S_THEME_NAME + 1, S_THEME_NAME + 2, S_THEME_NAME + 3, S_THEME_NAME + 4, S_LIMIT, S_MISTAKES, S_RESUME,
-    S_SUPPORT, S_SUPPORTER, S_SUPPORT_FREE, S_SUPPORT_PERKS, S_BECOME, S_TIP, S_RESTORE, S_THANKS, S_STORE_WAIT, S_STORE_FAIL,
+    S_SUPPORT_PERKS, S_BECOME, S_TIP, S_RESTORE, S_THANKS, S_STORE_WAIT, S_STORE_FAIL,
     S_STORE_OFF, S_NOTHING, S_PREV_DAY, S_NEXT_DAY, S_VARIANTS, S_DIAG, S_REVEAL, S_CAGE, S_STORE_WAIT_ANY, S_STORE_OFF_ANY,
     S_SETTINGS, S_THEME_NAME + 5, S_THEME_NAME + 6, S_THEME_NAME + 7, S_FINISH, S_REDO, S_LEADERBOARD};
 _Static_assert(sizeof(TEXT_SLOTS) == TEXT_KEYS, "TEXT_SLOTS");
@@ -374,17 +374,6 @@ static void fillRect(CGFloat l, CGFloat t, CGFloat r, CGFloat b, UIColor *color,
     else UIRectFill(rect);
 }
 
-static NSArray *wrapInTwo(NSString *s, CGFloat size, int style, CGFloat maxWidth) {
-    if (textWidth(s, size, style) <= maxWidth) return @[s];
-    NSUInteger middle = s.length / 2, best = NSNotFound;
-    for (NSUInteger i = 0; i < s.length; i++) {
-        if ([s characterAtIndex:i] != ' ') continue;
-        if (best == NSNotFound || labs((long)i - (long)middle) < labs((long)best - (long)middle)) best = i;
-    }
-    if (best == NSNotFound) return @[s];
-    return @[[s substringToIndex:best], [s substringFromIndex:best + 1]];
-}
-
 static void strokeSetup(CGContextRef c, UIColor *color, CGFloat width) {
     CGContextSetStrokeColorWithColor(c, color.CGColor);
     CGContextSetLineWidth(c, width);
@@ -484,9 +473,8 @@ static void drawLabel(NSString *label, int glyph, CGRect r, CGFloat size, UIColo
     int menuItems[MENU_MAX][THEMES + 1], menuItemCount[MENU_MAX];
     CGFloat statsX, statsW, statsTop, statsRowH;
     int statsLines;
-    BOOL supportOpen;
-    CGFloat supportX, supportW, supportTop, supportRowH;
-    int cursor, menuCursor, supportCursor;
+    CGFloat menuScale[MENU_MAX];
+    int cursor, menuCursor;
     NSMutableDictionary *axElements;
     NSString *axLastMessage;
 #ifdef SELFTEST
@@ -903,7 +891,6 @@ static int activeTheme(void) {
 #endif
     if ([self overlay]) {
         if (statsOpen) [self drawStats];
-        else if (supportOpen) [self drawSupport];
         else [self drawMenu];
     }
 }
@@ -1107,7 +1094,7 @@ static int activeTheme(void) {
 - (void)downAt:(CGPoint)p {
     [self input];
     if ([self overlay]) {
-        downTarget = statsOpen ? [self statsTargetAt:p] : supportOpen ? [self supportTargetAt:p] : [self menuTargetAt:p];
+        downTarget = statsOpen ? [self statsTargetAt:p] : [self menuTargetAt:p];
         return;
     }
     if (pendingLevel >= 0) return;
@@ -1130,10 +1117,9 @@ static int activeTheme(void) {
 
 - (void)upAt:(CGPoint)p {
     if ([self overlay]) {
-        int t = statsOpen ? [self statsTargetAt:p] : supportOpen ? [self supportTargetAt:p] : [self menuTargetAt:p];
+        int t = statsOpen ? [self statsTargetAt:p] : [self menuTargetAt:p];
         if (t == downTarget) {
             if (statsOpen) [self closeStats];
-            else if (supportOpen) [self supportAction:downTarget];
             else [self menuAction:downTarget];
         }
         downTarget = -1;
@@ -1454,7 +1440,19 @@ static int activeTheme(void) {
 - (void)addMenuRow:(int)a second:(int)b {
     menuItems[menuRows][0] = a;
     menuItems[menuRows][1] = b;
+    menuScale[menuRows] = a == MENU_PERKS || a == MENU_STATUS ? TEXT_ROW_SCALE : 1;
     menuItemCount[menuRows++] = b ? 2 : 1;
+}
+
+- (void)addSupportRows {
+    if (!supporter) {
+        [self addMenuRow:MENU_PERKS second:0];
+        [self addMenuRow:MENU_BUY second:0];
+    }
+    for (int i = 0; i < TIPS; i++) menuItems[menuRows][i] = MENU_TIP + i;
+    menuScale[menuRows] = 1;
+    menuItemCount[menuRows++] = TIPS;
+    if ([self supportStatus]) [self addMenuRow:MENU_STATUS second:0];
 }
 
 - (void)buildMenu {
@@ -1477,22 +1475,25 @@ static int activeTheme(void) {
     if (menuPage == PAGE_SETTINGS) {
         [self addMenuRow:405 second:408];
         [self addMenuRow:419 second:0];
-        [self addMenuRow:MENU_BOARD second:0];
         menuItems[menuRows][0] = 441;
         for (int slot = 0; slot < [self themeCount]; slot++) menuItems[menuRows][slot + 1] = 460 + [self themeAt:slot];
+        menuScale[menuRows] = 1;
         menuItemCount[menuRows++] = [self themeCount] + 1;
+        [self addMenuRow:MENU_RESTORE second:0];
         [self addMenuRow:MENU_BACK second:0];
         return;
     }
-    [self addMenuRow:413 second:0];
+    [self addSupportRows];
     if (solved) {
         if ([self canShare]) [self addMenuRow:412 second:0];
         if ([self canShare]) [self addMenuRow:418 second:0];
         [self addMenuRow:MENU_NEW second:0];
+        [self addMenuRow:MENU_BOARD second:0];
         [self addMenuRow:411 second:0];
         return;
     }
     [self addMenuRow:MENU_NEW second:0];
+    [self addMenuRow:MENU_BOARD second:0];
     [self addMenuRow:411 second:0];
     [self addMenuRow:409 second:0];
     [self addMenuRow:MENU_SETTINGS second:0];
@@ -1527,15 +1528,19 @@ static int activeTheme(void) {
     menuW = base * 0.82;
     [self buildMenu];
     CGFloat titleRows = 0.4 + [self titleLines] * 0.6;
-    menuRowH = MIN(base * 0.095, (h - insetT - insetB) * 0.94 / (titleRows + menuRows + 0.4));
+    CGFloat units = 0;
+    for (int row = 0; row < menuRows; row++) units += menuScale[row];
+    menuRowH = MIN(base * 0.095, (h - insetT - insetB) * 0.94 / (titleRows + units + 0.4));
     menuTitleH = menuRowH * titleRows;
-    CGFloat total = menuTitleH + menuRows * menuRowH + menuRowH * 0.4;
+    CGFloat total = menuTitleH + units * menuRowH + menuRowH * 0.4;
     menuX = insetL + (w - insetL - insetR - menuW) / 2;
     menuTop = insetT + (h - insetT - insetB - total) / 2;
 }
 
 - (CGFloat)menuRowY:(int)row {
-    return menuTop + menuTitleH + row * menuRowH;
+    CGFloat y = menuTop + menuTitleH;
+    for (int k = 0; k < row; k++) y += menuScale[k] * menuRowH;
+    return y;
 }
 
 - (CGRect)menuItemRect:(int)row item:(int)item {
@@ -1543,12 +1548,16 @@ static int activeTheme(void) {
     CGFloat side = menuRowH * 0.4, gap = menuRowH * 0.12;
     if (menuItems[row][0] == 441) return [self themeRect:item inRow:[self menuRowRect:row]];
     CGFloat w = (menuW - 2 * side - gap * (n - 1)) / n;
-    return CGRectMake(menuX + side + item * (w + gap), [self menuRowY:row], w, menuRowH);
+    return CGRectMake(menuX + side + item * (w + gap), [self menuRowY:row], w, menuRowH * menuScale[row]);
 }
 
 - (CGRect)menuRowRect:(int)row {
     CGFloat side = menuRowH * 0.4;
-    return CGRectMake(menuX + side, [self menuRowY:row], menuW - 2 * side, menuRowH);
+    return CGRectMake(menuX + side, [self menuRowY:row], menuW - 2 * side, menuRowH * menuScale[row]);
+}
+
+- (BOOL)menuText:(int)target {
+    return target == 441 || target == MENU_PERKS || target == MENU_STATUS;
 }
 
 - (int)themeCount {
@@ -1615,14 +1624,14 @@ static int activeTheme(void) {
 
 - (int)menuFlatCount {
     int n = 0;
-    for (int row = 0; row < menuRows; row++) for (int item = 0; item < menuItemCount[row]; item++) if (menuItems[row][item] != 441) n++;
+    for (int row = 0; row < menuRows; row++) for (int item = 0; item < menuItemCount[row]; item++) if (![self menuText:menuItems[row][item]]) n++;
     return n;
 }
 
 - (int)menuFlatTarget:(int)index {
     for (int row = 0; row < menuRows; row++) {
         for (int item = 0; item < menuItemCount[row]; item++) {
-            if (menuItems[row][item] == 441) continue;
+            if ([self menuText:menuItems[row][item]]) continue;
             if (index-- == 0) return menuItems[row][item];
         }
     }
@@ -1673,15 +1682,25 @@ static int activeTheme(void) {
     }
     CGFloat inset = menuRowH * 0.08;
     for (int row = 0; row < menuRows; row++) {
-        if (menuItems[row][0] == 441) {
+        int first = menuItems[row][0];
+        if (first == 441) {
             [self drawThemeRow:[self menuRowRect:row]];
             continue;
         }
+        if (first == MENU_PERKS || first == MENU_STATUS) {
+            CGRect r = [self menuRowRect:row];
+            NSString *line = [self menuLabel:first];
+            BOOL thanks = first == MENU_STATUS && storeStatus == S_THANKS;
+            drawText(line, CGRectGetMidX(r), CGRectGetMidY(r), fit(line, menuRowH * (first == MENU_PERKS ? 0.36 : 0.3), r.size.width), thanks ? cAccent : first == MENU_PERKS ? cKeyText : cMuted, 0);
+            continue;
+        }
         for (int item = 0; item < menuItemCount[row]; item++) {
+            int target = menuItems[row][item];
             CGRect r = [self menuItemRect:row item:item];
-            NSString *label = [self menuLabel:menuItems[row][item]];
-            fillRect(r.origin.x, r.origin.y + inset, CGRectGetMaxX(r), CGRectGetMaxY(r) - inset, cKey, menuRowH * 0.25);
-            drawLabel(label, [self menuGlyph:menuItems[row][item]], r, menuRowH * 0.4, [self menuEnabled:menuItems[row][item]] ? cKeyText : cMuted, 0);
+            NSString *label = [self menuLabel:target];
+            BOOL buy = target == MENU_BUY;
+            fillRect(r.origin.x, r.origin.y + inset, CGRectGetMaxX(r), CGRectGetMaxY(r) - inset, buy ? cAccent : cKey, menuRowH * 0.25);
+            drawLabel(label, [self menuGlyph:target], r, menuRowH * 0.4, buy ? cBg : [self menuEnabled:target] ? cKeyText : cMuted, buy ? 1 : 0);
         }
     }
 #if TARGET_OS_TV
@@ -1759,8 +1778,12 @@ static int activeTheme(void) {
         UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, nil);
     } else if (t == 412 && game.active && game.solved) {
         [self share];
-    } else if (t == 413) {
-        [self openSupport];
+    } else if (t == MENU_BUY && !supporter) {
+        [store buy:SUPPORTER_PRODUCT];
+    } else if (t >= MENU_TIP && t < MENU_TIP + TIPS) {
+        [store buy:TIP_PRODUCTS[t - MENU_TIP]];
+    } else if (t == MENU_RESTORE) {
+        [store restore];
     } else if (t == MENU_BOARD) {
         [self openBoard];
     } else if (t == 418 && game.active && game.solved) {
@@ -1888,7 +1911,7 @@ static int activeTheme(void) {
     NSString *streak = [NSString stringWithFormat:@"%@: %d", text[S_STREAK], dailyStreak()];
     drawText(streak, cx, y + statsRowH * 1.1, fit(streak, statsRowH * 0.38, statsW * 0.9), cMuted, 0);
     fillRect(close.origin.x, close.origin.y + statsRowH * 0.08, CGRectGetMaxX(close), CGRectGetMaxY(close) - statsRowH * 0.08, cKey, statsRowH * 0.25);
-    drawLabel(text[S_CANCEL], G_CLOSE, close, statsRowH * 0.4, cKeyText, 0);
+    drawLabel(text[S_CANCEL], G_BACK, close, statsRowH * 0.4, cKeyText, 0);
 #if TARGET_OS_TV
     [self drawRing:close];
 #endif
@@ -1927,22 +1950,6 @@ static int activeTheme(void) {
     return YES;
 }
 
-- (void)openSupport {
-    supportOpen = YES;
-    supportCursor = 0;
-    storeStatus = 0;
-    [store load];
-    [self setNeedsDisplay];
-    UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, nil);
-}
-
-- (void)closeSupport {
-    supportOpen = NO;
-    storeStatus = 0;
-    [self setNeedsDisplay];
-    UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, nil);
-}
-
 - (void)storeChanged {
     if (!supporter) {
         variantsOpen = NO;
@@ -1952,115 +1959,27 @@ static int activeTheme(void) {
     }
     [self applyTheme];
     [self setNeedsDisplay];
-    NSString *status = supportOpen ? [self supportStatus] : nil;
+    NSString *status = menuOpen || (game.active && game.solved) ? [self supportStatus] : nil;
     if (status && ![status isEqualToString:axLastMessage]) UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, status);
     if (status) axLastMessage = status;
     UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, nil);
 }
 
-- (void)layoutSupport {
-    CGFloat w = self.bounds.size.width, h = self.bounds.size.height;
-    CGFloat base = MIN(w - insetL - insetR, h - insetT - insetB);
-    supportW = base * 0.9;
-    supportRowH = MIN(base * 0.095, (h - insetT - insetB) * 0.94 / SUPPORT_PANEL_ROWS);
-    supportX = insetL + (w - insetL - insetR - supportW) / 2;
-    supportTop = insetT + (h - insetT - insetB - supportRowH * SUPPORT_PANEL_ROWS) / 2;
-}
-
-- (CGRect)supportRect:(int)target {
-    CGFloat side = supportRowH * 0.4, gap = supportRowH * 0.12, full = supportW - 2 * side;
-    if (target >= 442 && target < 442 + TIPS) {
-        CGFloat w = (full - gap * (TIPS - 1)) / TIPS;
-        return CGRectMake(supportX + side + (target - 442) * (w + gap), supportTop + supportRowH * (SUPPORT_BUTTONS_TOP + 1), w, supportRowH);
-    }
-    if (target >= 460 && target < 460 + THEMES) return [self themeRect:target - 459 inRow:[self supportRect:441]];
-    CGFloat row = SUPPORT_BUTTONS_TOP + (target == 441 ? 0 : target == 445 ? 2 : 3.8);
-    return CGRectMake(supportX + side, supportTop + supportRowH * row, full, supportRowH);
-}
-
-- (NSArray *)supportTargets {
-    if (supporter) return @[@460, @461, @462, @463, @464, @442, @443, @444, @445, @446];
-    return @[@441, @442, @443, @444, @445, @446];
-}
-
-- (NSString *)supportLabel:(int)target spoken:(BOOL)spoken {
-    if (target == 441) {
-        NSString *price = priceOf(SUPPORTER_PRODUCT);
-        return price ? [NSString stringWithFormat:@"%@ \u00b7 %@", text[S_BECOME], price] : text[S_BECOME];
-    }
-    if (target >= 460 && target < 460 + THEMES) return [NSString stringWithFormat:@"%@: %@", text[S_THEME], text[S_THEME_NAME + target - 460]];
-    if (target >= 442 && target < 442 + TIPS) {
-        int i = target - 442;
-        NSString *price = priceOf(TIP_PRODUCTS[i]);
-        if (spoken) return price ? [NSString stringWithFormat:@"%@, %@", text[S_TIP], price] : [NSString stringWithFormat:@"%@ %d", text[S_TIP], i + 1];
-        return price ? [NSString stringWithFormat:@"%@ %@", TIP_HEARTS[i], price] : TIP_HEARTS[i];
-    }
-    return text[target == 445 ? S_RESTORE : S_CANCEL];
-}
-
 - (NSString *)supportStatus {
     if (storeStatus) return text[storeStatus];
-    if (productsRequest) return text[S_STORE_WAIT];
     if (productsAsked && products.count == 0) return text[S_STORE_OFF];
     return nil;
 }
 
-- (void)drawSupport {
-    [cDim setFill];
-    UIRectFillUsingBlendMode(self.bounds, kCGBlendModeNormal);
-    [self layoutSupport];
-    CGFloat h = supportRowH;
-    fillRect(supportX, supportTop, supportX + supportW, supportTop + h * SUPPORT_PANEL_ROWS, cPanel, h * 0.3);
-    CGFloat cx = supportX + supportW / 2;
-    NSString *title = text[supporter ? S_SUPPORTER : S_SUPPORT];
-    drawText(title, cx, supportTop + h * 0.75, fit(title, h * 0.5, supportW * 0.9), cKeyText, 1);
-    drawText(text[S_SUPPORT_FREE], cx, supportTop + h * 1.6, fit(text[S_SUPPORT_FREE], h * 0.32, supportW * 0.9), cMuted, 0);
-    CGFloat perkWidth = supportW * 0.9, perkSize = h * 0.42;
-    NSArray *perks = wrapInTwo(text[S_SUPPORT_PERKS], perkSize, 1, perkWidth);
-    for (NSString *line in perks) {
-        CGFloat width = textWidth(line, perkSize, 1);
-        if (width > perkWidth) perkSize *= perkWidth / width;
+- (NSString *)supportLabel:(int)target spoken:(BOOL)spoken {
+    if (target == MENU_BUY) {
+        NSString *price = priceOf(SUPPORTER_PRODUCT);
+        return price ? [NSString stringWithFormat:@"%@ \u00b7 %@", text[S_BECOME], price] : text[S_BECOME];
     }
-    CGFloat perkY = supportTop + h * (perks.count == 1 ? 2.45 : 2.2);
-    for (NSString *line in perks) {
-        drawText(line, cx, perkY, perkSize, cKeyText, 1);
-        perkY += h * 0.55;
-    }
-    CGFloat inset = h * 0.08;
-    for (int target = 441; target <= 446; target++) {
-        CGRect r = [self supportRect:target];
-        if (target == 441 && supporter) {
-            [self drawThemeRow:r];
-            continue;
-        }
-        BOOL buy = target == 441 && !supporter;
-        fillRect(r.origin.x, r.origin.y + inset, CGRectGetMaxX(r), CGRectGetMaxY(r) - inset, buy ? cAccent : cKey, h * 0.25);
-        NSString *label = [self supportLabel:target spoken:NO];
-        int glyph = buy ? G_HEART : target == 445 ? G_RESTORE : target == 446 ? G_CLOSE : G_NONE;
-        drawLabel(label, glyph, r, h * 0.4, buy ? cBg : cKeyText, buy ? 1 : 0);
-    }
-    NSString *status = [self supportStatus];
-    if (status) drawText(status, cx, supportTop + h * (SUPPORT_BUTTONS_TOP + 3.4), fit(status, h * 0.34, supportW * 0.9), storeStatus == S_THANKS ? cAccent : cMuted, 0);
-#if TARGET_OS_TV
-    NSArray *targets = [self supportTargets];
-    supportCursor = MAX(0, MIN((int)targets.count - 1, supportCursor));
-    [self drawRing:CGRectInset([self supportRect:[targets[supportCursor] intValue]], 0, inset)];
-#endif
-}
-
-- (int)supportTargetAt:(CGPoint)p {
-    [self layoutSupport];
-    if (p.x < supportX || p.x > supportX + supportW || p.y < supportTop || p.y > supportTop + supportRowH * SUPPORT_PANEL_ROWS) return 446;
-    for (NSNumber *number in [self supportTargets]) if (CGRectContainsPoint([self supportRect:number.intValue], p)) return number.intValue;
-    return 440;
-}
-
-- (void)supportAction:(int)t {
-    if (t >= 460 && t < 460 + THEMES && themeOpen(t - 460)) [self setTheme:t - 460];
-    else if (t == 441 && !supporter) [store buy:SUPPORTER_PRODUCT];
-    else if (t >= 442 && t < 442 + TIPS) [store buy:TIP_PRODUCTS[t - 442]];
-    else if (t == 445) [store restore];
-    else if (t == 446) [self closeSupport];
+    int i = target - MENU_TIP;
+    NSString *price = priceOf(TIP_PRODUCTS[i]);
+    if (spoken) return price ? [NSString stringWithFormat:@"%@, %@", text[S_TIP], price] : [NSString stringWithFormat:@"%@ %d", text[S_TIP], i + 1];
+    return price ? [NSString stringWithFormat:@"%@ %@", TIP_HEARTS[i], price] : TIP_HEARTS[i];
 }
 
 - (void)startGame:(int)level {
@@ -2068,7 +1987,6 @@ static int activeTheme(void) {
     menuOpen = NO;
     menuPage = PAGE_MAIN;
     statsOpen = NO;
-    supportOpen = NO;
     idle = NO;
     int kind = supporter ? menuKind : -1;
     NSString *day = dailyMenu && kind < 0 ? (supporter ? dailyDay : todayKey()) : @"";
@@ -2144,6 +2062,8 @@ static int activeTheme(void) {
     menuPage = PAGE_MAIN;
     variantsOpen = NO;
     menuCursor = 0;
+    storeStatus = 0;
+    [store load];
     game_pause(&game, nowMs());
     [self stopTimer];
     [self setNeedsDisplay];
@@ -2152,9 +2072,9 @@ static int activeTheme(void) {
 
 - (void)closeMenu {
     menuOpen = NO;
+    storeStatus = 0;
     menuPage = PAGE_MAIN;
     statsOpen = NO;
-    supportOpen = NO;
     variantsOpen = NO;
     idle = NO;
     awake_input(nowMs());
@@ -2217,11 +2137,6 @@ static int activeTheme(void) {
     if (pendingLevel >= 0) return;
     if ([self overlay]) {
         if (statsOpen) return;
-        if (supportOpen) {
-            supportCursor = MAX(0, MIN((int)[self supportTargets].count - 1, supportCursor + (dir == 0 || dir == 2 ? -1 : 1)));
-            [self setNeedsDisplay];
-            return;
-        }
         [self layoutMenu];
         menuCursor = MAX(0, MIN([self menuFlatCount] - 1, menuCursor + (dir == 0 || dir == 2 ? -1 : 1)));
     } else {
@@ -2278,13 +2193,6 @@ static int activeTheme(void) {
                 return YES;
             }
             return dir >= 0;
-        }
-        if (supportOpen) {
-            if (dir >= 0) [self moveCursor:dir];
-            else if (select) [self supportAction:[[self supportTargets][MIN(supportCursor, (int)[self supportTargets].count - 1)] intValue]];
-            else if (menu || escape || play) [self closeSupport];
-            else return NO;
-            return YES;
         }
         if (dir >= 0) {
             [self moveCursor:dir];
@@ -2364,7 +2272,8 @@ static int activeTheme(void) {
 }
 
 - (int)menuGlyph:(int)target {
-    if (target == 413) return G_HEART;
+    if (target == MENU_BUY) return G_HEART;
+    if (target == MENU_RESTORE) return G_RESTORE;
     if (target == 418) return G_STAR;
     if (target == 412) return G_SHARE;
     if (target == MENU_NEW) return G_PLUS;
@@ -2372,8 +2281,8 @@ static int activeTheme(void) {
     if (target == 409) return G_CALENDAR;
     if (target == MENU_SETTINGS) return G_GEAR;
     if (target == MENU_BOARD) return G_TROPHY;
-    if (target == 407 || target == MENU_CLASSIC) return G_PLAY;
-    if (target == MENU_BACK) return G_BACK;
+    if (target == MENU_CLASSIC) return G_PLAY;
+    if (target == MENU_BACK || target == 407) return G_BACK;
     if (target == 406) return G_RESTORE;
     if (target == 405) return G_EYE;
     if (target == 408) return G_CLOCK;
@@ -2397,7 +2306,10 @@ static int activeTheme(void) {
     if (target >= 450 && target <= 452) return text[S_VARIANT_NAME + VARIANT_ORDER[target - 450]];
     if (target == 411) return text[S_STATS];
     if (target == 412) return text[S_SHARE];
-    if (target == 413) return text[supporter ? S_SUPPORTER : S_SUPPORT];
+    if (target == MENU_BUY || (target >= MENU_TIP && target < MENU_TIP + TIPS)) return [self supportLabel:target spoken:NO];
+    if (target == MENU_PERKS) return text[S_SUPPORT_PERKS];
+    if (target == MENU_STATUS) return [self supportStatus] ?: @"";
+    if (target == MENU_RESTORE) return text[S_RESTORE];
     if (target == 418) return text[S_RATE];
     if (target == 441) return text[S_THEME];
     if (target >= 460 && target < 460 + THEMES) return text[S_THEME_NAME + target - 460];
@@ -2469,27 +2381,17 @@ static int activeTheme(void) {
             [list addObject:[self axElement:431 frame:close label:text[S_CANCEL] value:nil traits:UIAccessibilityTraitButton]];
             return list;
         }
-        if (supportOpen) {
-            [self layoutSupport];
-            NSString *info = [NSString stringWithFormat:@"%@. %@. %@", text[supporter ? S_SUPPORTER : S_SUPPORT], text[S_SUPPORT_FREE], text[S_SUPPORT_PERKS]];
-            [list addObject:[self axElement:440 frame:CGRectMake(supportX, supportTop, supportW, supportRowH * (SUPPORT_BUTTONS_TOP - 0.1)) label:info value:nil traits:UIAccessibilityTraitHeader]];
-            for (NSNumber *number in [self supportTargets]) {
-                int target = number.intValue;
-                [list addObject:[self axElement:target frame:[self supportRect:target] label:[self supportLabel:target spoken:YES] value:nil traits:target == 460 + activeTheme() ? UIAccessibilityTraitButton | UIAccessibilityTraitSelected : UIAccessibilityTraitButton]];
-            }
-            NSString *status = [self supportStatus];
-            if (status) [list addObject:[self axElement:447 frame:CGRectMake(supportX, supportTop + supportRowH * (SUPPORT_BUTTONS_TOP + 3), supportW, supportRowH * 0.8) label:status value:nil traits:UIAccessibilityTraitStaticText | UIAccessibilityTraitUpdatesFrequently]];
-            return list;
-        }
         [self layoutMenu];
         [list addObject:[self axElement:410 frame:CGRectMake(menuX, menuTop, menuW, menuTitleH) label:[[self titleTexts] componentsJoinedByString:@". "] value:nil traits:UIAccessibilityTraitHeader]];
         for (int row = 0; row < menuRows; row++) {
             for (int item = 0; item < menuItemCount[row]; item++) {
                 int target = menuItems[row][item];
-                UIAccessibilityTraits traits = target == 441 ? UIAccessibilityTraitStaticText : [self menuEnabled:target] ? UIAccessibilityTraitButton : UIAccessibilityTraitButton | UIAccessibilityTraitNotEnabled;
+                UIAccessibilityTraits traits = [self menuText:target] ? UIAccessibilityTraitStaticText : [self menuEnabled:target] ? UIAccessibilityTraitButton : UIAccessibilityTraitButton | UIAccessibilityTraitNotEnabled;
+                if (target == MENU_STATUS) traits |= UIAccessibilityTraitUpdatesFrequently;
                 if (target == 460 + activeTheme()) traits |= UIAccessibilityTraitSelected;
-                NSString *label = target >= 470 && target < 470 + SUDOKU_LEVELS ? [NSString stringWithFormat:@"%@, %@", text[S_RESUME], [self levelName:target - 470]] : [self menuLabel:target];
-                [list addObject:[self axElement:target frame:[self menuItemRect:row item:item] label:label value:nil traits:traits]];
+                NSString *label = target >= 470 && target < 470 + SUDOKU_LEVELS ? [NSString stringWithFormat:@"%@, %@", text[S_RESUME], [self levelName:target - 470]] : target >= MENU_TIP && target < MENU_TIP + TIPS ? [self supportLabel:target spoken:YES] : [self menuLabel:target];
+                CGRect frame = target == MENU_PERKS || target == MENU_STATUS ? [self menuRowRect:row] : [self menuItemRect:row item:item];
+                [list addObject:[self axElement:target frame:frame label:label value:nil traits:traits]];
             }
         }
         return list;
@@ -2548,9 +2450,7 @@ static int activeTheme(void) {
     if ([self overlay]) {
         if (statsOpen) {
             if (t == 431) [self closeStats];
-        } else if (supportOpen) {
-            if (t > 440 && t < 447) [self supportAction:t];
-        } else if (t >= 400 && t != 410 && t != 420) [self menuAction:t];
+        } else if (t >= 400 && t != 410 && t != 420 && ![self menuText:t]) [self menuAction:t];
         return;
     }
     if (t < 100) [self finish:game_tap(&game, t)];
@@ -2565,7 +2465,7 @@ static int activeTheme(void) {
 #ifdef SELFTEST
     if (CGRectIsEmpty(r) && !variantsOpen) {
         BOOL levels = (target >= 400 && target < 405) || (target >= 470 && target < 475) || target == 415 || target == 416 || target == 417 || target == 406 || target == MENU_CLASSIC;
-        BOOL settings = target == 405 || target == 408 || target == 419 || target == MENU_BOARD || (target >= 460 && target < 460 + THEMES);
+        BOOL settings = target == 405 || target == 408 || target == 419 || target == MENU_RESTORE || (target >= 460 && target < 460 + THEMES);
         menuPage = levels ? PAGE_LEVELS : settings ? PAGE_SETTINGS : PAGE_MAIN;
         [self layoutMenu];
         r = [self menuRectOf:target];
@@ -2634,15 +2534,15 @@ static int activeTheme(void) {
 - (void)supportTest:(NSNumber *)stepNumber {
     int step = stepNumber.intValue;
     CGPoint menuButton = CGPointMake(topX + topW - topH * 0.45, topY + topH / 2);
-    if (step == 0) { [self snapshot:@"support-0-menu"]; [self press:[self menuPointOf:413]]; }
-    else if (step == 1) [self snapshot:@"support-1"];
-    else if (step == 2) { [self layoutSupport]; CGRect r = [self supportRect:446]; [self press:CGPointMake(CGRectGetMidX(r), CGRectGetMidY(r))]; }
-    else if (step == 3) { setSupporter(YES); [self applyTheme]; [self press:[self menuPointOf:413]]; [self layoutSupport]; CGRect r = [self supportRect:461]; [self press:CGPointMake(CGRectGetMidX(r), CGRectGetMidY(r))]; [self snapshot:@"support-2-supporter"]; }
-    else if (step == 4) { [self closeSupport]; [self press:[self menuPointOf:409]]; [self press:[self menuPointOf:415]]; [self snapshot:@"support-3-archive"]; }
+    if (step == 0) [self snapshot:@"support-0-menu"];
+    else if (step == 1) { [self press:[self menuPointOf:MENU_TIP]]; [self snapshot:@"support-1"]; }
+    else if (step == 2) { setSupporter(YES); [self applyTheme]; [self setNeedsDisplay]; [self snapshot:@"support-2-supporter"]; }
+    else if (step == 3) { [self press:[self menuPointOf:MENU_SETTINGS]]; [self press:[self menuPointOf:461]]; [self snapshot:@"support-2-settings"]; [self press:[self menuPointOf:MENU_BACK]]; }
+    else if (step == 4) { [self press:[self menuPointOf:409]]; [self press:[self menuPointOf:415]]; [self snapshot:@"support-3-archive"]; }
     else if (step == 5) [self press:[self menuPointOf:401]];
     else if (step == 6) [self snapshot:@"support-4-board"];
     else if (step == 7) { [self press:menuButton]; [self snapshot:@"support-5-menu"]; }
-    NSLog(@"supporttest %d: menu=%d support=%d supporter=%d theme=%d day=%@ daily=%@ archive=%d status=%@", step, menuOpen, supportOpen, supporter, theme, dailyDay, dailyDate, dailyArchive, [self supportStatus]);
+    NSLog(@"supporttest %d: menu=%d rows=%d supporter=%d theme=%d day=%@ daily=%@ archive=%d status=%@", step, menuOpen, menuRows, supporter, theme, dailyDay, dailyDate, dailyArchive, [self supportStatus]);
     [self axDump:step];
     if (step < 7) [self performSelector:@selector(supportTest:) withObject:@(step + 1) afterDelay:1.5];
 }
@@ -2795,11 +2695,11 @@ static int activeTheme(void) {
     }
     CGPoint corner = CGPointMake(topX + topW - topH * 0.45, topY + topH / 2);
     if (step == 0) { self.window.overrideUserInterfaceStyle = getenv("BARESUDOKU_DARK") ? UIUserInterfaceStyleDark : UIUserInterfaceStyleLight; [self applyTheme]; [self press:[self menuPointOf:400]]; }
-    else if (step == 1) { [self press:corner]; [self snapshot:@"icons-menu"]; }
+    else if (step == 1) { [self press:corner]; [self snapshot:@"icons-menu"]; [self axDump:step]; }
     else if (step == 2) { [self press:[self menuPointOf:MENU_SETTINGS]]; [self snapshot:@"icons-settings"]; [self axDump:step]; }
     else if (step == 3) { [self press:[self menuPointOf:MENU_BACK]]; [self press:[self menuPointOf:MENU_NEW]]; [self snapshot:@"icons-levels"]; }
     else if (step == 4) { [self press:[self menuPointOf:MENU_BACK]]; [self press:[self menuPointOf:411]]; [self snapshot:@"icons-stats"]; [self closeStats]; }
-    else if (step == 5) { [self press:[self menuPointOf:413]]; [self snapshot:@"icons-support"]; [self closeSupport]; [self closeMenu]; }
+    else if (step == 5) { BOOL was = supporter; setSupporter(YES); [self setNeedsDisplay]; [self snapshot:@"icons-supporter"]; setSupporter(was); [self closeMenu]; }
     else if (step == 6) {
         for (int i = 0; i < game.size; i++) {
             if (game.value[i] != 0) continue;
