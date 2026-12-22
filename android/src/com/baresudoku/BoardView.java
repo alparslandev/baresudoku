@@ -4,10 +4,6 @@ import android.app.UiModeManager;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.Path;
-import android.graphics.Rect;
-import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.SystemClock;
@@ -17,7 +13,6 @@ import android.view.WindowInsets;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityNodeProvider;
-import java.util.Locale;
 
 import static com.baresudoku.Words.*;
 
@@ -164,7 +159,6 @@ class BoardView extends View {
         finish(changed);
     }
 
-
     void finish(boolean changed) {
         if (game.solved) {
             long now = SystemClock.elapsedRealtime();
@@ -289,5 +283,4 @@ class BoardView extends View {
         invalidate();
         return insets;
     }
-
 }
