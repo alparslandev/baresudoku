@@ -8,11 +8,12 @@ UI="main prefs language theme canvas icons layout format daily stats save store 
 mkdir -p "$OUT"
 git show "${TEXTS_REV:-HEAD}:ios/main.m" > "$OUT/main.m"
 git show "${TEXTS_REV:-HEAD}:ios/BoardView.h" > "$OUT/BoardView.h"
+git show "${TEXTS_REV:-HEAD}:ios/Language.m" > "$OUT/Language.m"
 {
   awk '/^enum \{ THEMES/,/S_LEADERBOARD \};/' "$OUT/BoardView.h"
   awk '/^static const uint32_t PALETTE_LIGHT/,/^static const int VARIANT_ORDER/' "$OUT/main.m"
-  awk '/^static NSString \*const EN\[\]/,/^enum \{ TEXT_TOTAL/' "$OUT/main.m" | sed -e 's/static NSString \*const/static const wchar_t *const/' -e 's/@"/L"/g'
-  awk '/^static const unsigned char TEXT_SLOTS/,/\};$/' "$OUT/main.m"
+  awk '/^static NSString \*const EN\[\]/,/^enum \{ TEXT_TOTAL/' "$OUT/Language.m" | sed -e 's/static NSString \*const/static const wchar_t *const/' -e 's/@"/L"/g'
+  awk '/^static const unsigned char TEXT_SLOTS/,/\};$/' "$OUT/Language.m"
   git show "${TEXTS_REV:-HEAD}:ios/Texts.h"
 } > "$OUT/win_texts.h"
 for size in 16 20 24 32 40 48 64 256; do

@@ -149,4 +149,9 @@ BOOL pricesDue(void);
 
 extern BoardView *current;
 extern int menuKind;
+
+extern NSString *localized[];
+extern NSString *const DIGITS[];
+NSString *loadTexts(void);
+
 #endif
