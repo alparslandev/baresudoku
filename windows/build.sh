@@ -4,6 +4,7 @@ cd "$(dirname "$0")"
 OUT="${OUT:-build}"
 CC=x86_64-w64-mingw32-gcc
 CXX=x86_64-w64-mingw32-g++
+UI="main"
 mkdir -p "$OUT"
 git show "${TEXTS_REV:-HEAD}:ios/main.m" > "$OUT/main.m"
 {
@@ -27,7 +28,14 @@ done
 $CC -std=c11 $FLAGS -c compat.c -o "$OUT/compat.o"
 $CC -std=c11 $FLAGS -c inflate.c -o "$OUT/inflate.o"
 $CC -std=c11 $FLAGS -c awake.c -o "$OUT/awake.o"
-$CXX -std=c++17 -municode -fno-exceptions -fno-rtti $FLAGS -c main.cpp -o "$OUT/main.o"
-$CXX -municode -mwindows -static -s -Wl,--gc-sections -o "$OUT/BareSudoku.exe" "$OUT/main.o" "$OUT/Sudoku.o" "$OUT/Game.o" "$OUT/Variant.o" "$OUT/compat.o" "$OUT/inflate.o" "$OUT/awake.o" "$OUT/app.res" \
+set --
+for f in $UI; do
+  $CXX -std=c++17 -municode -fno-exceptions -fno-rtti -flto=auto $FLAGS -c $f.cpp -o "$OUT/$f.o" &
+  set -- "$@" "$!"
+done
+for job in "$@"; do wait "$job"; done
+set --
+for f in $UI; do set -- "$@" "$OUT/$f.o"; done
+$CXX -municode -mwindows -static -s -flto=auto $FLAGS -Wl,--gc-sections -o "$OUT/BareSudoku.exe" "$@" "$OUT/Sudoku.o" "$OUT/Game.o" "$OUT/Variant.o" "$OUT/compat.o" "$OUT/inflate.o" "$OUT/awake.o" "$OUT/app.res" \
   -lgdiplus -ldwrite -lwindowscodecs -ldwmapi -lshell32 -lole32 -luuid -lbcrypt -ladvapi32 -luser32 -lgdi32
 printf 'exe: %s bayt\n' "$(wc -c < "$OUT/BareSudoku.exe" | tr -d ' ')"

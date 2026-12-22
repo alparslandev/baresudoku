@@ -1,52 +1,15 @@
-#define WIN32_LEAN_AND_MEAN
-#define _UNICODE
-#include <windows.h>
-#include <windowsx.h>
-#include <dwrite.h>
-#include <wincodec.h>
-#include <objidl.h>
-#include <gdiplus.h>
-#include <dwmapi.h>
-#include <shellapi.h>
-#include <shlobj.h>
-#include <bcrypt.h>
-#include <inspectable.h>
-#include <asyncinfo.h>
-#include <hstring.h>
-#include <new>
-#include <stdarg.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <math.h>
-#include <time.h>
-#include <limits.h>
-extern "C" {
-#include "Sudoku.h"
-#include "Game.h"
-#include "Variant.h"
-#include "Awake.h"
-}
-#include "win_texts.h"
-#include "inflate.h"
+#include "app.h"
 
 static_assert(sizeof(TEXT_SLOTS) == TEXT_KEYS, "TEXT_SLOTS");
 
-enum { MENU_MAX = 13, TOOLS = 6, TITLE_MAX = 6 };
-enum { WM_GENERATED = WM_APP + 1 };
-enum { TIMER_CLOCK = 1, TIMER_SELFTEST = 2, TIMER_STORE = 3 };
-enum { PREF_MAX = 32, LOG_MAX = 800 };
+enum { PREF_MAX = 32 };
+enum { LOG_MAX = 800 };
 static const int REVIEW_EVERY = 2;
 static const char ARCHIVE_FIRST[] = "2025-01-01";
 static const wchar_t SITE[] = L"https://baresudoku.com/";
-static const wchar_t *const DIGITS[] = {L"", L"1", L"2", L"3", L"4", L"5", L"6", L"7", L"8", L"9"};
+const wchar_t *const DIGITS[] = {L"", L"1", L"2", L"3", L"4", L"5", L"6", L"7", L"8", L"9"};
 
-struct Str { wchar_t s[512]; };
-struct Day { char s[11]; };
-struct Box { float x, y, w, h; };
-
-static Str format(const wchar_t *f, ...) {
+Str format(const wchar_t *f, ...) {
     Str out;
     va_list args;
     va_start(args, f);
@@ -70,20 +33,11 @@ static Str replaceHash(const wchar_t *s, const wchar_t *with) {
     return out;
 }
 
-static Str widen(const char *s) {
+Str widen(const char *s) {
     Str out;
     MultiByteToWideChar(CP_UTF8, 0, s, -1, out.s, 512);
     out.s[511] = 0;
     return out;
-}
-
-static Box rectOf(float x, float y, float w, float h) {
-    Box r = {x, y, w, h};
-    return r;
-}
-
-static bool contains(Box r, float px, float py) {
-    return px >= r.x && px < r.x + r.w && py >= r.y && py < r.y + r.h;
 }
 
 static char *prefKey[PREF_MAX], *prefValue[PREF_MAX];
@@ -96,16 +50,16 @@ static const char *prefGet(const char *key) {
     return NULL;
 }
 
-static const char *prefStr(const char *key) {
+const char *prefStr(const char *key) {
     const char *v = prefGet(key);
     return v ? v : "";
 }
 
-static int prefInt(const char *key) {
+int prefInt(const char *key) {
     return atoi(prefStr(key));
 }
 
-static void prefSet(const char *key, const char *value) {
+void prefSet(const char *key, const char *value) {
     for (int i = 0; i < prefCount; i++) {
         if (strcmp(prefKey[i], key) != 0) continue;
         if (strcmp(prefValue[i], value) == 0) return;
@@ -120,13 +74,13 @@ static void prefSet(const char *key, const char *value) {
     prefDirty = true;
 }
 
-static void prefSetInt(const char *key, int value) {
+void prefSetInt(const char *key, int value) {
     char buf[16];
     snprintf(buf, sizeof buf, "%d", value);
     prefSet(key, buf);
 }
 
-static void prefsOpen() {
+void prefsOpen() {
     const char *custom = getenv("BARESUDOKU_PREFS");
     if (custom) {
         MultiByteToWideChar(CP_UTF8, 0, custom, -1, prefPath, MAX_PATH);
@@ -162,7 +116,7 @@ static void prefsOpen() {
     prefDirty = false;
 }
 
-static void prefsFlush() {
+void prefsFlush() {
     if (!prefDirty || !prefPath[0]) return;
     FILE *f = _wfopen(prefTemp, L"wb");
     if (!f) return;
@@ -172,29 +126,29 @@ static void prefsFlush() {
     if (ok && MoveFileExW(prefTemp, prefPath, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) prefDirty = false;
 }
 
-static uint32_t random32() {
+uint32_t random32() {
     uint32_t v = 0;
     if (BCryptGenRandom(NULL, (PUCHAR)&v, sizeof v, BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0) v = (uint32_t)GetTickCount64() * 2654435761u ^ (uint32_t)GetCurrentProcessId();
     return v;
 }
 
-static int64_t nowMs() {
+int64_t nowMs() {
     return (int64_t)GetTickCount64();
 }
 
-static Game game;
-static Sudoku engine;
-static Variant *variant;
-static int menuKind = -1;
-static int pendingLevel = -1;
-static char dailyDate[11];
-static bool dailyMenu;
-static bool showTimer = true;
-static bool recorded;
-static bool reviewOffered;
-static int theme;
-static char dailyDay[11];
-static bool dailyArchive;
+Game game;
+Sudoku engine;
+Variant *variant;
+int menuKind = -1;
+int pendingLevel = -1;
+char dailyDate[11];
+bool dailyMenu;
+bool showTimer = true;
+bool recorded;
+bool reviewOffered;
+int theme;
+char dailyDay[11];
+bool dailyArchive;
 
 static Day dayOf(int y, int m, int d) {
     Day out;
@@ -202,19 +156,19 @@ static Day dayOf(int y, int m, int d) {
     return out;
 }
 
-static Day todayKey() {
+Day todayKey() {
     SYSTEMTIME st;
     GetLocalTime(&st);
     return dayOf(st.wYear, st.wMonth, st.wDay);
 }
 
-static void dayParts(const char *day, int *y, int *m, int *d) {
+void dayParts(const char *day, int *y, int *m, int *d) {
     *y = atoi(day);
     *m = atoi(day + 5);
     *d = atoi(day + 8);
 }
 
-static Day shiftDay(const char *day, int days) {
+Day shiftDay(const char *day, int days) {
     struct tm t;
     memset(&t, 0, sizeof t);
     int y, m, d;
@@ -228,7 +182,7 @@ static Day shiftDay(const char *day, int days) {
     return dayOf(t.tm_year + 1900, t.tm_mon + 1, t.tm_mday);
 }
 
-static int dailySeed(const char *day, int level) {
+int dailySeed(const char *day, int level) {
     int y, m, d;
     dayParts(day, &y, &m, &d);
     return (y * 10000 + m * 100 + d) * 8 + level + 1;
@@ -278,7 +232,7 @@ static int readCages(VariantShape *shape, const char *text) {
     return 1;
 }
 
-static void useVariant(Variant *next) {
+void useVariant(Variant *next) {
     if (variant != next) free(variant);
     variant = next;
     game_set_shape(&game, next ? &next->shape : NULL);
@@ -302,7 +256,7 @@ static bool restoreVariant() {
     return true;
 }
 
-static void saveGame() {
+void saveGame() {
     char *encoded = game_encode(&game, nowMs());
     prefSet("g", encoded);
     free(encoded);
@@ -317,21 +271,21 @@ static void saveGame() {
     prefSet("da", dailyArchive ? "1" : "0");
 }
 
-static const char *halfKey(int level) {
+const char *halfKey(int level) {
     static char key[8];
     snprintf(key, sizeof key, "g%d", level);
     return key;
 }
 
-static bool playingHalf() {
+bool playingHalf() {
     return game.active && !game_over(&game) && !variant && !dailyDate[0];
 }
 
-static bool hasHalf(int level) {
+bool hasHalf(int level) {
     return prefStr(halfKey(level))[0] != 0 || (playingHalf() && game.level == level);
 }
 
-static void stashHalf() {
+void stashHalf() {
     if (!playingHalf()) return;
     char *encoded = game_encode(&game, nowMs());
     prefSet(halfKey(game.level), encoded);
@@ -361,7 +315,7 @@ static void storeStats(const int *a) {
     prefSet("st", buf);
 }
 
-static void recordStart(int level) {
+void recordStart(int level) {
     int a[SUDOKU_LEVELS * 4];
     loadStats(a);
     a[level * 4]++;
@@ -376,7 +330,7 @@ static int compareDays(const void *a, const void *b) {
     return strcmp((const char *)a, (const char *)b);
 }
 
-static void logDay(const char *key, const char *day) {
+void logDay(const char *key, const char *day) {
     if (dayLogged(key, day)) return;
     char (*days)[11] = (char (*)[11])malloc(sizeof(char[11]) * (LOG_MAX + 2));
     int n = 0;
@@ -406,11 +360,11 @@ static void logDay(const char *key, const char *day) {
     free(days);
 }
 
-static bool daySolved(const char *day) {
+bool daySolved(const char *day) {
     return dayLogged("dl", day) || dayLogged("dx", day);
 }
 
-static void recordSolved(int level, int seconds, const char *day, bool archive) {
+void recordSolved(int level, int seconds, const char *day, bool archive) {
     int a[SUDOKU_LEVELS * 4];
     loadStats(a);
     a[level * 4 + 1]++;
@@ -420,7 +374,7 @@ static void recordSolved(int level, int seconds, const char *day, bool archive) 
     if (day[0]) logDay(archive ? "dx" : "dl", day);
 }
 
-static bool reviewDue() {
+bool reviewDue() {
     int a[SUDOKU_LEVELS * 4];
     loadStats(a);
     int total = 0;
@@ -431,7 +385,7 @@ static bool reviewDue() {
     return true;
 }
 
-static int dailyStreak() {
+int dailyStreak() {
     Day d = todayKey();
     if (!dayLogged("dl", d.s)) d = shiftDay(d.s, -1);
     int n = 0;
@@ -442,37 +396,24 @@ static int dailyStreak() {
     return n;
 }
 
-static void digitString(const int *values, wchar_t *out) {
+void digitString(const int *values, wchar_t *out) {
     for (int i = 0; i < 81; i++) out[i] = (wchar_t)(L'0' + values[i]);
     out[81] = 0;
 }
 
-using namespace Gdiplus;
-using namespace Gdiplus::DllExports;
-
-static HWND window;
+HWND window;
 static UINT dpi = 96;
-static IDWriteFactory *dwrite;
+IDWriteFactory *dwrite;
 static IDWriteGdiInterop *gdiInterop;
 static IDWriteRenderingParams *renderingParams;
-static IWICImagingFactory *wic;
+IWICImagingFactory *wic;
 static IDWriteTypography *tabular;
 static ULONG_PTR gdiplusToken;
 static const wchar_t *fontFamily = L"Segoe UI";
 static float fontAscent = 0.9f, fontCapHeight = 0.7f;
 
-struct Canvas {
-    IDWriteBitmapRenderTarget *target;
-    GpBitmap *bitmap;
-    GpGraphics *graphics;
-    HDC dc;
-    uint8_t *bits;
-    int stride;
-    UINT width, height;
-    float scale;
-};
-static Canvas screenCanvas;
-static Canvas *canvas;
+Canvas screenCanvas;
+Canvas *canvas;
 static GpSolidFill *solid;
 
 struct FormatEntry {
@@ -483,7 +424,7 @@ struct FormatEntry {
 static FormatEntry formats[64];
 static int formatNext;
 
-static uint32_t withAlpha(uint32_t argb, float alpha) {
+uint32_t withAlpha(uint32_t argb, float alpha) {
     return (argb & 0xFFFFFF) | ((uint32_t)(alpha * 255 + 0.5f) << 24);
 }
 
@@ -506,7 +447,7 @@ static void loadFontMetrics() {
     fonts->Release();
 }
 
-static uint32_t shadeToward(uint32_t color, uint32_t target, float amount) {
+uint32_t shadeToward(uint32_t color, uint32_t target, float amount) {
     uint32_t out = 0xFF000000;
     for (int shift = 0; shift <= 16; shift += 8) {
         float from = (float)((color >> shift) & 255), to = (float)((target >> shift) & 255);
@@ -542,7 +483,7 @@ static IDWriteTextLayout *layoutOf(const wchar_t *s, float size, int style) {
     return l;
 }
 
-static float textWidth(const wchar_t *s, float size, int style) {
+float textWidth(const wchar_t *s, float size, int style) {
     IDWriteTextLayout *l = layoutOf(s, size, style);
     if (!l) return 0;
     DWRITE_TEXT_METRICS m;
@@ -551,7 +492,7 @@ static float textWidth(const wchar_t *s, float size, int style) {
     return m.widthIncludingTrailingWhitespace;
 }
 
-static float fit(const wchar_t *s, float size, float maxWidth) {
+float fit(const wchar_t *s, float size, float maxWidth) {
     float w = textWidth(s, size, 0);
     return w > maxWidth ? size * maxWidth / w : size;
 }
@@ -563,13 +504,13 @@ static void canvasRelease(Canvas *c) {
     c->bitmap = NULL;
 }
 
-static void canvasFree(Canvas *c) {
+void canvasFree(Canvas *c) {
     canvasRelease(c);
     if (c->target) c->target->Release();
     memset(c, 0, sizeof *c);
 }
 
-static bool canvasOpen(Canvas *c, UINT width, UINT height, float scale) {
+bool canvasOpen(Canvas *c, UINT width, UINT height, float scale) {
     if (width < 1) width = 1;
     if (height < 1) height = 1;
     if (!c->target) {
@@ -658,9 +599,9 @@ public:
     HRESULT STDMETHODCALLTYPE DrawInlineObject(void *, FLOAT, FLOAT, IDWriteInlineObject *, BOOL, BOOL, IUnknown *) { return S_OK; }
 };
 static GlyphPainter glyphPainter;
-static uint32_t textBackdrop;
+uint32_t textBackdrop;
 
-static void drawText(const wchar_t *s, float cx, float cy, float size, uint32_t color, int style) {
+void drawText(const wchar_t *s, float cx, float cy, float size, uint32_t color, int style) {
     if (!s[0]) return;
     IDWriteTextLayout *l = layoutOf(s, size, style);
     if (!l) return;
@@ -675,11 +616,11 @@ static void drawText(const wchar_t *s, float cx, float cy, float size, uint32_t 
     l->Release();
 }
 
-static void fillAll(uint32_t color) {
+void fillAll(uint32_t color) {
     GdipGraphicsClear(canvas->graphics, (ARGB)color);
 }
 
-static void fillArea(float l, float t, float r, float b, uint32_t color) {
+void fillArea(float l, float t, float r, float b, uint32_t color) {
     GdipFillRectangle(canvas->graphics, fillOf(color), l, t, r - l, b - t);
 }
 
@@ -692,7 +633,7 @@ static void roundedPath(GpPath *path, float l, float t, float r, float b, float 
     GdipClosePathFigure(path);
 }
 
-static void fillRect(float l, float t, float r, float b, uint32_t color, float radius) {
+void fillRect(float l, float t, float r, float b, uint32_t color, float radius) {
     if (r <= l || b <= t) return;
     float most = fminf(r - l, b - t) / 2;
     if (radius > most) radius = most;
@@ -707,7 +648,7 @@ static void fillRect(float l, float t, float r, float b, uint32_t color, float r
     GdipDeletePath(path);
 }
 
-static void fillCircle(float cx, float cy, float r, uint32_t color) {
+void fillCircle(float cx, float cy, float r, uint32_t color) {
     GdipFillEllipse(canvas->graphics, fillOf(color), cx - r, cy - r, r * 2, r * 2);
 }
 
@@ -721,21 +662,21 @@ static GpPen *penOf(uint32_t color, float width, bool round) {
     return pen;
 }
 
-static void strokeLine(float x1, float y1, float x2, float y2, uint32_t color, float width) {
+void strokeLine(float x1, float y1, float x2, float y2, uint32_t color, float width) {
     GpPen *pen = penOf(color, width, false);
     if (!pen) return;
     GdipDrawLine(canvas->graphics, pen, x1, y1, x2, y2);
     GdipDeletePen(pen);
 }
 
-static void strokeRect(float l, float t, float r, float b, uint32_t color, float width) {
+void strokeRect(float l, float t, float r, float b, uint32_t color, float width) {
     GpPen *pen = penOf(color, width, false);
     if (!pen) return;
     GdipDrawRectangle(canvas->graphics, pen, l, t, r - l, b - t);
     GdipDeletePen(pen);
 }
 
-static void strokeRoundRect(float l, float t, float r, float b, float radius, uint32_t color, float width) {
+void strokeRoundRect(float l, float t, float r, float b, float radius, uint32_t color, float width) {
     GpPen *pen = penOf(color, width, true);
     GpPath *path = NULL;
     if (pen && GdipCreatePath(FillModeAlternate, &path) == Ok) {
@@ -746,38 +687,38 @@ static void strokeRoundRect(float l, float t, float r, float b, float radius, ui
     if (pen) GdipDeletePen(pen);
 }
 
-static void strokeCircle(float cx, float cy, float r, uint32_t color, float width) {
+void strokeCircle(float cx, float cy, float r, uint32_t color, float width) {
     GpPen *pen = penOf(color, width, true);
     if (!pen) return;
     GdipDrawEllipse(canvas->graphics, pen, cx - r, cy - r, r * 2, r * 2);
     GdipDeletePen(pen);
 }
 
-static GpPath *path;
+GpPath *path;
 static float pathX, pathY;
 
-static void pathBegin() {
+void pathBegin() {
     path = NULL;
     GdipCreatePath(FillModeAlternate, &path);
 }
 
-static void moveTo(float x, float y) {
+void moveTo(float x, float y) {
     if (path) GdipStartPathFigure(path);
     pathX = x;
     pathY = y;
 }
 
-static void lineTo(float x, float y) {
+void lineTo(float x, float y) {
     if (path) GdipAddPathLine(path, pathX, pathY, x, y);
     pathX = x;
     pathY = y;
 }
 
-static void closeFigure() {
+void closeFigure() {
     if (path) GdipClosePathFigure(path);
 }
 
-static void pathStrokeWith(uint32_t color, float width, bool round, const float *dashes) {
+void pathStrokeWith(uint32_t color, float width, bool round, const float *dashes) {
     if (!path) return;
     GpPen *pen = penOf(color, width, round);
     if (pen) {
@@ -789,21 +730,41 @@ static void pathStrokeWith(uint32_t color, float width, bool round, const float 
     path = NULL;
 }
 
-static void pathStroke(uint32_t color, float width) {
+void pathStroke(uint32_t color, float width) {
     pathStrokeWith(color, width, true, NULL);
 }
 
-static void curveTo(float x1, float y1, float x2, float y2, float x, float y) {
+void curveTo(float x1, float y1, float x2, float y2, float x, float y) {
     if (path) GdipAddPathBezier(path, pathX, pathY, x1, y1, x2, y2, x, y);
     pathX = x;
     pathY = y;
 }
 
-static void circleTo(float cx, float cy, float r) {
+void circleTo(float cx, float cy, float r) {
     if (path) GdipAddPathEllipse(path, cx - r, cy - r, r * 2, r * 2);
 }
 
-enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK, G_SHARE, G_CLOSE, G_TROPHY, G_STAR, G_EYE, G_CLOCK, G_RESTORE };
+bool graphicsOpen() {
+    const char *font = getenv("BARESUDOKU_FONT");
+    static wchar_t fontName[64];
+    if (font) {
+        MultiByteToWideChar(CP_UTF8, 0, font, -1, fontName, 64);
+        fontFamily = fontName;
+    }
+    GdiplusStartupInput gdiplusInput;
+    if (GdiplusStartup(&gdiplusToken, &gdiplusInput, NULL) != Ok) return false;
+    if (GdipCreateSolidFill(0xFF000000, &solid) != Ok) return false;
+    if (DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory), (IUnknown **)&dwrite) != S_OK) return false;
+    if (dwrite->GetGdiInterop(&gdiInterop) != S_OK) return false;
+    if (dwrite->CreateRenderingParams(&renderingParams) != S_OK) return false;
+    CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_IWICImagingFactory, (void **)&wic);
+    if (dwrite->CreateTypography(&tabular) == S_OK) {
+        DWRITE_FONT_FEATURE feature = {DWRITE_FONT_FEATURE_TAG_TABULAR_FIGURES, 1};
+        tabular->AddFontFeature(feature);
+    }
+    loadFontMetrics();
+    return true;
+}
 
 static const float GLYPH_PATHS[] = {
     0, 0, 0.56f, 2, -0.16f, 0.44f, -0.62f, 0.14f, -0.62f, -0.2f, 2, -0.62f, -0.44f, -0.44f, -0.58f, -0.26f, -0.58f, 2, -0.13f, -0.58f, -0.03f, -0.5f, 0, -0.4f, 2, 0.03f, -0.5f, 0.13f, -0.58f, 0.26f, -0.58f, 2, 0.44f, -0.58f, 0.62f, -0.44f, 0.62f, -0.2f, 2, 0.62f, 0.14f, 0.16f, 0.44f, 0, 0.56f, 3,
@@ -823,7 +784,7 @@ static const float GLYPH_PATHS[] = {
 };
 static const int GLYPH_START[] = {0, 46, 58, 68, 92, 127, 228, 237, 270, 282, 350, 381, 403, 425, 465};
 
-static void drawGlyph(int kind, float cx, float cy, float s, uint32_t color) {
+void drawGlyph(int kind, float cx, float cy, float s, uint32_t color) {
     const float *v = GLYPH_PATHS + GLYPH_START[kind], *end = GLYPH_PATHS + GLYPH_START[kind + 1];
     pathBegin();
     while (v < end) {
@@ -846,35 +807,40 @@ static void drawGlyph(int kind, float cx, float cy, float s, uint32_t color) {
 }
 
 static const wchar_t *localized[TEXT_TOTAL];
-static const wchar_t *const *text = EN;
+const wchar_t *const *text = EN;
 static wchar_t langCode[16];
-static bool dark, highContrast;
-static int forcedDark = -1;
-static uint32_t cBg, cLine, cThick, cGiven, cEntered, cWrong, cNote, cUnit, cSame, cSelected, cKey, cKeyText, cMuted, cPanel, cDim, cAccent, cCorner, cDiag;
-static uint32_t palette[7];
-static float viewW, viewH;
+bool dark, highContrast;
+int forcedDark = -1;
+uint32_t cBg, cLine, cThick, cGiven, cEntered, cWrong, cNote, cUnit, cSame, cSelected, cKey, cKeyText, cMuted, cPanel, cDim, cAccent, cCorner, cDiag;
+uint32_t palette[7];
+float viewW, viewH;
 static bool landscape;
-static float boardX, boardY, boardSize, cell;
-static float topX, topY, topW, topH;
-static float msgX, msgY, msgW, msgH;
-static float toolX[TOOLS], toolY, toolW, toolH, toolInset;
-static float keyX[9], keyY[9], keyW, keyH;
-static float keyDigit, keyCount, keySlopTop, keySlopBottom, keySlopSide, keyInset;
-static bool menuOpen, wasGenerating, statsOpen, idle, colorMode, variantsOpen;
+float boardX, boardY, boardSize, cell;
+float topX, topY, topW, topH;
+float msgX, msgY, msgW, msgH;
+float toolX[TOOLS], toolY, toolW, toolH, toolInset;
+float keyX[9], keyY[9], keyW, keyH;
+float keyDigit, keyCount, keySlopTop, keySlopBottom, keySlopSide, keyInset;
+bool menuOpen, variantsOpen;
+bool wasGenerating;
+bool statsOpen;
+bool idle;
+bool colorMode;
 static int layoutN;
-static int downTarget = -1;
-static bool timerOn;
+int downTarget = -1;
+bool timerOn;
 static float menuX, menuW, menuTop, menuRowH, menuTitleH;
-static int menuRows;
-static int menuItems[MENU_MAX][THEMES + 1], menuItemCount[MENU_MAX];
+int menuRows;
+int menuItems[MENU_MAX][THEMES + 1], menuItemCount[MENU_MAX];
 static float menuScale[MENU_MAX];
 static float statsX, statsW, statsTop, statsRowH;
 static int statsLines;
-static int menuCursor, menuPage;
-static bool keyboardFocus;
-static bool shared;
+int menuCursor;
+int menuPage;
+bool keyboardFocus;
+bool shared;
 
-static void invalidate() {
+void invalidate() {
     if (window) InvalidateRect(window, NULL, FALSE);
 }
 
@@ -890,13 +856,13 @@ static bool systemHighContrast() {
     return SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof hc, &hc, 0) && (hc.dwFlags & HCF_HIGHCONTRASTON);
 }
 
-static void applyTitleBar() {
+void applyTitleBar() {
     if (!window) return;
     BOOL value = dark ? TRUE : FALSE;
     DwmSetWindowAttribute(window, 20, &value, sizeof value);
 }
 
-static void applyTheme() {
+void applyTheme() {
     bool paper = theme == PAPER;
     dark = theme == NAVY || (theme < PAPER && (forcedDark >= 0 ? forcedDark == 1 : systemDark()));
     if (dark) {
@@ -944,7 +910,7 @@ static void applyTheme() {
     applyTitleBar();
 }
 
-static void layoutWidth(float w, float h) {
+void layoutWidth(float w, float h) {
     int n = game.n;
     layoutN = n;
     float left = 0, top = 0, cw = w, ch = h;
@@ -1000,36 +966,36 @@ static void layoutWidth(float w, float h) {
     cell = boardSize / n;
 }
 
-static void syncLayout() {
+void syncLayout() {
     if (layoutN != game.n) layoutWidth(viewW, viewH);
 }
 
-static bool overlay() {
+bool overlay() {
     return menuOpen || (game.active && game.solved);
 }
 
-static bool cancellable() {
+bool cancellable() {
     return game.active && !game.solved;
 }
 
-static bool explainable() {
+bool explainable() {
     return game.active && !game_over(&game) && game_hint_active(&game) && game.hintKind == HINT_PLACE && !variant;
 }
 
-static const wchar_t *langPath() {
+const wchar_t *langPath() {
     static wchar_t path[20];
     if (!langCode[0]) return L"";
     _snwprintf(path, 20, L"%ls/", langCode);
     return path;
 }
 
-static void openUrl(const wchar_t *url) {
+void openUrl(const wchar_t *url) {
     ShellExecuteW(window, L"open", url, NULL, NULL, SW_SHOWNORMAL);
 }
 
 typedef LONG (WINAPI *PackageFamilyNameFn)(UINT32 *, PWSTR);
 
-static bool packageFamily(wchar_t *family, UINT32 size) {
+bool packageFamily(wchar_t *family, UINT32 size) {
     PackageFamilyNameFn fn = (PackageFamilyNameFn)(void *)GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "GetCurrentPackageFamilyName");
     return fn && fn(&size, family) == ERROR_SUCCESS;
 }
@@ -1196,10 +1162,9 @@ static const GUID IID_LICENSE_PAIRS = {0xca8ba445, 0x6f4d, 0x5da9, {0x95, 0xee, 
 
 enum { PURCHASE_SUCCEEDED = 0, PURCHASE_ALREADY_OWNED = 1, PURCHASE_NOT_PURCHASED = 2 };
 enum { STORE_PRODUCTS, STORE_LICENSE, STORE_PURCHASE, STORE_FULFILL, STORE_OPS };
-enum { SUPPORTER_OFFER = 0, OFFERS = TIPS + 1, KINDS = 3 };
+
 static const wchar_t *const OFFER_IDS[OFFERS] = {L"com.baresudoku.supporter", L"com.baresudoku.tip.small", L"com.baresudoku.tip.medium", L"com.baresudoku.tip.large"};
 static const wchar_t *const KIND_NAMES[KINDS] = {L"Durable", L"Consumable", L"UnmanagedConsumable"};
-static const int PRICE_FETCH_CELLS_LEFT = 10;
 
 struct Offer {
     wchar_t storeId[32];
@@ -1211,8 +1176,10 @@ static HSTRING kindStrings[KINDS];
 static IUnknown *freeThreadedMarshaler;
 static IStoreContext *storeContext;
 static IStoreAsync *storeOps[STORE_OPS];
-static bool storeMissing, productsAsked, pricesFetched, restoring, supporter, tipped;
-static int purchasing, storeStatus;
+static bool storeMissing, restoring;
+bool productsAsked, pricesFetched, supporter, tipped;
+static int purchasing;
+int storeStatus;
 
 template <class Interface, const GUID &Iid>
 class AgileObject : public Interface {
@@ -1332,7 +1299,7 @@ static bool storeBegan(int kind, HRESULT hr) {
     return true;
 }
 
-static void unlockSupporter() {
+void unlockSupporter() {
     supporter = true;
     prefSet("sp", "1");
     invalidate();
@@ -1452,7 +1419,7 @@ static void purchaseArrived(IInspectable *result) {
     }
 }
 
-static void storePoll() {
+void storePoll() {
     for (int kind = 0; kind < STORE_OPS; kind++) {
         IStoreAsync *op = storeOps[kind];
         if (!op) continue;
@@ -1481,19 +1448,19 @@ static void storePoll() {
     invalidate();
 }
 
-static void storeLoad() {
+void storeLoad() {
     if (storeOps[STORE_PRODUCTS] || offerCount > 0) return;
     productsAsked = true;
     if (storeOpen()) storeBegan(STORE_PRODUCTS, storeContext->GetAssociatedStoreProductsAsync(&kindList, &storeOps[STORE_PRODUCTS]));
     invalidate();
 }
 
-static void storeCheckLicense() {
+void storeCheckLicense() {
     if (storeOps[STORE_LICENSE] || !storeOpen()) return;
     storeBegan(STORE_LICENSE, storeContext->GetAppLicenseAsync(&storeOps[STORE_LICENSE]));
 }
 
-static void storeBuy(int k) {
+void storeBuy(int k) {
     if (storeOps[STORE_PURCHASE]) return;
     if (!storeOpen() || !offers[k].storeId[0]) {
         storeStatus = S_STORE_OFF_ANY;
@@ -1510,7 +1477,7 @@ static void storeBuy(int k) {
     if (id) hstringDelete(id);
 }
 
-static void storeRestore() {
+void storeRestore() {
     if (!storeOpen()) {
         storeStatus = S_STORE_OFF_ANY;
         return;
@@ -1526,7 +1493,7 @@ static int cellsLeft() {
     return left;
 }
 
-static Str clockString(int64_t ms) {
+Str clockString(int64_t ms) {
     int sec = (int)(ms / 1000), min = sec / 60;
     sec %= 60;
     int hour = min / 60;
@@ -1534,11 +1501,11 @@ static Str clockString(int64_t ms) {
     return hour > 0 ? format(L"%d:%02d:%02d", hour, min, sec) : format(L"%d:%02d", min, sec);
 }
 
-static const wchar_t *levelName(int level) {
+const wchar_t *levelName(int level) {
     return text[level < 4 ? level : S_MASTER];
 }
 
-static Str levelText() {
+Str levelText() {
     const wchar_t *name = levelName(game.level);
     if (game.rating <= 0) return format(L"%ls", name);
     wchar_t sep[8] = L".";
@@ -1546,7 +1513,7 @@ static Str levelText() {
     return format(L"%ls %d%ls%d", name, game.rating / 10, sep, game.rating % 10);
 }
 
-static Str dateText(const char *day) {
+Str dateText(const char *day) {
     Str out;
     SYSTEMTIME st;
     memset(&st, 0, sizeof st);
@@ -1559,7 +1526,7 @@ static Str dateText(const char *day) {
     return out;
 }
 
-static Str hintMessage() {
+Str hintMessage() {
     if (game.hintKind == HINT_WRONG) return format(L"%ls", text[S_WRONG]);
     int u = game.hintUnit;
     Str s = replaceHash(text[u == 0 ? S_ROW : u == 1 ? S_COL : u == 2 ? S_BOX : u == 4 ? S_DIAG : u == 5 ? S_REVEAL : S_NAKED], DIGITS[game.hintDigit]);
@@ -1577,12 +1544,12 @@ static void killClock() {
     timerOn = false;
 }
 
-static void stopTimer() {
+void stopTimer() {
     killClock();
     awake_release();
 }
 
-static void run() {
+void run() {
     killClock();
     if (!game.running) {
         awake_release();
@@ -1602,13 +1569,13 @@ static void run() {
     if (window) timerOn = SetTimer(window, TIMER_CLOCK, 1000, NULL) != 0;
 }
 
-static void resumeIfAllowed() {
+void resumeIfAllowed() {
     if (!overlay() && !idle && pendingLevel < 0 && focused()) game_resume(&game, nowMs());
     run();
     invalidate();
 }
 
-static void input() {
+void input() {
     awake_input(nowMs());
     if (idle) {
         idle = false;
@@ -1616,19 +1583,19 @@ static void input() {
     }
 }
 
-static void shown() {
+void shown() {
     awake_input(nowMs());
     resumeIfAllowed();
 }
 
-static void hidden() {
+void hidden() {
     game_pause(&game, nowMs());
     stopTimer();
     saveGame();
     invalidate();
 }
 
-static void focusChanged(bool isFocused) {
+void focusChanged(bool isFocused) {
     if (isFocused) {
         resumeIfAllowed();
         return;
@@ -1772,9 +1739,7 @@ static void drawKeys() {
     }
 }
 
-enum { ROW_NONE, ROW_FINISH, ROW_REDO, ROW_TARGET = 303, REDO_KEY = 304 };
-
-static int rowAction() {
+int rowAction() {
     if (!game.active || game_over(&game) || pendingLevel >= 0 || game_hint_active(&game)) return ROW_NONE;
     if (game_finishable(&game)) return ROW_FINISH;
     return game_can_redo(&game) ? ROW_REDO : ROW_NONE;
@@ -1841,7 +1806,7 @@ static void drawMessage() {
     drawText(link.s, left + w1 + w2 / 2, msgY + msgH * 0.72f, small, cAccent, 0);
 }
 
-static void drawIcon(int kind, float cx, float cy, float s, uint32_t color) {
+void drawIcon(int kind, float cx, float cy, float s, uint32_t color) {
     float width = s * 0.18f;
     if (kind == 0) {
         pathBegin();
@@ -1951,8 +1916,6 @@ static void addMenuRow(int *n, int a, int b) {
     (*n)++;
 }
 
-static const wchar_t *supportStatus();
-
 static void buildMenu() {
     int n = 0;
     if (variantsOpen) {
@@ -2005,7 +1968,7 @@ static void buildMenu() {
     menuRows = n;
 }
 
-static int bestSeconds() {
+int bestSeconds() {
     if (!game.active || !game.solved || variant) return 0;
     int a[SUDOKU_LEVELS * 4];
     loadStats(a);
@@ -2019,7 +1982,7 @@ static int titleLines() {
     return titleTexts(lines);
 }
 
-static void layoutMenu() {
+void layoutMenu() {
     float base = fminf(viewW, viewH);
     menuW = base * 0.82f;
     buildMenu();
@@ -2066,7 +2029,7 @@ static Box menuItemRect(int row, int item) {
     return rectOf(menuX + side + item * (w + gap), menuRowY(row), w, menuRowH * menuScale[row]);
 }
 
-static uint32_t themeAccent(int k) {
+uint32_t themeAccent(int k) {
     if (highContrast) return (dark ? ACCENT_HC_DARK : ACCENT_HC_LIGHT)[k];
     return (dark ? THEME_DARK : THEME_LIGHT)[k][0];
 }
@@ -2091,27 +2054,27 @@ static void drawThemeRow(Box row) {
     }
 }
 
-static void setTheme(int value) {
+void setTheme(int value) {
     theme = value;
     prefSetInt("th", theme);
     applyTheme();
     invalidate();
 }
 
-static Box menuRectOf(int target) {
+Box menuRectOf(int target) {
     for (int row = 0; row < menuRows; row++) {
         for (int item = 0; item < menuItemCount[row]; item++) if (menuItems[row][item] == target) return menuItemRect(row, item);
     }
     return rectOf(0, 0, 0, 0);
 }
 
-static int menuFlatCount() {
+int menuFlatCount() {
     int n = 0;
     for (int row = 0; row < menuRows; row++) for (int item = 0; item < menuItemCount[row]; item++) if (!menuText(menuItems[row][item])) n++;
     return n;
 }
 
-static int menuFlatTarget(int index) {
+int menuFlatTarget(int index) {
     for (int row = 0; row < menuRows; row++) {
         for (int item = 0; item < menuItemCount[row]; item++) {
             if (menuText(menuItems[row][item])) continue;
@@ -2121,7 +2084,7 @@ static int menuFlatTarget(int index) {
     return -1;
 }
 
-static const wchar_t *gameName() {
+const wchar_t *gameName() {
     return variant ? text[S_VARIANT_NAME + variant->shape.kind] : L"";
 }
 
@@ -2170,7 +2133,7 @@ static const wchar_t *glyphless(const wchar_t *label, int glyph) {
     return mark && wcsncmp(label, mark, 2) == 0 ? label + 2 : label;
 }
 
-static void drawLabel(const wchar_t *label, int glyph, Box r, float size, uint32_t color, int style) {
+void drawLabel(const wchar_t *label, int glyph, Box r, float size, uint32_t color, int style) {
     float maxWidth = r.w * 0.9f, cy = r.y + r.h / 2;
     if (glyph != G_NONE) {
         const wchar_t *bare = glyphless(label, glyph);
@@ -2210,8 +2173,6 @@ static int menuGlyph(int target) {
     return G_NONE;
 }
 
-static Str supportLabel(int target);
-
 static Str menuLabel(int target) {
     if (target == MENU_BUY || target == MENU_RESTORE || (target >= MENU_TIP && target < MENU_TIP + TIPS)) return supportLabel(target);
     if (target == MENU_STATUS) {
@@ -2239,12 +2200,12 @@ static Str menuLabel(int target) {
     return format(L"%ls", text[target == 406 ? S_RESTART : S_CANCEL]);
 }
 
-static void drawRing(Box r) {
+void drawRing(Box r) {
     float w = fmaxf(2, menuRowH * 0.06f);
     strokeRoundRect(r.x + w * 0.6f, r.y + w * 0.6f, r.x + r.w - w * 0.6f, r.y + r.h - w * 0.6f, w * 1.5f, cAccent, w);
 }
 
-static void drawMenu() {
+void drawMenu() {
     fillArea(0, 0, viewW, viewH, cDim);
     layoutMenu();
     float bottom = menuRowY(menuRows) + menuRowH * 0.4f;
@@ -2287,7 +2248,7 @@ static void drawMenu() {
     }
 }
 
-static int menuTargetAt(float px, float py) {
+int menuTargetAt(float px, float py) {
     layoutMenu();
     float bottom = menuRowY(menuRows) + menuRowH * 0.4f;
     if (px < menuX || px > menuX + menuW || py < menuTop || py > bottom) return 499;
@@ -2316,7 +2277,7 @@ static Box statsCloseRect() {
     return rectOf(statsX + side, y, statsW - 2 * side, statsRowH);
 }
 
-static void drawStats() {
+void drawStats() {
     fillArea(0, 0, viewW, viewH, cDim);
     layoutStats();
     Box close = statsCloseRect();
@@ -2344,7 +2305,7 @@ static void drawStats() {
     if (keyboardFocus) drawRing(rectOf(close.x, close.y + statsRowH * 0.08f, close.w, close.h - statsRowH * 0.16f));
 }
 
-static int statsTargetAt(float px, float py) {
+int statsTargetAt(float px, float py) {
     layoutStats();
     Box close = statsCloseRect();
     if (contains(close, px, py)) return 431;
@@ -2354,7 +2315,7 @@ static int statsTargetAt(float px, float py) {
 
 static const wchar_t *const TIP_HEARTS[TIPS] = {L"♥", L"♥♥", L"♥♥♥"};
 
-static Str supportLabel(int target) {
+Str supportLabel(int target) {
     if (target == MENU_BUY) {
         const wchar_t *price = offers[SUPPORTER_OFFER].price;
         return price[0] ? format(L"%ls · %ls", text[S_BECOME], price) : format(L"%ls", text[S_BECOME]);
@@ -2367,13 +2328,13 @@ static Str supportLabel(int target) {
     return format(L"%ls", text[S_RESTORE]);
 }
 
-static const wchar_t *supportStatus() {
+const wchar_t *supportStatus() {
     if (storeStatus) return text[storeStatus];
     if (productsAsked && offerCount == 0 && !storeOps[STORE_PRODUCTS]) return text[S_STORE_OFF_ANY];
     return NULL;
 }
 
-static void paintAll() {
+void paintAll() {
     fillAll(cBg);
     textBackdrop = cBg;
     syncLayout();
@@ -2416,7 +2377,7 @@ static int targetAt(float x, float y) {
     return -1;
 }
 
-static void openMenu() {
+void openMenu() {
     menuOpen = true;
     menuPage = PAGE_MAIN;
     variantsOpen = false;
@@ -2429,7 +2390,7 @@ static void openMenu() {
     invalidate();
 }
 
-static void closeMenu() {
+void closeMenu() {
     menuOpen = false;
     storeStatus = 0;
     menuPage = PAGE_MAIN;
@@ -2441,12 +2402,12 @@ static void closeMenu() {
     resumeIfAllowed();
 }
 
-static void closeStats() {
+void closeStats() {
     statsOpen = false;
     invalidate();
 }
 
-static void finish(bool changed) {
+void finish(bool changed) {
     if (game.solved) {
         int64_t now = nowMs();
         game_pause(&game, now);
@@ -2471,7 +2432,7 @@ static void finish(bool changed) {
     invalidate();
 }
 
-static void openExplain() {
+void openExplain() {
     wchar_t digits[82];
     digitString(game.value, digits);
     Str url = format(L"%ls%lssolver/?p=%ls&hint=%d&tech=%d&d=%d", SITE, langPath(), digits, game.hintCell, game.hintTech, game.hintDigit);
@@ -2525,7 +2486,7 @@ static Str shareText() {
     return format(L"%ls · %ls\n%ls%ls?p=%ls", text[S_TITLE], result.s, SITE, langPath(), digits);
 }
 
-static void share() {
+void share() {
     Str s = shareText();
     size_t bytes = (wcslen(s.s) + 1) * sizeof(wchar_t);
     if (!OpenClipboard(window)) return;
@@ -2541,7 +2502,7 @@ static void share() {
     invalidate();
 }
 
-static void rateTapped() {
+void rateTapped() {
     prefSetInt("rv", INT_MAX);
     reviewOffered = false;
     wchar_t family[256];
@@ -2552,16 +2513,7 @@ static void rateTapped() {
 
 static DWORD WINAPI generateThread(void *arg);
 
-struct Job {
-    int kind, level;
-    char day[11];
-    bool archive;
-    int *puzzle;
-    Variant *shaped;
-    Sudoku *worker;
-};
-
-static void startGame(int level) {
+void startGame(int level) {
     if (pendingLevel >= 0) return;
     menuOpen = false;
     menuPage = PAGE_MAIN;
@@ -2599,7 +2551,7 @@ static DWORD WINAPI generateThread(void *arg) {
     return 0;
 }
 
-static void generated(Job *job) {
+void generated(Job *job) {
     stashHalf();
     if (!job->shaped && !job->day[0]) prefSet(halfKey(job->level), "");
     useVariant(job->shaped);
@@ -2619,7 +2571,7 @@ static void generated(Job *job) {
     invalidate();
 }
 
-static void resumeHalf(int level) {
+void resumeHalf(int level) {
     if (!(playingHalf() && game.level == level)) {
         char *half = _strdup(prefStr(halfKey(level)));
         if (!game_half(half, level)) {
@@ -2650,7 +2602,7 @@ static void showPage(int page) {
     invalidate();
 }
 
-static void menuAction(int t) {
+void menuAction(int t) {
     if (variantsOpen) {
         if (t >= 450 && t <= 452) {
             menuKind = VARIANT_ORDER[t - 450];
@@ -2728,7 +2680,7 @@ static void menuAction(int t) {
     }
 }
 
-static void downAt(float x, float y) {
+void downAt(float x, float y) {
     input();
     if (overlay()) {
         downTarget = statsOpen ? statsTargetAt(x, y) : menuTargetAt(x, y);
@@ -2740,7 +2692,7 @@ static void downAt(float x, float y) {
     if (t >= 0 && t < 100) finish(game_tap(&game, t));
 }
 
-static void moveAt(float x, float y) {
+void moveAt(float x, float y) {
     if (overlay() || pendingLevel >= 0) return;
     int t = targetAt(x, y);
     if (t >= 0 && t < 100 && t != downTarget) {
@@ -2752,7 +2704,7 @@ static void moveAt(float x, float y) {
     }
 }
 
-static void upAt(float x, float y) {
+void upAt(float x, float y) {
     if (overlay()) {
         int t = statsOpen ? statsTargetAt(x, y) : menuTargetAt(x, y);
         if (t == downTarget) {
@@ -2793,7 +2745,7 @@ static void moveMenuCursor(int dir) {
     invalidate();
 }
 
-static bool handleKey(WPARAM vk) {
+bool handleKey(WPARAM vk) {
     int dir = -1, digit = 0, tool = 0;
     bool select = false, escape = false;
     if (vk >= '1' && vk <= '9') digit = (int)(vk - '0');
@@ -2921,9 +2873,9 @@ static bool restorePlacement(int show) {
     return SetWindowPlacement(window, &wp) != 0;
 }
 
-static const char *selftestMode;
+const char *selftestMode;
 static int selftestStep;
-static float shotW, shotH;
+float shotW, shotH;
 static int demoDigit;
 
 static void snapshot(const char *name) {
@@ -3026,7 +2978,7 @@ static void pressMenuButton() {
     press(topX + topW - topH * 0.45f, topY + topH / 2);
 }
 
-static void selftestNext(int delayMs) {
+void selftestNext(int delayMs) {
     SetTimer(window, TIMER_SELFTEST, (UINT)delayMs, NULL);
 }
 
@@ -3181,7 +3133,7 @@ static void halvesTest(int step) {
     else PostMessageW(window, WM_CLOSE, 0, 0);
 }
 
-static void selftestRun() {
+void selftestRun() {
     int step = selftestStep++;
     if (pendingLevel >= 0) {
         selftestStep = step;
@@ -3508,7 +3460,7 @@ static void useLanguagePack(const uint8_t *raw, size_t at, const char *code) {
     MultiByteToWideChar(CP_UTF8, 0, code, -1, langCode, 16);
 }
 
-static void loadTexts() {
+void loadTexts() {
     for (int i = 0; i < TEXT_TOTAL; i++) localized[i] = EN[i];
     text = localized;
     langCode[0] = 0;
@@ -3530,7 +3482,7 @@ static void loadTexts() {
     free(raw);
 }
 
-static void restoreState() {
+void restoreState() {
     sudoku_init(&engine, ((uint64_t)random32() << 32) ^ random32());
     game_init(&game);
     if (restoreVariant()) game_decode(&game, prefStr("g"));
@@ -3561,24 +3513,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     prefsOpen();
     loadTexts();
     restoreState();
-    const char *font = getenv("BARESUDOKU_FONT");
-    static wchar_t fontName[64];
-    if (font) {
-        MultiByteToWideChar(CP_UTF8, 0, font, -1, fontName, 64);
-        fontFamily = fontName;
-    }
-    GdiplusStartupInput gdiplusInput;
-    if (GdiplusStartup(&gdiplusToken, &gdiplusInput, NULL) != Ok) return 1;
-    if (GdipCreateSolidFill(0xFF000000, &solid) != Ok) return 1;
-    if (DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory), (IUnknown **)&dwrite) != S_OK) return 1;
-    if (dwrite->GetGdiInterop(&gdiInterop) != S_OK) return 1;
-    if (dwrite->CreateRenderingParams(&renderingParams) != S_OK) return 1;
-    CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_IWICImagingFactory, (void **)&wic);
-    if (dwrite->CreateTypography(&tabular) == S_OK) {
-        DWRITE_FONT_FEATURE feature = {DWRITE_FONT_FEATURE_TAG_TABULAR_FIGURES, 1};
-        tabular->AddFontFeature(feature);
-    }
-    loadFontMetrics();
+    if (!graphicsOpen()) return 1;
     applyTheme();
 
     WNDCLASSEXW wc;
