@@ -1,28 +1,28 @@
-Bare Sudoku on klassinen 9x9-sudoku, jossa mikään ei ole tiellä. Ei mainoksia, ei tiliä, ei seurantaa, ei internetin käyttöoikeutta. Toimii offline-tilassa, ilman wifiä. Avaa ja pelaa. Ei kirjautumista, ei ponnahdusikkunoita, ei videota ennen seuraavaa tehtävää eikä energiaa, jota pitäisi odottaa. Sovellus ei kerää mitään tietoja; mikään peleistäsi ei lähde laitteeltasi. Se toimii lentokoneessa, metrossa ja missä tahansa ilman kenttää.
+Bare Sudoku on klassinen 9x9-sudoku, jossa mikään ei ole tiellä. Ei mainoksia, ei tiliä, ei seurantaa, ei internetin käyttöoikeutta. Toimii offline-tilassa, ilman wifiä: lentokoneessa, metrossa ja missä tahansa ilman kenttää. Ei kirjautumista, ei ponnahdusikkunoita, ei videota ennen seuraavaa tehtävää eikä energiaa, jota pitäisi odottaa. Sovellus ei kerää mitään tietoja.
 
 NÄIN PELAAT
 Täytä 9x9-ruudukko niin, että jokaisella rivillä, jokaisessa sarakkeessa ja jokaisessa 3x3-lohkossa on numerot 1:stä 9:ään täsmälleen kerran. Aloita ruuduista, joihin sopii vain yksi numero, kirjoita ehdokkaat muistiinpanoiksi, niin ruudukko aukeaa askel askeleelta.
 
 VIISI TASOA
-Helppo, Keskitaso, Vaikea, Asiantuntija ja Mestari. Jokaisella tehtävällä on täsmälleen yksi ratkaisu, ja se ratkeaa pelkällä logiikalla; arvaamista ei tarvita koskaan. Sudokun vaikeusarvo näkyy tason nimen vieressä. Helppo ja Keskitaso sopivat aloittelijoille ja rentoon taukoon, Vaikea ja Asiantuntija vaativat edistyneitä tekniikoita, ja jokainen Mestari-tehtävä vaatii vähintään kolme vaikeaa vaihetta. Tehtävät luodaan laitteellasi, joten ne eivät lopu koskaan. Kaikki tasot, päivän sudoku ja kaikki vihjeet ovat ilmaisia.
+Helppo, Keskitaso, Vaikea, Asiantuntija ja Mestari. Jokaisella tehtävällä on täsmälleen yksi ratkaisu, ja se ratkeaa pelkällä logiikalla; arvaamista ei tarvita koskaan. Vaikeusarvo näkyy tason nimen vieressä, ja jokainen Mestari-tehtävä vaatii vähintään kolme vaikeaa vaihetta. Tehtävät luodaan laitteellasi, joten ne eivät lopu koskaan. Jokainen taso tallentaa oman keskeneräisen pelinsä ja parhaan aikasi. Kaikki tasot, päivän sudoku ja kaikki vihjeet ovat ilmaisia.
 
 PÄIVITTÄINEN SUDOKU
-Joka päivä uusi päivän sudoku jokaiselle tasolle. Kasvata päivittäistä putkeasi, jaa tuloksesi ja seuraa tilastoista ratkaistujen sudokujen määrää, parasta aikaasi ja keskimääräistä aikaasi. Samana päivänä kaikki saavat saman tehtävän, joten voit verrata aikojasi ystävien ja perheen kanssa.
+Joka päivä uusi tehtävä jokaiselle tasolle. Kasvata päivittäistä putkeasi, jaa tuloksesi ja seuraa tilastoista ratkaistujen sudokujen määrää, parasta aikaasi ja keskimääräistä aikaasi. Samana päivänä kaikki saavat saman tehtävän, joten voit verrata aikojasi ystävien kanssa.
 
 VIHJEET, JOTKA OPETTAVAT
-Vihje osoittaa seuraavan ruudun, jonka voit täyttää, ja nimeää tekniikan: ainoa ehdokas, numeron ainoa paikka rivillä, sarakkeessa tai lohkossa, lukitut ehdokkaat, parit ja kolmikot, kala- ja siipikuviot kuten X-Wing ja Y-Wing sekä Mestari-tasolla ketjut, almost locked sets ja forcing nets. Napauta vihjettä uudelleen, niin numero asetetaan. Kun vihje perustuu piilossa olevaan eliminointiin, poissuljetut ehdokkaat yliviivataan punaisella, joten näet, miksi numero on ainoa vaihtoehto. Vihjeet eivät vain kerro vastausta, vaan opettavat sinut ratkaisemaan vaikeampia tehtäviä itse.
+Vihje osoittaa seuraavan ruudun, jonka voit täyttää, ja nimeää tekniikan: ainoa ehdokas, numeron ainoa paikka rivillä, sarakkeessa tai lohkossa, lukitut ehdokkaat, parit ja kolmikot, kala- ja siipikuviot kuten X-Wing ja Y-Wing sekä Mestari-tasolla ketjut, almost locked sets ja forcing nets. Napauta vihjettä uudelleen, niin numero asetetaan. Poissuljetut ehdokkaat yliviivataan punaisella, joten näet, miksi numero on ainoa vaihtoehto, ja Selitä avaa vaihe vaiheelta etenevän ratkaisijan osoitteessa baresudoku.com selaimessasi.
 
 NOPEA SYÖTTÖ
-Napauta ruutua ja sitten numeroa, tai napauta numeroa kahdesti, niin se lukittuu ja voit täyttää monta ruutua peräkkäin. Muistiinpanot keskelle tai kulmaan, ruutujen värit, kumoa, pyyhi, täytä kaikki muistiinpanot yhdellä napautuksella, virhemerkintä, jonka voi kytkeä pois, ajastin, jonka voi piilottaa, sekä rivin, sarakkeen, lohkon ja saman numeron korostus. Lukitse väri samalla tavalla ja väritä monta ruutua; väritetyn ruudun uusi napautus poistaa värin. Voit aloittaa tehtävän alusta milloin tahansa.
+Napauta ruutua ja sitten numeroa, tai lukitse numero ja täytä monta ruutua peräkkäin: napauta numeroa kahdesti tai napauta valitun ruudun numeroa uudelleen. Muistiinpanot keskelle tai kulmaan, ja täytä kaikki muistiinpanot yhdellä napautuksella. Muistiinpanot poistuvat itsestään, kun asetat numeron, ja palaavat, kun pyyhit sen. Kumoa ja tee uudelleen, kuusi ruudun väriä, rivin, sarakkeen, lohkon ja saman numeron korostus sekä aloitus alusta milloin tahansa. Kun jokaisessa tyhjässä ruudussa on jäljellä vain yksi ehdokas, Viimeistele täyttää laudan yhdellä napautuksella.
 
-VIRHERAJOITUS
-Kaipaatko lisää haastetta? Kytke virherajoitus päälle valikosta: kolmas väärä numero päättää tehtävän, ja ajastimen vieressä oleva laskuri näyttää virheesi. Oletuksena se on pois päältä, joten voit myös pelata omaan tahtiisi ja korjata virheitä vapaasti.
+PELAA OMALLA TAVALLASI
+Virhemerkintä, jonka voi kytkeä pois, ja valinnainen virherajoitus kolmella sydämellä. Ajastin, jonka voi piilottaa; se pysähtyy, kun lopetat pelaamisen. Kahdeksan teemaa: Sininen, Vihreä, Violetti, Turkoosi, Beige, Laivastonsininen, Oliivi ja Pinkki sekä tumma tila.
 
 SILMIÄ SÄÄSTÄVÄ
-Isot, selkeät numerot puhelimessa ja tabletissa. Väärät numerot sekä värjätään että alleviivataan, joten sinun ei koskaan tarvitse luottaa pelkkään väriin. Sovellus noudattaa järjestelmän suuren kontrastin asetusta ja toimii TalkBackin kanssa: jokaisella ruudulla, näppäimellä ja valikon kohdalla on puhuttu nimike. Ruutujen värit on valittu niin, että ne erottuvat helposti vaaleassa, tummassa ja beigessä teemassa.
+Isot, selkeät numerot. Väärät numerot sekä värjätään että alleviivataan, sovellus noudattaa järjestelmän suuren kontrastin asetusta, ja TalkBack lukee jokaisen ruudun, näppäimen ja valikon kohdan. Puhelimet, tabletit ja taitettavat laitteet, pysty- ja vaaka-asento, Android 8.0 ja uudempi.
 
 PIENI JA REHELLINEN
-Koko sovellus on noin 78 KB, pienempi kuin yksi valokuva. Ei lainkaan käyttöoikeuksia. Pelisi tallentuu laitteelle ja jatkuu siitä, mihin jäit. Tumma tila, viisi väriteemaa, vaaka-asettelu ja 59 kieltä. Avointa lähdekoodia GPL-3.0-lisenssillä: github.com/alparslandev/baresudoku
+Koko sovellus on noin 78 KB, pienempi kuin yksi valokuva. Ei lainkaan käyttöoikeuksia. Pelisi tallentuu laitteelle ja jatkuu siitä, mihin jäit. 59 kieltä. Avointa lähdekoodia GPL-3.0-lisenssillä: github.com/alparslandev/baresudoku
 
 YHDEN KEHITTÄJÄN TEKEMÄ
-Bare Sudokua tekee yksi itsenäinen kehittäjä, ja sitä muovaavat pelaajat: beige teema ja tummemmat ruutujen värit tulivat pelaajien toiveista. Lähetä ideasi tukisähköpostiin, joka löytyy tältä sivulta.
+Bare Sudokua tekee yksi itsenäinen kehittäjä, ja sitä muovaavat pelaajat: beige teema, tummemmat ruutujen värit ja virherajoitus tulivat pelaajien toiveista. Lähetä ideasi tukisähköpostiin, joka löytyy tältä sivulta.

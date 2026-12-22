@@ -1,28 +1,28 @@
-Bare Sudoku je klasični sudoku 9x9, pri katerem te nič ne moti. Brez oglasov, brez računa, brez sledenja, brez dovoljenja za internet. Deluje brez povezave, brez Wi-Fi omrežja. Odpri in igraj. Brez prijave, brez pojavnih oken, brez videa pred naslednjo uganko in brez čakanja na energijo. Aplikacija ne zbira nobenih podatkov; nič o tvojih igrah ne zapusti tvoje naprave. Deluje na letalu, v podzemni železnici ali kjer koli brez signala.
+Bare Sudoku je klasični sudoku 9x9, pri katerem te nič ne moti. Brez oglasov, brez računa, brez sledenja, brez dovoljenja za internet. Deluje brez povezave, brez Wi-Fi omrežja: na letalu, v podzemni železnici ali kjer koli brez signala. Brez prijave, brez pojavnih oken, brez videa pred naslednjo uganko in brez čakanja na energijo. Aplikacija ne zbira nobenih podatkov.
 
 KAKO SE IGRA
 Izpolni mrežo 9x9 tako, da vsaka vrstica, vsak stolpec in vsak kvadrat 3x3 vsebuje številke od 1 do 9 natanko enkrat. Začni s polji, v katera lahko gre samo ena številka, kandidate vpiši kot zapiske in mreža se odpira korak za korakom.
 
 PET RAVNI
-Lahko, Srednje, Težko, Strokovnjak in Mojster. Vsaka uganka ima natanko eno rešitev in jo je mogoče rešiti zgolj z logiko in nikoli ne zahteva ugibanja. Ocena težavnosti uganke je prikazana ob imenu ravni. Lahko in Srednje sta primerni za začetnike in sproščen odmor, Težko in Strokovnjak zahtevata napredne tehnike, vsaka uganka na ravni Mojster pa zahteva vsaj tri težke korake. Uganke nastajajo na tvoji napravi, zato ti jih nikoli ne zmanjka. Vse ravni, dnevna uganka in vsi namigi so brezplačni.
+Lahko, Srednje, Težko, Strokovnjak in Mojster. Vsaka uganka ima natanko eno rešitev in jo je mogoče rešiti zgolj z logiko; nikoli ne zahteva ugibanja. Ocena težavnosti je prikazana ob imenu ravni, vsaka uganka na ravni Mojster pa zahteva vsaj tri težke korake. Uganke nastajajo na tvoji napravi, zato ti jih nikoli ne zmanjka. Vsaka raven posebej hrani tvojo nedokončano igro in tvoj najkrajši čas. Vse ravni, dnevna uganka in vsi namigi so brezplačni.
 
 DNEVNI SUDOKU
 Vsak dan nova uganka za vsako raven. Ohranjaj dnevni niz, deli rezultat in v statistiki spremljaj število rešenih ugank, najkrajši in povprečni čas. Vsi isti dan dobijo isto uganko, zato lahko svoje čase primerjaš s prijatelji in družino.
 
 NAMIGI, KI UČIJO
-Namig pokaže naslednje polje, ki ga lahko izpolniš, in poimenuje tehniko: edini kandidat, edino mesto za številko v vrstici, stolpcu ali kvadratu, zaklenjeni kandidati, pari in trojice, vzorci rib in kril, kot sta X-Wing in Y-Wing, na ravni Mojster pa še verige, skoraj zaklenjene množice in prisiljene mreže. Tapni znova, da vpišeš številko. Kadar je namig odvisen od skrite izločitve, so izločeni kandidati prečrtani z rdečo, zato vidiš, zakaj je številka edina izbira. Namigi te naučijo samostojno reševati težje uganke, namesto da bi ti le dali odgovor.
+Namig pokaže naslednje polje, ki ga lahko izpolniš, in poimenuje tehniko: edini kandidat, edino mesto za številko v vrstici, stolpcu ali kvadratu, zaklenjeni kandidati, pari in trojice, vzorci rib in kril, kot sta X-Wing in Y-Wing, na ravni Mojster pa še verige, skoraj zaklenjene množice (ALS) in prisiljene mreže. Tapni znova, da vpišeš številko. Izločeni kandidati so prečrtani z rdečo, zato vidiš, zakaj je številka edina izbira, Pojasni pa v brskalniku odpre korak za korakom reševalnik na baresudoku.com.
 
 HITER VNOS
-Tapni polje in nato številko ali pa dvakrat tapni številko, da jo zakleneš in izpolniš več polj zapored. Zapiski v sredini ali v kotu polja, barve polj, razveljavitev, brisanje, izpolnitev vseh zapiskov z enim dotikom, označevanje napak, ki ga lahko izklopiš, časomer, ki ga lahko skriješ, ter poudarjanje vrstice, stolpca, kvadrata in enakih številk. Na enak način zakleni barvo, da pobarvaš več polj, in znova tapni pobarvano polje, da ga počistiš. Uganko lahko kadar koli začneš znova.
+Tapni polje in nato številko ali pa zakleni številko in izpolni več polj zapored: dvakrat tapni številko ali znova tapni številko izbranega polja. Zapiski v sredini ali v kotu polja in izpolnitev vseh zapiskov z enim dotikom. Zapiski se sami izbrišejo, ko vpišeš številko, in se vrnejo, ko jo izbrišeš. Razveljavi in Ponovi, šest barv polj, poudarjanje vrstice, stolpca, kvadrata in enakih številk ter začetek znova kadar koli. Ko ima vsako prazno polje samo še enega kandidata, Dokončaj izpolni mrežo z enim dotikom.
 
-OMEJITEV NAPAK
-Želiš večji izziv? V meniju vklopi omejitev napak: tretja napačna številka konča uganko, števec ob časomeru pa kaže tvoje napake. Privzeto je izklopljena, zato lahko igraš tudi v svojem tempu in napake brez skrbi popravljaš.
+IGRAJ PO SVOJE
+Označevanje napak, ki ga lahko izklopiš, in neobvezna omejitev napak s tremi srci. Časomer, ki ga lahko skriješ; ustavi se, ko nehaš igrati. Osem tem: Modra, Zelena, Vijolična, Turkizna, Bež, Mornarsko modra, Olivna in Roza, poleg tega pa še temni način.
 
 PRIJAZNO DO OČI
-Velike, jasne številke na telefonih in tablicah. Napačne številke so podčrtane in obarvane, zato se ti nikoli ni treba zanašati samo na barvo. Aplikacija upošteva sistemsko nastavitev visokega kontrasta in deluje s storitvijo TalkBack: vsako polje, tipka in element menija ima izgovorjeno oznako. Barve polj so izbrane tako, da jih je lahko razlikovati v svetli, temni in bež temi. Deluje na telefonih, tablicah in zložljivih napravah, pokončno in ležeče, v sistemu Android 8.0 in novejših.
+Velike, jasne številke. Napačne številke so obarvane in podčrtane, aplikacija upošteva sistemsko nastavitev visokega kontrasta, TalkBack pa prebere vsako polje, tipko in element menija. Telefoni, tablice in zložljive naprave, pokončno in ležeče, Android 8.0 in novejši.
 
 MAJHNO IN POŠTENO
-Celotna aplikacija ima približno 78 KB, manj kot ena sama fotografija. Brez kakršnih koli dovoljenj. Igra se shrani v napravi in se nadaljuje tam, kjer je bila prekinjena. Temni način, pet barvnih tem, ležeča postavitev in 59 jezikov. Odprtokodna pod licenco GPL-3.0: github.com/alparslandev/baresudoku
+Celotna aplikacija ima približno 78 KB, manj kot ena sama fotografija. Brez kakršnih koli dovoljenj. Igra se shrani v napravi in se nadaljuje tam, kjer je bila prekinjena. 59 jezikov. Odprtokodna pod licenco GPL-3.0: github.com/alparslandev/baresudoku
 
 DELO ENEGA RAZVIJALCA
-Bare Sudoku izdeluje en sam neodvisni razvijalec, oblikujejo pa ga igralci: bež tema in temnejše barve polj so prišle na željo igralcev. Posodobitve prihajajo še naprej: nedavne so prinesle omejitev napak, težje uganke na ravni Mojster in temnejše barvne oznake, ki jih je lažje razlikovati. Svoje zamisli pošlji na e-naslov za podporo na tej strani.
+Bare Sudoku izdeluje en sam neodvisni razvijalec, oblikujejo pa ga igralci: bež tema, temnejše barve polj in omejitev napak so prišle na njihovo željo. Svoje zamisli pošlji na e-naslov za podporo na tej strani.

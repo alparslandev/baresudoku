@@ -1,28 +1,28 @@
-Bare Sudoku is classic 9x9 Sudoku with nothing in the way. No ads, no account, no tracking, no internet permission. It works offline, without wifi. Open it and play. No sign-in, no pop-ups, no video before the next puzzle and no energy to wait for. The app collects no data; nothing about your games leaves your device. It runs on a plane, on the subway or anywhere without a signal.
+Bare Sudoku is classic 9x9 Sudoku with nothing in the way. No ads, no account, no tracking, no internet permission. It works offline, without wifi: on a plane, on the subway or anywhere without a signal. No sign-in, no pop-ups, no video before the next puzzle and no energy to wait for. The app collects no data.
 
 HOW TO PLAY
-Fill the 9x9 grid so that every row, every column and every 3x3 box contains the digits 1 to 9 exactly once. Start with the cells that can take only one digit, write the candidates as notes, and the grid opens up step by step.
+Fill the grid so that every row, every column and every 3x3 box holds the digits 1 to 9 once. Start with the cells that can take only one digit, write the candidates as notes, and the grid opens up step by step.
 
 FIVE LEVELS
-Easy, Medium, Hard, Expert and Master. Every puzzle has exactly one solution and can be solved by logic alone; you never have to guess. The puzzle's difficulty rating is shown next to the level name. Easy and Medium suit beginners and a relaxing break, Hard and Expert need advanced techniques, and every Master puzzle asks for at least three hard steps. Puzzles are generated on your device, so you never run out. Every level, the daily puzzle and every hint are free.
+Easy, Medium, Hard, Expert and Master. Every puzzle has exactly one solution and can be solved by logic alone; you never have to guess. The difficulty rating is shown next to the level name, and every Master puzzle asks for at least three hard steps. Puzzles are made on your device, so you never run out. Each level keeps its own unfinished game and your best time. Every level, the daily puzzle and every hint are free.
 
 DAILY SUDOKU
-A new daily puzzle for each level every day. Build a daily streak, share your result, and follow your solved count, best time and average time in the statistics. Everyone gets the same puzzle on the same day, so you can compare times with friends and family.
+A new puzzle for each level every day. Build a daily streak, share your result, and follow your solved count, best time and average time in the statistics. Everyone gets the same puzzle on the same day, so you can compare times with friends.
 
 HINTS THAT TEACH
-A hint points to the next cell you can fill and names the technique: a single candidate, the only place for a digit in a row, column or box, locked candidates, pairs and triples, fish and wing patterns such as X-Wing and Y-Wing, and at Master level chains, almost locked sets and forcing nets. Tap again to place the digit. When a hint depends on a hidden elimination, the ruled-out candidates are crossed out in red, so you see why the digit is the only choice. Hints teach you to solve harder puzzles on your own instead of just giving the answer.
+A hint points to the next cell you can fill and names the technique: a single candidate, the only place for a digit in a row, column or box, locked candidates, pairs and triples, fish and wing patterns such as X-Wing and Y-Wing, and at Master level chains, almost locked sets and forcing nets. Tap again to place the digit. Ruled-out candidates are crossed out in red, so you see why the digit is the only choice, and Explain opens the step-by-step solver at baresudoku.com in your browser.
 
 FAST INPUT
-Tap a cell then a digit, or tap a digit twice to lock it and fill several cells in a row. Notes in the center or the corner, cell colors, undo, erase, fill all notes with one tap, mistake marking you can turn off, a timer you can hide, and highlights for the row, column, box and same digits. Lock a color the same way to paint several cells, and tap a painted cell again to clear it. Restart a puzzle at any time.
+Tap a cell then a digit, or lock a digit and fill several cells in a row: tap the digit twice, or tap the selected cell's digit again. Center and corner notes, and fill all notes with one tap. Notes clear themselves when you place a digit and come back when you erase it. Undo and redo, six cell colors, row, column, box and same-digit highlights, and restart at any time. When every empty cell has one candidate left, Finish fills the board with one tap.
 
-MISTAKE LIMIT
-Want more of a challenge? Turn on the mistake limit in the menu: the third wrong digit ends the puzzle, and the counter next to the timer shows your mistakes. It is off by default, so you can also play at your own pace and fix mistakes freely.
+PLAY YOUR WAY
+Mistake marking you can turn off, and an optional mistake limit with three hearts. A timer you can hide; it pauses when you stop playing. Eight themes: Blue, Green, Purple, Teal, Beige, Navy, Olive and Pink, plus dark mode.
 
 EASY ON THE EYES
-Large, clear digits on phones and tablets. Wrong digits are underlined as well as colored, so you never have to rely on color alone. The app follows the system high contrast setting and works with TalkBack: every cell, key and menu item has a spoken label. Cell colors are chosen to stay easy to tell apart in the light, dark and beige themes. It works on phones, tablets and foldables, in portrait and landscape, on Android 8.0 and newer.
+Large, clear digits. Wrong digits are underlined as well as colored, the app follows the system high contrast setting, and TalkBack reads every cell, key and menu item. Phones, tablets and foldables, portrait and landscape, Android 8.0 and newer.
 
 SMALL AND HONEST
-The whole app is about 78 KB, smaller than a single photo. No permissions at all. Your game is saved on the device and continues where you left off. Dark mode, five color themes, landscape, and 59 languages. Open source under the GPL-3.0 license: github.com/alparslandev/baresudoku
+The whole app is about 78 KB, smaller than a single photo. No permissions at all. Your game is saved on the device and continues where you left off. 59 languages. Open source under the GPL-3.0 license: github.com/alparslandev/baresudoku
 
 MADE BY ONE DEVELOPER
-Bare Sudoku is made by one independent developer and shaped by its players: the beige theme and the darker cell colors came from player requests. Updates keep coming: recent ones added the mistake limit, harder Master puzzles and darker, easier to tell apart color marks. The app speaks 59 languages, including English, Español, Português, Deutsch, Français, Русский, 日本語, 한국어, 中文, हिन्दी, العربية and Türkçe. Send your ideas to the support email on this page.
+Bare Sudoku is made by one independent developer and shaped by its players: the beige theme, the darker cell colors and the mistake limit came from their requests. Send your ideas to the support email on this page.

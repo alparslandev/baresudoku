@@ -1,28 +1,28 @@
-Bare Sudoku to klasyczne sudoku 9x9, w którym nic nie przeszkadza. Bez reklam, bez konta, bez śledzenia, bez uprawnienia do internetu. Działa offline, bez wifi. Otwierasz i grasz. Bez logowania, bez wyskakujących okienek, bez filmu przed kolejną łamigłówką i bez czekania na energię. Aplikacja nie zbiera żadnych danych; nic o twoich grach nie opuszcza urządzenia. Działa w samolocie, w metrze i wszędzie bez zasięgu.
+Bare Sudoku to klasyczne sudoku 9x9, w którym nic nie przeszkadza. Bez reklam, bez konta, bez śledzenia, bez uprawnienia do internetu. Działa offline, bez wifi: w samolocie, w metrze i wszędzie bez zasięgu. Bez logowania, bez wyskakujących okienek, bez filmu przed kolejną łamigłówką i bez czekania na energię. Aplikacja nie zbiera żadnych danych.
 
 JAK GRAĆ
 Wypełnij diagram 9x9 tak, aby każdy wiersz, każda kolumna i każdy blok 3x3 zawierał cyfry od 1 do 9 dokładnie raz. Zacznij od pól, w które pasuje tylko jedna cyfra, zapisuj kandydatów jako notatki, a diagram będzie się otwierał krok po kroku.
 
 PIĘĆ POZIOMÓW
-Łatwy, Średni, Trudny, Ekspert i Mistrz. Każda łamigłówka ma dokładnie jedno rozwiązanie i da się ją rozwiązać samą logiką; nigdy nie wymaga zgadywania. Ocena trudności łamigłówki wyświetla się obok nazwy poziomu. Łatwy i Średni są dla początkujących i na spokojną przerwę, Trudny i Ekspert wymagają zaawansowanych technik, a każda łamigłówka na poziomie Mistrz wymaga co najmniej trzech trudnych kroków. Łamigłówki powstają na twoim urządzeniu, więc nigdy się nie kończą. Wszystkie poziomy, łamigłówka dnia i wszystkie podpowiedzi są za darmo.
+Łatwy, Średni, Trudny, Ekspert i Mistrz. Każda łamigłówka ma dokładnie jedno rozwiązanie i da się ją rozwiązać samą logiką; nigdy nie wymaga zgadywania. Ocena trudności wyświetla się obok nazwy poziomu, a każda łamigłówka na poziomie Mistrz wymaga co najmniej trzech trudnych kroków. Łamigłówki powstają na twoim urządzeniu, więc nigdy się nie kończą. Każdy poziom zapamiętuje osobno twoją nieukończoną grę i najlepszy czas. Wszystkie poziomy, łamigłówka dnia i wszystkie podpowiedzi są za darmo.
 
 CODZIENNE SUDOKU
-Każdego dnia nowa łamigłówka dnia na każdym poziomie. Zbieraj serię dni, udostępniaj wynik, a w statystykach śledź liczbę rozwiązanych łamigłówek, najlepszy czas i średni czas. Tego samego dnia wszyscy dostają tę samą łamigłówkę, więc porównasz czasy z przyjaciółmi i rodziną.
+Każdego dnia nowa łamigłówka na każdym poziomie. Zbieraj serię dni, udostępniaj wynik, a w statystykach śledź liczbę rozwiązanych łamigłówek, najlepszy czas i średni czas. Tego samego dnia wszyscy dostają tę samą łamigłówkę, więc porównasz czasy z przyjaciółmi i rodziną.
 
 PODPOWIEDZI, KTÓRE UCZĄ
-Podpowiedź wskazuje następne pole, które możesz wypełnić, i podaje nazwę techniki: jedyny kandydat, jedyne miejsce dla cyfry w wierszu, kolumnie lub bloku, zablokowani kandydaci, pary i trójki, układy ryb i skrzydeł, takie jak X-Wing i Y-Wing, a na poziomie Mistrz łańcuchy, prawie zablokowane zbiory (ALS) i sieci wymuszające. Dotknij podpowiedzi ponownie, aby wpisać cyfrę. Gdy podpowiedź opiera się na ukrytej eliminacji, wykluczeni kandydaci są przekreśleni na czerwono, więc widzisz, dlaczego ta cyfra jest jedynym wyborem. Podpowiedzi nie tylko podają odpowiedź, ale uczą samodzielnie rozwiązywać trudniejsze łamigłówki.
+Podpowiedź wskazuje następne pole, które możesz wypełnić, i podaje nazwę techniki: jedyny kandydat, jedyne miejsce dla cyfry w wierszu, kolumnie lub bloku, zablokowani kandydaci, pary i trójki, układy ryb i skrzydeł, takie jak X-Wing i Y-Wing, a na poziomie Mistrz łańcuchy, prawie zablokowane zbiory (ALS) i sieci wymuszające. Dotknij ponownie, aby wpisać cyfrę. Wykluczeni kandydaci są przekreśleni na czerwono, więc widzisz, dlaczego ta cyfra jest jedynym wyborem, a Wyjaśnij otwiera w przeglądarce rozwiązywanie krok po kroku na baresudoku.com.
 
 SZYBKIE WPISYWANIE
-Dotknij pola, a potem cyfry, albo dotknij cyfry dwa razy, aby ją zablokować i wypełnić kilka pól po kolei. Notatki na środku lub w rogu, kolory pól, cofnij, wymaż, wypełnij wszystkie notatki jednym dotknięciem, zaznaczanie błędów, które można wyłączyć, zegar, który można ukryć, oraz podświetlanie wiersza, kolumny, bloku i tej samej cyfry. Tak samo zablokujesz kolor, by pomalować kilka pól, a ponowne dotknięcie pomalowanego pola je wyczyści. Łamigłówkę możesz w każdej chwili zacząć od nowa.
+Dotknij pola, a potem cyfry, albo zablokuj cyfrę i wypełnij kilka pól po kolei: dotknij cyfry dwa razy lub dotknij ponownie cyfry zaznaczonego pola. Notatki na środku lub w rogu oraz wypełnienie wszystkich notatek jednym dotknięciem. Notatki same znikają, gdy wpiszesz cyfrę, i wracają, gdy ją wymażesz. Cofnij i ponów, sześć kolorów pól, podświetlanie wiersza, kolumny, bloku i tej samej cyfry oraz zacznij od nowa w każdej chwili. Gdy w każdym pustym polu został jeden kandydat, Dokończ wypełnia planszę jednym dotknięciem.
 
-LIMIT BŁĘDÓW
-Chcesz większego wyzwania? Włącz limit błędów w menu: trzecia błędna cyfra kończy łamigłówkę, a licznik obok zegara pokazuje twoje błędy. Domyślnie jest wyłączony, więc możesz też grać we własnym tempie i swobodnie poprawiać błędy.
+GRAJ PO SWOJEMU
+Zaznaczanie błędów, które można wyłączyć, oraz opcjonalny limit błędów z trzema serduszkami. Zegar, który można ukryć; zatrzymuje się, gdy przestajesz grać. Osiem motywów: Niebieski, Zielony, Fioletowy, Turkusowy, Beżowy, Granatowy, Oliwkowy i Różowy, a do tego tryb ciemny.
 
 PRZYJAZNA DLA OCZU
-Duże, wyraźne cyfry na telefonie i tablecie. Błędne cyfry są kolorowe i podkreślone, więc nigdy nie musisz polegać na samym kolorze. Aplikacja stosuje systemowe ustawienie wysokiego kontrastu i działa z TalkBack: każde pole, klawisz i pozycja menu ma etykietę głosową. Kolory pól łatwo odróżnić w motywie jasnym, ciemnym i beżowym.
+Duże, wyraźne cyfry. Błędne cyfry są kolorowe i podkreślone, aplikacja stosuje systemowe ustawienie wysokiego kontrastu, a TalkBack odczytuje każde pole, klawisz i pozycję menu. Telefony, tablety i urządzenia składane, układ pionowy i poziomy, Android 8.0 i nowszy.
 
 MAŁA I UCZCIWA
-Cała aplikacja zajmuje około 78 KB, mniej niż jedno zdjęcie. Żadnych uprawnień. Twoja gra zapisuje się na urządzeniu i wznawia się tam, gdzie została przerwana. Tryb ciemny, pięć motywów kolorystycznych, układ poziomy i 59 języków. Otwarte oprogramowanie na licencji GPL-3.0: github.com/alparslandev/baresudoku
+Cała aplikacja zajmuje około 78 KB, mniej niż jedno zdjęcie. Żadnych uprawnień. Twoja gra zapisuje się na urządzeniu i wznawia się tam, gdzie została przerwana. 59 języków. Otwarte oprogramowanie na licencji GPL-3.0: github.com/alparslandev/baresudoku
 
 OD JEDNEGO DEWELOPERA
-Bare Sudoku to dzieło jednego niezależnego dewelopera, a kształtują je gracze: motyw beżowy i ciemniejsze kolory pól powstały na ich prośbę. Wyślij swoje pomysły na adres e-mail pomocy podany na tej stronie.
+Bare Sudoku to dzieło jednego niezależnego dewelopera, a kształtują je gracze: motyw beżowy, ciemniejsze kolory pól i limit błędów powstały na ich prośbę. Wyślij swoje pomysły na adres e-mail pomocy podany na tej stronie.

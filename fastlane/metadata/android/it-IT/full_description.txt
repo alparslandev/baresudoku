@@ -1,28 +1,28 @@
-Bare Sudoku è il Sudoku classico 9x9 senza niente di mezzo. Niente pubblicità, niente account, niente tracciamento, niente permesso internet. Funziona offline, senza wifi. Aprilo e gioca. Niente registrazione, niente pop-up, niente video prima dello schema successivo, niente energia da aspettare. L'app non raccoglie dati; nulla delle tue partite lascia il dispositivo. Funziona in aereo, in metro o ovunque non ci sia campo.
+Bare Sudoku è il Sudoku classico 9x9 senza niente di mezzo. Niente pubblicità, niente account, niente tracciamento, niente permesso internet. Funziona offline, senza wifi: in aereo, in metro o ovunque non ci sia campo. Niente registrazione, niente pop-up, niente video prima dello schema successivo, niente energia da aspettare. L'app non raccoglie dati.
 
 COME SI GIOCA
 Riempi la griglia 9x9 perché ogni riga, colonna e blocco 3x3 contenga le cifre da 1 a 9 una sola volta. Comincia dalle caselle che accettano una sola cifra, scrivi i candidati come note e la griglia si apre passo dopo passo.
 
 CINQUE LIVELLI
-Facile, Medio, Difficile, Esperto e Maestro. Ogni schema ha esattamente una soluzione e si risolve con la sola logica; non devi mai tirare a indovinare. La valutazione di difficoltà dello schema compare accanto al nome del livello. Facile e Medio sono per principianti e momenti di relax, Difficile ed Esperto richiedono tecniche avanzate e ogni schema Maestro almeno tre passaggi difficili. Generati sul tuo dispositivo, gli schemi non finiscono mai. Livelli, schema del giorno e suggerimenti sono tutti gratuiti.
+Facile, Medio, Difficile, Esperto e Maestro. Ogni schema ha esattamente una soluzione e si risolve con la sola logica; non devi mai tirare a indovinare. La valutazione di difficoltà compare accanto al nome del livello e ogni schema Maestro richiede almeno tre passaggi difficili. Generati sul tuo dispositivo, gli schemi non finiscono mai. Ogni livello conserva la sua partita in corso e il tuo miglior tempo. Livelli, schema del giorno e suggerimenti sono tutti gratuiti.
 
 SUDOKU GIORNALIERO
 Ogni giorno uno schema nuovo per ogni livello. Costruisci una serie giornaliera, condividi il risultato e controlla nelle statistiche quanti schemi hai risolto, il tuo miglior tempo e il tempo medio. Lo stesso giorno tutti ricevono lo stesso schema: confronta i tempi con amici e familiari.
 
 SUGGERIMENTI CHE INSEGNANO
-Un suggerimento indica la prossima casella che puoi riempire e nomina la tecnica: un solo candidato, l'unico posto per una cifra in una riga, colonna o blocco, candidati bloccati, coppie e triple, figure a pesce e ad ala come X-Wing e Y-Wing e, al livello Maestro, catene, Almost Locked Sets e Forcing Nets. Tocca di nuovo per inserire la cifra. Quando un suggerimento dipende da un'eliminazione nascosta, i candidati esclusi sono barrati in rosso, così vedi perché quella cifra è l'unica scelta. Più che darti la risposta, i suggerimenti ti insegnano a risolvere da solo schemi più difficili.
+Un suggerimento indica la prossima casella che puoi riempire e nomina la tecnica: un solo candidato, l'unico posto per una cifra in una riga, colonna o blocco, candidati bloccati, coppie e triple, figure a pesce e ad ala come X-Wing e Y-Wing e, al livello Maestro, catene, Almost Locked Sets e Forcing Nets. Tocca di nuovo per inserire la cifra. I candidati esclusi sono barrati in rosso, così vedi perché quella cifra è l'unica scelta, e Spiega apre il risolutore passo per passo su baresudoku.com nel tuo browser.
 
 INSERIMENTO RAPIDO
-Tocca una casella e poi una cifra, oppure tocca due volte una cifra per bloccarla e riempire più caselle di fila. Note al centro o nell'angolo, colori delle caselle, Annulla, Cancella, riempimento di tutte le note con un tocco, segnalazione degli errori disattivabile, un timer che puoi nascondere ed evidenziazione di riga, colonna, blocco e cifre uguali. Allo stesso modo blocca un colore per colorare più caselle, e tocca di nuovo una casella colorata per cancellarlo. Ricomincia uno schema quando vuoi.
+Tocca una casella e poi una cifra, oppure blocca una cifra e riempi più caselle di fila: tocca due volte la cifra, oppure tocca di nuovo la cifra della casella selezionata. Note al centro o nell'angolo e riempimento di tutte le note con un tocco. Le note si cancellano da sole quando inserisci una cifra e tornano quando la cancelli. Annulla e Ripristina, sei colori per le caselle, evidenziazione di riga, colonna, blocco e cifre uguali e ricomincia quando vuoi. Quando ogni casella vuota ha un solo candidato rimasto, Completa riempie la griglia con un tocco.
 
-LIMITE ERRORI
-Vuoi più sfida? Attiva il limite errori nel menu: la terza cifra sbagliata chiude lo schema e il contatore accanto al timer mostra i tuoi errori. Di base è disattivato: puoi anche giocare con calma e correggere liberamente.
+GIOCA A MODO TUO
+Una segnalazione degli errori disattivabile e un limite errori facoltativo con tre cuori. Un timer che puoi nascondere; si ferma quando smetti di giocare. Otto temi: Blu, Verde, Viola, Turchese, Beige, Blu notte, Oliva e Rosa, più il tema scuro.
 
 RIPOSANTE PER GLI OCCHI
-Cifre grandi e nitide su telefono e tablet. Le cifre sbagliate sono colorate e sottolineate, così non dipendi mai solo dal colore. L'app segue il contrasto elevato di sistema e funziona con TalkBack: ogni casella, tasto e voce di menu ha un'etichetta vocale. I colori delle caselle restano facili da distinguere nei temi chiaro, scuro e beige.
+Cifre grandi e nitide. Le cifre sbagliate sono colorate e sottolineate, l'app segue il contrasto elevato di sistema e TalkBack legge ogni casella, tasto e voce di menu. Telefoni, tablet e pieghevoli, verticale e orizzontale, Android 8.0 e successivi.
 
 PICCOLA E ONESTA
-L'intera app pesa circa 78 KB, meno di una singola foto. Non richiede nessun permesso. La partita viene salvata sul dispositivo e riprende da dove l'avevi lasciata. Tema scuro, cinque temi di colore, layout orizzontale e 59 lingue. Open source con licenza GPL-3.0: github.com/alparslandev/baresudoku
+L'intera app pesa circa 78 KB, meno di una singola foto. Non richiede nessun permesso. La partita viene salvata sul dispositivo e riprende da dove l'avevi lasciata. 59 lingue. Open source con licenza GPL-3.0: github.com/alparslandev/baresudoku
 
 FATTO DA UN SOLO SVILUPPATORE
-Bare Sudoku è fatto da uno sviluppatore indipendente e plasmato dai giocatori: il tema beige e i colori più scuri delle caselle sono nati da loro richieste. Gli aggiornamenti continuano: gli ultimi hanno portato il limite errori, schemi Maestro più difficili e segni colorati più scuri e facili da distinguere. Manda le tue idee all'email di supporto in questa pagina.
+Bare Sudoku è fatto da uno sviluppatore indipendente e plasmato dai giocatori: il tema beige, i colori più scuri delle caselle e il limite errori sono nati da loro richieste. Manda le tue idee all'email di supporto in questa pagina.

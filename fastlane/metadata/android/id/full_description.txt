@@ -1,28 +1,28 @@
-Bare Sudoku adalah Sudoku klasik 9x9 tanpa gangguan apa pun. Tanpa iklan, tanpa akun, tanpa pelacakan, tanpa izin internet. Bisa dimainkan offline, tanpa wifi. Buka dan langsung main. Tanpa login, pop-up, video sebelum teka-teki berikutnya, atau menunggu energi. Aplikasi tidak mengumpulkan data; tak ada data permainan Anda yang keluar dari perangkat. Bisa dimainkan di pesawat, kereta bawah tanah, atau di mana saja tanpa sinyal.
+Bare Sudoku adalah Sudoku klasik 9x9 tanpa gangguan apa pun. Tanpa iklan, tanpa akun, tanpa pelacakan, tanpa izin internet. Bisa dimainkan offline, tanpa wifi. Buka dan langsung main. Tanpa login, pop-up, video sebelum teka-teki berikutnya, atau menunggu energi. Aplikasi tidak mengumpulkan data.
 
 CARA BERMAIN
 Isi kisi 9x9 agar setiap baris, kolom, dan kotak 3x3 berisi angka 1 sampai 9 tepat sekali. Mulai dari sel yang hanya bisa diisi satu angka, tulis kandidat sebagai catatan, dan kisi akan terbuka langkah demi langkah.
 
 LIMA TINGKAT
-Mudah, Sedang, Sulit, Ahli, dan Ahli Besar. Setiap teka-teki punya tepat satu solusi dan bisa dipecahkan hanya dengan logika; tak pernah perlu menebak. Nilai kesulitan teka-teki ditampilkan di samping nama tingkat. Mudah dan Sedang cocok untuk pemula dan rehat santai, Sulit dan Ahli butuh teknik lanjutan, dan tiap teka-teki Ahli Besar menuntut minimal tiga langkah sulit. Teka-teki dibuat di perangkat Anda, jadi tak pernah habis. Semua tingkat, teka-teki harian, dan semua petunjuk gratis.
+Mudah, Sedang, Sulit, Ahli, dan Ahli Besar. Setiap teka-teki punya tepat satu solusi dan bisa dipecahkan hanya dengan logika; tak pernah perlu menebak. Nilai kesulitan ditampilkan di samping nama tingkat, dan tiap teka-teki Ahli Besar menuntut minimal tiga langkah sulit. Teka-teki dibuat di perangkat Anda, jadi tak pernah habis. Setiap tingkat menyimpan permainan Anda yang belum selesai dan waktu terbaik Anda sendiri. Semua tingkat, teka-teki harian, dan semua petunjuk gratis.
 
 SUDOKU HARIAN
-Setiap hari ada teka-teki harian baru untuk setiap tingkat. Bangun rangkaian harian, bagikan hasil Anda, dan pantau jumlah yang dipecahkan, waktu terbaik, dan waktu rata-rata di statistik. Semua orang mendapat teka-teki yang sama di hari yang sama, jadi Anda bisa membandingkan waktu dengan teman dan keluarga.
+Setiap hari ada teka-teki baru untuk setiap tingkat. Bangun rangkaian harian, bagikan hasil Anda, dan pantau jumlah yang dipecahkan, waktu terbaik, dan waktu rata-rata di statistik. Semua orang mendapat teka-teki yang sama di hari yang sama, jadi Anda bisa membandingkan waktu dengan teman dan keluarga.
 
 PETUNJUK YANG MENGAJARI ANDA
-Petunjuk menunjukkan sel berikutnya yang bisa Anda isi dan menyebutkan teknik yang dibutuhkan: kandidat tunggal, satu-satunya tempat untuk sebuah angka di baris, kolom, atau kotak, kandidat terkunci, pasangan atau tripel, pola fish dan wing seperti X-Wing dan Y-Wing, serta rantai, almost locked set, dan forcing net di tingkat Ahli Besar. Ketuk petunjuk lagi untuk menempatkan angka. Jika petunjuk bergantung pada eliminasi tersembunyi, kandidat yang tersingkir dicoret merah, jadi Anda tahu mengapa angka itu satu-satunya pilihan. Petunjuk mengajari Anda memecahkan teka-teki yang lebih sulit sendiri, bukan sekadar memberi jawaban.
+Petunjuk menunjukkan sel berikutnya yang bisa Anda isi dan menyebutkan teknik yang dibutuhkan: kandidat tunggal, satu-satunya tempat untuk sebuah angka di baris, kolom, atau kotak, kandidat terkunci, pasangan atau tripel, pola fish dan wing seperti X-Wing dan Y-Wing, serta rantai, almost locked set, dan forcing net di tingkat Ahli Besar. Ketuk lagi untuk menempatkan angka. Kandidat yang tersingkir dicoret merah, jadi Anda tahu mengapa angka itu satu-satunya pilihan, dan Jelaskan membuka pemecah langkah demi langkah di baresudoku.com di browser Anda.
 
 INPUT CEPAT
-Ketuk sel lalu angka, atau ketuk angka dua kali untuk menguncinya dan mengisi beberapa sel berturut-turut. Catatan di tengah atau di sudut, warna sel, urungkan, hapus, isi semua catatan dengan sekali ketuk, penanda kesalahan bisa dimatikan, timer yang bisa disembunyikan, serta sorotan untuk baris, kolom, kotak, dan angka yang sama. Kunci warna dengan cara yang sama untuk mewarnai beberapa sel, lalu ketuk lagi sel yang diwarnai untuk menghapusnya. Mulai ulang teka-teki kapan saja.
+Ketuk sel lalu angka, atau kunci sebuah angka dan isi beberapa sel berturut-turut: ketuk angka dua kali, atau ketuk lagi angka di sel yang dipilih. Catatan di tengah atau di sudut, dan isi semua catatan dengan sekali ketuk. Catatan terhapus sendiri saat Anda menempatkan angka dan kembali saat Anda menghapusnya. Urungkan dan ulangi, enam warna sel, sorotan untuk baris, kolom, kotak, dan angka yang sama, serta mulai ulang kapan saja. Saat setiap sel kosong tinggal punya satu kandidat, Selesaikan mengisi papan dengan sekali ketuk.
 
-BATAS KESALAHAN
-Ingin tantangan lebih? Aktifkan batas kesalahan di menu: angka salah ketiga mengakhiri teka-teki, dan penghitung di samping timer menunjukkan kesalahan Anda. Secara default fitur ini nonaktif, jadi Anda juga bisa bermain santai dan bebas memperbaiki kesalahan.
+BERMAIN SESUKA ANDA
+Penanda kesalahan yang bisa dimatikan, dan batas kesalahan opsional dengan tiga hati: angka salah ketiga mengakhiri teka-teki, dan penghitung di samping timer menunjukkan kesalahan Anda. Secara default fitur ini nonaktif, jadi Anda juga bisa bermain santai. Timer yang bisa disembunyikan; timer berhenti saat Anda berhenti bermain. Delapan tema: Biru, Hijau, Ungu, Toska, Krem, Biru dongker, Zaitun, dan Merah muda, ditambah mode gelap.
 
 NYAMAN DI MATA
-Angka besar dan jelas di ponsel dan tablet. Angka yang salah diberi warna sekaligus garis bawah, jadi Anda tak perlu mengandalkan warna saja. Aplikasi mengikuti pengaturan kontras tinggi sistem dan mendukung TalkBack: setiap sel, tombol, dan item menu punya label suara. Warna sel dipilih agar mudah dibedakan di tema terang, gelap, dan krem.
+Angka besar dan jelas. Angka yang salah diberi warna sekaligus garis bawah, jadi Anda tak perlu mengandalkan warna saja. Aplikasi mengikuti pengaturan kontras tinggi sistem dan mendukung TalkBack: setiap sel, tombol, dan item menu punya label suara. Ponsel, tablet, dan perangkat lipat, potret dan lanskap, Android 8.0 ke atas.
 
 KECIL DAN JUJUR
-Seluruh aplikasi hanya sekitar 78 KB, lebih kecil dari satu foto. Tanpa izin apa pun. Permainan tersimpan otomatis dan berlanjut dari posisi terakhir. Mode gelap, lima tema warna, tata letak lanskap, dan 59 bahasa. Sumber terbuka dengan lisensi GPL-3.0: github.com/alparslandev/baresudoku
+Seluruh aplikasi hanya sekitar 78 KB, lebih kecil dari satu foto. Tanpa izin apa pun. Permainan tersimpan otomatis dan berlanjut dari posisi terakhir. 59 bahasa. Sumber terbuka dengan lisensi GPL-3.0: github.com/alparslandev/baresudoku
 
 DIBUAT OLEH SATU PENGEMBANG
-Bare Sudoku dibuat oleh satu pengembang independen dan dibentuk oleh pemainnya: tema krem dan warna sel yang lebih gelap lahir dari permintaan pemain. Pembaruan terus hadir: yang terbaru menambahkan batas kesalahan, teka-teki Ahli Besar yang lebih sulit, serta tanda warna yang lebih gelap dan mudah dibedakan. Kirim ide Anda ke email dukungan di halaman ini.
+Bare Sudoku dibuat oleh satu pengembang independen dan dibentuk oleh pemainnya: tema krem, warna sel yang lebih gelap, dan batas kesalahan lahir dari permintaan pemain. Kirim ide Anda ke email dukungan di halaman ini.

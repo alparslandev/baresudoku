@@ -1,28 +1,28 @@
-Bare Sudoku er klassisk 9x9 sudoku uden noget, der står i vejen. Ingen reklamer, ingen konto, ingen sporing, ingen internettilladelse. Det virker offline, uden wifi. Åbn og spil. Intet login, ingen pop-ups, ingen video før næste opgave og ingen energi at vente på. Appen indsamler ingen data; intet om dine spil forlader din enhed. Den virker i flyet, i metroen og alle steder uden dækning.
+Bare Sudoku er klassisk 9x9 sudoku uden noget, der står i vejen. Ingen reklamer, ingen konto, ingen sporing, ingen internettilladelse. Det virker offline, uden wifi: i flyet, i metroen og alle steder uden dækning. Intet login, ingen pop-ups, ingen video før næste opgave og ingen energi at vente på. Appen indsamler ingen data.
 
 SÅDAN SPILLER DU
 Udfyld 9x9-gitteret, så hver række, hver kolonne og hver 3x3-boks indeholder tallene 1 til 9 præcis én gang. Start med de felter, hvor kun ét tal passer, skriv kandidaterne som noter, og gitteret åbner sig trin for trin.
 
 FEM NIVEAUER
-Let, Mellem, Svær, Ekspert og Mester. Hver opgave har præcis én løsning og kan løses med logik alene; det kræver aldrig gætteri. Opgavens sværhedsvurdering vises ved siden af niveauets navn. Let og Mellem passer til begyndere og en afslappende pause, Svær og Ekspert kræver avancerede teknikker, og hver Mester-opgave kræver mindst tre svære trin. Opgaverne laves på din enhed, så de slipper aldrig op. Alle niveauer, dagens opgave og alle hints er gratis.
+Let, Mellem, Svær, Ekspert og Mester. Hver opgave har præcis én løsning og kan løses med logik alene; det kræver aldrig gætteri. Sværhedsvurderingen vises ved siden af niveauets navn, og hver Mester-opgave kræver mindst tre svære trin. Opgaverne laves på din enhed, så de slipper aldrig op. Hvert niveau gemmer sit eget uafsluttede spil og din bedste tid. Alle niveauer, dagens opgave og alle hints er gratis.
 
 DAGLIG SUDOKU
-En ny daglig opgave for hvert niveau hver dag. Opbyg din daglige stribe, del dit resultat, og følg antallet af løste opgaver, din bedste tid og din gennemsnitlige tid i statistikken. Alle får den samme opgave samme dag, så du kan sammenligne tider med venner og familie.
+En ny opgave for hvert niveau hver dag. Opbyg din daglige stribe, del dit resultat, og følg antallet af løste opgaver, din bedste tid og din gennemsnitlige tid i statistikken. Alle får den samme opgave samme dag, så du kan sammenligne tider med venner.
 
 HINTS, DER LÆRER FRA SIG
-Et hint peger på det næste felt, du kan udfylde, og nævner teknikken: en enkelt kandidat, den eneste plads til et tal i en række, kolonne eller boks, låste kandidater, par og tripler, fiske- og vingemønstre som X-Wing og Y-Wing, og på niveauet Mester kæder, almost locked sets og forcing nets. Tryk på hintet igen for at placere tallet. Når et hint bygger på en skjult eliminering, bliver de udelukkede kandidater streget over med rødt, så du kan se, hvorfor tallet er det eneste valg. Hints giver dig ikke bare svaret, de lærer dig at løse sværere opgaver på egen hånd.
+Et hint peger på det næste felt, du kan udfylde, og nævner teknikken: en enkelt kandidat, den eneste plads til et tal i en række, kolonne eller boks, låste kandidater, par og tripler, fiske- og vingemønstre som X-Wing og Y-Wing, og på niveauet Mester kæder, almost locked sets og forcing nets. Tryk på hintet igen for at placere tallet. Udelukkede kandidater bliver streget over med rødt, så du kan se, hvorfor tallet er det eneste valg, og Forklar åbner løseren trin for trin på baresudoku.com i din browser.
 
 HURTIG INDTASTNING
-Tryk på et felt og derefter på et tal, eller tryk to gange på et tal for at låse det og udfylde flere felter i træk. Noter i midten eller i hjørnet, feltfarver, fortryd, slet, udfyld alle noter med ét tryk, fejlmarkering, der kan slås fra, en timer, du kan skjule, og fremhævning af række, kolonne, boks og samme ciffer. Lås en farve på samme måde for at farve flere felter, og tryk på et farvet felt igen for at rydde det. Start en opgave forfra når som helst.
+Tryk på et felt og derefter på et tal, eller lås et tal og udfyld flere felter i træk: tryk to gange på tallet, eller tryk på det valgte felts tal igen. Noter i midten eller i hjørnet, og udfyld alle noter med ét tryk. Noter rydder sig selv, når du placerer et tal, og kommer tilbage, når du sletter det. Fortryd og gentag, seks feltfarver, fremhævning af række, kolonne, boks og samme ciffer, og start forfra når som helst. Når hvert tomt felt kun har én kandidat tilbage, udfylder Fuldfør brættet med ét tryk.
 
-FEJLGRÆNSE
-Vil du have mere udfordring? Slå fejlgrænsen til i menuen: det tredje forkerte tal afslutter opgaven, og tælleren ved siden af timeren viser dine fejl. Den er slået fra som standard, så du kan også spille i dit eget tempo og rette fejl frit.
+SPIL PÅ DIN MÅDE
+Fejlmarkering, der kan slås fra, og en valgfri fejlgrænse med tre hjerter. En timer, du kan skjule; den holder pause, når du holder op med at spille. Otte temaer: Blå, Grøn, Lilla, Turkis, Beige, Marineblå, Oliven og Lyserød, plus mørk tilstand.
 
 SKÅNSOM FOR ØJNENE
-Store, tydelige tal på telefon og tablet. Forkerte tal bliver både farvet og understreget, så du aldrig skal stole på farve alene. Appen følger systemets indstilling for høj kontrast og virker med TalkBack: hvert felt, hver tast og hvert menupunkt har en oplæst etiket. Feltfarverne er valgt, så de er lette at skelne i lyst, mørkt og beige tema. Den virker på telefoner, tablets og foldbare enheder, på højkant og på langs, på Android 8.0 og nyere.
+Store, tydelige tal. Forkerte tal bliver både farvet og understreget, appen følger systemets indstilling for høj kontrast, og TalkBack læser hvert felt, hver tast og hvert menupunkt op. Telefoner, tablets og foldbare enheder, på højkant og på langs, Android 8.0 og nyere.
 
 LILLE OG ÆRLIG
-Hele appen fylder omkring 78 KB, mindre end et enkelt foto. Slet ingen tilladelser. Dit spil gemmes på enheden og fortsætter, hvor du slap. Mørk tilstand, fem farvetemaer, liggende layout og 59 sprog. Open source under GPL-3.0-licensen: github.com/alparslandev/baresudoku
+Hele appen fylder omkring 78 KB, mindre end et enkelt foto. Slet ingen tilladelser. Dit spil gemmes på enheden og fortsætter, hvor du slap. 59 sprog. Open source under GPL-3.0-licensen: github.com/alparslandev/baresudoku
 
 LAVET AF ÉN UDVIKLER
-Bare Sudoku laves af én uafhængig udvikler og formes af spillerne: det beige tema og de mørkere feltfarver kom fra spillernes ønsker. Opdateringerne fortsætter: de seneste gav fejlgrænsen, sværere Mester-opgaver og mørkere farvemarkeringer, der er lettere at skelne. Appen taler 59 sprog, blandt andet English, Español, Português, Deutsch, Français, Русский, 日本語, 한국어, 中文, हिन्दी, العربية og Türkçe. Send dine idéer til support-mailen på denne side.
+Bare Sudoku laves af én uafhængig udvikler og formes af spillerne: det beige tema, de mørkere feltfarver og fejlgrænsen kom fra spillernes ønsker. Send dine idéer til support-mailen på denne side.

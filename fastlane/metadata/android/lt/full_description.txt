@@ -1,28 +1,28 @@
-Bare Sudoku yra klasikinis 9x9 sudoku, kuriam niekas netrukdo. Jokių reklamų, jokios paskyros, jokio sekimo, jokio interneto leidimo. Veikia neprisijungus, be wifi. Atidaryk ir žaisk. Jokio prisijungimo, jokių iškylančių langų, jokio vaizdo įrašo prieš kitą galvosūkį ir jokio energijos laukimo. Programėlė nerenka jokių duomenų; niekas apie tavo žaidimus nepalieka įrenginio. Ji veikia lėktuve, metro ar bet kur, kur nėra ryšio.
+Bare Sudoku yra klasikinis 9x9 sudoku, kuriam niekas netrukdo. Jokių reklamų, jokios paskyros, jokio sekimo, jokio interneto leidimo. Veikia neprisijungus, be wifi: lėktuve, metro ar bet kur, kur nėra ryšio. Jokio prisijungimo, jokių iškylančių langų, jokio vaizdo įrašo prieš kitą galvosūkį ir jokio energijos laukimo. Programėlė nerenka jokių duomenų.
 
 KAIP ŽAISTI
 Užpildyk 9x9 tinklelį taip, kad kiekvienoje eilutėje, kiekviename stulpelyje ir kiekviename 3x3 kvadrate skaitmenys nuo 1 iki 9 būtų lygiai po vieną kartą. Pradėk nuo langelių, į kuriuos tinka tik vienas skaitmuo, kandidatus užsirašyk kaip užrašus, ir tinklelis žingsnis po žingsnio atsivers.
 
 PENKI LYGIAI
-Lengva, Vidutinė, Sunku, Ekspertas ir Meistras. Kiekvienas galvosūkis turi lygiai vieną sprendimą ir išsprendžiamas vien logika; niekada nereikia spėlioti. Galvosūkio sunkumo įvertis rodomas šalia lygio pavadinimo. Lengva ir Vidutinė tinka pradedantiesiems ir ramiam poilsiui, Sunku ir Ekspertas reikalauja pažangių technikų, o kiekvienam Meistro galvosūkiui reikia bent trijų sunkių žingsnių. Galvosūkiai kuriami tavo įrenginyje, todėl jų niekada nepritrūks. Visi lygiai, kasdienis galvosūkis ir visos užuominos nemokami.
+Lengva, Vidutinė, Sunku, Ekspertas ir Meistras. Kiekvienas galvosūkis turi lygiai vieną sprendimą ir išsprendžiamas vien logika; niekada nereikia spėlioti. Sunkumo įvertis rodomas šalia lygio pavadinimo, o kiekvienam Meistro galvosūkiui reikia bent trijų sunkių žingsnių. Galvosūkiai kuriami tavo įrenginyje, todėl jų niekada nepritrūks. Kiekvienas lygis išsaugo savo nebaigtą žaidimą ir tavo geriausią laiką. Visi lygiai, kasdienis galvosūkis ir visos užuominos nemokami.
 
 KASDIENIS SUDOKU
-Kiekvieną dieną naujas galvosūkis kiekvienam lygiui. Kaupk kasdienę seriją, dalinkis rezultatu ir stebėk statistikoje išspręstų galvosūkių skaičių, geriausią ir vidutinį laiką. Tą pačią dieną visi gauna tą patį galvosūkį, todėl gali palyginti laikus su draugais ir šeima.
+Kiekvieną dieną naujas galvosūkis kiekvienam lygiui. Kaupk kasdienę seriją, dalinkis rezultatu ir stebėk statistikoje išspręstų galvosūkių skaičių, geriausią ir vidutinį laiką. Tą pačią dieną visi gauna tą patį galvosūkį, todėl gali palyginti laikus su draugais.
 
 MOKANČIOS UŽUOMINOS
-Užuomina parodo kitą langelį, kurį gali užpildyti, ir įvardija techniką: vienintelis kandidatas, vienintelė skaitmens vieta eilutėje, stulpelyje ar kvadrate, užrakinti kandidatai, poros ir trejetai, žuvų ir sparnų schemos, pavyzdžiui X-Wing ir Y-Wing, o Meistro lygyje grandinės, beveik užrakinti rinkiniai ir priverstiniai tinklai. Palieski dar kartą, kad skaitmuo būtų įrašytas. Kai užuomina remiasi paslėptu atmetimu, atmesti kandidatai perbraukiami raudonai, todėl matai, kodėl tas skaitmuo yra vienintelis pasirinkimas. Užuominos ne tik pateikia atsakymą, bet ir moko pačiam spręsti sunkesnius galvosūkius.
+Užuomina parodo kitą langelį, kurį gali užpildyti, ir įvardija techniką: vienintelis kandidatas, vienintelė skaitmens vieta eilutėje, stulpelyje ar kvadrate, užrakinti kandidatai, poros ir trejetai, žuvų ir sparnų schemos, pavyzdžiui X-Wing ir Y-Wing, o Meistro lygyje grandinės, beveik užrakinti rinkiniai ir priverstiniai tinklai. Palieski dar kartą, kad skaitmuo būtų įrašytas. Atmesti kandidatai perbraukiami raudonai, todėl matai, kodėl tas skaitmuo yra vienintelis pasirinkimas, o Paaiškinti naršyklėje atveria sprendimą žingsnis po žingsnio adresu baresudoku.com.
 
 GREITAS ĮVEDIMAS
-Palieski langelį, paskui skaitmenį, arba palieski skaitmenį du kartus, kad jį užrakintum ir užpildytum kelis langelius iš eilės. Užrašai viduryje arba kampe, langelių spalvos, atšaukimas, trynimas, visų užrašų užpildymas vienu palietimu, klaidų žymėjimas, kurį galima išjungti, laikmatis, kurį galima paslėpti, ir eilutės, stulpelio, kvadrato bei tų pačių skaitmenų paryškinimas. Taip pat užrakink spalvą ir nuspalvink kelis langelius, o nuspalvintą langelį paliesk dar kartą, kad spalva būtų išvalyta. Galvosūkį gali pradėti iš naujo bet kada.
+Palieski langelį, paskui skaitmenį, arba užrakink skaitmenį ir užpildyk kelis langelius iš eilės: palieski skaitmenį du kartus arba dar kartą palieski pasirinkto langelio skaitmenį. Užrašai viduryje arba kampe ir visų užrašų užpildymas vienu palietimu. Užrašai išsivalo patys, kai įrašai skaitmenį, ir sugrįžta, kai jį ištrini. Atšaukimas ir perdarymas, šešios langelių spalvos, eilutės, stulpelio, kvadrato bei tų pačių skaitmenų paryškinimas ir pradėjimas iš naujo bet kada. Kai kiekviename tuščiame langelyje lieka vienas kandidatas, Užbaigti užpildo visą lentą vienu palietimu.
 
-KLAIDŲ RIBA
-Nori didesnio iššūkio? Meniu įjunk klaidų ribą: trečias klaidingas skaitmuo užbaigia galvosūkį, o skaitiklis šalia laikmačio rodo tavo klaidas. Pagal numatytuosius nustatymus ji išjungta, todėl gali žaisti ir savo tempu bei laisvai taisyti klaidas.
+ŽAISK SAVO BŪDU
+Klaidų žymėjimas, kurį galima išjungti, ir neprivaloma klaidų riba su trimis širdelėmis. Laikmatis, kurį galima paslėpti; jis sustoja, kai nustoji žaisti. Aštuonios temos: Mėlyna, Žalia, Violetinė, Turkio, Smėlio, Tamsiai mėlyna, Alyvuogių ir Rožinė, taip pat tamsus režimas.
 
 PATOGU AKIMS
-Dideli, aiškūs skaitmenys telefonuose ir planšetėse. Klaidingi skaitmenys ir pabraukiami, ir nuspalvinami, todėl niekada nereikia pasikliauti vien spalva. Programėlė paiso sistemos didelio kontrasto nustatymo ir veikia su TalkBack: kiekvienas langelis, klavišas ir meniu punktas turi įgarsintą etiketę. Langelių spalvos parinktos taip, kad būtų lengvai atskiriamos šviesioje, tamsioje ir smėlio temoje.
+Dideli, aiškūs skaitmenys. Klaidingi skaitmenys ir pabraukiami, ir nuspalvinami, programėlė paiso sistemos didelio kontrasto nustatymo, o TalkBack perskaito kiekvieną langelį, klavišą ir meniu punktą. Telefonai, planšetės ir lankstomieji įrenginiai, stačias ir gulsčias išdėstymas, Android 8.0 ir naujesnė versija.
 
 MAŽA IR SĄŽININGA
-Visa programėlė užima apie 78 KB, mažiau nei viena nuotrauka. Jokių leidimų. Tavo žaidimas išsaugomas įrenginyje ir tęsiasi ten, kur baigei. Tamsus režimas, penkios spalvų temos, gulsčias išdėstymas ir 59 kalbos. Atviro kodo pagal GPL-3.0 licenciją: github.com/alparslandev/baresudoku
+Visa programėlė užima apie 78 KB, mažiau nei viena nuotrauka. Jokių leidimų. Tavo žaidimas išsaugomas įrenginyje ir tęsiasi ten, kur baigei. 59 kalbos. Atviro kodo pagal GPL-3.0 licenciją: github.com/alparslandev/baresudoku
 
 KURIA VIENAS KŪRĖJAS
-Bare Sudoku kuria vienas nepriklausomas kūrėjas, o formuoja jo žaidėjai: smėlio tema ir tamsesnės langelių spalvos atsirado žaidėjų prašymu. Savo idėjas siųsk šiame puslapyje nurodytu pagalbos el. pašto adresu.
+Bare Sudoku kuria vienas nepriklausomas kūrėjas, o formuoja jo žaidėjai: smėlio tema, tamsesnės langelių spalvos ir klaidų riba atsirado žaidėjų prašymu. Savo idėjas siųsk šiame puslapyje nurodytu pagalbos el. pašto adresu.

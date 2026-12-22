@@ -1,28 +1,28 @@
-Bare Sudoku, c'est le Sudoku classique 9x9 sans rien qui gêne. Pas de publicité, pas de compte, pas de pistage, pas d'autorisation internet. Il fonctionne hors ligne, sans wifi. Ouvrez et jouez. Pas d'inscription, pas de pop-up, pas de vidéo avant la grille suivante, pas d'énergie à attendre. Aucune donnée collectée : rien de vos parties ne quitte votre appareil. Jouez en avion, dans le métro ou partout sans réseau.
+Bare Sudoku, c'est le Sudoku classique 9x9 sans rien qui gêne. Pas de publicité, pas de compte, pas de pistage, pas d'autorisation internet. Il fonctionne hors ligne, sans wifi : en avion, dans le métro ou partout sans réseau. Pas d'inscription, pas de pop-up, pas de vidéo avant la grille suivante, pas d'énergie à attendre. L'application ne collecte aucune donnée.
 
 COMMENT JOUER
 Remplissez la grille 9x9 pour que chaque ligne, colonne et bloc 3x3 contienne une seule fois chaque chiffre de 1 à 9. Commencez par les cases qui n'acceptent qu'un chiffre, notez les candidats, et la grille s'ouvre pas à pas.
 
 CINQ NIVEAUX
-Facile, Moyen, Difficile, Expert et Maître. Chaque grille a exactement une solution et se résout par la seule logique ; vous n'avez jamais à deviner. Le score de difficulté de la grille s'affiche à côté du nom du niveau. Facile et Moyen pour débuter ou se détendre, Difficile et Expert pour les techniques avancées, et chaque grille Maître exige au moins trois étapes difficiles. Générées sur votre appareil, les grilles ne s'épuisent jamais. Niveaux, grille du jour et indices : tout est gratuit.
+Facile, Moyen, Difficile, Expert et Maître. Chaque grille a exactement une solution et se résout par la seule logique ; vous n'avez jamais à deviner. Le score de difficulté s'affiche à côté du nom du niveau, et chaque grille Maître exige au moins trois étapes difficiles. Générées sur votre appareil, les grilles ne s'épuisent jamais. Chaque niveau garde sa propre partie en cours et votre meilleur temps. Niveaux, grille du jour et indices : tout est gratuit.
 
 SUDOKU QUOTIDIEN
 Une nouvelle grille du jour pour chaque niveau, tous les jours. Construisez une série quotidienne, partagez votre résultat et suivez dans les statistiques le nombre de grilles résolues, votre meilleur temps et votre temps moyen. Le même jour, tout le monde a la même grille : comparez vos temps entre amis et en famille.
 
 DES INDICES QUI ENSEIGNENT
-Un indice désigne la prochaine case que vous pouvez remplir et nomme la technique : un seul candidat, la seule place pour un chiffre dans une ligne, une colonne ou un bloc, candidats bloqués, paires et triplets, motifs de type poisson et aile comme X-Wing et Y-Wing et, au niveau Maître, chaînes, ensembles presque verrouillés et réseaux forcés. Appuyez encore pour placer le chiffre. Quand un indice repose sur une élimination cachée, les candidats exclus sont barrés en rouge : vous voyez pourquoi ce chiffre est le seul possible. Plutôt que la réponse, les indices vous apprennent à résoudre seul des grilles plus difficiles.
+Un indice désigne la prochaine case que vous pouvez remplir et nomme la technique : un seul candidat, la seule place pour un chiffre dans une ligne, une colonne ou un bloc, candidats bloqués, paires et triplets, motifs de type poisson et aile comme X-Wing et Y-Wing et, au niveau Maître, chaînes, ensembles presque verrouillés et réseaux forcés. Appuyez encore pour placer le chiffre. Les candidats exclus sont barrés en rouge : vous voyez pourquoi ce chiffre est le seul possible. Expliquer ouvre le solveur pas à pas sur baresudoku.com dans votre navigateur.
 
 SAISIE RAPIDE
-Appuyez sur une case puis sur un chiffre, ou appuyez deux fois sur un chiffre pour le verrouiller et remplir plusieurs cases à la suite. Notes au centre ou dans le coin, couleurs de case, Annuler, Effacer, remplissage de toutes les notes en un geste, marquage des erreurs désactivable, une horloge que vous pouvez masquer, et mise en évidence de la ligne, de la colonne, du bloc et des chiffres identiques. Verrouillez une couleur de même pour colorier plusieurs cases ; appuyez à nouveau sur une case coloriée pour l'effacer. Recommencez une grille à tout moment.
+Appuyez sur une case puis sur un chiffre, ou verrouillez un chiffre et remplissez plusieurs cases à la suite : appuyez deux fois sur le chiffre, ou appuyez de nouveau sur le chiffre de la case sélectionnée. Notes au centre ou dans le coin, et remplissage de toutes les notes en un geste. Les notes s'effacent d'elles-mêmes quand vous placez un chiffre et reviennent quand vous l'effacez. Annuler et Rétablir, six couleurs de case, mise en évidence de la ligne, de la colonne, du bloc et des chiffres identiques, et recommencez à tout moment. Quand chaque case vide n'a plus qu'un seul candidat, Terminer remplit la grille d'un geste.
 
-LIMITE D'ERREURS
-Envie de défi ? Activez la limite d'erreurs dans le menu : le troisième chiffre faux termine la grille, et le compteur près de l'horloge affiche vos erreurs. Désactivée par défaut, elle vous laisse jouer à votre rythme et corriger librement.
+JOUEZ À VOTRE FAÇON
+Un marquage des erreurs désactivable et une limite d'erreurs facultative avec trois cœurs. Une horloge que vous pouvez masquer ; elle se met en pause quand vous arrêtez de jouer. Huit thèmes : Bleu, Vert, Violet, Turquoise, Beige, Marine, Olive et Rose, plus le mode sombre.
 
 REPOSANT POUR LES YEUX
-Des chiffres grands et nets sur téléphone et tablette. Les chiffres faux sont colorés et soulignés : vous ne dépendez jamais de la seule couleur. L'application suit le contraste élevé du système et fonctionne avec TalkBack : chaque case, touche et option de menu est lue à voix haute. Les couleurs de case restent bien distinctes en thème clair, sombre et beige.
+Des chiffres grands et nets. Les chiffres faux sont colorés et soulignés, l'application suit le contraste élevé du système, et TalkBack lit à voix haute chaque case, touche et option de menu. Téléphones, tablettes et appareils pliables, portrait et paysage, Android 8.0 et plus récent.
 
 PETITE ET HONNÊTE
-L'application entière pèse environ 78 KB, moins qu'une seule photo. Elle ne demande aucune autorisation. Votre partie est enregistrée sur l'appareil et reprend là où vous l'avez laissée. Mode sombre, cinq thèmes de couleur, mode paysage et 59 langues. Open source sous licence GPL-3.0 : github.com/alparslandev/baresudoku
+L'application entière pèse environ 78 KB, moins qu'une seule photo. Elle ne demande aucune autorisation. Votre partie est enregistrée sur l'appareil et reprend là où vous l'avez laissée. 59 langues. Open source sous licence GPL-3.0 : github.com/alparslandev/baresudoku
 
 UN SEUL DÉVELOPPEUR
-Bare Sudoku est fait par un développeur indépendant et façonné par ses joueurs : le thème beige et les couleurs de case plus foncées viennent de leurs demandes. Envoyez vos idées à l'e-mail d'assistance de cette page.
+Bare Sudoku est fait par un développeur indépendant et façonné par ses joueurs : le thème beige, les couleurs de case plus foncées et la limite d'erreurs viennent de leurs demandes. Envoyez vos idées à l'e-mail d'assistance de cette page.

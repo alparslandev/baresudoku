@@ -1,28 +1,28 @@
-Bare Sudoku heç bir maneəsi olmayan klassik 9x9 sudokudur. Reklam yoxdur, hesab yoxdur, izləmə yoxdur, internet icazəsi yoxdur. İnternetsiz, oflayn işləyir. Aç və oyna. Giriş yoxdur, açılan pəncərə yoxdur, növbəti tapmacadan əvvəl video yoxdur, gözləməli olduğun enerji yoxdur. Tətbiq heç bir məlumat toplamır; oyunlarınla bağlı heç nə cihazından çıxmır. Təyyarədə, metroda, şəbəkə olmayan hər yerdə işləyir.
+Bare Sudoku heç bir maneəsi olmayan klassik 9x9 sudokudur. Reklam yoxdur, hesab yoxdur, izləmə yoxdur, internet icazəsi yoxdur. İnternetsiz, oflayn işləyir. Aç və oyna. Giriş yoxdur, açılan pəncərə yoxdur, növbəti tapmacadan əvvəl video yoxdur, gözləməli olduğun enerji yoxdur. Tətbiq heç bir məlumat toplamır. Təyyarədə, metroda, şəbəkə olmayan hər yerdə işləyir.
 
 NECƏ OYNANILIR
 9x9 cədvəli elə doldur ki, hər sətirdə, hər sütunda və hər 3x3 blokda 1-dən 9-a qədər rəqəmlər bir dəfə olsun. Yalnız bir rəqəm ala bilən xanalardan başla, namizədləri qeyd kimi yaz; cədvəl addım-addım açılır.
 
 BEŞ SƏVİYYƏ
-Asan, Orta, Çətin, Ekspert və Usta. Hər tapmacanın tam olaraq bir həlli var və yalnız məntiqlə həll olunur; təxmin etməyə ehtiyac yoxdur. Tapmacanın çətinlik dərəcəsi səviyyə adının yanında göstərilir. Asan və Orta yeni başlayanlar və qısa fasilə üçündür, Çətin və Ekspert qabaqcıl texnikalar tələb edir, hər Usta tapmacası isə ən azı üç çətin addım istəyir. Tapmacalar cihazında yaradılır, heç vaxt tükənmir. Bütün səviyyələr, gündəlik tapmaca və bütün köməklər pulsuzdur.
+Asan, Orta, Çətin, Ekspert və Usta. Hər tapmacanın tam olaraq bir həlli var və yalnız məntiqlə həll olunur; təxmin etməyə ehtiyac yoxdur. Çətinlik dərəcəsi səviyyə adının yanında göstərilir, hər Usta tapmacası isə ən azı üç çətin addım istəyir. Tapmacalar cihazında yaradılır, heç vaxt tükənmir. Hər səviyyə yarımçıq oyununu və ən yaxşı vaxtını ayrıca saxlayır. Bütün səviyyələr, gündəlik tapmaca və bütün köməklər pulsuzdur.
 
 GÜNDƏLİK SUDOKU
 Hər gün hər səviyyə üçün yeni tapmaca. Gündəlik seriyanı davam etdir, nəticəni paylaş; həll etdiyin tapmacaların sayını, ən yaxşı və orta vaxtını statistikada gör. Eyni gün hamıya eyni tapmaca düşür; vaxtını dostların və ailənlə müqayisə edə bilərsən.
 
 ÖYRƏDƏN KÖMƏKLƏR
-Kömək doldura biləcəyin növbəti xananı göstərir və texnikanın adını deyir: yeganə namizəd, sətir, sütun və ya blokda rəqəm üçün yeganə yer, kilidlənmiş namizədlər, cütlər və üçlüklər, X-Wing və Y-Wing kimi balıq və qanad nümunələri, Usta səviyyəsində isə zəncirlər, demək olar ki, kilidlənmiş çoxluqlar və məcburi şəbəkələr. Yenidən toxun, rəqəm yerləşsin. Kömək gizli bir eliminasiyaya əsaslanırsa, çıxarılan namizədlərin üstündən qırmızı xətt çəkilir; rəqəmin niyə yeganə seçim olduğunu görürsən. Köməklər sadəcə cavabı vermir, daha çətin tapmacaları özün həll etməyi öyrədir.
+Kömək doldura biləcəyin növbəti xananı göstərir və texnikanın adını deyir: yeganə namizəd, sətir, sütun və ya blokda rəqəm üçün yeganə yer, kilidlənmiş namizədlər, cütlər və üçlüklər, X-Wing və Y-Wing kimi balıq və qanad nümunələri, Usta səviyyəsində isə zəncirlər, demək olar ki, kilidlənmiş çoxluqlar və məcburi şəbəkələr. Yenidən toxun, rəqəm yerləşsin. Çıxarılan namizədlərin üstündən qırmızı xətt çəkilir, rəqəmin niyə yeganə seçim olduğunu görürsən; İzah et isə addım-addım həlledicini baresudoku.com-da brauzerində açır.
 
 SÜRƏTLİ DAXİLETMƏ
-Əvvəl xanaya, sonra rəqəmə toxun, ya da rəqəmə iki dəfə toxunub onu kilidlə və ardıcıl xanaları doldur. Mərkəzdə və ya küncdə qeydlər, xana rəngləri, geri qaytarma, silmə, bir toxunuşla bütün qeydlər, söndürülə bilən səhv işarəsi, gizlədilə bilən taymer; sətir, sütun, blok və eyni rəqəmlər vurğulanır. Rəngi də eyni qaydada kilidləyib bir neçə xananı boyaya, boyanmış xanaya yenidən toxunaraq silə bilərsən. Tapmacanı istədiyin an yenidən başlada bilərsən.
+Əvvəl xanaya, sonra rəqəmə toxun, ya da rəqəmi kilidləyib ardıcıl xanaları doldur: rəqəmə iki dəfə toxun ya da seçilmiş xanadakı rəqəmə yenidən toxun. Mərkəzdə və ya küncdə qeydlər, bir toxunuşla bütün qeydlər. Rəqəm yerləşəndə qeydlər özü silinir, rəqəmi siləndə geri qayıdır. Geri qaytar və təkrarla, altı xana rəngi; sətir, sütun, blok və eyni rəqəm vurğuları; istədiyin an yenidən başla. Hər boş xanada yalnız bir namizəd qalanda Bitir bütün cədvəli bir toxunuşla doldurur.
 
-SƏHV LİMİTİ
-Daha çətin olsun? Menyudan səhv limitini aç: üçüncü səhv rəqəmdə tapmaca bitir, taymerin yanındakı sayğac səhvlərini göstərir. Standart olaraq bağlıdır; istəsən öz tempinlə oynayır, səhvlərini rahatca düzəldirsən.
+İSTƏDİYİN KİMİ OYNA
+Söndürülə bilən səhv işarəsi və üç ürəkli istəyə bağlı səhv limiti: üçüncü səhv rəqəmdə tapmaca bitir, taymerin yanındakı sayğac səhvlərini göstərir. Gizlədilə bilən taymer; oynamağı dayandıranda durur. Səkkiz tema: Mavi, Yaşıl, Bənövşəyi, Firuzəyi, Bej, Tünd göy, Zeytun və Çəhrayı, üstəgəl qaranlıq rejim.
 
 GÖZÜ YORMUR
-Telefonda və planşetdə böyük, aydın rəqəmlər. Səhv rəqəmlər həm rənglənir, həm də altından xətt çəkilir; yalnız rəngə güvənmək məcburiyyətində qalmırsan. Tətbiq sistemin yüksək kontrast ayarına uyğunlaşır və TalkBack ilə işləyir: hər xana, düymə və menyu bəndi səsli oxunur. Xana rəngləri açıq, qaranlıq və bej mövzuda asanlıqla fərqlənəcək şəkildə seçilib. Telefonda, planşetdə və qatlanan ekranda, şaquli və üfüqi, Android 8.0 və daha yenisində işləyir.
+Böyük, aydın rəqəmlər. Səhv rəqəmlər həm rənglənir, həm də altından xətt çəkilir; yalnız rəngə güvənmək məcburiyyətində qalmırsan. Tətbiq sistemin yüksək kontrast ayarına uyğunlaşır və TalkBack ilə işləyir: hər xana, düymə və menyu bəndi səsli oxunur. Telefonda, planşetdə və qatlanan ekranda, şaquli və üfüqi, Android 8.0 və daha yenisində işləyir.
 
 KİÇİK VƏ DÜRÜST
-Tətbiqin hamısı təxminən 78 KB-dır, bir fotodan da kiçikdir. Heç bir icazə istəmir. Oyunun cihazda saxlanılır, qaldığın yerdən davam edirsən. Qaranlıq rejim, beş rəng mövzusu, üfüqi ekran və 59 dil. GPL-3.0 lisenziyası ilə açıq mənbə: github.com/alparslandev/baresudoku
+Tətbiqin hamısı təxminən 78 KB-dır, bir fotodan da kiçikdir. Heç bir icazə istəmir. Oyunun cihazda saxlanılır, qaldığın yerdən davam edirsən. 59 dil. GPL-3.0 lisenziyası ilə açıq mənbə: github.com/alparslandev/baresudoku
 
 TƏK TƏRTİBATÇI HAZIRLAYIR
-Bare Sudoku-nu tək bir müstəqil tərtibatçı hazırlayır, oyunçular formalaşdırır: bej mövzu və daha tünd xana rəngləri oyunçuların istəyi ilə gəldi. Yeniləmələr davam edir: son gələnlər səhv limiti, daha çətin Usta tapmacaları və daha tünd, bir-birindən asan seçilən rəng işarələridir. Tətbiq 59 dildə danışır; aralarında English, Español, Português, Deutsch, Français, Русский, 日本語, 한국어, 中文, हिन्दी, العربية və Türkçe var. Fikirlərini bu səhifədəki dəstək e-poçtuna yaz.
+Bare Sudoku-nu tək bir müstəqil tərtibatçı hazırlayır, oyunçular formalaşdırır: bej mövzu, daha tünd xana rəngləri və səhv limiti oyunçuların istəyi ilə gəldi. Fikirlərini bu səhifədəki dəstək e-poçtuna yaz.

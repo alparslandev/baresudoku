@@ -1,28 +1,28 @@
-Bare Sudoku és Sudoku clàssic 9x9 sense res que faci nosa. Sense anuncis, sense compte, sense seguiment, sense permís d'internet. Funciona sense connexió, sense wifi. Obre'l i juga. Sense inici de sessió, sense finestres emergents, sense vídeos abans del trencaclosques següent i sense esperar energia. L'app no recull cap dada; res de les teves partides surt del dispositiu. Funciona a l'avió, al metro o a qualsevol lloc sense cobertura.
+Bare Sudoku és Sudoku clàssic 9x9 sense res que faci nosa. Sense anuncis, sense compte, sense seguiment, sense permís d'internet. Funciona sense connexió, sense wifi: a l'avió, al metro o a qualsevol lloc sense cobertura. Sense inici de sessió, sense finestres emergents, sense vídeos abans del trencaclosques següent i sense esperar energia. L'app no recull cap dada.
 
 COM ES JUGA
 Omple la graella 9x9 de manera que cada fila, cada columna i cada caixa 3x3 contingui els dígits de l'1 al 9 exactament una vegada. Comença per les caselles on només hi cap un dígit, escriu els candidats com a notes i la graella s'anirà obrint pas a pas.
 
 CINC NIVELLS
-Fàcil, Mitjà, Difícil, Expert i Mestre. Cada trencaclosques té exactament una solució i es resol només amb lògica; no has d'endevinar mai. La puntuació de dificultat del trencaclosques es mostra al costat del nom del nivell. Fàcil i Mitjà són per a principiants i pauses relaxades, Difícil i Expert demanen tècniques avançades, i cada trencaclosques Mestre exigeix com a mínim tres passos difícils. Els trencaclosques es generen al teu dispositiu, així que no s'acaben mai. Tots els nivells, el trencaclosques diari i totes les pistes són gratuïts.
+Fàcil, Mitjà, Difícil, Expert i Mestre. Cada trencaclosques té exactament una solució i es resol només amb lògica; no has d'endevinar mai. La puntuació de dificultat es mostra al costat del nom del nivell, i cada trencaclosques Mestre exigeix com a mínim tres passos difícils. Els trencaclosques es generen al teu dispositiu, així que no s'acaben mai. Cada nivell desa la seva pròpia partida sense acabar i el teu millor temps. Tots els nivells, el trencaclosques diari i totes les pistes són gratuïts.
 
 SUDOKU DIARI
 Cada dia, un trencaclosques nou per a cada nivell. Aconsegueix una sèrie diària, comparteix el resultat i consulta a les estadístiques quants n'has resolt, el teu millor temps i el temps mitjà. Tothom rep el mateix trencaclosques el mateix dia, així que pots comparar temps amb amics i família.
 
 PISTES QUE ENSENYEN
-Una pista assenyala la casella següent que pots omplir i diu el nom de la tècnica: un sol candidat, l'únic lloc per a un dígit en una fila, columna o caixa, candidats bloquejats, parelles i trios, patrons de peix i d'ala com X-Wing i Y-Wing i, al nivell Mestre, cadenes, conjunts quasi bloquejats i xarxes forçades. Toca de nou per col·locar el dígit. Quan una pista depèn d'una eliminació oculta, els candidats descartats es ratllen en vermell, perquè vegis per què el dígit és l'única opció. Les pistes t'ensenyen a resoldre tu mateix trencaclosques més difícils en lloc de donar-te només la resposta.
+Una pista assenyala la casella següent que pots omplir i diu el nom de la tècnica: un sol candidat, l'únic lloc per a un dígit en una fila, columna o caixa, candidats bloquejats, parelles i trios, patrons de peix i d'ala com X-Wing i Y-Wing i, al nivell Mestre, cadenes, conjunts quasi bloquejats i xarxes forçades. Toca de nou per col·locar el dígit. Els candidats descartats es ratllen en vermell, perquè vegis per què el dígit és l'única opció, i Explica obre al navegador el solucionador pas a pas de baresudoku.com.
 
 ENTRADA RÀPIDA
-Toca una casella i després un dígit, o toca un dígit dues vegades per fixar-lo i omplir diverses caselles seguides. Notes al centre o a la cantonada, colors de les caselles, desfés, esborra, omplir totes les notes amb un toc, marcatge d'errors que pots desactivar, un cronòmetre que pots amagar i ressaltat de la fila, la columna, la caixa i els dígits iguals. Fixa un color de la mateixa manera per pintar diverses caselles, i torna a tocar una casella pintada per esborrar-la. Torna a començar un trencaclosques quan vulguis.
+Toca una casella i després un dígit, o fixa un dígit i omple diverses caselles seguides: toca el dígit dues vegades o torna a tocar el dígit de la casella seleccionada. Notes al centre o a la cantonada, i omplir totes les notes amb un toc. Les notes s'esborren soles quan col·loques un dígit i tornen quan l'esborres. Desfés i Refés, sis colors de casella, ressaltat de la fila, la columna, la caixa i els dígits iguals, i reinici en qualsevol moment. Quan cada casella buida té un sol candidat, Acaba omple el tauler amb un toc.
 
-LÍMIT D'ERRORS
-Vols més repte? Activa el límit d'errors al menú: el tercer dígit erroni acaba el trencaclosques, i el comptador al costat del cronòmetre mostra els teus errors. Per defecte està desactivat: també pots jugar al teu ritme i corregir errors lliurement.
+JUGA A LA TEVA MANERA
+Marcatge d'errors que pots desactivar i un límit d'errors opcional amb tres cors. Un cronòmetre que pots amagar; es pausa quan deixes de jugar. Vuit temes: Blau, Verd, Lila, Turquesa, Beix, Blau marí, Oliva i Rosa, a més del mode fosc.
 
 AGRADABLE PER ALS ULLS
-Dígits grans i clars al mòbil i a la tauleta. Els dígits erronis queden subratllats i acolorits alhora, així mai no depens només del color. L'app segueix l'opció d'alt contrast del sistema i funciona amb TalkBack: cada casella, tecla i element del menú té una etiqueta parlada. Els colors de les caselles s'han triat perquè es distingeixin fàcilment als temes clar, fosc i beix.
+Dígits grans i clars. Els dígits erronis queden subratllats i acolorits alhora, l'app segueix l'opció d'alt contrast del sistema i TalkBack llegeix cada casella, tecla i element del menú. Mòbils, tauletes i plegables, en vertical i en horitzontal, amb Android 8.0 o superior.
 
 PETITA I HONESTA
-Tota l'app ocupa uns 78 KB, menys que una sola foto. Cap permís en absolut. La partida es desa al dispositiu i continua on la vas deixar. Mode fosc, cinc temes de color, disposició horitzontal i 59 idiomes. Codi obert sota la llicència GPL-3.0: github.com/alparslandev/baresudoku
+Tota l'app ocupa uns 78 KB, menys que una sola foto. Cap permís en absolut. La partida es desa al dispositiu i continua on la vas deixar. 59 idiomes. Codi obert sota la llicència GPL-3.0: github.com/alparslandev/baresudoku
 
 FET PER UN SOL DESENVOLUPADOR
-Bare Sudoku el fa un sol desenvolupador independent i el modelen els seus jugadors: el tema beix i els colors de casella més foscos van arribar per petició dels jugadors. Envia les teves idees al correu de suport d'aquesta pàgina.
+Bare Sudoku el fa un sol desenvolupador independent i el modelen els seus jugadors: el tema beix, els colors de casella més foscos i el límit d'errors van arribar per petició dels jugadors. Envia les teves idees al correu de suport d'aquesta pàgina.

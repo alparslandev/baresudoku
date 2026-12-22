@@ -1,28 +1,28 @@
-Bare Sudoku ir klasiskais 9x9 sudoku, kam nekas netraucē. Bez reklāmām, bez konta, bez izsekošanas, bez interneta atļaujas. Darbojas bezsaistē, bez wifi. Atver un spēlē. Bez pieteikšanās, bez uznirstošiem logiem, bez video pirms nākamās mīklas un bez enerģijas, kas būtu jāgaida. Lietotne nevāc nekādus datus; nekas par tavām spēlēm neatstāj tavu ierīci. Tā darbojas lidmašīnā, metro vai jebkur, kur nav signāla.
+Bare Sudoku ir klasiskais 9x9 sudoku, kam nekas netraucē. Bez reklāmām, bez konta, bez izsekošanas, bez interneta atļaujas. Darbojas bezsaistē, bez wifi: lidmašīnā, metro vai jebkur, kur nav signāla. Bez pieteikšanās, bez uznirstošiem logiem, bez video pirms nākamās mīklas un bez enerģijas, kas būtu jāgaida. Lietotne nevāc nekādus datus.
 
 KĀ SPĒLĒT
 Aizpildi 9x9 režģi tā, lai katrā rindā, katrā kolonnā un katrā 3x3 kvadrātā cipari no 1 līdz 9 būtu tieši vienu reizi. Sāc ar rūtiņām, kurās der tikai viens cipars, pieraksti kandidātus kā piezīmes, un režģis soli pa solim atvērsies.
 
 PIECI LĪMEŅI
-Viegli, Vidēji, Grūti, Eksperts un Meistars. Katrai mīklai ir tieši viens atrisinājums, un to var atrisināt tikai ar loģiku; nekad nav jāmin. Mīklas grūtības vērtējums tiek rādīts blakus līmeņa nosaukumam. Viegli un Vidēji der iesācējiem un mierīgai atpūtai, Grūti un Eksperts prasa sarežģītus paņēmienus, bet katra Meistara mīkla prasa vismaz trīs grūtus soļus. Mīklas tiek veidotas tavā ierīcē, tāpēc tās nekad nebeidzas. Visi līmeņi, ikdienas mīkla un visi mājieni ir bez maksas.
+Viegli, Vidēji, Grūti, Eksperts un Meistars. Katrai mīklai ir tieši viens atrisinājums, un to var atrisināt tikai ar loģiku; nekad nav jāmin. Grūtības vērtējums tiek rādīts blakus līmeņa nosaukumam, un katra Meistara mīkla prasa vismaz trīs grūtus soļus. Mīklas tiek veidotas tavā ierīcē, tāpēc tās nekad nebeidzas. Katrs līmenis saglabā savu nepabeigto spēli un tavu labāko laiku. Visi līmeņi, ikdienas mīkla un visi mājieni ir bez maksas.
 
 IKDIENAS SUDOKU
-Katru dienu jauna mīkla katram līmenim. Veido ikdienas sēriju, dalies ar rezultātu un statistikā seko atrisināto mīklu skaitam, labākajam un vidējam laikam. Tajā pašā dienā visi saņem vienu un to pašu mīklu, tāpēc vari salīdzināt laikus ar draugiem un ģimeni.
+Katru dienu jauna mīkla katram līmenim. Veido ikdienas sēriju, dalies ar rezultātu un statistikā seko atrisināto mīklu skaitam, labākajam un vidējam laikam. Tajā pašā dienā visi saņem vienu un to pašu mīklu, tāpēc vari salīdzināt laikus ar draugiem.
 
 MĀJIENI, KAS MĀCA
-Mājiens norāda uz nākamo rūtiņu, ko vari aizpildīt, un nosauc paņēmienu: vienīgais kandidāts, vienīgā cipara vieta rindā, kolonnā vai kvadrātā, bloķētie kandidāti, pāri un trijnieki, zivju un spārnu modeļi, piemēram, X-Wing un Y-Wing, bet Meistara līmenī ķēdes, gandrīz bloķētas kopas un piespiedu tīkli. Pieskaries vēlreiz, lai cipars tiktu ierakstīts. Kad mājiens balstās uz slēptu izslēgšanu, izslēgtie kandidāti ir pārsvītroti sarkanā krāsā, lai tu redzētu, kāpēc cipars ir vienīgā izvēle. Mājieni māca pašam risināt grūtākas mīklas, nevis tikai pasaka atbildi.
+Mājiens norāda uz nākamo rūtiņu, ko vari aizpildīt, un nosauc paņēmienu: vienīgais kandidāts, vienīgā cipara vieta rindā, kolonnā vai kvadrātā, bloķētie kandidāti, pāri un trijnieki, zivju un spārnu modeļi, piemēram, X-Wing un Y-Wing, bet Meistara līmenī ķēdes, gandrīz bloķētas kopas un piespiedu tīkli. Pieskaries vēlreiz, lai cipars tiktu ierakstīts. Izslēgtie kandidāti ir pārsvītroti sarkanā krāsā, lai tu redzētu, kāpēc cipars ir vienīgā izvēle, un Skaidrot atver risinātāju soli pa solim vietnē baresudoku.com tavā pārlūkprogrammā.
 
 ĀTRA IEVADE
-Pieskaries rūtiņai, tad ciparam, vai pieskaries ciparam divreiz, lai to bloķētu un aizpildītu vairākas rūtiņas pēc kārtas. Piezīmes centrā vai stūrī, rūtiņu krāsas, atsaukt, dzēst, visu piezīmju aizpildīšana ar vienu pieskārienu, kļūdu atzīmēšana, ko var izslēgt, taimeris, ko var paslēpt, un rindas, kolonnas, kvadrāta un vienādu ciparu izcelšana. Tādā pašā veidā bloķē krāsu, lai iekrāsotu vairākas rūtiņas, un vēlreiz pieskaries iekrāsotai rūtiņai, lai to notīrītu. Mīklu vari sākt no jauna jebkurā brīdī.
+Pieskaries rūtiņai, tad ciparam, vai bloķē ciparu un aizpildi vairākas rūtiņas pēc kārtas: pieskaries ciparam divreiz vai vēlreiz pieskaries atlasītās rūtiņas ciparam. Piezīmes centrā vai stūrī un visu piezīmju aizpildīšana ar vienu pieskārienu. Piezīmes notīrās pašas, kad ieraksti ciparu, un atgriežas, kad to izdzēs. Atsaukt un atkārtot, sešas rūtiņu krāsas, rindas, kolonnas, kvadrāta un vienādu ciparu izcelšana un sākšana no jauna jebkurā brīdī. Kad katrā tukšajā rūtiņā paliek viens kandidāts, Pabeigt aizpilda visu lauku ar vienu pieskārienu.
 
-KĻŪDU LIMITS
-Gribi lielāku izaicinājumu? Izvēlnē ieslēdz kļūdu limitu: trešais nepareizais cipars beidz mīklu, un skaitītājs blakus taimerim rāda tavas kļūdas. Pēc noklusējuma tas ir izslēgts, tāpēc vari spēlēt arī savā tempā un brīvi labot kļūdas.
+SPĒLĒ SAVĀ VEIDĀ
+Kļūdu atzīmēšana, ko var izslēgt, un neobligāts kļūdu limits ar trim sirsniņām. Taimeris, ko var paslēpt; tas apstājas, kad beidz spēlēt. Astoņi motīvi: Zils, Zaļš, Violets, Tirkīzzils, Bēšs, Tumši zils, Olīvu un Rozā, kā arī tumšais režīms.
 
 SAUDZĒ ACIS
-Lieli, skaidri cipari telefonos un planšetdatoros. Nepareizie cipari ir gan pasvītroti, gan iekrāsoti, tāpēc nekad nav jāpaļaujas tikai uz krāsu. Lietotne ievēro sistēmas augsta kontrasta iestatījumu un darbojas ar TalkBack: katrai rūtiņai, taustiņam un izvēlnes vienumam ir izrunājama etiķete. Rūtiņu krāsas izvēlētas tā, lai tās būtu viegli atšķirt gaišajā, tumšajā un bēšajā motīvā. Darbojas telefonos, planšetdatoros un salokāmās ierīcēs, vertikāli un horizontāli, ar Android 8.0 un jaunākām versijām.
+Lieli, skaidri cipari. Nepareizie cipari ir gan pasvītroti, gan iekrāsoti, lietotne ievēro sistēmas augsta kontrasta iestatījumu, un TalkBack nolasa katru rūtiņu, taustiņu un izvēlnes vienumu. Telefoni, planšetdatori un salokāmās ierīces, vertikāli un horizontāli, Android 8.0 un jaunāka versija.
 
 MAZA UN GODĪGA
-Visa lietotne ir apmēram 78 KB, mazāka par vienu fotogrāfiju. Nekādu atļauju. Tava spēle tiek saglabāta ierīcē un turpinās tur, kur pārtrauci. Tumšais režīms, pieci krāsu motīvi, ainavas izkārtojums un 59 valodas. Atvērtā pirmkoda ar GPL-3.0 licenci: github.com/alparslandev/baresudoku
+Visa lietotne ir apmēram 78 KB, mazāka par vienu fotogrāfiju. Nekādu atļauju. Tava spēle tiek saglabāta ierīcē un turpinās tur, kur pārtrauci. 59 valodas. Atvērtā pirmkoda ar GPL-3.0 licenci: github.com/alparslandev/baresudoku
 
 VIENA IZSTRĀDĀTĀJA DARBS
-Bare Sudoku izstrādā viens neatkarīgs izstrādātājs, bet tā veidolu nosaka spēlētāji: bēšais motīvs un tumšākās rūtiņu krāsas radās pēc spēlētāju lūguma. Atjauninājumi turpina nākt: jaunākie pievienoja kļūdu limitu, grūtākas Meistara mīklas un tumšākas, vieglāk atšķiramas krāsu atzīmes. Sūti savas idejas uz atbalsta e-pastu, kas norādīts šajā lapā.
+Bare Sudoku izstrādā viens neatkarīgs izstrādātājs, bet tā veidolu nosaka spēlētāji: bēšais motīvs, tumšākās rūtiņu krāsas un kļūdu limits radās pēc spēlētāju lūguma. Sūti savas idejas uz atbalsta e-pastu, kas norādīts šajā lapā.

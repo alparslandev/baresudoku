@@ -1,28 +1,28 @@
-Bare Sudoku ist klassisches 9x9-Sudoku, bei dem nichts im Weg steht. Keine Werbung, kein Konto, kein Tracking, keine Internet-Berechtigung. Es funktioniert offline, ohne WLAN. Öffnen und spielen. Keine Anmeldung, keine Pop-ups, kein Video vor dem nächsten Rätsel, kein Warten auf Energie. Die App sammelt keine Daten; nichts von deinen Spielen verlässt das Gerät. Sie läuft im Flugzeug, in der U-Bahn und überall ohne Netz.
+Bare Sudoku ist klassisches 9x9-Sudoku, bei dem nichts im Weg steht. Keine Werbung, kein Konto, kein Tracking, keine Internet-Berechtigung. Es funktioniert offline, ohne WLAN: im Flugzeug, in der U-Bahn und überall ohne Netz. Keine Anmeldung, keine Pop-ups, kein Video vor dem nächsten Rätsel, kein Warten auf Energie. Die App sammelt keine Daten.
 
 SO WIRD GESPIELT
 Fülle das 9x9-Gitter so, dass jede Zeile, jede Spalte und jeder 3x3-Block die Ziffern 1 bis 9 genau einmal enthält. Starte bei Feldern, in die nur eine Ziffer passt, trag Kandidaten als Notizen ein, und das Gitter öffnet sich Schritt für Schritt.
 
 FÜNF STUFEN
-Leicht, Mittel, Schwer, Experte und Meister. Jedes Rätsel hat genau eine Lösung und lässt sich allein durch Logik lösen; raten musst du nie. Die Schwierigkeitswertung des Rätsels steht neben dem Namen der Stufe. Leicht und Mittel sind ideal für Einsteiger und zum Entspannen, Schwer und Experte erfordern fortgeschrittene Techniken, jedes Meister-Rätsel mindestens drei schwere Schritte. Die Rätsel entstehen auf deinem Gerät und gehen nie aus. Alle Stufen, das Tagesrätsel und alle Tipps sind gratis.
+Leicht, Mittel, Schwer, Experte und Meister. Jedes Rätsel hat genau eine Lösung und lässt sich allein durch Logik lösen; raten musst du nie. Die Schwierigkeitswertung steht neben dem Namen der Stufe, und jedes Meister-Rätsel verlangt mindestens drei schwere Schritte. Die Rätsel entstehen auf deinem Gerät und gehen nie aus. Jede Stufe merkt sich ihr eigenes unfertiges Spiel und deine beste Zeit. Alle Stufen, das Tagesrätsel und alle Tipps sind gratis.
 
 TÄGLICHES SUDOKU
-Jeden Tag ein neues Tagesrätsel für jede Stufe. Baue eine Tagesserie auf, teile dein Ergebnis und verfolge in der Statistik, wie viele Rätsel du gelöst hast, dazu deine beste und deine durchschnittliche Zeit. Am selben Tag bekommen alle dasselbe Rätsel: Vergleiche deine Zeiten mit Freunden und Familie.
+Jeden Tag ein neues Rätsel für jede Stufe. Baue eine Tagesserie auf, teile dein Ergebnis und verfolge in der Statistik, wie viele Rätsel du gelöst hast, dazu deine beste und deine durchschnittliche Zeit. Am selben Tag bekommen alle dasselbe Rätsel: Vergleiche deine Zeiten mit Freunden und Familie.
 
 TIPPS, AUS DENEN DU LERNST
-Ein Tipp zeigt das nächste Feld, das du ausfüllen kannst, und nennt die Technik: ein einziger Kandidat, der einzige Platz für eine Ziffer in einer Zeile, einer Spalte oder einem Block, blockierte Kandidaten, Paare und Tripel, Fisch- und Wing-Muster wie X-Wing und Y-Wing und auf der Stufe Meister auch Ketten, fast gesperrte Sets und Erzwingungsnetze. Noch einmal antippen, um die Ziffer zu setzen. Beruht ein Tipp auf einer versteckten Eliminierung, sind die ausgeschlossenen Kandidaten rot durchgestrichen: So siehst du, warum nur diese Ziffer passt. Die Tipps verraten nicht nur die Lösung, sie lehren dich, schwerere Rätsel selbst zu lösen.
+Ein Tipp zeigt das nächste Feld, das du ausfüllen kannst, und nennt die Technik: ein einziger Kandidat, der einzige Platz für eine Ziffer in einer Zeile, einer Spalte oder einem Block, blockierte Kandidaten, Paare und Tripel, Fisch- und Wing-Muster wie X-Wing und Y-Wing und auf der Stufe Meister auch Ketten, fast gesperrte Sets und Erzwingungsnetze. Noch einmal antippen, um die Ziffer zu setzen. Ausgeschlossene Kandidaten sind rot durchgestrichen, so siehst du, warum nur diese Ziffer passt. Erklären öffnet den Schritt-für-Schritt-Löser auf baresudoku.com in deinem Browser.
 
 SCHNELLE EINGABE
-Tippe auf ein Feld und dann auf eine Ziffer, oder tippe zweimal auf eine Ziffer, um sie zu fixieren und mehrere Felder nacheinander zu füllen. Notizen in der Mitte oder in der Ecke, Feldfarben, Rückgängig, Löschen, alle Notizen mit einem Fingertipp füllen, eine abschaltbare Fehlermarkierung, ein Timer, den du ausblenden kannst, und Hervorhebungen für Zeile, Spalte, Block und gleiche Ziffern. Genauso fixierst du eine Farbe, um mehrere Felder zu färben; nochmal antippen entfernt sie. Jedes Rätsel lässt sich jederzeit neu starten.
+Tippe auf ein Feld und dann auf eine Ziffer, oder fixiere eine Ziffer und fülle mehrere Felder nacheinander: tippe zweimal auf die Ziffer oder noch einmal auf die Ziffer des gewählten Feldes. Notizen in der Mitte oder in der Ecke und alle Notizen mit einem Fingertipp füllen. Notizen löschen sich von selbst, wenn du eine Ziffer setzt, und kommen zurück, wenn du sie löschst. Rückgängig und Wiederholen, sechs Feldfarben, Hervorhebungen für Zeile, Spalte, Block und gleiche Ziffern und Neustart jederzeit. Bleibt in jedem leeren Feld nur noch ein Kandidat, füllt Abschließen das Gitter mit einem Fingertipp.
 
-FEHLERLIMIT
-Lust auf mehr Herausforderung? Schalte im Menü das Fehlerlimit ein: Die dritte falsche Ziffer beendet das Rätsel, der Zähler neben dem Timer zeigt deine Fehler. Standardmäßig ist es aus: Spiel in deinem Tempo und korrigiere Fehler frei.
+SPIEL, WIE DU WILLST
+Eine abschaltbare Fehlermarkierung und ein optionales Fehlerlimit mit drei Herzen. Ein Timer, den du ausblenden kannst; er pausiert, wenn du aufhörst zu spielen. Acht Designs: Blau, Grün, Lila, Türkis, Beige, Marine, Oliv und Rosa, dazu der Dunkelmodus.
 
 SCHONEND FÜR DIE AUGEN
-Große, klare Ziffern auf Smartphone und Tablet. Falsche Ziffern sind farbig und unterstrichen, du verlässt dich also nie nur auf Farbe. Die App folgt der Systemeinstellung für hohen Kontrast und unterstützt TalkBack: Jedes Feld, jede Taste und jeder Menüpunkt wird vorgelesen. Die Feldfarben bleiben im hellen, dunklen und beigen Design gut unterscheidbar.
+Große, klare Ziffern. Falsche Ziffern sind farbig und unterstrichen, die App folgt der Systemeinstellung für hohen Kontrast, und TalkBack liest jedes Feld, jede Taste und jeden Menüpunkt vor. Smartphones, Tablets und faltbare Geräte, Hoch- und Querformat, Android 8.0 und neuer.
 
 KLEIN UND EHRLICH
-Die ganze App ist etwa 78 KB groß, kleiner als ein einzelnes Foto. Sie braucht gar keine Berechtigungen. Dein Spiel wird auf dem Gerät gespeichert und geht dort weiter, wo du aufgehört hast. Dunkelmodus, fünf Farbdesigns, Querformat und 59 Sprachen. Open Source unter der GPL-3.0-Lizenz: github.com/alparslandev/baresudoku
+Die ganze App ist etwa 78 KB groß, kleiner als ein einzelnes Foto. Sie braucht gar keine Berechtigungen. Dein Spiel wird auf dem Gerät gespeichert und geht dort weiter, wo du aufgehört hast. 59 Sprachen. Open Source unter der GPL-3.0-Lizenz: github.com/alparslandev/baresudoku
 
 VON EINEM ENTWICKLER
-Bare Sudoku stammt von einem unabhängigen Entwickler und wird von den Spielern geprägt: Das beige Design und die dunkleren Feldfarben kamen auf ihren Wunsch. Schick deine Ideen an die Support-E-Mail auf dieser Seite.
+Bare Sudoku stammt von einem unabhängigen Entwickler und wird von den Spielern geprägt: Das beige Design, die dunkleren Feldfarben und das Fehlerlimit kamen auf ihren Wunsch. Schick deine Ideen an die Support-E-Mail auf dieser Seite.

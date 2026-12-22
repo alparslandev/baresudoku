@@ -1,28 +1,28 @@
-Bare Sudoku je klasični sudoku 9x9 bez ičega što smeta. Bez reklama, bez računa, bez praćenja, bez dozvole za internet. Radi offline, bez Wi-Fi mreže. Otvori i igraj. Bez prijave, bez skočnih prozora, bez videa prije sljedeće zagonetke i bez energije koju moraš čekati. Aplikacija ne prikuplja nikakve podatke; ništa o tvojim igrama ne napušta tvoj uređaj. Radi u zrakoplovu, u podzemnoj željeznici i svugdje bez signala.
+Bare Sudoku je klasični sudoku 9x9 bez ičega što smeta. Bez reklama, bez računa, bez praćenja, bez dozvole za internet. Radi offline, bez Wi-Fi mreže: u zrakoplovu, u podzemnoj željeznici i svugdje bez signala. Bez prijave, bez skočnih prozora, bez videa prije sljedeće zagonetke i bez energije koju moraš čekati. Aplikacija ne prikuplja nikakve podatke.
 
 KAKO SE IGRA
 Popuni mrežu 9x9 tako da svaki redak, svaki stupac i svaki blok 3x3 sadrži znamenke od 1 do 9 točno jednom. Počni od polja u koja stane samo jedna znamenka, upiši kandidate kao bilješke i mreža se otvara korak po korak.
 
 PET RAZINA
-Lako, Srednje, Teško, Ekspert i Majstor. Svaka zagonetka ima točno jedno rješenje i može se riješiti samo logikom; nikad ne moraš pogađati. Ocjena težine zagonetke prikazana je uz naziv razine. Lako i Srednje pogodni su za početnike i opuštenu pauzu, Teško i Ekspert traže napredne tehnike, a svaka zagonetka razine Majstor traži barem tri teška koraka. Zagonetke nastaju na tvom uređaju, pa ti nikad neće ponestati. Sve razine, dnevna zagonetka i svi savjeti su besplatni.
+Lako, Srednje, Teško, Ekspert i Majstor. Svaka zagonetka ima točno jedno rješenje i može se riješiti samo logikom; nikad ne moraš pogađati. Ocjena težine prikazana je uz naziv razine, a svaka zagonetka razine Majstor traži barem tri teška koraka. Zagonetke nastaju na tvom uređaju, pa ti nikad neće ponestati. Svaka razina zasebno pamti tvoju nedovršenu igru i tvoje najbolje vrijeme. Sve razine, dnevna zagonetka i svi savjeti su besplatni.
 
 DNEVNI SUDOKU
 Svaki dan nova zagonetka za svaku razinu. Održavaj dnevni niz, podijeli rezultat i prati u statistici broj riješenih zagonetki, najbolje i prosječno vrijeme. Svi isti dan dobivaju istu zagonetku, pa možeš usporediti vremena s prijateljima i obitelji.
 
 SAVJETI KOJI UČE
-Savjet pokazuje sljedeće polje koje možeš popuniti i imenuje tehniku: jedan kandidat, jedino mjesto za znamenku u retku, stupcu ili bloku, zaključani kandidati, parovi i trojke, obrasci riba i krila kao što su X-Wing i Y-Wing, a na razini Majstor lanci, gotovo zaključani skupovi i prisilne mreže. Ponovno dodirni savjet da postaviš znamenku. Kad savjet ovisi o skrivenoj eliminaciji, isključeni kandidati prekriženi su crvenom bojom, pa vidiš zašto je znamenka jedini izbor. Savjeti te uče samostalno rješavati teže zagonetke, umjesto da ti samo daju odgovor.
+Savjet pokazuje sljedeće polje koje možeš popuniti i imenuje tehniku: jedan kandidat, jedino mjesto za znamenku u retku, stupcu ili bloku, zaključani kandidati, parovi i trojke, obrasci riba i krila kao što su X-Wing i Y-Wing, a na razini Majstor lanci, gotovo zaključani skupovi (ALS) i prisilne mreže. Ponovno dodirni da postaviš znamenku. Isključeni kandidati prekriženi su crvenom bojom, pa vidiš zašto je znamenka jedini izbor, a Objasni u pregledniku otvara korak-po-korak rješavač na baresudoku.com.
 
 BRZ UNOS
-Dodirni polje pa znamenku ili dvaput dodirni znamenku da je zaključaš i popuniš više polja zaredom. Bilješke u sredini ili u kutu polja, boje polja, poništavanje, brisanje, popunjavanje svih bilješki jednim dodirom, označavanje pogrešaka koje se može isključiti, mjerač vremena koji se može sakriti te isticanje retka, stupca, bloka i iste znamenke. Na isti način zaključaj boju da obojiš više polja, a ponovno dodirni obojeno polje da ga očistiš. Zagonetku možeš početi ispočetka u bilo kojem trenutku.
+Dodirni polje pa znamenku ili zaključaj znamenku i popuni više polja zaredom: dvaput dodirni znamenku ili ponovno dodirni znamenku odabranog polja. Bilješke u sredini ili u kutu polja i popunjavanje svih bilješki jednim dodirom. Bilješke se same brišu kad postaviš znamenku i vraćaju se kad je obrišeš. Poništi i Ponovi, šest boja polja, isticanje retka, stupca, bloka i iste znamenke te početak ispočetka u bilo kojem trenutku. Kad je u svakom praznom polju ostao jedan kandidat, Završi popunjava ploču jednim dodirom.
 
-OGRANIČENJE POGREŠAKA
-Želiš veći izazov? Uključi ograničenje pogrešaka u izborniku: treća pogrešna znamenka završava zagonetku, a brojač uz mjerač vremena pokazuje tvoje pogreške. Zadano je isključeno, pa možeš igrati i svojim tempom i slobodno ispravljati pogreške.
+IGRAJ PO SVOJE
+Označavanje pogrešaka koje se može isključiti i neobavezno ograničenje pogrešaka s tri srca. Mjerač vremena koji se može sakriti; staje kad prestaneš igrati. Osam tema: Plava, Zelena, Ljubičasta, Tirkizna, Bež, Tamnoplava, Maslinasta i Ružičasta, uz tamni način.
 
 UGODNO ZA OČI
-Velike, jasne znamenke na mobitelima i tabletima. Pogrešne znamenke su i podcrtane i obojene, pa se nikad ne moraš oslanjati samo na boju. Aplikacija prati sustavnu postavku visokog kontrasta i radi s uslugom TalkBack: svako polje, tipka i stavka izbornika imaju izgovorenu oznaku. Boje polja odabrane su tako da se lako razlikuju u svijetloj, tamnoj i bež temi. Radi na mobitelima, tabletima i preklopnim uređajima, uspravno i vodoravno, na Android 8.0 i novijim verzijama.
+Velike, jasne znamenke. Pogrešne znamenke su i obojene i podcrtane, aplikacija prati sustavnu postavku visokog kontrasta, a TalkBack čita svako polje, tipku i stavku izbornika. Mobiteli, tableti i preklopni uređaji, uspravno i vodoravno, Android 8.0 i noviji.
 
 MALO I POŠTENO
-Cijela aplikacija ima oko 78 KB, manje od jedne fotografije. Bez ikakvih dozvola. Igra se sprema na uređaj i nastavlja tamo gdje je prekinuta. Tamni način, pet tema boja, vodoravni raspored i 59 jezika. Otvoreni kod pod licencom GPL-3.0: github.com/alparslandev/baresudoku
+Cijela aplikacija ima oko 78 KB, manje od jedne fotografije. Bez ikakvih dozvola. Igra se sprema na uređaj i nastavlja tamo gdje je prekinuta. 59 jezika. Otvoreni kod pod licencom GPL-3.0: github.com/alparslandev/baresudoku
 
 DJELO JEDNOG PROGRAMERA
-Bare Sudoku izrađuje jedan neovisni programer, a oblikuju ga igrači: bež tema i tamnije boje polja stigle su na zahtjev igrača. Ažuriranja stalno stižu: nedavna su donijela ograničenje pogrešaka, teže zagonetke razine Majstor i tamnije oznake boja koje se lakše razlikuju. Pošalji svoje ideje na adresu e-pošte za podršku na ovoj stranici.
+Bare Sudoku izrađuje jedan neovisni programer, a oblikuju ga igrači: bež tema, tamnije boje polja i ograničenje pogrešaka stigli su na njihov zahtjev. Pošalji svoje ideje na adresu e-pošte za podršku na ovoj stranici.

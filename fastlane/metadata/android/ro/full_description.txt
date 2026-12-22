@@ -1,28 +1,28 @@
-Bare Sudoku este Sudoku clasic 9x9, fără nimic care să-ți stea în cale. Fără reclame, fără cont, fără urmărire, fără permisiune de internet. Funcționează offline, fără wifi. Deschide-l și joacă. Fără autentificare, fără ferestre pop-up, fără video înaintea puzzle-ului următor și fără energie de așteptat. Aplicația nu colectează date; nimic despre jocurile tale nu părăsește dispozitivul. Merge în avion, la metrou sau oriunde nu ai semnal.
+Bare Sudoku este Sudoku clasic 9x9, fără nimic care să-ți stea în cale. Fără reclame, fără cont, fără urmărire, fără permisiune de internet. Funcționează offline, fără wifi: în avion, la metrou sau oriunde nu ai semnal. Fără autentificare, fără ferestre pop-up, fără video înaintea puzzle-ului următor și fără energie de așteptat. Aplicația nu colectează date.
 
 CUM SE JOACĂ
 Completează grila 9x9 astfel încât fiecare rând, coloană și bloc 3x3 să conțină cifrele de la 1 la 9 o singură dată. Începe cu celulele în care încape o singură cifră, scrie candidații ca notițe, iar grila se deschide pas cu pas.
 
 CINCI NIVELURI
-Ușor, Mediu, Greu, Expert și Maestru. Fiecare puzzle are exact o soluție și se rezolvă doar prin logică și nu cere niciodată ghicit. Gradul de dificultate al puzzle-ului este afișat lângă numele nivelului. Ușor și Mediu sunt pentru începători și o pauză relaxantă, Greu și Expert cer tehnici avansate, iar fiecare puzzle Maestru cere cel puțin trei pași grei. Puzzle-urile sunt generate pe dispozitivul tău, deci nu se termină niciodată. Toate nivelurile, puzzle-ul zilei și toate indiciile sunt gratuite.
+Ușor, Mediu, Greu, Expert și Maestru. Fiecare puzzle are exact o soluție și se rezolvă doar prin logică; nu cere niciodată ghicit. Gradul de dificultate este afișat lângă numele nivelului, iar fiecare puzzle Maestru cere cel puțin trei pași grei. Puzzle-urile sunt generate pe dispozitivul tău, deci nu se termină niciodată. Fiecare nivel își păstrează separat jocul neterminat și cel mai bun timp al tău. Toate nivelurile, puzzle-ul zilei și toate indiciile sunt gratuite.
 
 SUDOKU ZILEI
-În fiecare zi, un puzzle nou al zilei pentru fiecare nivel. Construiește o serie zilnică, distribuie rezultatul și urmărește în statistici numărul de puzzle-uri rezolvate, cel mai bun timp și timpul mediu. În aceeași zi, toată lumea primește același puzzle, așa că îți poți compara timpii cu prietenii și familia.
+În fiecare zi, un puzzle nou pentru fiecare nivel. Construiește o serie zilnică, distribuie rezultatul și urmărește în statistici numărul de puzzle-uri rezolvate, cel mai bun timp și timpul mediu. În aceeași zi, toată lumea primește același puzzle, așa că îți poți compara timpii cu prietenii și familia.
 
 INDICII CARE TE ÎNVAȚĂ
-Un indiciu îți arată următoarea celulă pe care o poți completa și numește tehnica: un singur candidat, singurul loc pentru o cifră pe un rând, pe o coloană sau într-un bloc, candidați blocați, perechi și triplete, modele de tip pește și aripă, precum X-Wing și Y-Wing, iar la nivelul Maestru lanțuri, seturi aproape blocate și rețele de forțare. Atinge din nou pentru a plasa cifra. Când un indiciu se bazează pe o eliminare ascunsă, candidații excluși sunt tăiați cu roșu, ca să vezi de ce cifra este singura variantă. În loc să-ți dea doar răspunsul, indiciile te învață să rezolvi singur puzzle-uri mai grele.
+Un indiciu îți arată următoarea celulă pe care o poți completa și numește tehnica: un singur candidat, singurul loc pentru o cifră pe un rând, pe o coloană sau într-un bloc, candidați blocați, perechi și triplete, modele de tip pește și aripă, precum X-Wing și Y-Wing, iar la nivelul Maestru lanțuri, seturi aproape blocate (ALS) și rețele de forțare. Atinge din nou pentru a plasa cifra. Candidații excluși sunt tăiați cu roșu, ca să vezi de ce cifra este singura variantă, iar Explică deschide în browser rezolvarea pas cu pas de pe baresudoku.com.
 
 INTRODUCERE RAPIDĂ
-Atinge o celulă, apoi o cifră, sau atinge o cifră de două ori ca să o blochezi și să completezi mai multe celule la rând. Notițe în centru sau în colț, culori pentru celule, anulare, ștergere, completarea tuturor notițelor cu o atingere, marcarea greșelilor, care se poate opri, un cronometru pe care îl poți ascunde și evidențierea rândului, coloanei, blocului și a aceleiași cifre. La fel poți bloca o culoare ca să colorezi mai multe celule, iar o nouă atingere pe o celulă colorată o șterge. Poți reîncepe un puzzle oricând.
+Atinge o celulă, apoi o cifră, sau blochează o cifră și completează mai multe celule la rând: atinge cifra de două ori sau atinge din nou cifra celulei selectate. Notițe în centru sau în colț și completarea tuturor notițelor cu o atingere. Notițele se șterg singure când plasezi o cifră și revin când o ștergi. Anulează și Refă, șase culori pentru celule, evidențierea rândului, coloanei, blocului și a aceleiași cifre și reluarea de la început oricând. Când în fiecare celulă goală a rămas un singur candidat, Finalizează completează grila cu o atingere.
 
-LIMITĂ GREȘELI
-Vrei o provocare mai mare? Activează limita de greșeli din meniu: a treia cifră greșită încheie puzzle-ul, iar contorul de lângă cronometru îți arată greșelile. Implicit este oprită, deci poți juca și în ritmul tău, corectând liber greșelile.
+JOACĂ-L CUM VREI
+Marcarea greșelilor, care se poate opri, și o limită de greșeli opțională, cu trei inimi. Un cronometru pe care îl poți ascunde; se oprește când nu mai joci. Opt teme: Albastru, Verde, Mov, Turcoaz, Bej, Bleumarin, Măsliniu și Roz, plus modul întunecat.
 
 BLÂND CU OCHII
-Cifre mari și clare pe telefon și tabletă. Cifrele greșite sunt colorate și subliniate, deci nu depinzi niciodată doar de culoare. Aplicația respectă setarea de contrast ridicat a sistemului și funcționează cu TalkBack: fiecare celulă, tastă și opțiune din meniu are o etichetă vocală. Culorile celulelor rămân ușor de deosebit în temele luminoasă, întunecată și bej.
+Cifre mari și clare. Cifrele greșite sunt colorate și subliniate, aplicația respectă setarea de contrast ridicat a sistemului, iar TalkBack citește fiecare celulă, tastă și opțiune din meniu. Telefoane, tablete și dispozitive pliabile, pe verticală și pe orizontală, Android 8.0 și mai nou.
 
 MIC ȘI CINSTIT
-Toată aplicația are aproximativ 78 KB, mai puțin decât o singură fotografie. Nicio permisiune. Jocul tău se salvează pe dispozitiv și continuă de unde ai rămas. Mod întunecat, cinci teme de culori, așezare pe orizontală și 59 de limbi. Open source sub licența GPL-3.0: github.com/alparslandev/baresudoku
+Toată aplicația are aproximativ 78 KB, mai puțin decât o singură fotografie. Nicio permisiune. Jocul tău se salvează pe dispozitiv și continuă de unde ai rămas. 59 de limbi. Open source sub licența GPL-3.0: github.com/alparslandev/baresudoku
 
 FĂCUT DE UN SINGUR DEZVOLTATOR
-Bare Sudoku este făcut de un dezvoltator independent și modelat de jucători: tema bej și culorile mai închise ale celulelor au venit la cererea lor. Trimite-ți ideile la adresa de e-mail de asistență de pe această pagină.
+Bare Sudoku este făcut de un dezvoltator independent și modelat de jucători: tema bej, culorile mai închise ale celulelor și limita de greșeli au venit la cererea lor. Trimite-ți ideile la adresa de e-mail de asistență de pe această pagină.
