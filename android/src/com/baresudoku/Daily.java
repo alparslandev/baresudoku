@@ -58,7 +58,7 @@ final class Daily {
         if (days.contains(day)) return;
         days.add(day);
         Collections.sort(days);
-        while (days.size() > 400) days.remove(0);
+        while (days.size() > 800) days.remove(0);
         StringBuilder sb = new StringBuilder();
         for (String d : days) {
             if (sb.length() > 0) sb.append(';');

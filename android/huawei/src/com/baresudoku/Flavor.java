@@ -28,4 +28,8 @@ final class Flavor {
 
     static void postScore(MainActivity host, int level, int seconds) {
     }
+
+    static void askReview(MainActivity host) {
+        if (Review.installedFromAppGallery(host)) Review.openStore(host);
+    }
 }

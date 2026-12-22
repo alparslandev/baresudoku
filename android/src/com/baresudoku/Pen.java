@@ -97,6 +97,14 @@ final class Pen {
         drawText(c, label, r.centerX(), cy, fit(label, size, maxWidth), color, face);
     }
 
+    void strokeRect(Canvas c, RectF r, int color, float width, float radius) {
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(width);
+        paint.setColor(color);
+        c.drawRoundRect(r, radius, radius, paint);
+        paint.setStyle(Paint.Style.FILL);
+    }
+
     void fillRect(Canvas c, float l, float t, float r, float b, int color, float radius) {
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(color);

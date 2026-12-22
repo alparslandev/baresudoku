@@ -265,10 +265,13 @@ final class Store {
                     client(app).queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build(), new PurchasesResponseListener() {
                         public void onQueryPurchasesResponse(BillingResult result, List<Purchase> purchases) {
                             boolean found = false;
-                            if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
+                            boolean revoked = false;
+                            boolean answered = result.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null;
+                            if (answered) {
                                 for (Purchase purchase : purchases) if (deliver(purchase)) found = true;
+                                revoked = revokeUnless(holdsSupporter(purchases));
                             }
-                            finishOwned(mode, found, result.getResponseCode() != BillingClient.BillingResponseCode.OK);
+                            finishOwned(mode, found || (revoked && mode == SILENT), !answered);
                         }
                     });
                 } catch (RuntimeException e) {
@@ -286,6 +289,19 @@ final class Store {
         } else {
             done(found ? SupportView.THANKS : SupportView.FAIL);
         }
+    }
+
+    static boolean holdsSupporter(List<Purchase> purchases) {
+        for (Purchase purchase : purchases) {
+            if (purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED && purchase.getProducts().contains(SUPPORTER)) return true;
+        }
+        return false;
+    }
+
+    static boolean revokeUnless(boolean holds) {
+        if (holds || !supporter()) return false;
+        MainActivity.prefs.edit().putBoolean("sp", false).apply();
+        return true;
     }
 
     static boolean deliver(Purchase purchase) {

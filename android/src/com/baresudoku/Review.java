@@ -11,7 +11,11 @@ final class Review {
     static final int GALLERY_RATED = 102;
     static final int GALLERY_COMMENTED = 103;
     static final int GALLERY_CANCELLED = 108;
-    static boolean offered;
+    static final long ASK_DELAY_MS = 1500;
+
+    static boolean rateShown() {
+        return !MainActivity.questBuild;
+    }
 
     static boolean due() {
         if (MainActivity.questBuild) return false;
@@ -19,18 +23,22 @@ final class Review {
         int total = 0;
         for (int level = 0; level < Sudoku.LEVELS; level++) total += a[level * 4 + 1];
         int asked = MainActivity.prefs.getInt("rv", 0);
-        if (asked == Integer.MAX_VALUE || total < REVIEW_EVERY || total - asked < REVIEW_EVERY) return false;
+        if (asked == Integer.MAX_VALUE) asked = 0;
+        if (total < REVIEW_EVERY || total - asked < REVIEW_EVERY) return false;
         MainActivity.prefs.edit().putInt("rv", total).apply();
         return true;
     }
 
-    static void offerIfDue() {
-        offered = due();
+    static void askIfDue(MainActivity host, android.view.View view) {
+        if (!due()) return;
+        view.postDelayed(new Runnable() {
+            public void run() {
+                Flavor.askReview(host);
+            }
+        }, ASK_DELAY_MS);
     }
 
     static void tapped(MainActivity host) {
-        MainActivity.prefs.edit().putInt("rv", Integer.MAX_VALUE).apply();
-        offered = false;
         openStore(host);
     }
 

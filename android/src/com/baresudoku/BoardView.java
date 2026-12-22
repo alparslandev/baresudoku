@@ -7,6 +7,7 @@ import android.graphics.Canvas;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.SystemClock;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowInsets;
@@ -100,7 +101,13 @@ class BoardView extends View {
         float x = e.getX();
         float y = e.getY();
         syncLayout();
-        if (action == MotionEvent.ACTION_DOWN) timer.input();
+        if (action == MotionEvent.ACTION_DOWN) {
+            timer.input();
+            if (menu.cursorShown) {
+                menu.cursorShown = false;
+                invalidate();
+            }
+        }
         if (overlay()) {
             if (action == MotionEvent.ACTION_DOWN) {
                 downTarget = stats.open ? stats.target(x, y) : menu.target(x, y);
@@ -134,11 +141,90 @@ class BoardView extends View {
         return true;
     }
 
+    static final int REDO_KEY = 304;
+
+    boolean key(int code, KeyEvent e) {
+        int digit = 0;
+        int dir = -1;
+        int tool = 0;
+        boolean select = false;
+        boolean escape = false;
+        boolean command = e.isCtrlPressed() || e.isMetaPressed();
+        if (code >= KeyEvent.KEYCODE_1 && code <= KeyEvent.KEYCODE_9) digit = code - KeyEvent.KEYCODE_1 + 1;
+        else if (code >= KeyEvent.KEYCODE_NUMPAD_1 && code <= KeyEvent.KEYCODE_NUMPAD_9) digit = code - KeyEvent.KEYCODE_NUMPAD_1 + 1;
+        else if (code == KeyEvent.KEYCODE_DPAD_UP) dir = 0;
+        else if (code == KeyEvent.KEYCODE_DPAD_DOWN) dir = 1;
+        else if (code == KeyEvent.KEYCODE_DPAD_LEFT) dir = 2;
+        else if (code == KeyEvent.KEYCODE_DPAD_RIGHT) dir = 3;
+        else if (code == KeyEvent.KEYCODE_DEL || code == KeyEvent.KEYCODE_FORWARD_DEL) tool = 201;
+        else if (code == KeyEvent.KEYCODE_U) tool = e.isShiftPressed() ? REDO_KEY : 200;
+        else if (code == KeyEvent.KEYCODE_Z && command) tool = e.isShiftPressed() ? REDO_KEY : 200;
+        else if (code == KeyEvent.KEYCODE_Y && command) tool = REDO_KEY;
+        else if (code == KeyEvent.KEYCODE_N) tool = 202;
+        else if (code == KeyEvent.KEYCODE_F) tool = 203;
+        else if (code == KeyEvent.KEYCODE_H) tool = 204;
+        else if (code == KeyEvent.KEYCODE_C) tool = 205;
+        else if (code == KeyEvent.KEYCODE_ESCAPE) escape = true;
+        else if (code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER || code == KeyEvent.KEYCODE_SPACE || code == KeyEvent.KEYCODE_DPAD_CENTER) select = true;
+        else return false;
+        if (MainActivity.pendingLevel >= 0) return true;
+        timer.input();
+        if (overlay()) {
+            if (stats.open) {
+                if (select || escape) stats.close();
+                return true;
+            }
+            if (dir >= 0) {
+                menu.moveCursor(dir);
+            } else if (select) {
+                int t = menu.cursorTarget();
+                if (t >= 0) menuAction(t);
+            } else if (escape) {
+                back();
+            }
+            return true;
+        }
+        if (digit > 0) {
+            if (digit <= game.n) act(99 + digit);
+            return true;
+        }
+        if (tool != 0) {
+            act(tool);
+            return true;
+        }
+        if (escape) {
+            if (colorMode) act(205);
+            else if (game.sticky != 0) act(99 + game.sticky);
+            else menu.show();
+            return true;
+        }
+        if (dir >= 0) {
+            moveSelection(dir);
+            return true;
+        }
+        return false;
+    }
+
+    private void moveSelection(int dir) {
+        if (!game.active || game.over()) return;
+        int n = game.n;
+        int i = game.selected < 0 ? 0 : game.selected;
+        int r = i / n;
+        int c = i % n;
+        if (dir == 0) r = (r + n - 1) % n;
+        else if (dir == 1) r = (r + 1) % n;
+        else if (dir == 2) c = (c + n - 1) % n;
+        else c = (c + 1) % n;
+        game.select(r * n + c);
+        invalidate();
+    }
+
     private void act(int t) {
         boolean changed = false;
         if (t >= 100 && t < 109 && colorMode) changed = t - 99 <= 7 && game.paint(t - 99 <= 6 ? t - 99 : 0);
         else if (t >= 100 && t < 109) changed = game.key(t - 99);
         else if (t == 200) changed = game.undo();
+        else if (t == REDO_KEY) changed = game.redo();
         else if (t == Controls.ROW_TARGET) {
             int row = controls.rowAction();
             changed = row == Controls.ROW_FINISH ? game.finish() : row == Controls.ROW_REDO && game.redo();
@@ -178,7 +264,7 @@ class BoardView extends View {
                     if (MainActivity.ranked && Daily.date.isEmpty() && !game.assisted) Flavor.postScore(host, game.level, seconds);
                 }
                 Daily.menu = false;
-                Review.offerIfDue();
+                Review.askIfDue(host, this);
             }
         } else if (game.active && game.lost()) {
             game.pause(SystemClock.elapsedRealtime());

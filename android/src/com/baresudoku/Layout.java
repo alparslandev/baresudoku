@@ -103,7 +103,7 @@ final class Layout {
             msgX = boardX;
             msgW = boardSize;
             msgY = toolY + toolH;
-            float edge = boardSize / 300;
+            float edge = boardSize * 0.27f / (n * n);
             float rowX = boardX - edge;
             float rowW = boardSize + edge * 2;
             keyInset = density / 2;

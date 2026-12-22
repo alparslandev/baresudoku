@@ -35,7 +35,7 @@ while read -r URL SUM; do
       unzip -q -o "$FILE" -d "$DIR"
       LIBS="$LIBS $DIR/classes.jar"
       [ -f "$DIR/proguard.txt" ] && RULES="$RULES --pg-conf $DIR/proguard.txt"
-      if grep -qx "$URL $SUM" play/games.lock && [ -d "$DIR/res" ]; then
+      if cat play/games.lock play/review.lock | grep -qx "$URL $SUM" && [ -d "$DIR/res" ]; then
         "$BT/aapt2" compile --dir "$DIR/res" -o "$OUT/res-$(basename "$FILE" .aar).zip"
         OVERLAYS="$OVERLAYS -R $OUT/res-$(basename "$FILE" .aar).zip"
         PACKAGES="$PACKAGES:$(sed -n 's/.*package="\([^"]*\)".*/\1/p' "$DIR/AndroidManifest.xml" | head -n 1)"
@@ -43,7 +43,7 @@ while read -r URL SUM; do
       ;;
   esac
 done <<EOF
-$(cat play/billing.lock play/games.lock)
+$(cat play/billing.lock play/games.lock play/review.lock)
 EOF
 python3 -I manifest.py AndroidManifest.xml "$OUT/manifest.xml" "" "" play/AndroidManifest.xml
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"

@@ -65,7 +65,7 @@ final class Saves {
         useVariant(null);
         String kindText = MainActivity.prefs.getString("vk", "");
         if (kindText.isEmpty()) return true;
-        if (!Flavor.store()) return false;
+        if (!Flavor.supporter()) return false;
         int kind;
         try {
             kind = Integer.parseInt(kindText);
@@ -123,7 +123,6 @@ final class Saves {
         Daily.archive = false;
         MainActivity.ranked = false;
         MainActivity.recorded = false;
-        Review.offered = false;
         save();
         MainActivity.rateSaved();
         return true;

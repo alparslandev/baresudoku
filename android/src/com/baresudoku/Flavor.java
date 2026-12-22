@@ -15,7 +15,7 @@ final class Flavor {
     }
 
     static boolean supporter() {
-        return false;
+        return true;
     }
 
     static boolean board() {
@@ -26,5 +26,8 @@ final class Flavor {
     }
 
     static void postScore(MainActivity host, int level, int seconds) {
+    }
+
+    static void askReview(MainActivity host) {
     }
 }

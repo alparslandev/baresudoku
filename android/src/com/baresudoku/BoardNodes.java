@@ -176,7 +176,7 @@ final class BoardNodes extends AccessibilityNodeProvider {
         }
         if (id >= 200) return controls.toolLabel(id - 200);
         if (id >= 100) {
-            if (view.colorMode) return id - 99 <= 6 ? text[S_COLOR] + " " + (id - 99) : text[S_ERASE];
+            if (view.colorMode) return id - 99 <= 6 ? text[S_COLOR] + " " + (id - 99) : id - 99 == 7 ? text[S_ERASE] : "";
             int left = game.active ? Math.max(0, game.remaining(id - 99)) : game.n;
             return DIGITS[id - 99] + ", " + text[S_LEFT].replace("#", Integer.toString(left));
         }

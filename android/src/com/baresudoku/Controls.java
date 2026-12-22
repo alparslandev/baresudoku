@@ -237,6 +237,7 @@ final class Controls {
             int col = Math.min(n - 1, (int) ((x - layout.boardX) / layout.cell));
             return row * n + col;
         }
+        if (rowAction() != ROW_NONE && x >= layout.msgX && x < layout.msgX + layout.msgW && y >= layout.msgY && y < layout.msgY + layout.msgH) return ROW_TARGET;
         for (int i = 0; i < game.n; i++) {
             float keyLeft = layout.keyX[i] - (i == 0 ? layout.keySlopSide : 0);
             float keyRight = layout.keyX[i] + layout.keyW + (i == game.n - 1 ? layout.keySlopSide : 0);
@@ -247,7 +248,6 @@ final class Controls {
         }
         if (x >= layout.topX && x < layout.topX + layout.topW && y >= layout.topY && y < layout.topY + layout.topH) return 300;
         if (explainable() && x >= layout.msgX && x < layout.msgX + layout.msgW && y >= layout.msgY && y < layout.msgY + layout.msgH) return 302;
-        if (rowAction() != ROW_NONE && x >= layout.msgX && x < layout.msgX + layout.msgW && y >= layout.msgY && y < layout.msgY + layout.msgH) return ROW_TARGET;
         return -1;
     }
 }

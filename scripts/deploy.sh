@@ -35,7 +35,7 @@ step "Surum"
 CODE=$(sed -n 's/.*android:versionCode="\([0-9]*\)".*/\1/p' android/AndroidManifest.xml)
 NEW=$((CODE + 1))
 SECOND_FROM=15
-THIRD_FROM=37
+THIRD_FROM=38
 if [ "$NEW" -ge "$THIRD_FROM" ]; then VERSION="3.$((NEW - THIRD_FROM))"
 elif [ "$NEW" -ge "$SECOND_FROM" ]; then VERSION="2.$((NEW - SECOND_FROM))"
 else VERSION="1.$((NEW - 1))"; fi

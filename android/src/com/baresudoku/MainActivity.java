@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsetsController;
@@ -136,7 +137,7 @@ public class MainActivity extends Activity implements Runnable {
         int[] puzzle;
         int[] solution;
         int rating = 0;
-        if (kind >= 0 && Flavor.store()) {
+        if (kind >= 0 && Flavor.supporter()) {
             shaped = new Variant(kind);
             puzzle = shaped.generate(level);
             solution = shaped.solution;
@@ -158,7 +159,6 @@ public class MainActivity extends Activity implements Runnable {
         Daily.archive = !day.isEmpty() && !day.equals(Daily.today());
         ranked = shaped == null && day.isEmpty();
         recorded = false;
-        Review.offered = false;
         if (shaped == null) Stats.recordStart(level);
         Saves.save();
         pendingLevel = -1;
@@ -199,6 +199,10 @@ public class MainActivity extends Activity implements Runnable {
         pendingKind = kind;
         pendingLevel = level;
         new Thread(this).start();
+    }
+
+    public boolean onKeyDown(int code, KeyEvent event) {
+        return view != null && view.key(code, event) || super.onKeyDown(code, event);
     }
 
     public void onBackPressed() {

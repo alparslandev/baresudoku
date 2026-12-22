@@ -314,6 +314,7 @@ final class Store {
         int waiting = 1;
         boolean found;
         boolean failed;
+        boolean held;
 
         Owned(Context context, int mode) {
             this.context = context;
@@ -331,7 +332,9 @@ final class Store {
                         List<String> data = result.getInAppPurchaseDataList();
                         List<String> signatures = result.getInAppSignature();
                         for (int i = 0; data != null && signatures != null && i < data.size() && i < signatures.size(); i++) {
-                            if (deliver(context, data.get(i), signatures.get(i), result.getSignatureAlgorithm(), null)) found = true;
+                            if (!deliver(context, data.get(i), signatures.get(i), result.getSignatureAlgorithm(), null)) continue;
+                            found = true;
+                            if (type == IapClient.PriceType.IN_APP_NONCONSUMABLE) held = true;
                         }
                         String next = result.getContinuationToken();
                         if (next != null && !next.isEmpty()) query(type, next);
@@ -351,8 +354,10 @@ final class Store {
 
         void answered() {
             if (--waiting > 0) return;
+            boolean revoked = !failed && !held && supporter();
+            if (revoked) MainActivity.prefs.edit().putBoolean("sp", false).apply();
             if (mode == SILENT) {
-                if (found) changed();
+                if (found || revoked) changed();
             } else if (mode == RESTORING) {
                 done(found || supporter() ? SupportView.THANKS : failed ? SupportView.FAIL : SupportView.NOTHING);
             } else {

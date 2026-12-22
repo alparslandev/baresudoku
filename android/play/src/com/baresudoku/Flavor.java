@@ -30,4 +30,8 @@ final class Flavor {
     static void postScore(MainActivity host, int level, int seconds) {
         Board.post(host, level, seconds);
     }
+
+    static void askReview(MainActivity host) {
+        InAppReview.ask(host);
+    }
 }

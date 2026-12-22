@@ -32,6 +32,8 @@ final class Menu {
     final Layout layout;
     boolean open;
     boolean variantsOpen;
+    int cursor;
+    boolean cursorShown;
     int page;
     float panelX;
     float panelW;
@@ -77,8 +79,8 @@ final class Menu {
             settings.addRows(rows);
             rows.add(new int[] {BACK});
         } else if (solved) {
-            if (Review.offered) rows.add(new int[] {413});
             rows.add(new int[] {412});
+            if (Review.rateShown()) rows.add(new int[] {413});
             rows.add(new int[] {NEW_GAME});
             if (Flavor.board()) rows.add(new int[] {BOARD});
             rows.add(new int[] {411});
@@ -200,6 +202,50 @@ final class Menu {
                 pen.drawLabel(c, label, view.menuGlyph(id), r, rowH * 0.4f, strong ? colors.bg : enabled(id) ? colors.keyText : colors.muted, strong ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             }
         }
+        if (cursorShown) {
+            cursor = Math.max(0, Math.min(flatCount() - 1, cursor));
+            RectF ring = flatRect(cursor);
+            if (ring != null) pen.strokeRect(c, new RectF(ring.left, ring.top + inset, ring.right, ring.bottom - inset), colors.accent, rowH * 0.06f, rowH * 0.25f);
+        }
+    }
+
+    int flatCount() {
+        int count = 0;
+        for (int[] row : spec) for (int id : row) if (!view.menuText(id)) count++;
+        return count;
+    }
+
+    int flatTarget(int index) {
+        for (int row = 0; row < rowCount; row++) {
+            for (int item = 0; item < spec[row].length; item++) {
+                if (view.menuText(spec[row][item])) continue;
+                if (index-- == 0) return spec[row][item];
+            }
+        }
+        return -1;
+    }
+
+    private RectF flatRect(int index) {
+        for (int row = 0; row < rowCount; row++) {
+            for (int item = 0; item < spec[row].length; item++) {
+                if (view.menuText(spec[row][item])) continue;
+                if (index-- == 0) return itemRect(row, item);
+            }
+        }
+        return null;
+    }
+
+    void moveCursor(int dir) {
+        arrange(view.getWidth(), view.getHeight());
+        cursor = Math.max(0, Math.min(flatCount() - 1, cursor + (dir == 0 || dir == 2 ? -1 : 1)));
+        cursorShown = true;
+        view.invalidate();
+    }
+
+    int cursorTarget() {
+        arrange(view.getWidth(), view.getHeight());
+        cursor = Math.max(0, Math.min(flatCount() - 1, cursor));
+        return flatTarget(cursor);
     }
 
     int target(float px, float py) {
@@ -216,6 +262,7 @@ final class Menu {
 
     void showPage(int next) {
         page = next;
+        cursor = 0;
         view.invalidate();
         view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
     }
@@ -228,6 +275,7 @@ final class Menu {
 
     void closeVariants() {
         variantsOpen = false;
+        cursor = 0;
         page = PAGE_LEVELS;
         view.invalidate();
         view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
@@ -250,6 +298,7 @@ final class Menu {
             showPage(PAGE_LEVELS);
         } else if (t == VARIANTS && Flavor.supporter()) {
             variantsOpen = true;
+            cursor = 0;
             view.invalidate();
             view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
         } else if ((t == PREV_DAY || t == NEXT_DAY) && Flavor.supporter() && enabled(t)) {
@@ -312,6 +361,7 @@ final class Menu {
 
     void show() {
         open = true;
+        cursor = 0;
         variantsOpen = false;
         page = PAGE_MAIN;
         game.pause(SystemClock.elapsedRealtime());

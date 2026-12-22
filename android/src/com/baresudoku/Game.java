@@ -662,6 +662,7 @@ final class Game {
             noteMode = f[4].equals("1");
             cornerMode = noteMode && cornerMode;
             selected = sel;
+            sticky = 0;
             brush = NONE;
             elapsed = time;
             running = false;
