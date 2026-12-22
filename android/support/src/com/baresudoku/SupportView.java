@@ -67,7 +67,7 @@ final class SupportView extends BoardView {
     }
 
     int menuTextColor(int id) {
-        return id == STATUS && Store.shownStatus() == THANKS ? cAccent : super.menuTextColor(id);
+        return id == STATUS && Store.shownStatus() == THANKS ? colors.accent : super.menuTextColor(id);
     }
 
     boolean menuStrong(int id) {

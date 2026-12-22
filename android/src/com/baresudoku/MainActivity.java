@@ -44,7 +44,7 @@ public class MainActivity extends Activity implements Runnable {
             dailyMenu = !dailyDate.isEmpty() && !game.solved;
             loadHalves();
             showTimer = !"0".equals(prefs.getString("t", "1"));
-            theme = Math.max(0, Math.min(BoardView.THEMES - 1, prefs.getInt("th", 0)));
+            theme = Math.max(0, Math.min(Colors.THEMES - 1, prefs.getInt("th", 0)));
             recorded = game.solved;
             ranked = game.active && prefs.getBoolean("gr", false);
             questBuild = builtForQuest();
