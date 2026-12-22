@@ -39,6 +39,7 @@ typedef struct Game {
     int cornerMode;
     int showErrors;
     int limited;
+    int assisted;
     int mistakes;
     int level;
     int rating;

@@ -121,6 +121,7 @@ static void mistakeTests(Sudoku *e) {
     char *legacy = strdup(saved);
     *strrchr(legacy, '|') = 0;
     *strrchr(legacy, '|') = 0;
+    *strrchr(legacy, '|') = 0;
     Game old;
     game_init(&old);
     check(game_decode(&old, legacy) && old.active && !old.limited && old.mistakes == 0, "hata hakkisiz eski kayit okunmadi");
@@ -875,6 +876,68 @@ static void halfTests(Sudoku *e) {
     game_free(&idle);
 }
 
+static void assistTests(Sudoku *e) {
+    int puzzle[81];
+    sudoku_generate(e, 2, puzzle);
+    Game g;
+    game_init(&g);
+    game_start(&g, puzzle, e->solution, 2);
+    g.limited = 1;
+    check(!g.assisted, "yeni oyun ipuclu basladi");
+    int cell = firstEmpty(puzzle);
+    game_select(&g, cell);
+    int wrong = e->solution[cell] == 9 ? 1 : e->solution[cell] + 1;
+    check(game_enter(&g, wrong) && game_undo(&g) && !g.assisted, "hamle ve geri al ipucu sayildi");
+    check(game_fill_notes(&g) && !g.assisted, "not doldurma ipucu sayildi");
+    char *clean = game_encode(&g, 0);
+    Game h;
+    game_init(&h);
+    check(game_decode(&h, clean) && h.active && !h.assisted && h.limited, "ipucusuz kayit okunmadi");
+    check(game_hint(&g, e) && g.assisted, "ipucu isaretlenmedi");
+    g.mistakes = 1;
+    char *aided = game_encode(&g, 0);
+    char *again = NULL;
+    check(game_decode(&h, aided) && h.assisted && h.limited && h.mistakes == 1 && strcmp(aided, again = game_encode(&h, 0)) == 0, "ipucu isareti kayittan donmedi");
+    char *old = strdup(aided);
+    *strrchr(old, '|') = 0;
+    Game legacy;
+    game_init(&legacy);
+    check(game_decode(&legacy, old) && legacy.active && !legacy.assisted && legacy.limited && legacy.mistakes == 1, "ipucu alansiz eski kayit okunmadi");
+    game_restart(&g);
+    check(g.assisted, "bastan baslatma ipucu isaretini sildi");
+    check(game_half(aided, 2), "ipuclu yarim oyun taninmadi");
+    Game half;
+    game_init(&half);
+    check(game_load_half(&half, aided, 2) && half.assisted, "yarim oyun ipucu isaretini kaybetti");
+    game_start(&g, puzzle, e->solution, 2);
+    check(!g.assisted, "yeni oyun ipucu isaretini tasidi");
+    Game wrongHint;
+    game_init(&wrongHint);
+    game_start(&wrongHint, puzzle, e->solution, 2);
+    game_select(&wrongHint, cell);
+    check(game_enter(&wrongHint, wrong) && game_hint(&wrongHint, e) && wrongHint.hintKind == HINT_WRONG && wrongHint.assisted, "yanlis gosteren ipucu isaretlenmedi");
+    Game idle;
+    game_init(&idle);
+    idle.limited = 1;
+    idle.assisted = 1;
+    char *idleText = game_encode(&idle, 0);
+    Game idleCopy;
+    game_init(&idleCopy);
+    check(game_decode(&idleCopy, idleText) && !idleCopy.active && idleCopy.limited, "oyunsuz kayitta hata hakki yeni alanla kayboldu");
+    free(clean);
+    free(aided);
+    free(again);
+    free(old);
+    free(idleText);
+    game_free(&g);
+    game_free(&h);
+    game_free(&legacy);
+    game_free(&half);
+    game_free(&wrongHint);
+    game_free(&idle);
+    game_free(&idleCopy);
+}
+
 int main(int argc, char **argv) {
     int n = argc > 1 ? atoi(argv[1]) : 100;
     sudoku_init(&engine, 20260929);
@@ -917,6 +980,7 @@ int main(int argc, char **argv) {
     redoTests(&engine);
     variantFinishTests();
     awakeTests();
+    assistTests(&engine);
     printf("%s\n", failures == 0 ? "TAMAM" : "HATA");
     return failures == 0 ? 0 : 1;
 }

@@ -100,6 +100,7 @@ void game_start(Game *g, const int *puzzle, const int *full, int level) {
     memcpy(g->solution, full, sizeof(int) * (size_t)g->size);
     g->level = level;
     g->rating = 0;
+    g->assisted = 0;
     g->active = 1;
     game_restart(g);
 }
@@ -582,16 +583,21 @@ static int showHint(Game *g, int cell, int digit, int tech, int unit, const int 
     return 1;
 }
 
+static int aided(Game *g, int done) {
+    if (done) g->assisted = 1;
+    return done;
+}
+
 int game_hint(Game *g, Sudoku *engine) {
     int done = hintBeforeSolver(g);
-    if (done != HINT_ASK) return done;
-    return sudoku_hint(engine, g->value, g->given) && showHint(g, engine->stepCell, engine->stepDigit, engine->hintTech, engine->stepUnit, engine->hintCross);
+    if (done != HINT_ASK) return aided(g, done);
+    return aided(g, sudoku_hint(engine, g->value, g->given) && showHint(g, engine->stepCell, engine->stepDigit, engine->hintTech, engine->stepUnit, engine->hintCross));
 }
 
 int game_hint_variant(Game *g, Variant *v) {
     int done = hintBeforeSolver(g);
-    if (done != HINT_ASK) return done;
-    return variant_hint(v, g->value, g->given) && showHint(g, v->stepCell, v->stepDigit, v->hintTech, v->stepUnit, NULL);
+    if (done != HINT_ASK) return aided(g, done);
+    return aided(g, variant_hint(v, g->value, g->given) && showHint(g, v->stepCell, v->stepDigit, v->hintTech, v->stepUnit, NULL));
 }
 
 static void appendDigits(char **p, const int *a, int size) {
@@ -634,7 +640,7 @@ char *game_encode(const Game *g, int64_t now) {
     appendMasks(&p, g->corner, g->size);
     *p++ = '|';
     appendDigits(&p, g->color, g->size);
-    p += sprintf(p, "|%d|%d|%d", g->cornerMode ? 1 : 0, g->limited ? 1 : 0, g->mistakes);
+    p += sprintf(p, "|%d|%d|%d|%d", g->cornerMode ? 1 : 0, g->limited ? 1 : 0, g->mistakes, g->assisted ? 1 : 0);
     *p = 0;
     return out;
 }
@@ -689,8 +695,10 @@ int game_decode(Game *g, const char *text) {
     int lvl = 0, sel = 0, count = 0, lapses = 0;
     long long time = 0;
     if (n < 12) goto done;
+    int stated = -1;
+    int tagged = parseInt(f[11], &stated) && stated >= 0 && n == 18 + stated;
     g->showErrors = strcmp(f[3], "1") == 0;
-    g->limited = n >= 17 && strcmp(f[n - 2], "1") == 0;
+    g->limited = n >= 17 && strcmp(f[n - (tagged ? 3 : 2)], "1") == 0;
     if (strcmp(f[0], "1") != 0) {
         ok = 1;
         goto done;
@@ -705,7 +713,7 @@ int game_decode(Game *g, const char *text) {
     if (!readDigits(g, f[7], g->given) || !readDigits(g, f[8], g->solution) || !readDigits(g, f[9], g->value)) goto done;
     if (!readMasks(g, f[10], g->notes)) goto done;
     if (!parseInt(f[11], &count) || count < 0) goto done;
-    int lives = n == 17 + count;
+    int lives = n == 17 + count || tagged;
     int extended = n == 15 + count || lives;
     if (!extended && n != 12 + count) goto done;
     int width = extended ? 4 : 3;
@@ -747,6 +755,7 @@ int game_decode(Game *g, const char *text) {
     g->rating = 0;
     g->solved = strcmp(f[2], "1") == 0;
     g->mistakes = lapses;
+    g->assisted = tagged && strcmp(f[17 + count], "1") == 0;
     g->noteMode = strcmp(f[4], "1") == 0;
     g->cornerMode = g->noteMode && g->cornerMode;
     g->selected = sel;
