@@ -72,8 +72,12 @@ final class Controls {
             return;
         }
         String second = text[S_AGAIN];
-        String link = "  " + text[S_EXPLAIN] + " \u203a";
         pen.drawText(c, first, cx, layout.msgY + layout.msgH * 0.3f, pen.fit(first, size, layout.msgW * 0.96f), colors.accent, Typeface.DEFAULT);
+        if (!explainable()) {
+            pen.drawText(c, second, cx, layout.msgY + layout.msgH * 0.72f, pen.fit(second, size * 0.9f, layout.msgW * 0.96f), colors.muted, Typeface.DEFAULT);
+            return;
+        }
+        String link = "  " + text[S_EXPLAIN] + " \u203a";
         float small = pen.fit(second + link, size * 0.9f, layout.msgW * 0.96f);
         float w1 = pen.width(second, small, Typeface.DEFAULT), w2 = pen.width(link, small, Typeface.DEFAULT);
         float left = cx - (w1 + w2) / 2;
@@ -82,7 +86,7 @@ final class Controls {
     }
 
     boolean explainable() {
-        return game.active && !game.over() && game.hintActive() && game.hintKind == Game.HINT_PLACE;
+        return game.active && !game.over() && game.hintActive() && game.hintKind == Game.HINT_PLACE && MainActivity.variant == null;
     }
 
     int rowAction() {
@@ -206,7 +210,7 @@ final class Controls {
 
     void drawKeys(Canvas c) {
         float inset = layout.keyInset;
-        for (int d = 1; d <= 9; d++) {
+        for (int d = 1; d <= game.n; d++) {
             float x = layout.keyX[d - 1];
             float y = layout.keyY[d - 1];
             if (view.colorMode) {
@@ -220,7 +224,7 @@ final class Controls {
             }
             boolean on = d == game.sticky;
             pen.fillRect(c, x + inset, y + inset, x + layout.keyW - inset, y + layout.keyH - inset, on ? colors.accent : colors.key, layout.keyW * 0.15f);
-            int left = game.active ? Math.max(0, game.remaining(d)) : 9;
+            int left = game.active ? Math.max(0, game.remaining(d)) : game.n;
             pen.drawText(c, DIGITS[d], x + layout.keyW / 2, y + layout.keyH * 0.42f, layout.keyDigit, on ? colors.bg : left > 0 ? colors.keyText : colors.muted, Typeface.DEFAULT);
             if (left > 0) pen.drawText(c, DIGITS[left], x + layout.keyW / 2, y + layout.keyH * 0.8f, layout.keyCount, on ? colors.bg : colors.muted, Typeface.DEFAULT);
         }
@@ -228,11 +232,14 @@ final class Controls {
 
     int target(float x, float y) {
         if (x >= layout.boardX && x < layout.boardX + layout.boardSize && y >= layout.boardY && y < layout.boardY + layout.boardSize) {
-            return (int) ((y - layout.boardY) / layout.cell) * 9 + (int) ((x - layout.boardX) / layout.cell);
+            int n = game.n;
+            int row = Math.min(n - 1, (int) ((y - layout.boardY) / layout.cell));
+            int col = Math.min(n - 1, (int) ((x - layout.boardX) / layout.cell));
+            return row * n + col;
         }
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < game.n; i++) {
             float keyLeft = layout.keyX[i] - (i == 0 ? layout.keySlopSide : 0);
-            float keyRight = layout.keyX[i] + layout.keyW + (i == 8 ? layout.keySlopSide : 0);
+            float keyRight = layout.keyX[i] + layout.keyW + (i == game.n - 1 ? layout.keySlopSide : 0);
             if (x >= keyLeft && x < keyRight && y >= layout.keyY[i] - layout.keySlopTop && y < layout.keyY[i] + layout.keyH + layout.keySlopBottom) return 100 + i;
         }
         for (int i = 0; i < Layout.TOOLS; i++) {

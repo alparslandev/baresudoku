@@ -14,6 +14,12 @@ final class Menu {
     static final int SETTINGS = 421;
     static final int BACK = 422;
     static final int BOARD = 424;
+    static final int CLASSIC = 425;
+    static final int PREV_DAY = 415;
+    static final int NEXT_DAY = 416;
+    static final int VARIANTS = 417;
+    static final int VARIANT_FIRST = 450;
+    static final int VARIANT_BACK = 453;
     static final int PAGE_MAIN = 0;
     static final int PAGE_LEVELS = 1;
     static final int PAGE_SETTINGS = 2;
@@ -25,6 +31,7 @@ final class Menu {
     final Colors colors;
     final Layout layout;
     boolean open;
+    boolean variantsOpen;
     int page;
     float panelX;
     float panelW;
@@ -53,8 +60,17 @@ final class Menu {
     int[][] buildSpec() {
         boolean solved = game.active && game.solved;
         java.util.ArrayList<int[]> rows = new java.util.ArrayList<>();
+        if (variantsOpen) {
+            for (int k = VARIANT_FIRST; k <= VARIANT_BACK; k++) rows.add(new int[] {k});
+            return rows.toArray(new int[0][]);
+        }
+        boolean supporter = Flavor.supporter();
         if (page == PAGE_LEVELS) {
-            for (int level = 0; level < 5; level++) rows.add(!Daily.menu && Saves.hasHalf(level) ? new int[] {400 + level, 470 + level} : new int[] {400 + level});
+            boolean variants = supporter && MainActivity.menuKind >= 0;
+            int levels = variants ? Variant.LEVELS : Sudoku.LEVELS;
+            if (Daily.menu && supporter) rows.add(new int[] {PREV_DAY, NEXT_DAY});
+            for (int level = 0; level < levels; level++) rows.add(!variants && !Daily.menu && Saves.hasHalf(level) ? new int[] {400 + level, 470 + level} : new int[] {400 + level});
+            if (supporter && !Daily.menu) rows.add(variants ? new int[] {CLASSIC, VARIANTS} : new int[] {VARIANTS});
             if (cancellable()) rows.add(new int[] {406});
             rows.add(new int[] {BACK});
         } else if (page == PAGE_SETTINGS) {
@@ -78,19 +94,21 @@ final class Menu {
     }
 
     private boolean titleDated() {
+        if (variantsOpen) return false;
         boolean solved = game.active && game.solved;
         if (page == PAGE_LEVELS) return Daily.menu;
         return page == PAGE_MAIN && solved && !Daily.date.isEmpty();
     }
 
     private int titleLines() {
+        if (variantsOpen) return 1;
         boolean main = page == PAGE_MAIN;
         boolean solved = main && game.active && game.solved;
         return 1 + (solved ? 1 : 0) + (titleDated() ? 1 : 0) + (main && bestLine() != null ? 1 : 0) + (solved && game.limited ? 1 : 0);
     }
 
     private String bestLine() {
-        if (!game.active || !game.solved) return null;
+        if (!game.active || !game.solved || MainActivity.variant != null) return null;
         int best = Stats.read()[game.level * 4 + 3];
         return best > 0 ? text[S_BEST] + ": " + clock(best * 1000L) : null;
     }
@@ -134,13 +152,14 @@ final class Menu {
     String[] titleTexts() {
         boolean main = page == PAGE_MAIN;
         boolean solved = main && game.active && game.solved;
+        if (variantsOpen) return new String[] {text[S_VARIANTS]};
         String[] lines = new String[titleLines()];
         int k = 0;
-        if (page == PAGE_LEVELS) lines[k++] = text[Daily.menu ? S_DAILY : S_NEW];
+        if (page == PAGE_LEVELS) lines[k++] = Daily.menu ? text[S_DAILY] : Flavor.supporter() && MainActivity.menuKind >= 0 ? text[S_VARIANT_NAME + MainActivity.menuKind] : text[S_NEW];
         else if (page == PAGE_SETTINGS) lines[k++] = text[S_SETTINGS];
         else lines[k++] = game.active && game.lost() ? words.mistakesLine() : text[solved ? S_SOLVED : S_TITLE];
-        if (solved) lines[k++] = words.levelText() + "  " + clock(game.time(0));
-        if (titleDated()) lines[k++] = dateText(solved ? Daily.date : Daily.today());
+        if (solved) lines[k++] = (MainActivity.variant != null ? words.gameName() + " \u00b7 " : "") + words.levelText() + "  " + clock(game.time(0));
+        if (titleDated()) lines[k++] = solved ? dateText(Daily.date) : Daily.solved(Daily.day) ? dateText(Daily.day) + " \u2713" : dateText(Daily.day);
         String best = main ? bestLine() : null;
         if (best != null) lines[k++] = best;
         if (solved && game.limited) lines[k++] = words.mistakesLine();
@@ -178,7 +197,7 @@ final class Menu {
                 }
                 boolean strong = view.menuStrong(id);
                 pen.fillRect(c, r.left, r.top + inset, r.right, r.bottom - inset, strong ? colors.accent : colors.key, rowH * 0.25f);
-                pen.drawLabel(c, label, view.menuGlyph(id), r, rowH * 0.4f, strong ? colors.bg : colors.keyText, strong ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+                pen.drawLabel(c, label, view.menuGlyph(id), r, rowH * 0.4f, strong ? colors.bg : enabled(id) ? colors.keyText : colors.muted, strong ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             }
         }
     }
@@ -201,10 +220,42 @@ final class Menu {
         view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
     }
 
+    boolean enabled(int id) {
+        if (id == PREV_DAY) return Daily.day.compareTo(Daily.ARCHIVE_FIRST) > 0;
+        if (id == NEXT_DAY) return Daily.day.compareTo(Daily.today()) < 0;
+        return true;
+    }
+
+    void closeVariants() {
+        variantsOpen = false;
+        page = PAGE_LEVELS;
+        view.invalidate();
+        view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
+    }
+
     void action(int t) {
+        if (variantsOpen) {
+            if (t >= VARIANT_FIRST && t < VARIANT_BACK) {
+                MainActivity.menuKind = VARIANT_ORDER[t - VARIANT_FIRST];
+                Daily.menu = false;
+            }
+            if ((t >= VARIANT_FIRST && t <= VARIANT_BACK) || t == 499) closeVariants();
+            return;
+        }
         if (t == NEW_GAME) {
             Daily.menu = false;
             showPage(PAGE_LEVELS);
+        } else if (t == CLASSIC) {
+            MainActivity.menuKind = -1;
+            showPage(PAGE_LEVELS);
+        } else if (t == VARIANTS && Flavor.supporter()) {
+            variantsOpen = true;
+            view.invalidate();
+            view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
+        } else if ((t == PREV_DAY || t == NEXT_DAY) && Flavor.supporter() && enabled(t)) {
+            Daily.day = Daily.shift(Daily.day, t == PREV_DAY ? -1 : 1);
+            view.invalidate();
+            view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
         } else if (t == SETTINGS) {
             showPage(PAGE_SETTINGS);
         } else if (t == BOARD) {
@@ -213,13 +264,15 @@ final class Menu {
             showPage(PAGE_MAIN);
         } else if (t >= 400 && t < 405) {
             startGame(t - 400);
-        } else if (t >= 470 && t < 475 && !Daily.menu) {
+        } else if (t >= 470 && t < 475 && !Daily.menu && MainActivity.menuKind < 0) {
             if (Saves.resumeHalf(t - 470)) hide();
             else view.invalidate();
         } else if (Settings.owns(t)) {
             settings.act(t);
         } else if (t == 409) {
             Daily.menu = true;
+            MainActivity.menuKind = -1;
+            Daily.day = Daily.today();
             showPage(PAGE_LEVELS);
         } else if (t == 411) {
             view.stats.show();
@@ -238,7 +291,8 @@ final class Menu {
 
     private String shareText() {
         String result = words.levelText() + " \u00b7 " + clock(game.time(0));
-        if (!Daily.date.isEmpty()) return text[S_DAILY] + " " + dateText(Daily.date) + " \u00b7 " + result + "\n" + SITE + words.langPath + "daily/";
+        if (MainActivity.variant != null) return words.gameName() + " \u00b7 " + result + "\n" + SITE + words.langPath;
+        if (!Daily.date.isEmpty()) return text[S_DAILY] + " " + dateText(Daily.date) + " \u00b7 " + result + "\n" + SITE + words.langPath + "daily/" + (Daily.archive ? "?d=" + Daily.date : "");
         return text[S_TITLE] + " \u00b7 " + result + "\n" + SITE + words.langPath + "?p=" + digits(game.given);
     }
 
@@ -251,13 +305,14 @@ final class Menu {
         game.pause(SystemClock.elapsedRealtime());
         view.timer.stop();
         view.wasGenerating = true;
-        view.host.generate(level, Daily.menu);
+        view.host.generate(level);
         view.invalidate();
         view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
     }
 
     void show() {
         open = true;
+        variantsOpen = false;
         page = PAGE_MAIN;
         game.pause(SystemClock.elapsedRealtime());
         view.timer.stop();
@@ -267,6 +322,7 @@ final class Menu {
 
     void hide() {
         open = false;
+        variantsOpen = false;
         page = PAGE_MAIN;
         view.stats.open = false;
         view.timer.idle = false;
@@ -279,6 +335,10 @@ final class Menu {
         if (id < 405) return words.levelName(id - 400);
         if (id == 405 || id == 408 || id == 419 || id == 441) return settings.label(id);
         if (id == 409) return text[S_DAILY];
+        if (id == CLASSIC) return text[S_PLAY];
+        if (id == VARIANTS) return text[S_VARIANTS];
+        if (id >= VARIANT_FIRST && id < VARIANT_BACK) return text[S_VARIANT_NAME + VARIANT_ORDER[id - VARIANT_FIRST]];
+        if (id == PREV_DAY || id == NEXT_DAY) return text[id == PREV_DAY ? S_PREV_DAY : S_NEXT_DAY];
         if (id == NEW_GAME) return text[S_NEW];
         if (id == SETTINGS) return text[S_SETTINGS];
         if (id == BACK) return text[S_CANCEL];
@@ -295,6 +355,7 @@ final class Menu {
         if (id == 413) return Pen.G_STAR;
         if (id == 412) return Pen.G_SHARE;
         if (id == NEW_GAME) return Pen.G_PLUS;
+        if (id == CLASSIC) return Pen.G_PLAY;
         if (id == 411) return Pen.G_CHART;
         if (id == 409) return Pen.G_CALENDAR;
         if (id == SETTINGS) return Pen.G_GEAR;

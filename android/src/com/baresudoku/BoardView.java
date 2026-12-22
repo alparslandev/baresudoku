@@ -54,7 +54,7 @@ class BoardView extends View {
     }
 
     void applyColors() {
-        colors.apply(MainActivity.theme, systemDark, Build.VERSION.SDK_INT >= 34 && ((UiModeManager) host.getSystemService(Context.UI_MODE_SERVICE)).getContrast() > 0f);
+        colors.apply(MainActivity.activeTheme(), systemDark, Build.VERSION.SDK_INT >= 34 && ((UiModeManager) host.getSystemService(Context.UI_MODE_SERVICE)).getContrast() > 0f);
         host.applyBars(colors.bg, colors.dark);
     }
 
@@ -63,11 +63,16 @@ class BoardView extends View {
     }
 
     private void arrange(int w, int h) {
-        layout.arrange(w, h, getResources().getDisplayMetrics().density);
+        layout.arrange(w, h, getResources().getDisplayMetrics().density, game.n);
+    }
+
+    void syncLayout() {
+        if (layout.n != game.n) arrange(getWidth(), getHeight());
     }
 
     protected void onDraw(Canvas c) {
         c.drawColor(colors.bg);
+        syncLayout();
         boolean generating = MainActivity.pendingLevel >= 0;
         if (wasGenerating && !generating) {
             wasGenerating = false;
@@ -94,6 +99,7 @@ class BoardView extends View {
         int action = e.getActionMasked();
         float x = e.getX();
         float y = e.getY();
+        syncLayout();
         if (action == MotionEvent.ACTION_DOWN) timer.input();
         if (overlay()) {
             if (action == MotionEvent.ACTION_DOWN) {
@@ -148,7 +154,7 @@ class BoardView extends View {
             changed = true;
         }
         else if (t == 203) changed = game.fillNotes();
-        else if (t == 204) changed = game.hint(MainActivity.engine);
+        else if (t == 204) changed = MainActivity.variant != null ? game.hint(MainActivity.variant) : game.hint(MainActivity.engine);
         else if (t == 300) {
             menu.show();
             return;
@@ -167,8 +173,10 @@ class BoardView extends View {
             if (!MainActivity.recorded) {
                 MainActivity.recorded = true;
                 int seconds = (int) (game.time(now) / 1000);
-                Stats.recordSolved(game.level, seconds, Daily.date);
-                if (MainActivity.ranked && Daily.date.isEmpty() && !game.assisted) Flavor.postScore(host, game.level, seconds);
+                if (MainActivity.variant == null) {
+                    Stats.recordSolved(game.level, seconds, Daily.date, Daily.archive);
+                    if (MainActivity.ranked && Daily.date.isEmpty() && !game.assisted) Flavor.postScore(host, game.level, seconds);
+                }
                 Daily.menu = false;
                 Review.offerIfDue();
             }
@@ -259,6 +267,10 @@ class BoardView extends View {
     boolean back() {
         if (stats.open) {
             stats.close();
+            return true;
+        }
+        if (overlay() && menu.variantsOpen) {
+            menu.closeVariants();
             return true;
         }
         if (overlay() && menu.page != Menu.PAGE_MAIN) {

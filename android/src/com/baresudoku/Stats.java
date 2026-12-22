@@ -49,13 +49,13 @@ final class Stats {
         write(a);
     }
 
-    static void recordSolved(int level, int seconds, String day) {
+    static void recordSolved(int level, int seconds, String day, boolean archived) {
         int[] a = read();
         a[level * 4 + 1]++;
         a[level * 4 + 2] += seconds;
         if (a[level * 4 + 3] == 0 || seconds < a[level * 4 + 3]) a[level * 4 + 3] = seconds;
         write(a);
-        if (!day.isEmpty()) Daily.record(day);
+        if (!day.isEmpty()) Daily.record(day, archived);
     }
 
     private void layout(int width, int height) {

@@ -11,6 +11,14 @@ final class Flavor {
         Store.result(host, request, result, data);
     }
 
+    static boolean store() {
+        return true;
+    }
+
+    static boolean supporter() {
+        return Store.supporter();
+    }
+
     static boolean board() {
         return false;
     }

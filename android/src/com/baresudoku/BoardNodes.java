@@ -134,14 +134,14 @@ final class BoardNodes extends AccessibilityNodeProvider {
         }
         boolean hint = game.active && game.hintActive();
         boolean row = controls.rowAction() != Controls.ROW_NONE;
-        int[] ids = new int[(hint || row ? 93 : 92) + Layout.TOOLS];
+        int[] ids = new int[(hint || row ? 3 : 2) + game.size + game.n + Layout.TOOLS];
         int n = 0;
         ids[n++] = 301;
         ids[n++] = 300;
         if (hint) ids[n++] = 302;
         else if (row) ids[n++] = Controls.ROW_TARGET;
-        for (int i = 0; i < 81; i++) ids[n++] = i;
-        for (int d = 1; d <= 9; d++) ids[n++] = 99 + d;
+        for (int i = 0; i < game.size; i++) ids[n++] = i;
+        for (int d = 1; d <= game.n; d++) ids[n++] = 99 + d;
         for (int i = 0; i < Layout.TOOLS; i++) ids[n++] = 200 + i;
         return ids;
     }
@@ -163,7 +163,7 @@ final class BoardNodes extends AccessibilityNodeProvider {
         if (id == 410) return String.join(". ", menu.titleTexts());
         if (id >= 470 && id < 475) return text[S_RESUME] + ", " + words.levelName(id - 470);
         if (id >= 400) return view.menuLabel(id);
-        if (id == 301) return game.active ? (MainActivity.showTimer ? words.levelText() + ", " + clock(game.time(SystemClock.elapsedRealtime())) : words.levelText()) + (game.limited ? ", " + words.mistakesLine() : "") : "";
+        if (id == 301) return game.active ? (MainActivity.showTimer ? levelLabel() + ", " + clock(game.time(SystemClock.elapsedRealtime())) : levelLabel()) + (game.limited ? ", " + words.mistakesLine() : "") : "";
         if (id == 300) return text[S_NEW];
         if (id == Controls.ROW_TARGET) {
             String label = controls.rowLabel();
@@ -171,46 +171,54 @@ final class BoardNodes extends AccessibilityNodeProvider {
         }
         if (id == 302) {
             String message = words.hintMessage();
-            return game.hintKind == Game.HINT_PLACE ? message + ". " + text[S_AGAIN] + ". " + text[S_EXPLAIN] : message;
+            if (game.hintKind != Game.HINT_PLACE) return message;
+            return controls.explainable() ? message + ". " + text[S_AGAIN] + ". " + text[S_EXPLAIN] : message + ". " + text[S_AGAIN];
         }
         if (id >= 200) return controls.toolLabel(id - 200);
         if (id >= 100) {
             if (view.colorMode) return id - 99 <= 6 ? text[S_COLOR] + " " + (id - 99) : text[S_ERASE];
-            int left = game.active ? Math.max(0, game.remaining(id - 99)) : 9;
+            int left = game.active ? Math.max(0, game.remaining(id - 99)) : game.n;
             return DIGITS[id - 99] + ", " + text[S_LEFT].replace("#", Integer.toString(left));
         }
-        String label = text[S_ROWLABEL] + " " + (Sudoku.ROW[id] + 1) + ", " + text[S_COLLABEL] + " " + (Sudoku.COL[id] + 1);
+        String label = text[S_ROWLABEL] + " " + (id / game.n + 1) + ", " + text[S_COLLABEL] + " " + (id % game.n + 1);
         if (!game.active) return label;
         int v = game.value[id];
         String paint = game.color[id] != 0 ? ", " + text[S_COLOR] + " " + game.color[id] : "";
+        Variant variant = MainActivity.variant;
+        if (variant != null && variant.shape.cageHead(id)) paint += ", " + text[S_CAGE].replace("#", Integer.toString(variant.shape.cageSum[variant.shape.cageOf[id]]));
         if (v != 0) return label + ", " + DIGITS[v] + (game.conflict(id) || game.wrong(id) ? ", " + text[S_WRONG] : "") + paint;
         StringBuilder notes = new StringBuilder(label);
         if (game.notes[id] != 0) {
             notes.append(", ").append(text[S_NOTE]);
-            for (int d = 1; d <= 9; d++) if ((game.notes[id] & Sudoku.bit(d)) != 0) notes.append(' ').append(d);
+            for (int d = 1; d <= game.n; d++) if ((game.notes[id] & Sudoku.bit(d)) != 0) notes.append(' ').append(d);
         }
         if (game.corner[id] != 0) {
             notes.append(", ").append(text[S_CORNER]);
-            for (int d = 1; d <= 9; d++) if ((game.corner[id] & Sudoku.bit(d)) != 0) notes.append(' ').append(d);
+            for (int d = 1; d <= game.n; d++) if ((game.corner[id] & Sudoku.bit(d)) != 0) notes.append(' ').append(d);
         }
         return notes.append(paint).toString();
     }
 
+    private String levelLabel() {
+        return MainActivity.variant == null ? words.levelText() : words.gameName() + ", " + words.levelText();
+    }
+
     boolean canUse(int id) {
         boolean playable = game.active && !game.over();
-        if (id < 81) return playable;
-        if (id < 109) return playable && (view.colorMode ? id - 99 <= 7 : game.remaining(id - 99) > 0);
+        if (id < 100) return playable;
+        if (id < 109) return playable && id - 99 <= game.n && (view.colorMode ? id - 99 <= 7 : game.remaining(id - 99) > 0);
         if (id < 200 + Layout.TOOLS) return playable && (id != 200 || !game.history.isEmpty());
+        if (id >= 400) return menu.enabled(id);
         return true;
     }
 
     boolean chosen(int id) {
-        if (id < 81) return id == game.selected;
+        if (id < 100) return id == game.selected;
         if (id < 109) return view.colorMode ? id - 99 <= 7 && game.brush == (id - 99 <= 6 ? id - 99 : 0) : id - 99 == game.sticky;
         if (id == 202) return game.noteMode;
         if (id == 205) return view.colorMode;
         if (id == 204) return game.active && game.hintActive() && game.hintKind == Game.HINT_PLACE;
-        if (id >= 460 && id < 460 + Colors.THEMES) return id - 460 == MainActivity.theme;
+        if (id >= 460 && id < 460 + Colors.THEMES) return id - 460 == MainActivity.activeTheme();
         return false;
     }
 
@@ -233,8 +241,8 @@ final class BoardNodes extends AccessibilityNodeProvider {
         if (id == 302 || id == Controls.ROW_TARGET) return new Rect((int) layout.msgX, (int) layout.msgY, (int) (layout.msgX + layout.msgW), (int) (layout.msgY + layout.msgH));
         if (id >= 200) return new Rect((int) layout.toolX[id - 200], (int) layout.toolY, (int) (layout.toolX[id - 200] + layout.toolW), (int) (layout.toolY + layout.toolH));
         if (id >= 100) return new Rect((int) layout.keyX[id - 100], (int) layout.keyY[id - 100], (int) (layout.keyX[id - 100] + layout.keyW), (int) (layout.keyY[id - 100] + layout.keyH));
-        float x = layout.boardX + Sudoku.COL[id] * layout.cell;
-        float y = layout.boardY + Sudoku.ROW[id] * layout.cell;
+        float x = layout.boardX + (id % game.n) * layout.cell;
+        float y = layout.boardY + (id / game.n) * layout.cell;
         return new Rect((int) x, (int) y, (int) (x + layout.cell), (int) (y + layout.cell));
     }
 }

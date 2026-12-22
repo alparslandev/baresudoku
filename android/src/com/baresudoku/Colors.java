@@ -44,6 +44,7 @@ final class Colors {
     int dim;
     int accent;
     int corner;
+    int diag;
     int[] palette;
 
     void apply(int theme, boolean systemDark, boolean contrast) {
@@ -62,6 +63,7 @@ final class Colors {
             panel = 0xFF1F1F1F;
             dim = 0x99000000;
             corner = 0xFFFFAB70;
+            diag = 0xFF211D2B;
             palette = PALETTE_DARK;
         } else {
             bg = 0xFFFFFFFF;
@@ -76,6 +78,7 @@ final class Colors {
             panel = 0xFFFFFFFF;
             dim = 0x66000000;
             corner = 0xFFC2410C;
+            diag = 0xFFF3F0FB;
             palette = PALETTE_LIGHT;
         }
         if (paper) {
@@ -90,6 +93,7 @@ final class Colors {
             muted = 0xFF9C8E76;
             panel = 0xFFF8F1E2;
             corner = 0xFFA33B0A;
+            diag = 0xFFECE0C4;
             palette = PALETTE_PAPER;
         } else if (theme == NAVY) {
             bg = FULL_BG[1];
@@ -99,6 +103,7 @@ final class Colors {
             wrong = 0xFFFF8A80;
             note = muted = 0xFF97A3BB;
             key = panel = 0xFF1B2741;
+            diag = 0xFF1E2A47;
         } else if (theme == OLIVE) {
             bg = FULL_BG[2];
             line = 0xFFBCC6A6;
@@ -110,6 +115,7 @@ final class Colors {
             muted = 0xFF8A937C;
             panel = 0xFFF2F5EA;
             corner = 0xFF9A3A0A;
+            diag = 0xFFDDE3CB;
             palette = PALETTE_OLIVE;
         } else if (theme == PINK) {
             bg = FULL_BG[3];
@@ -122,6 +128,7 @@ final class Colors {
             muted = 0xFFA38893;
             panel = 0xFFFDF3F6;
             corner = 0xFFA33B0A;
+            diag = 0xFFF3DCE4;
             palette = PALETTE_PINK;
         }
         highContrast = contrast;

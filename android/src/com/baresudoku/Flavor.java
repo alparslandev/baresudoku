@@ -10,6 +10,14 @@ final class Flavor {
     static void result(MainActivity host, int request, int result, Intent data) {
     }
 
+    static boolean store() {
+        return false;
+    }
+
+    static boolean supporter() {
+        return false;
+    }
+
     static boolean board() {
         return false;
     }

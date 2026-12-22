@@ -18,6 +18,9 @@ public class MainActivity extends Activity implements Runnable {
     static BoardView current;
     static volatile int pendingLevel = -1;
     static volatile String pendingDaily = "";
+    static volatile int pendingKind = -1;
+    static volatile Variant variant;
+    static int menuKind = -1;
     static boolean showTimer = true;
     static int theme;
     static boolean recorded;
@@ -31,16 +34,21 @@ public class MainActivity extends Activity implements Runnable {
         super.onCreate(state);
         if (prefs == null) {
             prefs = getApplicationContext().getSharedPreferences("s", MODE_PRIVATE);
-            game.decode(prefs.getString("g", null));
+            if (Saves.restoreVariant()) game.decode(prefs.getString("g", null));
+            if (!game.active) Saves.useVariant(null);
             Daily.date = game.active ? prefs.getString("dd", "") : "";
             Daily.menu = !Daily.date.isEmpty() && !game.solved;
+            Daily.archive = game.active && prefs.getBoolean("da", false);
+            boolean supporter = Flavor.supporter();
+            menuKind = supporter && variant != null ? variant.shape.kind : -1;
+            Daily.day = supporter && Daily.menu ? Daily.date : Daily.today();
             Saves.loadHalves();
             showTimer = !"0".equals(prefs.getString("t", "1"));
             theme = Math.max(0, Math.min(Colors.THEMES - 1, prefs.getInt("th", 0)));
             recorded = game.solved;
             ranked = game.active && prefs.getBoolean("gr", false);
             questBuild = builtForQuest();
-            if (game.active) rateSaved();
+            if (game.active && variant == null) rateSaved();
         }
         view = Flavor.view(this);
         current = view;
@@ -121,22 +129,37 @@ public class MainActivity extends Activity implements Runnable {
     }
 
     public void run() {
-        Sudoku worker = new Sudoku();
         int level = pendingLevel;
+        int kind = pendingKind;
         String day = pendingDaily;
-        if (!day.isEmpty()) worker.seed(Daily.seed(day, level));
-        int[] puzzle = worker.generate(level);
+        Variant shaped = null;
+        int[] puzzle;
+        int[] solution;
+        int rating = 0;
+        if (kind >= 0 && Flavor.store()) {
+            shaped = new Variant(kind);
+            puzzle = shaped.generate(level);
+            solution = shaped.solution;
+        } else {
+            Sudoku worker = new Sudoku();
+            if (!day.isEmpty()) worker.seed(Daily.seed(day, level));
+            puzzle = worker.generate(level);
+            solution = worker.solution;
+            rating = worker.rating;
+        }
         synchronized (game) {
             Saves.stashHalf();
-            if (day.isEmpty()) Saves.putHalf(level, null);
-            game.start(puzzle, worker.solution, level);
-            game.rating = worker.rating;
+            if (shaped == null && day.isEmpty()) Saves.putHalf(level, null);
+            Saves.useVariant(shaped);
+            game.start(puzzle, solution, level);
+            game.rating = rating;
         }
         Daily.date = day;
-        ranked = day.isEmpty();
+        Daily.archive = !day.isEmpty() && !day.equals(Daily.today());
+        ranked = shaped == null && day.isEmpty();
         recorded = false;
         Review.offered = false;
-        Stats.recordStart(level);
+        if (shaped == null) Stats.recordStart(level);
         Saves.save();
         pendingLevel = -1;
         BoardView v = current;
@@ -160,9 +183,20 @@ public class MainActivity extends Activity implements Runnable {
         }).start();
     }
 
-    void generate(int level, boolean daily) {
+    static boolean themeOpen(int k) {
+        return Flavor.supporter() || k == 0 || k == Colors.PAPER;
+    }
+
+    static int activeTheme() {
+        return themeOpen(theme) ? theme : 0;
+    }
+
+    void generate(int level) {
         if (pendingLevel >= 0) return;
-        pendingDaily = daily ? Daily.today() : "";
+        boolean supporter = Flavor.supporter();
+        int kind = supporter ? menuKind : -1;
+        pendingDaily = Daily.menu && kind < 0 ? (supporter ? Daily.day : Daily.today()) : "";
+        pendingKind = kind;
         pendingLevel = level;
         new Thread(this).start();
     }

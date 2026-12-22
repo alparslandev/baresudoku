@@ -39,8 +39,10 @@ final class Layout {
     float keySlopBottom;
     float keySlopSide;
     float keyInset;
+    int n = 9;
 
-    void arrange(int w, int h, float density) {
+    void arrange(int w, int h, float density, int n) {
+        this.n = n;
         float left = insetL;
         float top = insetT;
         float cw = w - insetL - insetR;
@@ -70,8 +72,8 @@ final class Layout {
             float ky = toolY + toolH + pad;
             keyW = pw / 3;
             keyInset = keyW * 0.06f;
-            keyH = (boardY + boardSize - ky) / 3;
-            for (int i = 0; i < 9; i++) {
+            keyH = (boardY + boardSize - ky) / (n / 3);
+            for (int i = 0; i < n; i++) {
                 keyX[i] = px + (i % 3) * keyW;
                 keyY[i] = ky + (i / 3) * keyH;
             }
@@ -105,11 +107,11 @@ final class Layout {
             float rowX = boardX - edge;
             float rowW = boardSize + edge * 2;
             keyInset = density / 2;
-            keyW = (rowW + keyInset * 2) / 9;
+            keyW = (rowW + keyInset * 2) / n;
             toolInset = rowW / 148;
             toolW = (rowW + toolInset * 2) / TOOLS;
             for (int i = 0; i < TOOLS; i++) toolX[i] = rowX - toolInset + i * toolW;
-            for (int i = 0; i < 9; i++) {
+            for (int i = 0; i < n; i++) {
                 keyX[i] = rowX - keyInset + i * keyW;
                 keyY[i] = msgY + msgH;
             }
@@ -119,7 +121,7 @@ final class Layout {
             keySlopBottom = Math.min(keyH * 0.3f, pad + spare * 2 / 3);
             keySlopSide = (cw - boardSize) / 2;
         }
-        cell = boardSize / 9;
+        cell = boardSize / n;
     }
 
     void insets(WindowInsets insets) {

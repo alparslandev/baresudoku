@@ -31,10 +31,19 @@ final class Settings {
     void addRows(java.util.ArrayList<int[]> rows) {
         rows.add(new int[] {405, 408});
         rows.add(new int[] {419});
-        int[] themes = new int[Colors.THEMES + 1];
+        int count = themeCount();
+        int[] themes = new int[count + 1];
         themes[0] = 441;
-        for (int k = 0; k < Colors.THEMES; k++) themes[k + 1] = 460 + k;
+        for (int slot = 0; slot < count; slot++) themes[slot + 1] = 460 + themeAt(slot);
         rows.add(themes);
+    }
+
+    static int themeCount() {
+        return Flavor.supporter() ? Colors.THEMES : 2;
+    }
+
+    static int themeAt(int slot) {
+        return Flavor.supporter() || slot == 0 ? slot : Colors.PAPER;
     }
 
     String label(int id) {
@@ -65,7 +74,7 @@ final class Settings {
             MainActivity.showTimer = !MainActivity.showTimer;
             MainActivity.prefs.edit().putString("t", MainActivity.showTimer ? "1" : "0").apply();
             view.invalidate();
-        } else {
+        } else if (MainActivity.themeOpen(t - 460)) {
             MainActivity.theme = t - 460;
             MainActivity.prefs.edit().putInt("th", MainActivity.theme).apply();
             view.applyColors();
@@ -77,14 +86,16 @@ final class Settings {
     private float themeDotW(float side) {
         float span = menu.panelW - 2 * side - menu.rowH * 0.1f;
         return Math.min(menu.rowH, span / (Colors.THEMES + 2.2f));
+
     }
 
     RectF themeItemRect(int row, int item, float side) {
         float ry = menu.rowY(row);
         float unit = themeDotW(side);
         float right = menu.panelX + menu.panelW - side - menu.rowH * 0.1f;
-        if (item == 0) return new RectF(menu.panelX + side, ry, right - Colors.THEMES * unit, ry + menu.rowH);
-        float dotX = right - (Colors.THEMES - item + 1) * unit;
+        int count = themeCount();
+        if (item == 0) return new RectF(menu.panelX + side, ry, right - count * unit, ry + menu.rowH);
+        float dotX = right - (count - item + 1) * unit;
         return new RectF(dotX, ry, dotX + unit, ry + menu.rowH);
     }
 
@@ -97,11 +108,13 @@ final class Settings {
         pen.drawText(c, name, label.centerX(), label.centerY(), pen.fit(name, menu.rowH * 0.4f, label.width() * 0.9f), colors.keyText, Typeface.DEFAULT);
         float unit = themeDotW(side);
         float dot = unit * 0.28f;
-        for (int theme = 0; theme < Colors.THEMES; theme++) {
-            RectF r = menu.itemRect(row, theme + 1);
+        int active = MainActivity.activeTheme();
+        for (int slot = 0; slot < themeCount(); slot++) {
+            int theme = themeAt(slot);
+            RectF r = menu.itemRect(row, slot + 1);
             float dotX = r.centerX();
             float dotY = r.centerY();
-            if (theme == MainActivity.theme) {
+            if (theme == active) {
                 float ring = dot + unit * 0.1f;
                 pen.fillRect(c, dotX - ring, dotY - ring, dotX + ring, dotY + ring, colors.keyText, ring);
                 ring -= unit * 0.045f;
