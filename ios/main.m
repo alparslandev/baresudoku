@@ -1,27 +1,10 @@
-#import <UIKit/UIKit.h>
 #import <StoreKit/StoreKit.h>
-#import <GameKit/GameKit.h>
 #include <string.h>
 #include <time.h>
-#include "Sudoku.h"
-#include "Game.h"
-#include "Variant.h"
+#include "BoardView.h"
 #include "Texts.h"
 #include "Awake.h"
 
-enum { THEMES = 8, PAPER = 4, NAVY = 5, OLIVE = 6, PINK = 7, TIPS = 3 };
-enum { PAGE_MAIN, PAGE_LEVELS, PAGE_SETTINGS };
-enum { MENU_SETTINGS = 421, MENU_BACK = 422, MENU_NEW = 423, MENU_BOARD = 424, MENU_CLASSIC = 425, MENU_PERKS = 426,
-    MENU_TIP = 442, MENU_RESTORE = 445, MENU_STATUS = 447, MENU_BUY = 448 };
-enum { S_UNDO = 4, S_ERASE, S_NOTE, S_FILL, S_HINT, S_NEW, S_ERRORS, S_ON, S_OFF, S_CANCEL, S_SOLVED, S_PREPARING,
-    S_WRONG, S_NAKED, S_ROW, S_COL, S_BOX, S_AGAIN, S_TECH, S_TITLE = 28, S_RESTART = 29, S_ROWLABEL = 30, S_COLLABEL = 31, S_LEFT = 32, S_TECH_EXTRA = 33,
-    S_MASTER = S_TECH_EXTRA + SUDOKU_TECH_COUNT - 7, S_DAILY, S_SHARE, S_PLAY, S_STATS, S_PLAYED, S_BEST, S_AVERAGE, S_STREAK,
-    S_EXPLAIN, S_TIMER, S_COLOR, S_CORNER, S_RATE, S_SUPPORT_PERKS, S_BECOME,
-    S_TIP, S_RESTORE, S_THANKS, S_STORE_WAIT, S_STORE_FAIL, S_STORE_OFF, S_NOTHING, S_THEME, S_THEME_NAME,
-    S_PREV_DAY = S_THEME_NAME + THEMES, S_NEXT_DAY, S_VARIANTS, S_DIAG, S_REVEAL, S_CAGE, S_STORE_WAIT_ANY, S_STORE_OFF_ANY,
-    S_VARIANT_NAME, S_LIMIT = S_VARIANT_NAME + 3, S_MISTAKES, S_RESUME, S_SETTINGS, S_FINISH, S_REDO, S_LEADERBOARD };
-enum { MENU_MAX = 14, TOOLS = 6 };
-enum { ROW_NONE, ROW_FINISH, ROW_REDO, ROW_TARGET = 303, REDO_KEY = 304 };
 static const uint32_t PALETTE_LIGHT[7] = {0, 0xFFF1D854, 0xFF85DF99, 0xFF79D2FE, 0xFFFFB9CB, 0xFFFFC295, 0xFFC2B9FF};
 static const uint32_t PALETTE_DARK[7] = {0, 0xFF524703, 0xFF085123, 0xFF004A6D, 0xFF712849, 0xFF703505, 0xFF49317A};
 static const uint32_t THEME_LIGHT[THEMES][4] = {{0xFF1A73E8, 0xFFD2E3FC, 0xFFAECBFA, 0xFFEEF3FC}, {0xFF188038, 0xFFCEEAD6, 0xFFA8DAB5, 0xFFEEF7F0},
@@ -166,30 +149,6 @@ static void saveGame(void) {
     [defaults setBool:dailyArchive forKey:@"da"];
     [defaults setBool:ranked forKey:@"gr"];
     free(encoded);
-}
-
-static UIViewController *boardLogin;
-static BOOL boardWanted;
-
-static void showBoard(void) {
-    [[GKAccessPoint shared] triggerAccessPointWithState:GKGameCenterViewControllerStateLeaderboards handler:^{}];
-}
-
-static void startBoard(void) {
-    [GKLocalPlayer localPlayer].authenticateHandler = ^(UIViewController *login, NSError *error) {
-        boardLogin = login;
-        if (![GKLocalPlayer localPlayer].isAuthenticated || !boardWanted) return;
-        boardWanted = NO;
-        showBoard();
-    };
-}
-
-static void postScore(int level, int seconds) {
-    if (![GKLocalPlayer localPlayer].isAuthenticated || seconds <= 0) return;
-    NSString *board = [NSString stringWithFormat:@"com.baresudoku.level%d", level + 1];
-    [GKLeaderboard submitScore:seconds context:0 player:[GKLocalPlayer localPlayer] leaderboardIDs:@[board] completionHandler:^(NSError *error) {
-        if (error) NSLog(@"[board:post] %@", error.localizedDescription);
-    }];
 }
 
 static NSString *halves[SUDOKU_LEVELS];
@@ -448,46 +407,6 @@ static void drawLabel(NSString *label, int glyph, CGRect r, CGFloat size, UIColo
     }
     drawText(label, CGRectGetMidX(r), cy, fit(label, size, maxWidth), color, style);
 }
-
-@interface BoardView : UIView {
-    NSString *const *text;
-    NSString *langCode;
-    BOOL dark, highContrast;
-    int forcedStyle, menuPage;
-    UIColor *cBg, *cLine, *cThick, *cGiven, *cEntered, *cWrong, *cNote, *cUnit, *cSame, *cSelected, *cKey, *cKeyText, *cMuted, *cPanel, *cDim, *cAccent, *cCorner, *cDiag;
-    UIColor *palette[7];
-    CGFloat insetL, insetT, insetR, insetB;
-    BOOL landscape;
-    CGFloat boardX, boardY, boardSize, cell;
-    CGFloat topX, topY, topW, topH;
-    CGFloat msgX, msgY, msgW, msgH;
-    CGFloat toolX[TOOLS], toolY, toolW, toolH, toolInset;
-    CGFloat keyX[9], keyY[9], keyW, keyH;
-    CGFloat keyDigit, keyCount, keySlopTop, keySlopBottom, keySlopSide, keyInset;
-    BOOL menuOpen, wasGenerating, statsOpen, idle, colorMode, variantsOpen;
-    int layoutN;
-    int downTarget;
-    NSTimer *timer;
-    CGFloat menuX, menuW, menuTop, menuRowH, menuTitleH;
-    int menuRows;
-    int menuItems[MENU_MAX][THEMES + 1], menuItemCount[MENU_MAX];
-    CGFloat statsX, statsW, statsTop, statsRowH;
-    int statsLines;
-    CGFloat menuScale[MENU_MAX];
-    int cursor, menuCursor;
-    NSMutableDictionary *axElements;
-    NSString *axLastMessage;
-#ifdef SELFTEST
-    int demoDigit;
-#endif
-}
-- (BOOL)handlePress:(UIPress *)press;
-- (void)activateTarget:(int)t;
-- (void)shown;
-- (void)hidden;
-- (void)focusChanged:(BOOL)focused;
-- (void)storeChanged;
-@end
 
 static BoardView *current;
 
@@ -1801,23 +1720,6 @@ static int activeTheme(void) {
     } else if ((t == 407 || t == 499) && [self cancellable]) {
         [self closeMenu];
     }
-}
-
-- (void)openBoard {
-    if ([GKLocalPlayer localPlayer].isAuthenticated) {
-        showBoard();
-        return;
-    }
-    UIViewController *root = self.window.rootViewController;
-    if (boardLogin && root && !root.presentedViewController) {
-        boardWanted = YES;
-        UIViewController *login = boardLogin;
-        boardLogin = nil;
-        [root presentViewController:login animated:YES completion:nil];
-        return;
-    }
-    boardWanted = YES;
-    [[UIApplication sharedApplication] openURL:[NSURL URLWithString:UIApplicationOpenSettingsURLString] options:@{} completionHandler:nil];
 }
 
 - (void)showPage:(int)page {

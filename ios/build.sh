@@ -15,9 +15,9 @@ else
 fi
 TARGET=arm64-apple-ios15.0
 if [ "$MODE" = sim ]; then TARGET="$TARGET-simulator"; fi
-for source in main.m Awake.m Sudoku.c Game.c Variant.c; do
+for source in main.m Awake.m Leaderboard.m Sudoku.c Game.c Variant.c; do
   objc=
-  if [ "$source" = main.m ] || [ "$source" = Awake.m ]; then objc="-fobjc-arc -fno-objc-exceptions"; fi
+  case "$source" in *.m) objc="-fobjc-arc -fno-objc-exceptions" ;; esac
   xcrun -sdk "$SDK" clang -target "$TARGET" -Oz $objc -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-exceptions \
     -Wall -Wno-unused-parameter $EXTRA -c "$source" -o "$OUT/$source.o"
 done
