@@ -10,7 +10,6 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.os.Build;
-import android.os.LocaleList;
 import android.os.SystemClock;
 import android.view.DisplayCutout;
 import android.view.MotionEvent;
@@ -21,56 +20,9 @@ import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityNodeProvider;
 import java.util.Locale;
 
+import static com.baresudoku.Words.*;
+
 class BoardView extends View implements Runnable {
-    static final int S_UNDO = 4;
-    static final int S_ERASE = 5;
-    static final int S_NOTE = 6;
-    static final int S_FILL = 7;
-    static final int S_HINT = 8;
-    static final int S_NEW = 9;
-    static final int S_ERRORS = 10;
-    static final int S_ON = 11;
-    static final int S_OFF = 12;
-    static final int S_CANCEL = 13;
-    static final int S_SOLVED = 14;
-    static final int S_PREPARING = 15;
-    static final int S_WRONG = 16;
-    static final int S_NAKED = 17;
-    static final int S_ROW = 18;
-    static final int S_COL = 19;
-    static final int S_BOX = 20;
-    static final int S_AGAIN = 21;
-    static final int S_TECH = 22;
-    static final int S_TITLE = 28;
-    static final int S_RESTART = 29;
-    static final int S_ROWLABEL = 30;
-    static final int S_COLLABEL = 31;
-    static final int S_LEFT = 32;
-    static final int S_TECH_EXTRA = 33;
-    static final int S_MASTER = S_TECH_EXTRA + Sudoku.TECH_COUNT - 7;
-    static final int S_DAILY = S_MASTER + 1;
-    static final int S_SHARE = S_MASTER + 2;
-    static final int S_PLAY = S_MASTER + 3;
-    static final int S_STATS = S_MASTER + 4;
-    static final int S_PLAYED = S_MASTER + 5;
-    static final int S_BEST = S_MASTER + 6;
-    static final int S_AVERAGE = S_MASTER + 7;
-    static final int S_STREAK = S_MASTER + 8;
-    static final int S_EXPLAIN = S_MASTER + 9;
-    static final int S_TIMER = S_MASTER + 10;
-    static final int S_COLOR = S_MASTER + 11;
-    static final int S_CORNER = S_MASTER + 12;
-    static final int S_RATE = S_MASTER + 13;
-    static final int S_THEME = S_MASTER + 14;
-    static final int S_THEME_NAME = S_MASTER + 15;
-    static final int S_LIMIT = S_MASTER + 20;
-    static final int S_MISTAKES = S_MASTER + 21;
-    static final int S_RESUME = S_MASTER + 22;
-    static final int S_SETTINGS = S_MASTER + 23;
-    static final int S_THEME_LATER = S_MASTER + 24;
-    static final int S_FINISH = S_MASTER + 27;
-    static final int S_REDO = S_MASTER + 28;
-    static final int S_LEADERBOARD = S_MASTER + 29;
     static final int THEMES = 8;
     static final int PAPER = 4;
     static final int NAVY = 5;
@@ -96,29 +48,11 @@ class BoardView extends View implements Runnable {
     static final int[] PALETTE_PINK = {0, 0xFFECD06A, 0xFF9FD6A3, 0xFF8EC8F2, 0xFFF6A3BD, 0xFFFBB98F, 0xFFC9B4F5};
     static final int[] PALETTE_DARK = {0, 0xFF524703, 0xFF085123, 0xFF004A6D, 0xFF712849, 0xFF703505, 0xFF49317A};
     static final int TOOLS = 6;
-    static final String SITE = "https://baresudoku.com/";
-    static final String[] EN = {"Easy", "Medium", "Hard", "Expert", "Undo", "Erase", "Notes", "Fill notes", "Hint",
-        "New game", "Show mistakes", "On", "Off", "Cancel", "Solved!", "Preparing…", "This digit is wrong",
-        "Only one candidate here: #", "Only place for # in this row", "Only place for # in this column",
-        "Only place for # in this box", "Tap hint again to place it", "Locked candidates", "Pair or triple",
-        "X-Wing", "Y-Wing", "Swordfish", "XYZ-Wing", "Bare Sudoku", "Restart", "Row", "Column", "# left",
-        "Skyscraper", "2-String Kite", "W-Wing", "Unique Rectangle",
-        "Naked Quad", "Hidden Quad", "Jellyfish", "Finned X-Wing", "Finned Swordfish", "Finned Jellyfish",
-        "Empty Rectangle", "Remote Pair", "WXYZ-Wing", "Unique Rectangle Type 2", "Unique Rectangle Type 3",
-        "Unique Rectangle Type 4", "Unique Rectangle Type 5", "Unique Rectangle Type 6", "Hidden Rectangle", "BUG+1",
-        "X-Chain", "XY-Chain", "Continuous Nice Loop", "AIC", "Grouped AIC", "Sue de Coq", "ALS-XZ", "ALS-XY-Wing",
-        "Death Blossom", "ALS Chain",
-        "Nishio Forcing Chain", "Cell Forcing Chain", "Unit Forcing Chain", "Dynamic Forcing Net",
-        "Nested Forcing Net", "Sashimi X-Wing", "Sashimi Swordfish", "Sashimi Jellyfish", "Master",
-        "Daily Sudoku", "Share", "Play Sudoku", "Statistics", "Solved", "Best time", "Average time", "Daily streak",
-        "Explain", "Show timer", "Color", "Corner", "★ Rate Bare Sudoku", "Theme", "Blue", "Green", "Purple", "Teal", "Beige",
-        "Mistake limit", "Mistakes", "Continue", "Settings", "Navy", "Olive", "Pink", "Finish", "Redo", "Leaderboard"};
-    static final String[] DIGITS = {"", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
     final MainActivity host;
     final Game game;
+    final Words words;
     final String[] text;
-    final String langPath;
     final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     final Path path = new Path();
     final RectF rect = new RectF();
@@ -192,19 +126,8 @@ class BoardView extends View implements Runnable {
         game = MainActivity.game;
         game.brush = Game.NONE;
         systemDark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        String[] chosen = EN;
-        String path = "";
-        LocaleList locales = LocaleList.getDefault();
-        int found = -1;
-        for (int i = 0; i < locales.size() && found == -1; i++) found = Lang.index(locales.get(i));
-        if (found >= 0) {
-            chosen = EN.clone();
-            String[] parts = Texts.PACKS[found].split("\n");
-            for (int i = 0; i < Texts.KEYS; i++) chosen[textSlot(i)] = parts[i];
-            path = Texts.CODES[found] + "/";
-        }
-        text = chosen;
-        langPath = path;
+        words = new Words(game);
+        text = words.text;
         applyColors();
         menuOpen = !game.active && MainActivity.pendingLevel < 0;
         wasGenerating = MainActivity.pendingLevel >= 0;
@@ -333,26 +256,8 @@ class BoardView extends View implements Runnable {
         return highContrast ? (dark ? ACCENT_HC_DARK : ACCENT_HC_LIGHT)[theme] : (dark ? THEME_DARK : THEME_LIGHT)[theme][0];
     }
 
-    static String clock(long ms) {
-        long s = ms / 1000;
-        long m = s / 60;
-        s %= 60;
-        long h = m / 60;
-        m %= 60;
-        StringBuilder sb = new StringBuilder(8);
-        if (h > 0) sb.append(h).append(':').append(m < 10 ? "0" : "");
-        sb.append(m).append(':').append(s < 10 ? "0" : "").append(s);
-        return sb.toString();
-    }
-
     protected void onSizeChanged(int w, int h, int oldW, int oldH) {
         layout(w, h);
-    }
-
-    static int textSlot(int key) {
-        if (key < S_TECH + 2) return key;
-        if (key < S_TECH + 6) return S_RESTART + key - S_TECH - 2;
-        return S_MASTER + key - S_TECH - 6;
     }
 
     private void layout(int w, int h) {
@@ -808,18 +713,12 @@ class BoardView extends View implements Runnable {
             openMenu();
             return;
         } else if (t == 302) {
-            host.open(SITE + langPath + "solver/?p=" + digits(game.value) + "&hint=" + game.hintCell + "&tech=" + game.hintTech + "&d=" + game.hintDigit);
+            host.open(SITE + words.langPath + "solver/?p=" + digits(game.value) + "&hint=" + game.hintCell + "&tech=" + game.hintTech + "&d=" + game.hintDigit);
             return;
         }
         finish(changed);
     }
 
-
-    private static String digits(int[] values) {
-        StringBuilder sb = new StringBuilder(81);
-        for (int v : values) sb.append((char) ('0' + v));
-        return sb.toString();
-    }
 
     void finish(boolean changed) {
         if (game.solved) {
@@ -841,7 +740,7 @@ class BoardView extends View implements Runnable {
         }
         if (changed) MainActivity.save();
         invalidate();
-        String message = game.active && game.hintActive() ? hintMessage() : null;
+        String message = game.active && game.hintActive() ? words.hintMessage() : null;
         if (message != null && !message.equals(axLastMessage)) announceForAccessibility(message);
         axLastMessage = message;
         sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
@@ -916,22 +815,13 @@ class BoardView extends View implements Runnable {
         return w > maxWidth ? size * maxWidth / w : size;
     }
 
-    private String hintMessage() {
-        if (game.hintKind == Game.HINT_WRONG) return text[S_WRONG];
-        int u = game.hintUnit;
-        String s = text[u == 0 ? S_ROW : u == 1 ? S_COL : u == 2 ? S_BOX : S_NAKED].replace("#", DIGITS[game.hintDigit]);
-        int t = game.hintTech;
-        if (t > 0) s = s + " (" + text[t < 7 ? S_TECH + t - 1 : S_TECH_EXTRA + t - 7] + ")";
-        return s;
-    }
-
     private void drawMessage(Canvas c) {
         if (!game.active) return;
         if (!game.hintActive()) {
             drawRowAction(c);
             return;
         }
-        String first = hintMessage();
+        String first = words.hintMessage();
         float cx = msgX + msgW / 2;
         float size = msgH * 0.36f;
         if (game.hintKind != Game.HINT_PLACE) {
@@ -1061,7 +951,7 @@ class BoardView extends View implements Runnable {
         float size = topH * 0.42f;
         float cy = topY + topH / 2;
         if (level >= 0) {
-            String s = generating ? levelName(level) : levelText();
+            String s = generating ? words.levelName(level) : words.levelText();
             drawText(c, s, topX + topH * 0.2f + width(s, size, Typeface.DEFAULT_BOLD) / 2, cy, size, cKeyText, Typeface.DEFAULT_BOLD);
         }
         if (game.active && !generating && MainActivity.showTimer) {
@@ -1069,7 +959,7 @@ class BoardView extends View implements Runnable {
             drawText(c, clock(game.time(SystemClock.elapsedRealtime())), topX + topW / 2, cy, size, highContrast ? (paused ? cMuted : cKeyText) : paused ? (cMuted & 0x00FFFFFF) | 0x66000000 : cMuted, Typeface.MONOSPACE);
         }
         if (game.active && !generating && game.limited) {
-            String count = hearts();
+            String count = words.hearts();
             float shift = MainActivity.showTimer ? width(clock(game.time(SystemClock.elapsedRealtime())), size, Typeface.MONOSPACE) / 2 + size * 0.6f + width(count, size, Typeface.MONOSPACE) / 2 : 0;
             drawText(c, count, topX + topW / 2 + shift, cy, size, cWrong, Typeface.MONOSPACE);
         }
@@ -1125,16 +1015,6 @@ class BoardView extends View implements Runnable {
         boolean main = menuPage == PAGE_MAIN;
         boolean solved = main && game.active && game.solved;
         return 1 + (solved ? 1 : 0) + (titleDated() ? 1 : 0) + (main && bestLine() != null ? 1 : 0) + (solved && game.limited ? 1 : 0);
-    }
-
-    private String hearts() {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < Game.MISTAKE_LIMIT; i++) sb.append(i < Game.MISTAKE_LIMIT - game.mistakes ? "\u2665\uFE0E" : "\u2661");
-        return sb.toString();
-    }
-
-    private String mistakesLine() {
-        return text[S_MISTAKES] + ": " + game.mistakes + "/" + Game.MISTAKE_LIMIT;
     }
 
     private String bestLine() {
@@ -1243,12 +1123,12 @@ class BoardView extends View implements Runnable {
         int k = 0;
         if (menuPage == PAGE_LEVELS) lines[k++] = text[MainActivity.dailyMenu ? S_DAILY : S_NEW];
         else if (menuPage == PAGE_SETTINGS) lines[k++] = text[S_SETTINGS];
-        else lines[k++] = game.active && game.lost() ? mistakesLine() : text[solved ? S_SOLVED : S_TITLE];
-        if (solved) lines[k++] = levelText() + "  " + clock(game.time(0));
+        else lines[k++] = game.active && game.lost() ? words.mistakesLine() : text[solved ? S_SOLVED : S_TITLE];
+        if (solved) lines[k++] = words.levelText() + "  " + clock(game.time(0));
         if (titleDated()) lines[k++] = dateText(solved ? MainActivity.dailyDate : MainActivity.today());
         String best = main ? bestLine() : null;
         if (best != null) lines[k++] = best;
-        if (solved && game.limited) lines[k++] = mistakesLine();
+        if (solved && game.limited) lines[k++] = words.mistakesLine();
         return lines;
     }
 
@@ -1361,9 +1241,9 @@ class BoardView extends View implements Runnable {
     }
 
     private String shareText() {
-        String result = levelText() + " \u00b7 " + clock(game.time(0));
-        if (!MainActivity.dailyDate.isEmpty()) return text[S_DAILY] + " " + dateText(MainActivity.dailyDate) + " \u00b7 " + result + "\n" + SITE + langPath + "daily/";
-        return text[S_TITLE] + " \u00b7 " + result + "\n" + SITE + langPath + "?p=" + digits(game.given);
+        String result = words.levelText() + " \u00b7 " + clock(game.time(0));
+        if (!MainActivity.dailyDate.isEmpty()) return text[S_DAILY] + " " + dateText(MainActivity.dailyDate) + " \u00b7 " + result + "\n" + SITE + words.langPath + "daily/";
+        return text[S_TITLE] + " \u00b7 " + result + "\n" + SITE + words.langPath + "?p=" + digits(game.given);
     }
 
     float statsX;
@@ -1393,7 +1273,7 @@ class BoardView extends View implements Runnable {
 
     private String[] statsRow(int level, int[] a) {
         int p = a[level * 4], s = a[level * 4 + 1], t = a[level * 4 + 2], b = a[level * 4 + 3];
-        return new String[] {levelName(level), s + " / " + p, b > 0 ? clock(b * 1000L) : "-", s > 0 ? clock(Math.round((double) t / s) * 1000L) : "-"};
+        return new String[] {words.levelName(level), s + " / " + p, b > 0 ? clock(b * 1000L) : "-", s > 0 ? clock(Math.round((double) t / s) * 1000L) : "-"};
     }
 
     private void drawStats(Canvas c) {
@@ -1479,17 +1359,8 @@ class BoardView extends View implements Runnable {
         sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
     }
 
-    private String levelName(int level) {
-        return text[level < 4 ? level : S_MASTER];
-    }
-
-    private String levelText() {
-        String name = levelName(game.level);
-        return game.rating > 0 ? name + " " + String.format(Locale.getDefault(), "%.1f", game.rating / 10.0) : name;
-    }
-
     String menuLabel(int id) {
-        if (id < 405) return levelName(id - 400);
+        if (id < 405) return words.levelName(id - 400);
         if (id == 405) return text[S_ERRORS] + ": " + text[game.showErrors ? S_ON : S_OFF];
         if (id == 408) return text[S_TIMER] + ": " + text[MainActivity.showTimer ? S_ON : S_OFF];
         if (id == 419) return text[S_LIMIT] + ": " + (game.limited ? String.valueOf(Game.MISTAKE_LIMIT) : text[S_OFF]);
@@ -1586,16 +1457,16 @@ class BoardView extends View implements Runnable {
         if (id == 430) return statsSummary();
         if (id == 431) return text[S_CANCEL];
         if (id == 410) return String.join(". ", titleTexts());
-        if (id >= 470 && id < 475) return text[S_RESUME] + ", " + levelName(id - 470);
+        if (id >= 470 && id < 475) return text[S_RESUME] + ", " + words.levelName(id - 470);
         if (id >= 400) return menuLabel(id);
-        if (id == 301) return game.active ? (MainActivity.showTimer ? levelText() + ", " + clock(game.time(SystemClock.elapsedRealtime())) : levelText()) + (game.limited ? ", " + mistakesLine() : "") : "";
+        if (id == 301) return game.active ? (MainActivity.showTimer ? words.levelText() + ", " + clock(game.time(SystemClock.elapsedRealtime())) : words.levelText()) + (game.limited ? ", " + words.mistakesLine() : "") : "";
         if (id == 300) return text[S_NEW];
         if (id == ROW_TARGET) {
             String label = rowLabel();
             return label == null ? "" : label;
         }
         if (id == 302) {
-            String message = hintMessage();
+            String message = words.hintMessage();
             return game.hintKind == Game.HINT_PLACE ? message + ". " + text[S_AGAIN] + ". " + text[S_EXPLAIN] : message;
         }
         if (id >= 200) return toolLabel(id - 200);
