@@ -32,6 +32,7 @@ class BoardView extends View {
     final Layout layout = new Layout();
     final Stats stats = new Stats(this);
     final Grid grid;
+    final Controls controls;
     boolean colorMode;
     final Timer timer;
     final Menu menu;
@@ -52,6 +53,7 @@ class BoardView extends View {
         text = words.text;
         menu = new Menu(this);
         grid = new Grid(this);
+        controls = new Controls(this);
         applyColors();
         menu.open = !game.active && MainActivity.pendingLevel < 0;
         wasGenerating = MainActivity.pendingLevel >= 0;
@@ -79,111 +81,19 @@ class BoardView extends View {
             timer.resume();
             sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
         }
-        drawTop(c, generating);
+        controls.drawTop(c, generating);
         if (generating) {
             pen.drawText(c, text[S_PREPARING], layout.boardX + layout.boardSize / 2, layout.boardY + layout.boardSize / 2, layout.cell * 0.55f, colors.muted, Typeface.DEFAULT);
         } else if (game.active) {
             grid.draw(c);
         }
-        drawMessage(c);
-        drawTools(c);
-        drawKeys(c);
+        controls.drawMessage(c);
+        controls.drawTools(c);
+        controls.drawKeys(c);
         if (overlay()) {
             if (stats.open) stats.draw(c);
             else menu.draw(c);
         }
-    }
-
-    private void drawKeys(Canvas c) {
-        float inset = layout.keyInset;
-        for (int d = 1; d <= 9; d++) {
-            float x = layout.keyX[d - 1];
-            float y = layout.keyY[d - 1];
-            if (colorMode) {
-                boolean locked = d <= 7 && game.brush == (d <= 6 ? d : 0);
-                int fill = d <= 6 ? colors.palette[d] : d == 7 ? colors.key : colors.bg;
-                float ring = locked ? layout.keyW * 0.08f : 0;
-                if (locked) pen.fillRect(c, x + inset, y + inset, x + layout.keyW - inset, y + layout.keyH - inset, colors.accent, layout.keyW * 0.15f);
-                pen.fillRect(c, x + inset + ring, y + inset + ring, x + layout.keyW - inset - ring, y + layout.keyH - inset - ring, fill, layout.keyW * 0.15f - ring);
-                if (d <= 7) pen.drawText(c, d <= 6 ? DIGITS[d] : "\u00d7", x + layout.keyW / 2, y + layout.keyH / 2, layout.keyDigit * 0.84f, colors.keyText, Typeface.DEFAULT);
-                continue;
-            }
-            boolean on = d == game.sticky;
-            pen.fillRect(c, x + inset, y + inset, x + layout.keyW - inset, y + layout.keyH - inset, on ? colors.accent : colors.key, layout.keyW * 0.15f);
-            int left = game.active ? Math.max(0, game.remaining(d)) : 9;
-            pen.drawText(c, DIGITS[d], x + layout.keyW / 2, y + layout.keyH * 0.42f, layout.keyDigit, on ? colors.bg : left > 0 ? colors.keyText : colors.muted, Typeface.DEFAULT);
-            if (left > 0) pen.drawText(c, DIGITS[left], x + layout.keyW / 2, y + layout.keyH * 0.8f, layout.keyCount, on ? colors.bg : colors.muted, Typeface.DEFAULT);
-        }
-    }
-
-    private int target(float x, float y) {
-        if (x >= layout.boardX && x < layout.boardX + layout.boardSize && y >= layout.boardY && y < layout.boardY + layout.boardSize) {
-            return (int) ((y - layout.boardY) / layout.cell) * 9 + (int) ((x - layout.boardX) / layout.cell);
-        }
-        for (int i = 0; i < 9; i++) {
-            float keyLeft = layout.keyX[i] - (i == 0 ? layout.keySlopSide : 0);
-            float keyRight = layout.keyX[i] + layout.keyW + (i == 8 ? layout.keySlopSide : 0);
-            if (x >= keyLeft && x < keyRight && y >= layout.keyY[i] - layout.keySlopTop && y < layout.keyY[i] + layout.keyH + layout.keySlopBottom) return 100 + i;
-        }
-        for (int i = 0; i < Layout.TOOLS; i++) {
-            if (x >= layout.toolX[i] && x < layout.toolX[i] + layout.toolW && y >= layout.toolY && y < layout.toolY + layout.toolH) return 200 + i;
-        }
-        if (x >= layout.topX && x < layout.topX + layout.topW && y >= layout.topY && y < layout.topY + layout.topH) return 300;
-        if (explainable() && x >= layout.msgX && x < layout.msgX + layout.msgW && y >= layout.msgY && y < layout.msgY + layout.msgH) return 302;
-        if (rowAction() != ROW_NONE && x >= layout.msgX && x < layout.msgX + layout.msgW && y >= layout.msgY && y < layout.msgY + layout.msgH) return ROW_TARGET;
-        return -1;
-    }
-
-    static final int ROW_NONE = 0;
-    static final int ROW_FINISH = 1;
-    static final int ROW_REDO = 2;
-    static final int ROW_TARGET = 303;
-
-    int rowAction() {
-        if (!game.active || game.over() || MainActivity.pendingLevel >= 0 || game.hintActive()) return ROW_NONE;
-        if (game.finishable()) return ROW_FINISH;
-        return game.canRedo() ? ROW_REDO : ROW_NONE;
-    }
-
-    String rowLabel() {
-        int row = rowAction();
-        return row == ROW_FINISH ? text[S_FINISH] : row == ROW_REDO ? text[S_REDO] : null;
-    }
-
-    RectF rowRect() {
-        String label = rowLabel();
-        if (label == null) return new RectF();
-        float h = layout.msgH * 0.74f;
-        float size = pen.fit(label, layout.msgH * 0.36f, layout.msgW * 0.7f);
-        float w = Math.min(layout.msgW, pen.width(label, size, Pen.ENTERED_FACE) + h * 1.4f);
-        return new RectF(layout.msgX + (layout.msgW - w) / 2, layout.msgY + (layout.msgH - h) / 2, layout.msgX + (layout.msgW + w) / 2, layout.msgY + (layout.msgH + h) / 2);
-    }
-
-    private void drawRowAction(Canvas c) {
-        int row = rowAction();
-        if (row == ROW_NONE) return;
-        String label = rowLabel();
-        RectF r = rowRect();
-        float radius = r.height() / 2;
-        int ink = colors.accent;
-        if (row == ROW_FINISH) {
-            pen.fillRect(c, r.left, r.top, r.right, r.bottom, colors.accent, radius);
-            ink = colors.bg;
-        } else if (colors.highContrast) {
-            float w = Math.max(1.5f, layout.msgH * 0.04f);
-            pen.paint.setStyle(Paint.Style.STROKE);
-            pen.paint.setStrokeWidth(w);
-            pen.paint.setColor(colors.accent);
-            pen.rect.set(r.left + w / 2, r.top + w / 2, r.right - w / 2, r.bottom - w / 2);
-            c.drawRoundRect(pen.rect, radius - w / 2, radius - w / 2, pen.paint);
-        } else {
-            pen.fillRect(c, r.left, r.top, r.right, r.bottom, colors.same, radius);
-        }
-        pen.drawText(c, label, r.centerX(), r.centerY(), pen.fit(label, layout.msgH * 0.36f, layout.msgW * 0.7f), ink, Pen.ENTERED_FACE);
-    }
-
-    private boolean explainable() {
-        return game.active && !game.over() && game.hintActive() && game.hintKind == Game.HINT_PLACE;
     }
 
     public boolean onTouchEvent(MotionEvent e) {
@@ -205,7 +115,7 @@ class BoardView extends View {
             return true;
         }
         if (MainActivity.pendingLevel >= 0) return true;
-        int t = target(x, y);
+        int t = controls.target(x, y);
         if (action == MotionEvent.ACTION_DOWN) {
             downTarget = t;
             if (t >= 0 && t < 81) finish(game.tap(t));
@@ -229,9 +139,9 @@ class BoardView extends View {
         if (t >= 100 && t < 109 && colorMode) changed = t - 99 <= 7 && game.paint(t - 99 <= 6 ? t - 99 : 0);
         else if (t >= 100 && t < 109) changed = game.key(t - 99);
         else if (t == 200) changed = game.undo();
-        else if (t == ROW_TARGET) {
-            int row = rowAction();
-            changed = row == ROW_FINISH ? game.finish() : row == ROW_REDO && game.redo();
+        else if (t == Controls.ROW_TARGET) {
+            int row = controls.rowAction();
+            changed = row == Controls.ROW_FINISH ? game.finish() : row == Controls.ROW_REDO && game.redo();
         }
         else if (t == 201) changed = colorMode ? game.paint(0) : game.erase();
         else if (t == 202) {
@@ -282,105 +192,6 @@ class BoardView extends View {
         sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
     }
 
-    private void drawMessage(Canvas c) {
-        if (!game.active) return;
-        if (!game.hintActive()) {
-            drawRowAction(c);
-            return;
-        }
-        String first = words.hintMessage();
-        float cx = layout.msgX + layout.msgW / 2;
-        float size = layout.msgH * 0.36f;
-        if (game.hintKind != Game.HINT_PLACE) {
-            pen.drawText(c, first, cx, layout.msgY + layout.msgH / 2, pen.fit(first, size, layout.msgW * 0.96f), colors.wrong, Typeface.DEFAULT);
-            return;
-        }
-        String second = text[S_AGAIN];
-        String link = "  " + text[S_EXPLAIN] + " \u203a";
-        pen.drawText(c, first, cx, layout.msgY + layout.msgH * 0.3f, pen.fit(first, size, layout.msgW * 0.96f), colors.accent, Typeface.DEFAULT);
-        float small = pen.fit(second + link, size * 0.9f, layout.msgW * 0.96f);
-        float w1 = pen.width(second, small, Typeface.DEFAULT), w2 = pen.width(link, small, Typeface.DEFAULT);
-        float left = cx - (w1 + w2) / 2;
-        pen.drawText(c, second, left + w1 / 2, layout.msgY + layout.msgH * 0.72f, small, colors.muted, Typeface.DEFAULT);
-        pen.drawText(c, link, left + w1 + w2 / 2, layout.msgY + layout.msgH * 0.72f, small, colors.accent, Typeface.DEFAULT);
-    }
-
-    private void drawIcon(Canvas c, int kind, float cx, float cy, float s, int color) {
-        pen.paint.setColor(color);
-        pen.paint.setStyle(Paint.Style.STROKE);
-        pen.paint.setStrokeWidth(s * 0.18f);
-        pen.paint.setStrokeCap(Paint.Cap.ROUND);
-        pen.paint.setStrokeJoin(Paint.Join.ROUND);
-        pen.path.reset();
-        if (kind == 0) {
-            pen.path.moveTo(cx + s * 0.65f, cy);
-            pen.path.lineTo(cx - s * 0.6f, cy);
-            pen.path.moveTo(cx - s * 0.1f, cy - s * 0.5f);
-            pen.path.lineTo(cx - s * 0.6f, cy);
-            pen.path.lineTo(cx - s * 0.1f, cy + s * 0.5f);
-        } else if (kind == 1) {
-            pen.path.moveTo(cx + s * 0.686f, cy - s * 0.234f);
-            pen.path.lineTo(cx + s * 0.234f, cy - s * 0.686f);
-            pen.path.lineTo(cx - s * 0.686f, cy + s * 0.234f);
-            pen.path.lineTo(cx - s * 0.234f, cy + s * 0.686f);
-            pen.path.close();
-            pen.path.moveTo(cx + s * 0.134f, cy + s * 0.318f);
-            pen.path.lineTo(cx - s * 0.318f, cy - s * 0.134f);
-        } else if (kind == 2) {
-            pen.paint.setStrokeWidth(s * 0.3f);
-            pen.path.moveTo(cx - s * 0.3f, cy + s * 0.3f);
-            pen.path.lineTo(cx + s * 0.5f, cy - s * 0.5f);
-            c.drawPath(pen.path, pen.paint);
-            pen.path.reset();
-            pen.paint.setStrokeWidth(s * 0.1f);
-            pen.path.moveTo(cx - s * 0.3f, cy + s * 0.3f);
-            pen.path.lineTo(cx - s * 0.62f, cy + s * 0.62f);
-        } else if (kind == 3) {
-            pen.paint.setStyle(Paint.Style.FILL);
-            for (int k = 0; k < 9; k++) {
-                c.drawCircle(cx + (k % 3 - 1) * s * 0.5f, cy + (k / 3 - 1) * s * 0.5f, s * 0.12f, pen.paint);
-            }
-            return;
-        } else if (kind == 5) {
-            c.drawCircle(cx, cy, s * 0.62f, pen.paint);
-            pen.paint.setStyle(Paint.Style.FILL);
-            c.drawCircle(cx - s * 0.25f, cy - s * 0.18f, s * 0.11f, pen.paint);
-            c.drawCircle(cx + s * 0.08f, cy - s * 0.32f, s * 0.11f, pen.paint);
-            c.drawCircle(cx + s * 0.3f, cy + s * 0.05f, s * 0.11f, pen.paint);
-            return;
-        } else {
-            c.drawCircle(cx, cy - s * 0.15f, s * 0.45f, pen.paint);
-            pen.path.moveTo(cx - s * 0.22f, cy + s * 0.48f);
-            pen.path.lineTo(cx + s * 0.22f, cy + s * 0.48f);
-            pen.path.moveTo(cx - s * 0.15f, cy + s * 0.7f);
-            pen.path.lineTo(cx + s * 0.15f, cy + s * 0.7f);
-        }
-        c.drawPath(pen.path, pen.paint);
-    }
-
-    private String toolLabel(int i) {
-        if (i == 5) return text[S_COLOR];
-        if (i == 2 && game.noteMode && game.cornerMode) return text[S_CORNER];
-        return text[S_UNDO + i];
-    }
-
-    private void drawTools(Canvas c) {
-        float inset = layout.toolInset;
-        boolean playable = game.active && !game.over();
-        if (!playable) colorMode = false;
-        for (int i = 0; i < Layout.TOOLS; i++) {
-            float x = layout.toolX[i];
-            boolean on = (i == 2 && game.noteMode) || (i == 4 && game.active && game.hintActive() && game.hintKind == Game.HINT_PLACE) || (i == 5 && colorMode);
-            boolean enabled = playable && (i != 0 || !game.history.isEmpty());
-            boolean filled = on && colors.highContrast;
-            pen.fillRect(c, x + inset, layout.toolY + inset, x + layout.toolW - inset, layout.toolY + layout.toolH - inset, filled ? colors.accent : on ? colors.same : colors.key, layout.toolW * 0.15f);
-            int color = filled ? colors.bg : !enabled ? colors.muted : i == 2 && game.cornerMode ? colors.corner : on ? colors.accent : colors.keyText;
-            drawIcon(c, i, x + layout.toolW / 2, layout.toolY + layout.toolH * 0.38f, layout.toolH * 0.3f, color);
-            String label = toolLabel(i);
-            pen.drawText(c, label, x + layout.toolW / 2, layout.toolY + layout.toolH * 0.78f, pen.fit(label, layout.toolH * 0.17f, layout.toolW * 0.88f), color, Typeface.DEFAULT);
-        }
-    }
-
     int[][] buildMenuSpec() {
         return menu.buildSpec();
     }
@@ -399,33 +210,6 @@ class BoardView extends View {
 
     boolean overlay() {
         return menu.open || (game.active && game.solved);
-    }
-
-    private void drawTop(Canvas c, boolean generating) {
-        int level = generating ? MainActivity.pendingLevel : game.active ? game.level : -1;
-        float size = layout.topH * 0.42f;
-        float cy = layout.topY + layout.topH / 2;
-        if (level >= 0) {
-            String s = generating ? words.levelName(level) : words.levelText();
-            pen.drawText(c, s, layout.topX + layout.topH * 0.2f + pen.width(s, size, Typeface.DEFAULT_BOLD) / 2, cy, size, colors.keyText, Typeface.DEFAULT_BOLD);
-        }
-        if (game.active && !generating && MainActivity.showTimer) {
-            boolean paused = !game.running && !game.over() && !overlay();
-            pen.drawText(c, clock(game.time(SystemClock.elapsedRealtime())), layout.topX + layout.topW / 2, cy, size, colors.highContrast ? (paused ? colors.muted : colors.keyText) : paused ? (colors.muted & 0x00FFFFFF) | 0x66000000 : colors.muted, Typeface.MONOSPACE);
-        }
-        if (game.active && !generating && game.limited) {
-            String count = words.hearts();
-            float shift = MainActivity.showTimer ? pen.width(clock(game.time(SystemClock.elapsedRealtime())), size, Typeface.MONOSPACE) / 2 + size * 0.6f + pen.width(count, size, Typeface.MONOSPACE) / 2 : 0;
-            pen.drawText(c, count, layout.topX + layout.topW / 2 + shift, cy, size, colors.wrong, Typeface.MONOSPACE);
-        }
-        float mx = layout.topX + layout.topW - layout.topH * 0.45f;
-        pen.paint.setStyle(Paint.Style.STROKE);
-        pen.paint.setStrokeWidth(layout.topH * 0.07f);
-        pen.paint.setStrokeCap(Paint.Cap.ROUND);
-        pen.paint.setColor(colors.keyText);
-        for (int k = -1; k <= 1; k++) {
-            c.drawLine(mx - layout.topH * 0.22f, cy + k * layout.topH * 0.17f, mx + layout.topH * 0.22f, cy + k * layout.topH * 0.17f, pen.paint);
-        }
     }
 
     float rowScale(int id) {
@@ -468,7 +252,7 @@ class BoardView extends View {
             int t = menu.target(x, y);
             return t >= 400 && t < 499 ? t : -1;
         }
-        return target(x, y);
+        return controls.target(x, y);
     }
 
     void axEvent(int id, int type) {
@@ -495,13 +279,13 @@ class BoardView extends View {
             return ids;
         }
         boolean hint = game.active && game.hintActive();
-        boolean row = rowAction() != ROW_NONE;
+        boolean row = controls.rowAction() != Controls.ROW_NONE;
         int[] ids = new int[(hint || row ? 93 : 92) + Layout.TOOLS];
         int n = 0;
         ids[n++] = 301;
         ids[n++] = 300;
         if (hint) ids[n++] = 302;
-        else if (row) ids[n++] = ROW_TARGET;
+        else if (row) ids[n++] = Controls.ROW_TARGET;
         for (int i = 0; i < 81; i++) ids[n++] = i;
         for (int d = 1; d <= 9; d++) ids[n++] = 99 + d;
         for (int i = 0; i < Layout.TOOLS; i++) ids[n++] = 200 + i;
@@ -513,8 +297,8 @@ class BoardView extends View {
     }
 
     boolean axClickable(int id) {
-        if (id == 302) return explainable();
-        if (id == ROW_TARGET) return rowAction() != ROW_NONE;
+        if (id == 302) return controls.explainable();
+        if (id == Controls.ROW_TARGET) return controls.rowAction() != Controls.ROW_NONE;
         return id != 301 && id != 410 && id != 420 && id != 430 && id != 441 && !menuText(id);
     }
 
@@ -527,15 +311,15 @@ class BoardView extends View {
         if (id >= 400) return menuLabel(id);
         if (id == 301) return game.active ? (MainActivity.showTimer ? words.levelText() + ", " + clock(game.time(SystemClock.elapsedRealtime())) : words.levelText()) + (game.limited ? ", " + words.mistakesLine() : "") : "";
         if (id == 300) return text[S_NEW];
-        if (id == ROW_TARGET) {
-            String label = rowLabel();
+        if (id == Controls.ROW_TARGET) {
+            String label = controls.rowLabel();
             return label == null ? "" : label;
         }
         if (id == 302) {
             String message = words.hintMessage();
             return game.hintKind == Game.HINT_PLACE ? message + ". " + text[S_AGAIN] + ". " + text[S_EXPLAIN] : message;
         }
-        if (id >= 200) return toolLabel(id - 200);
+        if (id >= 200) return controls.toolLabel(id - 200);
         if (id >= 100) {
             if (colorMode) return id - 99 <= 6 ? text[S_COLOR] + " " + (id - 99) : text[S_ERASE];
             int left = game.active ? Math.max(0, game.remaining(id - 99)) : 9;
@@ -592,7 +376,7 @@ class BoardView extends View {
         }
         if (id == 301) return new Rect((int) layout.topX, (int) layout.topY, (int) (layout.topX + layout.topW - layout.topH * 0.9f), (int) (layout.topY + layout.topH));
         if (id == 300) return new Rect((int) (layout.topX + layout.topW - layout.topH * 0.9f), (int) layout.topY, (int) (layout.topX + layout.topW), (int) (layout.topY + layout.topH));
-        if (id == 302 || id == ROW_TARGET) return new Rect((int) layout.msgX, (int) layout.msgY, (int) (layout.msgX + layout.msgW), (int) (layout.msgY + layout.msgH));
+        if (id == 302 || id == Controls.ROW_TARGET) return new Rect((int) layout.msgX, (int) layout.msgY, (int) (layout.msgX + layout.msgW), (int) (layout.msgY + layout.msgH));
         if (id >= 200) return new Rect((int) layout.toolX[id - 200], (int) layout.toolY, (int) (layout.toolX[id - 200] + layout.toolW), (int) (layout.toolY + layout.toolH));
         if (id >= 100) return new Rect((int) layout.keyX[id - 100], (int) layout.keyY[id - 100], (int) (layout.keyX[id - 100] + layout.keyW), (int) (layout.keyY[id - 100] + layout.keyH));
         float x = layout.boardX + Sudoku.COL[id] * layout.cell;
@@ -611,8 +395,8 @@ class BoardView extends View {
         }
         if (t < 81) finish(game.tap(t));
         else if (t >= 100 && t <= 300) act(t);
-        else if (t == 302 && explainable()) act(t);
-        else if (t == ROW_TARGET && rowAction() != ROW_NONE) act(t);
+        else if (t == 302 && controls.explainable()) act(t);
+        else if (t == Controls.ROW_TARGET && controls.rowAction() != Controls.ROW_NONE) act(t);
     }
 
     boolean back() {
