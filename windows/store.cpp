@@ -309,6 +309,7 @@ static bool storeBegan(int kind, HRESULT hr) {
 void unlockSupporter() {
     supporter = true;
     prefSet("sp", "1");
+    applyTheme();
     invalidate();
 }
 

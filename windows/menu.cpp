@@ -25,12 +25,20 @@ static const float TEXT_ROW_SCALE = 0.62f;
 static void addMenuRow(int *n, int a, int b) {
     menuItems[*n][0] = a;
     menuItemCount[*n] = 1;
-    menuScale[*n] = a == MENU_STATUS ? TEXT_ROW_SCALE : 1;
+    menuScale[*n] = a == MENU_PERKS || a == MENU_STATUS ? TEXT_ROW_SCALE : 1;
     if (b >= 0) {
         menuItems[*n][1] = b;
         menuItemCount[*n] = 2;
     }
     (*n)++;
+}
+
+static int themeCount() {
+    return supporter ? THEMES : 2;
+}
+
+static int themeAt(int slot) {
+    return supporter || slot == 0 ? slot : PAPER;
 }
 
 static void buildMenu() {
@@ -44,7 +52,7 @@ static void buildMenu() {
     bool variants = menuKind >= 0;
     if (menuPage == PAGE_LEVELS) {
         int levels = variants ? VARIANT_LEVELS : SUDOKU_LEVELS;
-        if (dailyMenu) addMenuRow(&n, 415, 416);
+        if (dailyMenu && supporter) addMenuRow(&n, 415, 416);
         for (int level = 0; level < levels; level++) addMenuRow(&n, 400 + level, !variants && !dailyMenu && hasHalf(level) ? 470 + level : -1);
         if (supporter && !dailyMenu) addMenuRow(&n, variants ? MENU_CLASSIC : 417, variants ? 417 : -1);
         if (cancellable()) addMenuRow(&n, 406, -1);
@@ -56,15 +64,18 @@ static void buildMenu() {
         addMenuRow(&n, 405, 408);
         addMenuRow(&n, 419, -1);
         menuItems[n][0] = 441;
-        for (int k = 0; k < THEMES; k++) menuItems[n][k + 1] = 460 + k;
+        for (int slot = 0; slot < themeCount(); slot++) menuItems[n][slot + 1] = 460 + themeAt(slot);
         menuScale[n] = 1;
-        menuItemCount[n++] = THEMES + 1;
+        menuItemCount[n++] = themeCount() + 1;
         addMenuRow(&n, MENU_RESTORE, -1);
         addMenuRow(&n, MENU_BACK, -1);
         menuRows = n;
         return;
     }
-    if (!supporter) addMenuRow(&n, MENU_BUY, -1);
+    if (!supporter) {
+        addMenuRow(&n, MENU_PERKS, -1);
+        addMenuRow(&n, MENU_BUY, -1);
+    }
     addMenuRow(&n, MENU_TIP, MENU_TIP + 1);
     menuItems[n - 1][2] = MENU_TIP + 2;
     menuItemCount[n - 1] = 3;
@@ -113,7 +124,7 @@ static float menuRowY(int row) {
 }
 
 static bool menuText(int target) {
-    return target == 441 || target == MENU_STATUS;
+    return target == 441 || target == MENU_PERKS || target == MENU_STATUS;
 }
 
 static Box menuRowRect(int row) {
@@ -122,13 +133,14 @@ static Box menuRowRect(int row) {
 }
 
 static float themeUnit(Box row) {
-    return fminf(row.h, (row.w - row.h * 0.1f) / (THEMES + 2.2f));
+    return fminf(row.h, (row.w - row.h * 0.1f) / (themeCount() + 2.2f));
 }
 
 static Box themeRect(int item, Box row) {
     float h = row.h, right = row.x + row.w - h * 0.1f, unit = themeUnit(row);
-    if (item == 0) return rectOf(row.x, row.y, right - THEMES * unit - row.x, h);
-    return rectOf(right - (THEMES - item + 1) * unit, row.y, unit, h);
+    int n = themeCount();
+    if (item == 0) return rectOf(row.x, row.y, right - n * unit - row.x, h);
+    return rectOf(right - (n - item + 1) * unit, row.y, unit, h);
 }
 
 static Box menuItemRect(int row, int item) {
@@ -146,10 +158,11 @@ static void drawThemeRow(Box row) {
     Str name = format(L"%ls:", text[S_THEME]);
     drawText(name.s, label.x + label.w / 2, label.y + label.h / 2, fit(name.s, h * 0.4f, label.w * 0.9f), cKeyText, 0);
     float unit = themeUnit(row), dot = unit * 0.28f;
-    for (int k = 0; k < THEMES; k++) {
-        Box r = themeRect(k + 1, row);
+    for (int slot = 0; slot < themeCount(); slot++) {
+        int k = themeAt(slot);
+        Box r = themeRect(slot + 1, row);
         float x = r.x + r.w / 2, y = r.y + r.h / 2;
-        if (k == theme) {
+        if (k == activeTheme()) {
             float ring = dot + unit * 0.1f;
             fillCircle(x, y, ring, cKeyText);
             fillCircle(x, y, ring - unit * 0.045f, cKey);
@@ -273,6 +286,7 @@ static int menuGlyph(int target) {
 
 static Str menuLabel(int target) {
     if (target == MENU_BUY || target == MENU_RESTORE || (target >= MENU_TIP && target < MENU_TIP + TIPS)) return supportLabel(target);
+    if (target == MENU_PERKS) return format(L"%ls", text[S_SUPPORT_PERKS]);
     if (target == MENU_STATUS) {
         const wchar_t *status = supportStatus();
         return format(L"%ls", status ? status : L"");
@@ -329,6 +343,10 @@ void drawMenu() {
             int target = menuItems[row][item];
             Box r = menuItemRect(row, item);
             Str label = menuLabel(target);
+            if (target == MENU_PERKS) {
+                drawText(label.s, cx, r.y + r.h / 2, fit(label.s, menuRowH * 0.36f, menuW * 0.9f), cKeyText, 0);
+                continue;
+            }
             if (target == MENU_STATUS) {
                 drawText(label.s, cx, r.y + r.h / 2, fit(label.s, r.h * 0.5f, menuW * 0.9f), storeStatus == S_THANKS ? cAccent : cMuted, 0);
                 continue;
@@ -435,7 +453,7 @@ void menuAction(int t) {
         variantsOpen = true;
         menuCursor = 0;
         invalidate();
-    } else if (t >= 460 && t < 460 + THEMES) {
+    } else if (t >= 460 && t < 460 + THEMES && themeOpen(t - 460)) {
         setTheme(t - 460);
     } else if (t == 411) {
         statsOpen = true;
@@ -453,7 +471,7 @@ void menuAction(int t) {
     } else if (t == MENU_RESTORE) {
         storeRestore();
         invalidate();
-    } else if ((t == 415 || t == 416) && menuEnabled(t)) {
+    } else if ((t == 415 || t == 416) && supporter && menuEnabled(t)) {
         memcpy(dailyDay, shiftDay(dailyDay, t == 415 ? -1 : 1).s, 11);
         invalidate();
     } else if (t == 406 && cancellable()) {

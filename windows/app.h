@@ -188,6 +188,8 @@ extern uint32_t cBg, cLine, cThick, cGiven, cEntered, cWrong, cNote, cUnit, cSam
 extern uint32_t palette[7];
 void applyTitleBar();
 void applyTheme();
+bool themeOpen(int k);
+int activeTheme();
 uint32_t themeAccent(int k);
 void setTheme(int value);
 

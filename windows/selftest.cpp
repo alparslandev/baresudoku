@@ -115,7 +115,25 @@ static void supportTest() {
     int delay = 600;
     int phase = supportPhase;
     if (phase == 0) {
+        supporter = false;
+        theme = NAVY;
+        applyTheme();
+        if (!menuOpen) pressMenuButton();
+        menuPage = PAGE_MAIN;
+        layoutMenu();
+        bool perks = menuRectOf(MENU_PERKS).w > 0;
         snapshot("support-0-menu");
+        pressMenu(MENU_SETTINGS);
+        layoutMenu();
+        bool navy = menuRectOf(460 + NAVY).w > 0, paper = menuRectOf(460 + PAPER).w > 0;
+        snapshot("support-0-locked-themes");
+        pressMenu(MENU_BACK);
+        pressMenu(409);
+        layoutMenu();
+        bool archive = menuRectOf(415).w > 0;
+        snapshot("support-0-locked-daily");
+        pressMenu(MENU_BACK);
+        fprintf(stderr, "support locked: perks=%d navy=%d paper=%d active=%d archive=%d\n", perks, navy, paper, activeTheme(), archive);
     } else if (phase == 1) {
         pressMenu(MENU_BUY);
         pressMenu(MENU_TIP);
@@ -149,6 +167,10 @@ static void supportTest() {
         unlockSupporter();
         invalidate();
     } else if (phase == 9) {
+        if (!menuOpen) pressMenuButton();
+        menuPage = PAGE_MAIN;
+        layoutMenu();
+        fprintf(stderr, "support open: perks=%d active=%d\n", menuRectOf(MENU_PERKS).w > 0, activeTheme());
         snapshot("support-6-supporter");
     } else if (phase == 10) {
         pressMenu(400);
