@@ -11,7 +11,6 @@ import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.SystemClock;
-import android.view.DisplayCutout;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowInsets;
@@ -23,7 +22,6 @@ import java.util.Locale;
 import static com.baresudoku.Words.*;
 
 class BoardView extends View implements Runnable {
-    static final int TOOLS = 6;
 
     final MainActivity host;
     final Game game;
@@ -32,38 +30,7 @@ class BoardView extends View implements Runnable {
     final Pen pen = new Pen();
     final boolean systemDark;
     final Colors colors = new Colors();
-    int insetL;
-    int insetT;
-    int insetR;
-    int insetB;
-    boolean landscape;
-    float boardX;
-    float boardY;
-    float boardSize;
-    float cell;
-    float topX;
-    float topY;
-    float topW;
-    float topH;
-    float msgX;
-    float msgY;
-    float msgW;
-    float msgH;
-    final float[] toolX = new float[TOOLS];
-    float toolY;
-    float toolW;
-    float toolInset;
-    float toolH;
-    final float[] keyX = new float[9];
-    final float[] keyY = new float[9];
-    float keyW;
-    float keyH;
-    float keyDigit;
-    float keyCount;
-    float keySlopTop;
-    float keySlopBottom;
-    float keySlopSide;
-    float keyInset;
+    final Layout layout = new Layout();
     boolean menuOpen;
     boolean statsOpen;
     boolean colorMode;
@@ -94,89 +61,11 @@ class BoardView extends View implements Runnable {
     }
 
     protected void onSizeChanged(int w, int h, int oldW, int oldH) {
-        layout(w, h);
+        arrange(w, h);
     }
 
-    private void layout(int w, int h) {
-        float left = insetL;
-        float top = insetT;
-        float cw = w - insetL - insetR;
-        float ch = h - insetT - insetB;
-        if (cw <= 0 || ch <= 0) return;
-        float pad = Math.min(cw, ch) * 0.03f;
-        landscape = cw > ch;
-        if (landscape) {
-            boardSize = Math.min(ch - 2 * pad, cw * 0.55f);
-            boardX = left + pad;
-            boardY = top + (ch - boardSize) / 2;
-            float px = boardX + boardSize + pad * 2;
-            float pw = left + cw - pad - px;
-            topX = px;
-            topW = pw;
-            topY = boardY;
-            topH = boardSize * 0.11f;
-            msgX = px;
-            msgW = pw;
-            msgY = topY + topH + pad;
-            msgH = boardSize * 0.11f;
-            toolW = pw / TOOLS;
-            toolH = boardSize * 0.2f;
-            toolY = msgY + msgH + pad;
-            toolInset = toolW * 0.06f;
-            for (int i = 0; i < TOOLS; i++) toolX[i] = px + i * toolW;
-            float ky = toolY + toolH + pad;
-            keyW = pw / 3;
-            keyInset = keyW * 0.06f;
-            keyH = (boardY + boardSize - ky) / 3;
-            for (int i = 0; i < 9; i++) {
-                keyX[i] = px + (i % 3) * keyW;
-                keyY[i] = ky + (i / 3) * keyH;
-            }
-            keyDigit = keyH * 0.5f;
-            keyCount = keyH * 0.2f;
-            keySlopTop = 0;
-            keySlopBottom = 0;
-            keySlopSide = 0;
-        } else {
-            topH = cw * 0.10f;
-            msgH = cw * 0.09f;
-            toolH = cw * 0.17f;
-            float keyMin = cw * 0.15f;
-            float keyMax = cw * 0.22f;
-            float fixed = topH + msgH + toolH + keyMin;
-            float side = cw * 0.0135f;
-            boardSize = Math.min(cw - 2 * side, ch - 2 * pad - fixed - 3 * pad);
-            float spare = ch - 2 * pad - fixed - 3 * pad - boardSize;
-            keyH = keyMin + Math.min(spare, keyMax - keyMin);
-            spare -= keyH - keyMin;
-            boardX = left + (cw - boardSize) / 2;
-            topX = boardX;
-            topW = boardSize;
-            topY = top + pad + spare / 3;
-            boardY = topY + topH + pad;
-            toolY = boardY + boardSize + pad * 2;
-            msgX = boardX;
-            msgW = boardSize;
-            msgY = toolY + toolH;
-            float edge = boardSize / 300;
-            float rowX = boardX - edge;
-            float rowW = boardSize + edge * 2;
-            keyInset = getResources().getDisplayMetrics().density / 2;
-            keyW = (rowW + keyInset * 2) / 9;
-            toolInset = rowW / 148;
-            toolW = (rowW + toolInset * 2) / TOOLS;
-            for (int i = 0; i < TOOLS; i++) toolX[i] = rowX - toolInset + i * toolW;
-            for (int i = 0; i < 9; i++) {
-                keyX[i] = rowX - keyInset + i * keyW;
-                keyY[i] = msgY + msgH;
-            }
-            keyDigit = Math.min(keyH * 0.5f, keyW * 1.05f);
-            keyCount = Math.min(keyH * 0.2f, keyW * 0.36f);
-            keySlopTop = pad / 2;
-            keySlopBottom = Math.min(keyH * 0.3f, pad + spare * 2 / 3);
-            keySlopSide = (cw - boardSize) / 2;
-        }
-        cell = boardSize / 9;
+    private void arrange(int w, int h) {
+        layout.arrange(w, h, getResources().getDisplayMetrics().density);
     }
 
     int menuGlyph(int id) {
@@ -207,7 +96,7 @@ class BoardView extends View implements Runnable {
         }
         drawTop(c, generating);
         if (generating) {
-            pen.drawText(c, text[S_PREPARING], boardX + boardSize / 2, boardY + boardSize / 2, cell * 0.55f, colors.muted, Typeface.DEFAULT);
+            pen.drawText(c, text[S_PREPARING], layout.boardX + layout.boardSize / 2, layout.boardY + layout.boardSize / 2, layout.cell * 0.55f, colors.muted, Typeface.DEFAULT);
         } else if (game.active) {
             drawBoard(c);
         }
@@ -240,35 +129,35 @@ class BoardView extends View implements Runnable {
             else if (selValue != 0 && (game.value[i] == selValue || (game.value[i] == 0 && ((game.notes[i] | game.corner[i]) & selBit) != 0))) color = colors.same;
             else if (sel >= 0 && lit(i, sel, focus)) color = colors.unit;
             if (color == 0) continue;
-            float x = boardX + Sudoku.COL[i] * cell;
-            float y = boardY + Sudoku.ROW[i] * cell;
-            pen.fillRect(c, x, y, x + cell, y + cell, color, 0);
+            float x = layout.boardX + Sudoku.COL[i] * layout.cell;
+            float y = layout.boardY + Sudoku.ROW[i] * layout.cell;
+            pen.fillRect(c, x, y, x + layout.cell, y + layout.cell, color, 0);
         }
         for (int i = 0; i < 81; i++) {
-            float cx = boardX + (Sudoku.COL[i] + 0.5f) * cell;
-            float cy = boardY + (Sudoku.ROW[i] + 0.5f) * cell;
+            float cx = layout.boardX + (Sudoku.COL[i] + 0.5f) * layout.cell;
+            float cy = layout.boardY + (Sudoku.ROW[i] + 0.5f) * layout.cell;
             int v = game.value[i];
             if (v != 0) {
                 boolean given = game.given[i] != 0;
                 boolean wrong = game.conflict(i) || game.wrong(i);
-                pen.drawText(c, DIGITS[v], cx, cy, cell * 0.62f, wrong ? colors.wrong : given ? colors.given : colors.entered, given ? Typeface.DEFAULT_BOLD : Pen.ENTERED_FACE);
-                if (wrong) pen.fillRect(c, cx - cell * 0.2f, cy + cell * 0.34f, cx + cell * 0.2f, cy + cell * 0.4f, colors.wrong, cell * 0.03f);
+                pen.drawText(c, DIGITS[v], cx, cy, layout.cell * 0.62f, wrong ? colors.wrong : given ? colors.given : colors.entered, given ? Typeface.DEFAULT_BOLD : Pen.ENTERED_FACE);
+                if (wrong) pen.fillRect(c, cx - layout.cell * 0.2f, cy + layout.cell * 0.34f, cx + layout.cell * 0.2f, cy + layout.cell * 0.4f, colors.wrong, layout.cell * 0.03f);
             } else if ((game.notes[i] | game.corner[i] | (crossOn ? game.hintCross[i] : 0)) != 0) {
-                float x0 = boardX + Sudoku.COL[i] * cell;
-                float y0 = boardY + Sudoku.ROW[i] * cell;
+                float x0 = layout.boardX + Sudoku.COL[i] * layout.cell;
+                float y0 = layout.boardY + Sudoku.ROW[i] * layout.cell;
                 int cross = crossOn ? game.hintCross[i] : 0;
                 for (int d = 1; d <= 9; d++) {
                     int b = Sudoku.bit(d);
                     if (((game.notes[i] | game.corner[i] | cross) & b) == 0) continue;
-                    float nx = x0 + ((d - 1) % 3 + 0.5f) * cell / 3;
-                    float ny = y0 + ((d - 1) / 3 + 0.5f) * cell / 3;
+                    float nx = x0 + ((d - 1) % 3 + 0.5f) * layout.cell / 3;
+                    float ny = y0 + ((d - 1) / 3 + 0.5f) * layout.cell / 3;
                     if ((cross & b) != 0) {
                         drawCrossed(c, d, nx, ny);
                         continue;
                     }
                     boolean same = d == selValue;
                     boolean corner = (game.corner[i] & b) != 0;
-                    pen.drawText(c, DIGITS[d], nx, ny, cell * 0.28f, same ? colors.entered : corner ? colors.corner : colors.note, same || corner ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+                    pen.drawText(c, DIGITS[d], nx, ny, layout.cell * 0.28f, same ? colors.entered : corner ? colors.corner : colors.note, same || corner ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
                 }
             }
         }
@@ -277,69 +166,69 @@ class BoardView extends View implements Runnable {
         for (int k = 0; k <= 9; k++) {
             boolean thick = k % 3 == 0;
             pen.paint.setColor(thick ? colors.thick : colors.line);
-            pen.paint.setStrokeWidth(cell * (thick ? 0.06f : 0.02f));
-            float p = k * cell;
-            c.drawLine(boardX, boardY + p, boardX + boardSize, boardY + p, pen.paint);
-            c.drawLine(boardX + p, boardY, boardX + p, boardY + boardSize, pen.paint);
+            pen.paint.setStrokeWidth(layout.cell * (thick ? 0.06f : 0.02f));
+            float p = k * layout.cell;
+            c.drawLine(layout.boardX, layout.boardY + p, layout.boardX + layout.boardSize, layout.boardY + p, pen.paint);
+            c.drawLine(layout.boardX + p, layout.boardY, layout.boardX + p, layout.boardY + layout.boardSize, pen.paint);
         }
         if (sel >= 0 && (colors.highContrast || game.color[sel] != 0)) {
-            float w = cell * 0.08f;
-            float x = boardX + Sudoku.COL[sel] * cell;
-            float y = boardY + Sudoku.ROW[sel] * cell;
+            float w = layout.cell * 0.08f;
+            float x = layout.boardX + Sudoku.COL[sel] * layout.cell;
+            float y = layout.boardY + Sudoku.ROW[sel] * layout.cell;
             pen.paint.setColor(colors.accent);
             pen.paint.setStrokeWidth(w);
-            c.drawRect(x + w / 2, y + w / 2, x + cell - w / 2, y + cell - w / 2, pen.paint);
+            c.drawRect(x + w / 2, y + w / 2, x + layout.cell - w / 2, y + layout.cell - w / 2, pen.paint);
         }
     }
 
     private void drawCrossed(Canvas c, int d, float nx, float ny) {
-        pen.drawText(c, DIGITS[d], nx, ny, cell * 0.28f, colors.wrong, Typeface.DEFAULT_BOLD);
-        float r = cell * 0.12f;
+        pen.drawText(c, DIGITS[d], nx, ny, layout.cell * 0.28f, colors.wrong, Typeface.DEFAULT_BOLD);
+        float r = layout.cell * 0.12f;
         pen.paint.setStyle(Paint.Style.STROKE);
         pen.paint.setStrokeCap(Paint.Cap.ROUND);
-        pen.paint.setStrokeWidth(cell * 0.03f);
+        pen.paint.setStrokeWidth(layout.cell * 0.03f);
         pen.paint.setColor(colors.wrong);
         c.drawLine(nx - r, ny + r, nx + r, ny - r, pen.paint);
         pen.paint.setStyle(Paint.Style.FILL);
     }
 
     private void drawKeys(Canvas c) {
-        float inset = keyInset;
+        float inset = layout.keyInset;
         for (int d = 1; d <= 9; d++) {
-            float x = keyX[d - 1];
-            float y = keyY[d - 1];
+            float x = layout.keyX[d - 1];
+            float y = layout.keyY[d - 1];
             if (colorMode) {
                 boolean locked = d <= 7 && game.brush == (d <= 6 ? d : 0);
                 int fill = d <= 6 ? colors.palette[d] : d == 7 ? colors.key : colors.bg;
-                float ring = locked ? keyW * 0.08f : 0;
-                if (locked) pen.fillRect(c, x + inset, y + inset, x + keyW - inset, y + keyH - inset, colors.accent, keyW * 0.15f);
-                pen.fillRect(c, x + inset + ring, y + inset + ring, x + keyW - inset - ring, y + keyH - inset - ring, fill, keyW * 0.15f - ring);
-                if (d <= 7) pen.drawText(c, d <= 6 ? DIGITS[d] : "\u00d7", x + keyW / 2, y + keyH / 2, keyDigit * 0.84f, colors.keyText, Typeface.DEFAULT);
+                float ring = locked ? layout.keyW * 0.08f : 0;
+                if (locked) pen.fillRect(c, x + inset, y + inset, x + layout.keyW - inset, y + layout.keyH - inset, colors.accent, layout.keyW * 0.15f);
+                pen.fillRect(c, x + inset + ring, y + inset + ring, x + layout.keyW - inset - ring, y + layout.keyH - inset - ring, fill, layout.keyW * 0.15f - ring);
+                if (d <= 7) pen.drawText(c, d <= 6 ? DIGITS[d] : "\u00d7", x + layout.keyW / 2, y + layout.keyH / 2, layout.keyDigit * 0.84f, colors.keyText, Typeface.DEFAULT);
                 continue;
             }
             boolean on = d == game.sticky;
-            pen.fillRect(c, x + inset, y + inset, x + keyW - inset, y + keyH - inset, on ? colors.accent : colors.key, keyW * 0.15f);
+            pen.fillRect(c, x + inset, y + inset, x + layout.keyW - inset, y + layout.keyH - inset, on ? colors.accent : colors.key, layout.keyW * 0.15f);
             int left = game.active ? Math.max(0, game.remaining(d)) : 9;
-            pen.drawText(c, DIGITS[d], x + keyW / 2, y + keyH * 0.42f, keyDigit, on ? colors.bg : left > 0 ? colors.keyText : colors.muted, Typeface.DEFAULT);
-            if (left > 0) pen.drawText(c, DIGITS[left], x + keyW / 2, y + keyH * 0.8f, keyCount, on ? colors.bg : colors.muted, Typeface.DEFAULT);
+            pen.drawText(c, DIGITS[d], x + layout.keyW / 2, y + layout.keyH * 0.42f, layout.keyDigit, on ? colors.bg : left > 0 ? colors.keyText : colors.muted, Typeface.DEFAULT);
+            if (left > 0) pen.drawText(c, DIGITS[left], x + layout.keyW / 2, y + layout.keyH * 0.8f, layout.keyCount, on ? colors.bg : colors.muted, Typeface.DEFAULT);
         }
     }
 
     private int target(float x, float y) {
-        if (x >= boardX && x < boardX + boardSize && y >= boardY && y < boardY + boardSize) {
-            return (int) ((y - boardY) / cell) * 9 + (int) ((x - boardX) / cell);
+        if (x >= layout.boardX && x < layout.boardX + layout.boardSize && y >= layout.boardY && y < layout.boardY + layout.boardSize) {
+            return (int) ((y - layout.boardY) / layout.cell) * 9 + (int) ((x - layout.boardX) / layout.cell);
         }
         for (int i = 0; i < 9; i++) {
-            float keyLeft = keyX[i] - (i == 0 ? keySlopSide : 0);
-            float keyRight = keyX[i] + keyW + (i == 8 ? keySlopSide : 0);
-            if (x >= keyLeft && x < keyRight && y >= keyY[i] - keySlopTop && y < keyY[i] + keyH + keySlopBottom) return 100 + i;
+            float keyLeft = layout.keyX[i] - (i == 0 ? layout.keySlopSide : 0);
+            float keyRight = layout.keyX[i] + layout.keyW + (i == 8 ? layout.keySlopSide : 0);
+            if (x >= keyLeft && x < keyRight && y >= layout.keyY[i] - layout.keySlopTop && y < layout.keyY[i] + layout.keyH + layout.keySlopBottom) return 100 + i;
         }
-        for (int i = 0; i < TOOLS; i++) {
-            if (x >= toolX[i] && x < toolX[i] + toolW && y >= toolY && y < toolY + toolH) return 200 + i;
+        for (int i = 0; i < Layout.TOOLS; i++) {
+            if (x >= layout.toolX[i] && x < layout.toolX[i] + layout.toolW && y >= layout.toolY && y < layout.toolY + layout.toolH) return 200 + i;
         }
-        if (x >= topX && x < topX + topW && y >= topY && y < topY + topH) return 300;
-        if (explainable() && x >= msgX && x < msgX + msgW && y >= msgY && y < msgY + msgH) return 302;
-        if (rowAction() != ROW_NONE && x >= msgX && x < msgX + msgW && y >= msgY && y < msgY + msgH) return ROW_TARGET;
+        if (x >= layout.topX && x < layout.topX + layout.topW && y >= layout.topY && y < layout.topY + layout.topH) return 300;
+        if (explainable() && x >= layout.msgX && x < layout.msgX + layout.msgW && y >= layout.msgY && y < layout.msgY + layout.msgH) return 302;
+        if (rowAction() != ROW_NONE && x >= layout.msgX && x < layout.msgX + layout.msgW && y >= layout.msgY && y < layout.msgY + layout.msgH) return ROW_TARGET;
         return -1;
     }
 
@@ -362,10 +251,10 @@ class BoardView extends View implements Runnable {
     RectF rowRect() {
         String label = rowLabel();
         if (label == null) return new RectF();
-        float h = msgH * 0.74f;
-        float size = pen.fit(label, msgH * 0.36f, msgW * 0.7f);
-        float w = Math.min(msgW, pen.width(label, size, Pen.ENTERED_FACE) + h * 1.4f);
-        return new RectF(msgX + (msgW - w) / 2, msgY + (msgH - h) / 2, msgX + (msgW + w) / 2, msgY + (msgH + h) / 2);
+        float h = layout.msgH * 0.74f;
+        float size = pen.fit(label, layout.msgH * 0.36f, layout.msgW * 0.7f);
+        float w = Math.min(layout.msgW, pen.width(label, size, Pen.ENTERED_FACE) + h * 1.4f);
+        return new RectF(layout.msgX + (layout.msgW - w) / 2, layout.msgY + (layout.msgH - h) / 2, layout.msgX + (layout.msgW + w) / 2, layout.msgY + (layout.msgH + h) / 2);
     }
 
     private void drawRowAction(Canvas c) {
@@ -379,7 +268,7 @@ class BoardView extends View implements Runnable {
             pen.fillRect(c, r.left, r.top, r.right, r.bottom, colors.accent, radius);
             ink = colors.bg;
         } else if (colors.highContrast) {
-            float w = Math.max(1.5f, msgH * 0.04f);
+            float w = Math.max(1.5f, layout.msgH * 0.04f);
             pen.paint.setStyle(Paint.Style.STROKE);
             pen.paint.setStrokeWidth(w);
             pen.paint.setColor(colors.accent);
@@ -388,7 +277,7 @@ class BoardView extends View implements Runnable {
         } else {
             pen.fillRect(c, r.left, r.top, r.right, r.bottom, colors.same, radius);
         }
-        pen.drawText(c, label, r.centerX(), r.centerY(), pen.fit(label, msgH * 0.36f, msgW * 0.7f), ink, Pen.ENTERED_FACE);
+        pen.drawText(c, label, r.centerX(), r.centerY(), pen.fit(label, layout.msgH * 0.36f, layout.msgW * 0.7f), ink, Pen.ENTERED_FACE);
     }
 
     private boolean explainable() {
@@ -560,20 +449,20 @@ class BoardView extends View implements Runnable {
             return;
         }
         String first = words.hintMessage();
-        float cx = msgX + msgW / 2;
-        float size = msgH * 0.36f;
+        float cx = layout.msgX + layout.msgW / 2;
+        float size = layout.msgH * 0.36f;
         if (game.hintKind != Game.HINT_PLACE) {
-            pen.drawText(c, first, cx, msgY + msgH / 2, pen.fit(first, size, msgW * 0.96f), colors.wrong, Typeface.DEFAULT);
+            pen.drawText(c, first, cx, layout.msgY + layout.msgH / 2, pen.fit(first, size, layout.msgW * 0.96f), colors.wrong, Typeface.DEFAULT);
             return;
         }
         String second = text[S_AGAIN];
         String link = "  " + text[S_EXPLAIN] + " \u203a";
-        pen.drawText(c, first, cx, msgY + msgH * 0.3f, pen.fit(first, size, msgW * 0.96f), colors.accent, Typeface.DEFAULT);
-        float small = pen.fit(second + link, size * 0.9f, msgW * 0.96f);
+        pen.drawText(c, first, cx, layout.msgY + layout.msgH * 0.3f, pen.fit(first, size, layout.msgW * 0.96f), colors.accent, Typeface.DEFAULT);
+        float small = pen.fit(second + link, size * 0.9f, layout.msgW * 0.96f);
         float w1 = pen.width(second, small, Typeface.DEFAULT), w2 = pen.width(link, small, Typeface.DEFAULT);
         float left = cx - (w1 + w2) / 2;
-        pen.drawText(c, second, left + w1 / 2, msgY + msgH * 0.72f, small, colors.muted, Typeface.DEFAULT);
-        pen.drawText(c, link, left + w1 + w2 / 2, msgY + msgH * 0.72f, small, colors.accent, Typeface.DEFAULT);
+        pen.drawText(c, second, left + w1 / 2, layout.msgY + layout.msgH * 0.72f, small, colors.muted, Typeface.DEFAULT);
+        pen.drawText(c, link, left + w1 + w2 / 2, layout.msgY + layout.msgH * 0.72f, small, colors.accent, Typeface.DEFAULT);
     }
 
     private void drawIcon(Canvas c, int kind, float cx, float cy, float s, int color) {
@@ -636,19 +525,19 @@ class BoardView extends View implements Runnable {
     }
 
     private void drawTools(Canvas c) {
-        float inset = toolInset;
+        float inset = layout.toolInset;
         boolean playable = game.active && !game.over();
         if (!playable) colorMode = false;
-        for (int i = 0; i < TOOLS; i++) {
-            float x = toolX[i];
+        for (int i = 0; i < Layout.TOOLS; i++) {
+            float x = layout.toolX[i];
             boolean on = (i == 2 && game.noteMode) || (i == 4 && game.active && game.hintActive() && game.hintKind == Game.HINT_PLACE) || (i == 5 && colorMode);
             boolean enabled = playable && (i != 0 || !game.history.isEmpty());
             boolean filled = on && colors.highContrast;
-            pen.fillRect(c, x + inset, toolY + inset, x + toolW - inset, toolY + toolH - inset, filled ? colors.accent : on ? colors.same : colors.key, toolW * 0.15f);
+            pen.fillRect(c, x + inset, layout.toolY + inset, x + layout.toolW - inset, layout.toolY + layout.toolH - inset, filled ? colors.accent : on ? colors.same : colors.key, layout.toolW * 0.15f);
             int color = filled ? colors.bg : !enabled ? colors.muted : i == 2 && game.cornerMode ? colors.corner : on ? colors.accent : colors.keyText;
-            drawIcon(c, i, x + toolW / 2, toolY + toolH * 0.38f, toolH * 0.3f, color);
+            drawIcon(c, i, x + layout.toolW / 2, layout.toolY + layout.toolH * 0.38f, layout.toolH * 0.3f, color);
             String label = toolLabel(i);
-            pen.drawText(c, label, x + toolW / 2, toolY + toolH * 0.78f, pen.fit(label, toolH * 0.17f, toolW * 0.88f), color, Typeface.DEFAULT);
+            pen.drawText(c, label, x + layout.toolW / 2, layout.toolY + layout.toolH * 0.78f, pen.fit(label, layout.toolH * 0.17f, layout.toolW * 0.88f), color, Typeface.DEFAULT);
         }
     }
 
@@ -680,28 +569,28 @@ class BoardView extends View implements Runnable {
 
     private void drawTop(Canvas c, boolean generating) {
         int level = generating ? MainActivity.pendingLevel : game.active ? game.level : -1;
-        float size = topH * 0.42f;
-        float cy = topY + topH / 2;
+        float size = layout.topH * 0.42f;
+        float cy = layout.topY + layout.topH / 2;
         if (level >= 0) {
             String s = generating ? words.levelName(level) : words.levelText();
-            pen.drawText(c, s, topX + topH * 0.2f + pen.width(s, size, Typeface.DEFAULT_BOLD) / 2, cy, size, colors.keyText, Typeface.DEFAULT_BOLD);
+            pen.drawText(c, s, layout.topX + layout.topH * 0.2f + pen.width(s, size, Typeface.DEFAULT_BOLD) / 2, cy, size, colors.keyText, Typeface.DEFAULT_BOLD);
         }
         if (game.active && !generating && MainActivity.showTimer) {
             boolean paused = !game.running && !game.over() && !overlay();
-            pen.drawText(c, clock(game.time(SystemClock.elapsedRealtime())), topX + topW / 2, cy, size, colors.highContrast ? (paused ? colors.muted : colors.keyText) : paused ? (colors.muted & 0x00FFFFFF) | 0x66000000 : colors.muted, Typeface.MONOSPACE);
+            pen.drawText(c, clock(game.time(SystemClock.elapsedRealtime())), layout.topX + layout.topW / 2, cy, size, colors.highContrast ? (paused ? colors.muted : colors.keyText) : paused ? (colors.muted & 0x00FFFFFF) | 0x66000000 : colors.muted, Typeface.MONOSPACE);
         }
         if (game.active && !generating && game.limited) {
             String count = words.hearts();
             float shift = MainActivity.showTimer ? pen.width(clock(game.time(SystemClock.elapsedRealtime())), size, Typeface.MONOSPACE) / 2 + size * 0.6f + pen.width(count, size, Typeface.MONOSPACE) / 2 : 0;
-            pen.drawText(c, count, topX + topW / 2 + shift, cy, size, colors.wrong, Typeface.MONOSPACE);
+            pen.drawText(c, count, layout.topX + layout.topW / 2 + shift, cy, size, colors.wrong, Typeface.MONOSPACE);
         }
-        float mx = topX + topW - topH * 0.45f;
+        float mx = layout.topX + layout.topW - layout.topH * 0.45f;
         pen.paint.setStyle(Paint.Style.STROKE);
-        pen.paint.setStrokeWidth(topH * 0.07f);
+        pen.paint.setStrokeWidth(layout.topH * 0.07f);
         pen.paint.setStrokeCap(Paint.Cap.ROUND);
         pen.paint.setColor(colors.keyText);
         for (int k = -1; k <= 1; k++) {
-            c.drawLine(mx - topH * 0.22f, cy + k * topH * 0.17f, mx + topH * 0.22f, cy + k * topH * 0.17f, pen.paint);
+            c.drawLine(mx - layout.topH * 0.22f, cy + k * layout.topH * 0.17f, mx + layout.topH * 0.22f, cy + k * layout.topH * 0.17f, pen.paint);
         }
     }
 
@@ -756,18 +645,18 @@ class BoardView extends View implements Runnable {
     }
 
     private void layoutMenu(int w, int h) {
-        float base = Math.min(w - insetL - insetR, h - insetT - insetB);
+        float base = Math.min(w - layout.insetL - layout.insetR, h - layout.insetT - layout.insetB);
         menuW = base * 0.82f;
         menuSpec = buildMenuSpec();
         menuRows = menuSpec.length;
         float span = 0;
         for (int[] row : menuSpec) span += rowScale(row[0]);
         float titleRows = 0.4f + titleLines() * 0.6f;
-        menuRowH = Math.min(base * 0.095f, (h - insetT - insetB) * 0.94f / (titleRows + span + 0.4f));
+        menuRowH = Math.min(base * 0.095f, (h - layout.insetT - layout.insetB) * 0.94f / (titleRows + span + 0.4f));
         menuTitleH = menuRowH * titleRows;
         float total = menuTitleH + span * menuRowH + menuRowH * 0.4f;
-        menuX = insetL + (w - insetL - insetR - menuW) / 2;
-        menuTop = insetT + (h - insetT - insetB - total) / 2;
+        menuX = layout.insetL + (w - layout.insetL - layout.insetR - menuW) / 2;
+        menuTop = layout.insetT + (h - layout.insetT - layout.insetB - total) / 2;
     }
 
     private float menuRowY(int row) {
@@ -985,16 +874,16 @@ class BoardView extends View implements Runnable {
     int statsLines;
 
     private void layoutStats(int w, int h) {
-        float base = Math.min(w - insetL - insetR, h - insetT - insetB);
+        float base = Math.min(w - layout.insetL - layout.insetR, h - layout.insetT - layout.insetB);
         statsW = base * 0.9f;
         statsLines = 0;
         int[] a = MainActivity.stats();
         for (int level = 0; level < Sudoku.LEVELS; level++) if (a[level * 4] > 0 || a[level * 4 + 1] > 0) statsLines++;
         float rows = 1.4f + 1 + statsLines + 1.2f + 1.2f;
-        statsRowH = Math.min(base * 0.085f, (h - insetT - insetB) * 0.94f / rows);
+        statsRowH = Math.min(base * 0.085f, (h - layout.insetT - layout.insetB) * 0.94f / rows);
         float total = statsRowH * rows;
-        statsX = insetL + (w - insetL - insetR - statsW) / 2;
-        statsTop = insetT + (h - insetT - insetB - total) / 2;
+        statsX = layout.insetL + (w - layout.insetL - layout.insetR - statsW) / 2;
+        statsTop = layout.insetT + (h - layout.insetT - layout.insetB - total) / 2;
     }
 
     private RectF statsCloseRect() {
@@ -1162,7 +1051,7 @@ class BoardView extends View implements Runnable {
         }
         boolean hint = game.active && game.hintActive();
         boolean row = rowAction() != ROW_NONE;
-        int[] ids = new int[(hint || row ? 93 : 92) + TOOLS];
+        int[] ids = new int[(hint || row ? 93 : 92) + Layout.TOOLS];
         int n = 0;
         ids[n++] = 301;
         ids[n++] = 300;
@@ -1170,7 +1059,7 @@ class BoardView extends View implements Runnable {
         else if (row) ids[n++] = ROW_TARGET;
         for (int i = 0; i < 81; i++) ids[n++] = i;
         for (int d = 1; d <= 9; d++) ids[n++] = 99 + d;
-        for (int i = 0; i < TOOLS; i++) ids[n++] = 200 + i;
+        for (int i = 0; i < Layout.TOOLS; i++) ids[n++] = 200 + i;
         return ids;
     }
 
@@ -1228,7 +1117,7 @@ class BoardView extends View implements Runnable {
         boolean playable = game.active && !game.over();
         if (id < 81) return playable;
         if (id < 109) return playable && (colorMode ? id - 99 <= 7 : game.remaining(id - 99) > 0);
-        if (id < 200 + TOOLS) return playable && (id != 200 || !game.history.isEmpty());
+        if (id < 200 + Layout.TOOLS) return playable && (id != 200 || !game.history.isEmpty());
         return true;
     }
 
@@ -1261,14 +1150,14 @@ class BoardView extends View implements Runnable {
             }
             return new Rect();
         }
-        if (id == 301) return new Rect((int) topX, (int) topY, (int) (topX + topW - topH * 0.9f), (int) (topY + topH));
-        if (id == 300) return new Rect((int) (topX + topW - topH * 0.9f), (int) topY, (int) (topX + topW), (int) (topY + topH));
-        if (id == 302 || id == ROW_TARGET) return new Rect((int) msgX, (int) msgY, (int) (msgX + msgW), (int) (msgY + msgH));
-        if (id >= 200) return new Rect((int) toolX[id - 200], (int) toolY, (int) (toolX[id - 200] + toolW), (int) (toolY + toolH));
-        if (id >= 100) return new Rect((int) keyX[id - 100], (int) keyY[id - 100], (int) (keyX[id - 100] + keyW), (int) (keyY[id - 100] + keyH));
-        float x = boardX + Sudoku.COL[id] * cell;
-        float y = boardY + Sudoku.ROW[id] * cell;
-        return new Rect((int) x, (int) y, (int) (x + cell), (int) (y + cell));
+        if (id == 301) return new Rect((int) layout.topX, (int) layout.topY, (int) (layout.topX + layout.topW - layout.topH * 0.9f), (int) (layout.topY + layout.topH));
+        if (id == 300) return new Rect((int) (layout.topX + layout.topW - layout.topH * 0.9f), (int) layout.topY, (int) (layout.topX + layout.topW), (int) (layout.topY + layout.topH));
+        if (id == 302 || id == ROW_TARGET) return new Rect((int) layout.msgX, (int) layout.msgY, (int) (layout.msgX + layout.msgW), (int) (layout.msgY + layout.msgH));
+        if (id >= 200) return new Rect((int) layout.toolX[id - 200], (int) layout.toolY, (int) (layout.toolX[id - 200] + layout.toolW), (int) (layout.toolY + layout.toolH));
+        if (id >= 100) return new Rect((int) layout.keyX[id - 100], (int) layout.keyY[id - 100], (int) (layout.keyX[id - 100] + layout.keyW), (int) (layout.keyY[id - 100] + layout.keyH));
+        float x = layout.boardX + Sudoku.COL[id] * layout.cell;
+        float y = layout.boardY + Sudoku.ROW[id] * layout.cell;
+        return new Rect((int) x, (int) y, (int) (x + layout.cell), (int) (y + layout.cell));
     }
 
     void activate(int t) {
@@ -1308,22 +1197,10 @@ class BoardView extends View implements Runnable {
     }
 
     public WindowInsets onApplyWindowInsets(WindowInsets insets) {
-        insetL = insets.getSystemWindowInsetLeft();
-        insetT = insets.getSystemWindowInsetTop();
-        insetR = insets.getSystemWindowInsetRight();
-        insetB = insets.getSystemWindowInsetBottom();
-        if (Build.VERSION.SDK_INT >= 28) applyCutout(insets);
-        layout(getWidth(), getHeight());
+        layout.insets(insets);
+        arrange(getWidth(), getHeight());
         invalidate();
         return insets;
     }
 
-    private void applyCutout(WindowInsets insets) {
-        DisplayCutout cutout = insets.getDisplayCutout();
-        if (cutout == null) return;
-        insetL = Math.max(insetL, cutout.getSafeInsetLeft());
-        insetT = Math.max(insetT, cutout.getSafeInsetTop());
-        insetR = Math.max(insetR, cutout.getSafeInsetRight());
-        insetB = Math.max(insetB, cutout.getSafeInsetBottom());
-    }
 }
