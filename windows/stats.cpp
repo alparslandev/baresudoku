@@ -48,7 +48,6 @@ bool reviewDue() {
 }
 
 bool statsOpen;
-
 static float statsX, statsW, statsTop, statsRowH;
 static int statsLines;
 

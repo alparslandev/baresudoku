@@ -8,7 +8,6 @@ float msgX, msgY, msgW, msgH;
 float toolX[TOOLS], toolY, toolW, toolH, toolInset;
 float keyX[9], keyY[9], keyW, keyH;
 float keyDigit, keyCount, keySlopTop, keySlopBottom, keySlopSide, keyInset;
-
 static int layoutN;
 
 void layoutWidth(float w, float h) {

@@ -8,7 +8,6 @@ static IDWriteTypography *tabular;
 static ULONG_PTR gdiplusToken;
 static const wchar_t *fontFamily = L"Segoe UI";
 static float fontAscent = 0.9f, fontCapHeight = 0.7f;
-
 Canvas screenCanvas;
 Canvas *canvas;
 static GpSolidFill *solid;

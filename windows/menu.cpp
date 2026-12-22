@@ -1,20 +1,14 @@
 #include "app.h"
 
 static const char ARCHIVE_FIRST[] = "2025-01-01";
-
 int menuKind = -1;
-
 bool dailyMenu;
-
 char dailyDay[11];
-
 bool menuOpen, variantsOpen;
-
 static float menuX, menuW, menuTop, menuRowH, menuTitleH;
 int menuRows;
 int menuItems[MENU_MAX][THEMES + 1], menuItemCount[MENU_MAX];
 static float menuScale[MENU_MAX];
-
 int menuCursor;
 int menuPage;
 

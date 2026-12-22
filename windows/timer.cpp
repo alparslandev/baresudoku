@@ -5,9 +5,7 @@ int64_t nowMs() {
 }
 
 bool showTimer = true;
-
 bool idle;
-
 bool timerOn;
 
 static bool focused() {

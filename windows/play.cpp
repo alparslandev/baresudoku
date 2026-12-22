@@ -11,13 +11,10 @@ uint32_t random32() {
 Game game;
 Sudoku engine;
 Variant *variant;
-
 int pendingLevel = -1;
 char dailyDate[11];
-
 bool recorded;
 bool reviewOffered;
-
 bool dailyArchive;
 
 void useVariant(Variant *next) {
@@ -27,7 +24,6 @@ void useVariant(Variant *next) {
 }
 
 bool wasGenerating;
-
 bool shared;
 
 static int cellsLeft() {

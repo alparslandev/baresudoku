@@ -1,7 +1,6 @@
 #include "app.h"
 
 int theme;
-
 bool dark, highContrast;
 int forcedDark = -1;
 uint32_t cBg, cLine, cThick, cGiven, cEntered, cWrong, cNote, cUnit, cSame, cSelected, cKey, cKeyText, cMuted, cPanel, cDim, cAccent, cCorner, cDiag;

@@ -1,9 +1,7 @@
 #include "app.h"
 
 bool colorMode;
-
 int downTarget = -1;
-
 bool keyboardFocus;
 
 static int targetAt(float x, float y) {
