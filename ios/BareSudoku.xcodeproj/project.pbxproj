@@ -29,6 +29,7 @@
 		BA000016 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BA000017 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		BA000018 /* Mac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Mac.entitlements; sourceTree = "<group>"; };
+		BA00001F /* Game.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Game.entitlements; sourceTree = "<group>"; };
 		BA000019 /* BareSudokuTV.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BareSudokuTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BA00001A /* Assets-tv.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets-tv.xcassets"; sourceTree = "<group>"; };
 		BA00001B /* Info-tv.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-tv.plist"; sourceTree = "<group>"; };
@@ -122,6 +123,7 @@
 				BA000016 /* Assets.xcassets */,
 				BA000017 /* Info.plist */,
 				BA000018 /* Mac.entitlements */,
+				BA00001F /* Game.entitlements */,
 				BA00001A /* Assets-tv.xcassets */,
 				BA00001B /* Info-tv.plist */,
 				BA00007B,
@@ -275,6 +277,7 @@
 				INFOPLIST_FILE = Info.plist;
 				PRODUCT_BUNDLE_IDENTIFIER = com.baresudoku;
 				PRODUCT_NAME = BareSudoku;
+				CODE_SIGN_ENTITLEMENTS = Game.entitlements;
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Mac.entitlements;
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
@@ -298,6 +301,7 @@
 				INFOPLIST_FILE = Info.plist;
 				PRODUCT_BUNDLE_IDENTIFIER = com.baresudoku;
 				PRODUCT_NAME = BareSudoku;
+				CODE_SIGN_ENTITLEMENTS = Game.entitlements;
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Mac.entitlements;
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
@@ -321,6 +325,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Info-tv.plist";
 				PRODUCT_BUNDLE_IDENTIFIER = com.baresudoku;
+				CODE_SIGN_ENTITLEMENTS = Game.entitlements;
 				PRODUCT_NAME = BareSudokuTV;
 				SDKROOT = appletvos;
 				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
@@ -340,6 +345,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Info-tv.plist";
 				PRODUCT_BUNDLE_IDENTIFIER = com.baresudoku;
+				CODE_SIGN_ENTITLEMENTS = Game.entitlements;
 				PRODUCT_NAME = BareSudokuTV;
 				SDKROOT = appletvos;
 				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";

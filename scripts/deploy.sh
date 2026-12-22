@@ -68,11 +68,14 @@ export_archive() {
 }
 for P in $PLATFORMS; do
   case $P in
-    ios) step "iOS arsiv"; archive ios BareSudoku 'generic/platform=iOS' ;;
+    ios) step "iOS arsiv"; archive ios BareSudoku 'generic/platform=iOS'
+         codesign --force --sign - --entitlements ios/Game.entitlements ios/build/ios.xcarchive/Products/Applications/*.app ;;
     mac) step "macOS arsiv"; archive mac BareSudoku 'generic/platform=macOS,variant=Mac Catalyst'
          codesign --force --sign - --entitlements ios/Mac.entitlements ios/build/mac.xcarchive/Products/Applications/*.app ;;
-    vision) step "visionOS arsiv"; archive vision BareSudoku 'generic/platform=visionOS' ;;
-    tv) step "tvOS arsiv"; archive tv BareSudokuTV 'generic/platform=tvOS' ;;
+    vision) step "visionOS arsiv"; archive vision BareSudoku 'generic/platform=visionOS'
+         codesign --force --sign - --entitlements ios/Game.entitlements ios/build/vision.xcarchive/Products/Applications/*.app ;;
+    tv) step "tvOS arsiv"; archive tv BareSudokuTV 'generic/platform=tvOS'
+         codesign --force --sign - --entitlements ios/Game.entitlements ios/build/tv.xcarchive/Products/Applications/*.app ;;
     *) echo "Bilinmeyen platform: $P"; exit 1 ;;
   esac
   if [ "$ASC_ON" = 1 ]; then

@@ -22,7 +22,7 @@ for source in main.m Awake.m Sudoku.c Game.c Variant.c; do
     -Wall -Wno-unused-parameter $EXTRA -c "$source" -o "$OUT/$source.o"
 done
 xcrun -sdk "$SDK" swiftc -target "$TARGET" -Osize -parse-as-library -emit-executable SupporterTransactions.swift "$OUT"/*.o \
-  -framework UIKit -framework Foundation -framework CoreGraphics -framework StoreKit -Xlinker -dead_strip -Xlinker -no_data_const -Xlinker -no_function_starts \
+  -framework UIKit -framework Foundation -framework CoreGraphics -framework StoreKit -framework GameKit -Xlinker -dead_strip -Xlinker -no_data_const -Xlinker -no_function_starts \
   -o "$APP/BareSudoku"
 strip "$APP/BareSudoku"
 rsvg-convert -w 1024 -h 1024 icon.svg -o "$OUT/icon/A.xcassets/AppIcon.appiconset/icon.png"

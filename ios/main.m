@@ -1,5 +1,6 @@
 #import <UIKit/UIKit.h>
 #import <StoreKit/StoreKit.h>
+#import <GameKit/GameKit.h>
 #include <string.h>
 #include <time.h>
 #include "Sudoku.h"
@@ -10,7 +11,7 @@
 
 enum { THEMES = 8, PAPER = 4, NAVY = 5, OLIVE = 6, PINK = 7, TIPS = 3 };
 enum { PAGE_MAIN, PAGE_LEVELS, PAGE_SETTINGS };
-enum { MENU_SETTINGS = 421, MENU_BACK = 422, MENU_NEW = 423, MENU_CLASSIC = 425 };
+enum { MENU_SETTINGS = 421, MENU_BACK = 422, MENU_NEW = 423, MENU_BOARD = 424, MENU_CLASSIC = 425 };
 enum { S_UNDO = 4, S_ERASE, S_NOTE, S_FILL, S_HINT, S_NEW, S_ERRORS, S_ON, S_OFF, S_CANCEL, S_SOLVED, S_PREPARING,
     S_WRONG, S_NAKED, S_ROW, S_COL, S_BOX, S_AGAIN, S_TECH, S_TITLE = 28, S_RESTART = 29, S_ROWLABEL = 30, S_COLLABEL = 31, S_LEFT = 32, S_TECH_EXTRA = 33,
     S_MASTER = S_TECH_EXTRA + SUDOKU_TECH_COUNT - 7, S_DAILY, S_SHARE, S_PLAY, S_STATS, S_PLAYED, S_BEST, S_AVERAGE, S_STREAK,
@@ -90,6 +91,7 @@ static BOOL supporter, tipped;
 static int theme;
 static NSString *dailyDay = @"";
 static BOOL dailyArchive;
+static BOOL ranked;
 static NSString *const SITE = @"https://baresudoku.com/";
 static NSString *const REVIEW_URL = @"https://apps.apple.com/app/id6817510508?action=write-review";
 
@@ -162,7 +164,32 @@ static void saveGame(void) {
     [defaults setObject:variant ? @(variant->shape.kind).stringValue : @"" forKey:@"vk"];
     [defaults setObject:variant && variant->shape.kind == VARIANT_KIND_KILLER ? cageText(&variant->shape) : @"" forKey:@"vc"];
     [defaults setBool:dailyArchive forKey:@"da"];
+    [defaults setBool:ranked forKey:@"gr"];
     free(encoded);
+}
+
+static UIViewController *boardLogin;
+static BOOL boardWanted;
+
+static void showBoard(void) {
+    [[GKAccessPoint shared] triggerAccessPointWithState:GKGameCenterViewControllerStateLeaderboards handler:^{}];
+}
+
+static void startBoard(void) {
+    [GKLocalPlayer localPlayer].authenticateHandler = ^(UIViewController *login, NSError *error) {
+        boardLogin = login;
+        if (![GKLocalPlayer localPlayer].isAuthenticated || !boardWanted) return;
+        boardWanted = NO;
+        showBoard();
+    };
+}
+
+static void postScore(int level, int seconds) {
+    if (![GKLocalPlayer localPlayer].isAuthenticated || seconds <= 0) return;
+    NSString *board = [NSString stringWithFormat:@"com.baresudoku.level%d", level + 1];
+    [GKLeaderboard submitScore:seconds context:0 player:[GKLocalPlayer localPlayer] leaderboardIDs:@[board] completionHandler:^(NSError *error) {
+        if (error) NSLog(@"[board:post] %@", error.localizedDescription);
+    }];
 }
 
 static NSString *halves[SUDOKU_LEVELS];
@@ -363,6 +390,74 @@ static void strokeSetup(CGContextRef c, UIColor *color, CGFloat width) {
     CGContextSetLineWidth(c, width);
     CGContextSetLineCap(c, kCGLineCapRound);
     CGContextSetLineJoin(c, kCGLineJoinRound);
+}
+
+enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK, G_SHARE, G_CLOSE, G_TROPHY, G_STAR, G_EYE, G_CLOCK, G_RESTORE };
+
+static const float GLYPH_PATHS[] = {
+    0, 0, 0.56f, 2, -0.16f, 0.44f, -0.62f, 0.14f, -0.62f, -0.2f, 2, -0.62f, -0.44f, -0.44f, -0.58f, -0.26f, -0.58f, 2, -0.13f, -0.58f, -0.03f, -0.5f, 0, -0.4f, 2, 0.03f, -0.5f, 0.13f, -0.58f, 0.26f, -0.58f, 2, 0.44f, -0.58f, 0.62f, -0.44f, 0.62f, -0.2f, 2, 0.62f, 0.14f, 0.16f, 0.44f, 0, 0.56f, 3,
+    0, 0, -0.58f, 1, 0, 0.58f, 0, -0.58f, 0, 1, 0.58f, 0,
+    0, -0.32f, -0.56f, 1, 0.56f, 0, 1, -0.32f, 0.56f, 3,
+    0, -0.62f, 0.6f, 1, 0.62f, 0.6f, 0, -0.36f, 0.36f, 1, -0.36f, 0.06f, 0, 0, 0.36f, 1, 0, -0.56f, 0, 0.36f, 0.36f, 1, 0.36f, -0.22f,
+    0, -0.58f, -0.42f, 1, 0.58f, -0.42f, 1, 0.58f, 0.6f, 1, -0.58f, 0.6f, 3, 0, -0.58f, -0.1f, 1, 0.58f, -0.1f, 0, -0.28f, -0.64f, 1, -0.28f, -0.3f, 0, 0.28f, -0.64f, 1, 0.28f, -0.3f, 5, 0.24f, 0.27f, 0.1f,
+    0, 0.425f, -0.114f, 1, 0.622f, -0.099f, 1, 0.622f, 0.099f, 1, 0.425f, 0.114f, 1, 0.381f, 0.22f, 1, 0.51f, 0.37f, 1, 0.37f, 0.51f, 1, 0.22f, 0.381f, 1, 0.114f, 0.425f, 1, 0.099f, 0.622f, 1, -0.099f, 0.622f, 1, -0.114f, 0.425f, 1, -0.22f, 0.381f, 1, -0.37f, 0.51f, 1, -0.51f, 0.37f, 1, -0.381f, 0.22f, 1, -0.425f, 0.114f, 1, -0.622f, 0.099f, 1, -0.622f, -0.099f, 1, -0.425f, -0.114f, 1, -0.381f, -0.22f, 1, -0.51f, -0.37f, 1, -0.37f, -0.51f, 1, -0.22f, -0.381f, 1, -0.114f, -0.425f, 1, -0.099f, -0.622f, 1, 0.099f, -0.622f, 1, 0.114f, -0.425f, 1, 0.22f, -0.381f, 1, 0.37f, -0.51f, 1, 0.51f, -0.37f, 1, 0.381f, -0.22f, 3, 4, 0, 0, 0.17f,
+    0, 0.2f, -0.52f, 1, -0.32f, 0, 1, 0.2f, 0.52f,
+    0, -0.24f, -0.16f, 1, -0.5f, -0.16f, 1, -0.5f, 0.62f, 1, 0.5f, 0.62f, 1, 0.5f, -0.16f, 1, 0.24f, -0.16f, 0, 0, 0.22f, 1, 0, -0.64f, 0, -0.25f, -0.4f, 1, 0, -0.64f, 1, 0.25f, -0.4f,
+    0, -0.46f, -0.46f, 1, 0.46f, 0.46f, 0, 0.46f, -0.46f, 1, -0.46f, 0.46f,
+    0, -0.38f, -0.58f, 1, 0.38f, -0.58f, 1, 0.38f, -0.2f, 2, 0.38f, 0.05f, 0.2f, 0.2f, 0, 0.2f, 2, -0.2f, 0.2f, -0.38f, 0.05f, -0.38f, -0.2f, 3, 0, 0.38f, -0.46f, 1, 0.6f, -0.46f, 1, 0.6f, -0.32f, 2, 0.6f, -0.16f, 0.5f, -0.07f, 0.37f, -0.06f, 0, -0.38f, -0.46f, 1, -0.6f, -0.46f, 1, -0.6f, -0.32f, 2, -0.6f, -0.16f, -0.5f, -0.07f, -0.37f, -0.06f, 0, 0, 0.2f, 1, 0, 0.6f, 0, -0.3f, 0.6f, 1, 0.3f, 0.6f,
+    0, 0, -0.6f, 1, 0.165f, -0.167f, 1, 0.628f, -0.144f, 1, 0.266f, 0.147f, 1, 0.388f, 0.594f, 1, 0, 0.34f, 1, -0.388f, 0.594f, 1, -0.266f, 0.147f, 1, -0.628f, -0.144f, 1, -0.165f, -0.167f, 3,
+    0, -0.64f, 0, 2, -0.38f, -0.44f, 0.38f, -0.44f, 0.64f, 0, 2, 0.38f, 0.44f, -0.38f, 0.44f, -0.64f, 0, 3, 4, 0, 0, 0.18f,
+    4, 0, 0.07f, 0.52f, 0, -0.16f, -0.62f, 1, 0.16f, -0.62f, 0, 0, -0.62f, 1, 0, -0.45f, 0, 0, 0.07f, 1, 0.2f, -0.13f,
+    0, 0.45f, -0.21f, 2, 0.555f, -0.028f, 0.541f, 0.2f, 0.413f, 0.367f, 2, 0.285f, 0.533f, 0.069f, 0.607f, -0.135f, 0.552f, 2, -0.338f, 0.498f, -0.488f, 0.326f, -0.516f, 0.118f, 2, -0.543f, -0.091f, -0.442f, -0.295f, -0.26f, -0.4f, 0, 0.398f, 0.085f, 1, 0.45f, -0.21f, 1, 0.732f, -0.107f
+};
+static const int GLYPH_START[] = {0, 46, 58, 68, 92, 127, 228, 237, 270, 282, 350, 381, 403, 425, 465};
+
+static void drawGlyph(int kind, CGFloat cx, CGFloat cy, CGFloat s, UIColor *color) {
+    CGContextRef c = UIGraphicsGetCurrentContext();
+    strokeSetup(c, color, s * 0.18);
+    CGContextSetFillColorWithColor(c, color.CGColor);
+    const float *v = GLYPH_PATHS + GLYPH_START[kind], *end = GLYPH_PATHS + GLYPH_START[kind + 1];
+    while (v < end) {
+        int op = (int)*v++;
+        if (op == 0) CGContextMoveToPoint(c, cx + v[0] * s, cy + v[1] * s);
+        else if (op == 1) CGContextAddLineToPoint(c, cx + v[0] * s, cy + v[1] * s);
+        else if (op == 2) CGContextAddCurveToPoint(c, cx + v[0] * s, cy + v[1] * s, cx + v[2] * s, cy + v[3] * s, cx + v[4] * s, cy + v[5] * s);
+        else if (op == 3) CGContextClosePath(c);
+        else if (op == 4) CGContextAddEllipseInRect(c, CGRectMake(cx + (v[0] - v[2]) * s, cy + (v[1] - v[2]) * s, v[2] * 2 * s, v[2] * 2 * s));
+        else {
+            CGContextStrokePath(c);
+            CGContextFillEllipseInRect(c, CGRectMake(cx + (v[0] - v[2]) * s, cy + (v[1] - v[2]) * s, v[2] * 2 * s, v[2] * 2 * s));
+        }
+        v += op == 2 ? 6 : op >= 4 ? 3 : op == 3 ? 0 : 2;
+    }
+    CGContextStrokePath(c);
+}
+
+static NSString *glyphless(NSString *label, int glyph) {
+    NSString *mark = glyph == G_HEART ? @"\u2665 " : glyph == G_STAR ? @"\u2605 " : nil;
+    return mark && [label hasPrefix:mark] ? [label substringFromIndex:mark.length] : label;
+}
+
+static void drawLabel(NSString *label, int glyph, CGRect r, CGFloat size, UIColor *color, int style) {
+    CGFloat maxWidth = r.size.width * 0.9, cy = CGRectGetMidY(r);
+    if (glyph != G_NONE) {
+        NSString *bare = glyphless(label, glyph);
+        CGFloat font = fit(bare, size, maxWidth), width = textWidth(bare, font, style);
+        CGFloat s = font * 0.62, gap = font * 0.42, room = s * 1.3 + gap;
+        CGFloat spare = maxWidth - width;
+        if (spare < room && spare >= room * 0.6) {
+            s *= spare / room;
+            gap *= spare / room;
+            room = spare;
+        }
+        if (spare >= room) {
+            CGFloat left = CGRectGetMidX(r) - (width + room) / 2;
+            drawGlyph(glyph, left + s * 0.65, cy, s, color);
+            drawText(bare, left + room + width / 2, cy, font, color, style);
+            return;
+        }
+    }
+    drawText(label, CGRectGetMidX(r), cy, fit(label, size, maxWidth), color, style);
 }
 
 @interface BoardView : UIView {
@@ -1096,7 +1191,9 @@ static int activeTheme(void) {
         [self stopTimer];
         if (!recorded) {
             recorded = YES;
-            if (!variant) recordSolved(game.level, (int)(game_time(&game, now) / 1000), dailyDate, dailyArchive);
+            int seconds = (int)(game_time(&game, now) / 1000);
+            if (!variant) recordSolved(game.level, seconds, dailyDate, dailyArchive);
+            if (ranked && !variant && !dailyDate.length && !game.assisted) postScore(game.level, seconds);
             dailyMenu = NO;
             [self requestReviewIfDue];
             [store load];
@@ -1380,6 +1477,7 @@ static int activeTheme(void) {
     if (menuPage == PAGE_SETTINGS) {
         [self addMenuRow:405 second:408];
         [self addMenuRow:419 second:0];
+        [self addMenuRow:MENU_BOARD second:0];
         menuItems[menuRows][0] = 441;
         for (int slot = 0; slot < [self themeCount]; slot++) menuItems[menuRows][slot + 1] = 460 + [self themeAt:slot];
         menuItemCount[menuRows++] = [self themeCount] + 1;
@@ -1583,7 +1681,7 @@ static int activeTheme(void) {
             CGRect r = [self menuItemRect:row item:item];
             NSString *label = [self menuLabel:menuItems[row][item]];
             fillRect(r.origin.x, r.origin.y + inset, CGRectGetMaxX(r), CGRectGetMaxY(r) - inset, cKey, menuRowH * 0.25);
-            drawText(label, CGRectGetMidX(r), CGRectGetMidY(r), fit(label, menuRowH * 0.4, r.size.width * 0.9), [self menuEnabled:menuItems[row][item]] ? cKeyText : cMuted, 0);
+            drawLabel(label, [self menuGlyph:menuItems[row][item]], r, menuRowH * 0.4, [self menuEnabled:menuItems[row][item]] ? cKeyText : cMuted, 0);
         }
     }
 #if TARGET_OS_TV
@@ -1663,6 +1761,8 @@ static int activeTheme(void) {
         [self share];
     } else if (t == 413) {
         [self openSupport];
+    } else if (t == MENU_BOARD) {
+        [self openBoard];
     } else if (t == 418 && game.active && game.solved) {
 #if !TARGET_OS_TV
         [[UIApplication sharedApplication] openURL:[NSURL URLWithString:REVIEW_URL] options:@{} completionHandler:nil];
@@ -1678,6 +1778,23 @@ static int activeTheme(void) {
     } else if ((t == 407 || t == 499) && [self cancellable]) {
         [self closeMenu];
     }
+}
+
+- (void)openBoard {
+    if ([GKLocalPlayer localPlayer].isAuthenticated) {
+        showBoard();
+        return;
+    }
+    UIViewController *root = self.window.rootViewController;
+    if (boardLogin && root && !root.presentedViewController) {
+        boardWanted = YES;
+        UIViewController *login = boardLogin;
+        boardLogin = nil;
+        [root presentViewController:login animated:YES completion:nil];
+        return;
+    }
+    boardWanted = YES;
+    [[UIApplication sharedApplication] openURL:[NSURL URLWithString:UIApplicationOpenSettingsURLString] options:@{} completionHandler:nil];
 }
 
 - (void)showPage:(int)page {
@@ -1771,7 +1888,7 @@ static int activeTheme(void) {
     NSString *streak = [NSString stringWithFormat:@"%@: %d", text[S_STREAK], dailyStreak()];
     drawText(streak, cx, y + statsRowH * 1.1, fit(streak, statsRowH * 0.38, statsW * 0.9), cMuted, 0);
     fillRect(close.origin.x, close.origin.y + statsRowH * 0.08, CGRectGetMaxX(close), CGRectGetMaxY(close) - statsRowH * 0.08, cKey, statsRowH * 0.25);
-    drawText(text[S_CANCEL], CGRectGetMidX(close), CGRectGetMidY(close), fit(text[S_CANCEL], statsRowH * 0.4, close.size.width * 0.9), cKeyText, 0);
+    drawLabel(text[S_CANCEL], G_CLOSE, close, statsRowH * 0.4, cKeyText, 0);
 #if TARGET_OS_TV
     [self drawRing:close];
 #endif
@@ -1919,7 +2036,8 @@ static int activeTheme(void) {
         BOOL buy = target == 441 && !supporter;
         fillRect(r.origin.x, r.origin.y + inset, CGRectGetMaxX(r), CGRectGetMaxY(r) - inset, buy ? cAccent : cKey, h * 0.25);
         NSString *label = [self supportLabel:target spoken:NO];
-        drawText(label, CGRectGetMidX(r), CGRectGetMidY(r), fit(label, h * 0.4, r.size.width * 0.9), buy ? cBg : cKeyText, buy ? 1 : 0);
+        int glyph = buy ? G_HEART : target == 445 ? G_RESTORE : target == 446 ? G_CLOSE : G_NONE;
+        drawLabel(label, glyph, r, h * 0.4, buy ? cBg : cKeyText, buy ? 1 : 0);
     }
     NSString *status = [self supportStatus];
     if (status) drawText(status, cx, supportTop + h * (SUPPORT_BUTTONS_TOP + 3.4), fit(status, h * 0.34, supportW * 0.9), storeStatus == S_THANKS ? cAccent : cMuted, 0);
@@ -1985,6 +2103,7 @@ static int activeTheme(void) {
             free(worker);
             dailyDate = day;
             dailyArchive = archive;
+            ranked = !shaped && !day.length;
             recorded = NO;
             pricesFetched = NO;
             if (!shaped) recordStart(level);
@@ -2011,6 +2130,7 @@ static int activeTheme(void) {
         putHalf(level, nil);
         dailyDate = @"";
         dailyArchive = NO;
+        ranked = NO;
         recorded = NO;
         pricesFetched = NO;
         game.rating = sudoku_rate(&engine, game.given);
@@ -2243,6 +2363,24 @@ static int activeTheme(void) {
     return game.rating > 0 ? [NSString stringWithFormat:@"%@ %@", name, [NSString localizedStringWithFormat:@"%.1f", game.rating / 10.0]] : name;
 }
 
+- (int)menuGlyph:(int)target {
+    if (target == 413) return G_HEART;
+    if (target == 418) return G_STAR;
+    if (target == 412) return G_SHARE;
+    if (target == MENU_NEW) return G_PLUS;
+    if (target == 411) return G_CHART;
+    if (target == 409) return G_CALENDAR;
+    if (target == MENU_SETTINGS) return G_GEAR;
+    if (target == MENU_BOARD) return G_TROPHY;
+    if (target == 407 || target == MENU_CLASSIC) return G_PLAY;
+    if (target == MENU_BACK) return G_BACK;
+    if (target == 406) return G_RESTORE;
+    if (target == 405) return G_EYE;
+    if (target == 408) return G_CLOCK;
+    if (target == 419) return G_HEART;
+    return G_NONE;
+}
+
 - (NSString *)menuLabel:(int)target {
     if (target < 405) return [self levelName:target - 400];
     if (target >= 470 && target < 470 + SUDOKU_LEVELS) return text[S_RESUME];
@@ -2254,6 +2392,7 @@ static int activeTheme(void) {
     if (target == MENU_NEW) return text[S_NEW];
     if (target == MENU_SETTINGS) return text[S_SETTINGS];
     if (target == MENU_BACK) return text[S_CANCEL];
+    if (target == MENU_BOARD) return text[S_LEADERBOARD];
     if (target == 417) return text[S_VARIANTS];
     if (target >= 450 && target <= 452) return text[S_VARIANT_NAME + VARIANT_ORDER[target - 450]];
     if (target == 411) return text[S_STATS];
@@ -2426,7 +2565,7 @@ static int activeTheme(void) {
 #ifdef SELFTEST
     if (CGRectIsEmpty(r) && !variantsOpen) {
         BOOL levels = (target >= 400 && target < 405) || (target >= 470 && target < 475) || target == 415 || target == 416 || target == 417 || target == 406 || target == MENU_CLASSIC;
-        BOOL settings = target == 405 || target == 408 || target == 419 || (target >= 460 && target < 460 + THEMES);
+        BOOL settings = target == 405 || target == 408 || target == 419 || target == MENU_BOARD || (target >= 460 && target < 460 + THEMES);
         menuPage = levels ? PAGE_LEVELS : settings ? PAGE_SETTINGS : PAGE_MAIN;
         [self layoutMenu];
         r = [self menuRectOf:target];
@@ -2648,6 +2787,36 @@ static int activeTheme(void) {
     if (step < 4) [self performSelector:@selector(finishTest:) withObject:@(step + 1) afterDelay:1.0];
 }
 
+- (void)iconsTest:(NSNumber *)stepNumber {
+    int step = stepNumber.intValue;
+    if (pendingLevel >= 0) {
+        [self performSelector:@selector(iconsTest:) withObject:stepNumber afterDelay:0.5];
+        return;
+    }
+    CGPoint corner = CGPointMake(topX + topW - topH * 0.45, topY + topH / 2);
+    if (step == 0) { self.window.overrideUserInterfaceStyle = getenv("BARESUDOKU_DARK") ? UIUserInterfaceStyleDark : UIUserInterfaceStyleLight; [self applyTheme]; [self press:[self menuPointOf:400]]; }
+    else if (step == 1) { [self press:corner]; [self snapshot:@"icons-menu"]; }
+    else if (step == 2) { [self press:[self menuPointOf:MENU_SETTINGS]]; [self snapshot:@"icons-settings"]; [self axDump:step]; }
+    else if (step == 3) { [self press:[self menuPointOf:MENU_BACK]]; [self press:[self menuPointOf:MENU_NEW]]; [self snapshot:@"icons-levels"]; }
+    else if (step == 4) { [self press:[self menuPointOf:MENU_BACK]]; [self press:[self menuPointOf:411]]; [self snapshot:@"icons-stats"]; [self closeStats]; }
+    else if (step == 5) { [self press:[self menuPointOf:413]]; [self snapshot:@"icons-support"]; [self closeSupport]; [self closeMenu]; }
+    else if (step == 6) {
+        for (int i = 0; i < game.size; i++) {
+            if (game.value[i] != 0) continue;
+            game_select(&game, i);
+            game_enter(&game, game.solution[i]);
+        }
+        game_select(&game, GAME_NONE);
+        [self finish:YES];
+        if (!menuOpen) [self openMenu];
+        menuPage = PAGE_MAIN;
+        [self setNeedsDisplay];
+        [self snapshot:@"icons-finish"];
+    }
+    NSLog(@"icons %d: menu=%d page=%d rows=%d solved=%d", step, menuOpen, menuPage, menuRows, game.solved);
+    if (step < 6) [self performSelector:@selector(iconsTest:) withObject:@(step + 1) afterDelay:1.0];
+}
+
 - (void)colorTest:(NSNumber *)stepNumber {
     int step = stepNumber.intValue;
     int empty[3] = {0, 0, 0}, found = 0;
@@ -2713,7 +2882,7 @@ static int activeTheme(void) {
     if (getenv("BARESUDOKU_SELFTEST") && !started) {
         started = YES;
         const char *mode = getenv("BARESUDOKU_SELFTEST");
-        SEL run = strcmp(mode, "demo") == 0 ? @selector(demo:) : strcmp(mode, "solve") == 0 ? @selector(solveTest:) : strcmp(mode, "support") == 0 ? @selector(supportTest:) : strcmp(mode, "variants") == 0 ? @selector(variants:) : strcmp(mode, "color") == 0 ? @selector(colorTest:) : strcmp(mode, "cross") == 0 ? @selector(crossTest:) : strcmp(mode, "lives") == 0 ? @selector(livesTest:) : strcmp(mode, "themes") == 0 ? @selector(themesTest:) : strcmp(mode, "finish") == 0 ? @selector(finishTest:) : @selector(selftest:);
+        SEL run = strcmp(mode, "demo") == 0 ? @selector(demo:) : strcmp(mode, "solve") == 0 ? @selector(solveTest:) : strcmp(mode, "support") == 0 ? @selector(supportTest:) : strcmp(mode, "variants") == 0 ? @selector(variants:) : strcmp(mode, "color") == 0 ? @selector(colorTest:) : strcmp(mode, "cross") == 0 ? @selector(crossTest:) : strcmp(mode, "lives") == 0 ? @selector(livesTest:) : strcmp(mode, "themes") == 0 ? @selector(themesTest:) : strcmp(mode, "finish") == 0 ? @selector(finishTest:) : strcmp(mode, "icons") == 0 ? @selector(iconsTest:) : @selector(selftest:);
         [current performSelector:run withObject:@0 afterDelay:1.5];
     }
 #endif
@@ -2745,7 +2914,9 @@ static int activeTheme(void) {
     tipped = [defaults boolForKey:@"tp"];
     theme = MAX(0, MIN(THEMES - 1, (int)[defaults integerForKey:@"th"]));
     dailyArchive = game.active && [defaults boolForKey:@"da"];
+    ranked = game.active && [defaults boolForKey:@"gr"];
     loadHalves(defaults);
+    startBoard();
     dailyDay = supporter && dailyMenu ? dailyDate : todayKey();
     products = [NSMutableDictionary dictionary];
     store = [Store new];
