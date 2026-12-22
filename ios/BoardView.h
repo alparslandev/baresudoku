@@ -57,19 +57,14 @@ enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK
     int demoDigit;
 #endif
 }
-- (void)shown;
-- (void)hidden;
-- (void)focusChanged:(BOOL)focused;
 - (void)closeMenu;
 - (NSString *)levelName:(int)level;
-- (NSString *)clockString:(int64_t)ms;
 - (void)addMenuRow:(int)a second:(int)b;
 - (void)act:(int)t;
 - (BOOL)explainable;
 - (void)finish:(BOOL)changed;
 - (NSString *)gameName;
 - (NSString *)hintMessage;
-- (void)input;
 - (void)layoutMenu;
 - (NSString *)levelText;
 - (void)menuAction:(int)t;
@@ -222,6 +217,18 @@ extern BOOL showTimer;
 - (void)moveCursor:(int)dir;
 - (void)swipe:(UISwipeGestureRecognizer *)g;
 - (BOOL)handlePress:(UIPress *)press;
+@end
+
+@interface BoardView (Timer)
+- (void)shown;
+- (void)hidden;
+- (void)focusChanged:(BOOL)focused;
+- (BOOL)focused;
+- (void)input;
+- (void)resumeIfAllowed;
+- (void)stopTimer;
+- (void)run;
+- (NSString *)clockString:(int64_t)ms;
 @end
 
 #endif
