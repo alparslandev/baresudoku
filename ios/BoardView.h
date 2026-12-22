@@ -19,6 +19,7 @@ enum { S_UNDO = 4, S_ERASE, S_NOTE, S_FILL, S_HINT, S_NEW, S_ERRORS, S_ON, S_OFF
     S_VARIANT_NAME, S_LIMIT = S_VARIANT_NAME + 3, S_MISTAKES, S_RESUME, S_SETTINGS, S_FINISH, S_REDO, S_LEADERBOARD };
 enum { MENU_MAX = 14, TOOLS = 6 };
 enum { ROW_NONE, ROW_FINISH, ROW_REDO, ROW_TARGET = 303, REDO_KEY = 304 };
+enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK, G_SHARE, G_CLOSE, G_TROPHY, G_STAR, G_EYE, G_CLOCK, G_RESTORE };
 
 @interface BoardView : UIView {
     NSString *const *text;
@@ -103,5 +104,13 @@ int dailyStreak(void);
 @interface BoardView (Daily)
 - (NSString *)dateText:(NSString *)day;
 @end
+
+UIColor *rgb(uint32_t argb);
+CGFloat textWidth(NSString *s, CGFloat size, int style);
+CGFloat fit(NSString *s, CGFloat size, CGFloat maxWidth);
+void drawText(NSString *s, CGFloat cx, CGFloat cy, CGFloat size, UIColor *color, int style);
+void fillRect(CGFloat l, CGFloat t, CGFloat r, CGFloat b, UIColor *color, CGFloat radius);
+void strokeSetup(CGContextRef c, UIColor *color, CGFloat width);
+void drawLabel(NSString *label, int glyph, CGRect r, CGFloat size, UIColor *color, int style);
 
 #endif
