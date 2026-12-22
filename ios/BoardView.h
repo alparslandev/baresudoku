@@ -60,8 +60,6 @@ enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK
 - (void)closeMenu;
 - (NSString *)levelName:(int)level;
 - (void)addMenuRow:(int)a second:(int)b;
-- (void)act:(int)t;
-- (void)finish:(BOOL)changed;
 - (NSString *)gameName;
 - (void)layoutMenu;
 - (NSString *)levelText;
@@ -258,6 +256,12 @@ extern BOOL showTimer;
 @interface BoardView (Settings)
 - (void)addSettingsRows;
 - (void)settingsAction:(int)t;
+@end
+
+@interface BoardView (Play)
+- (void)act:(int)t;
+- (void)finish:(BOOL)changed;
+- (void)startGame:(int)level;
 @end
 
 #endif
