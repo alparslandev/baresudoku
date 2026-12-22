@@ -1709,8 +1709,53 @@ static void drawKeys() {
     }
 }
 
+enum { ROW_NONE, ROW_FINISH, ROW_REDO, ROW_TARGET = 303, REDO_KEY = 304 };
+
+static int rowAction() {
+    if (!game.active || game_over(&game) || pendingLevel >= 0 || game_hint_active(&game)) return ROW_NONE;
+    if (game_finishable(&game)) return ROW_FINISH;
+    return game_can_redo(&game) ? ROW_REDO : ROW_NONE;
+}
+
+static const wchar_t *rowLabel() {
+    int row = rowAction();
+    return row == ROW_FINISH ? text[S_FINISH] : row == ROW_REDO ? text[S_REDO] : NULL;
+}
+
+static Box rowRect() {
+    const wchar_t *label = rowLabel();
+    if (!label) return Box{0, 0, 0, 0};
+    float h = msgH * 0.74f;
+    float size = fit(label, msgH * 0.36f, msgW * 0.7f);
+    float w = fminf(msgW, textWidth(label, size, 3) + h * 1.4f);
+    return Box{msgX + (msgW - w) / 2, msgY + (msgH - h) / 2, w, h};
+}
+
+static void drawRowAction() {
+    int row = rowAction();
+    if (row == ROW_NONE) return;
+    const wchar_t *label = rowLabel();
+    Box r = rowRect();
+    float radius = r.h / 2;
+    uint32_t ink = cAccent;
+    if (row == ROW_FINISH) {
+        fillRect(r.x, r.y, r.x + r.w, r.y + r.h, cAccent, radius);
+        ink = cBg;
+    } else if (highContrast) {
+        float w = fmaxf(1.5f, msgH * 0.04f);
+        strokeRoundRect(r.x + w / 2, r.y + w / 2, r.x + r.w - w / 2, r.y + r.h - w / 2, radius - w / 2, cAccent, w);
+    } else {
+        fillRect(r.x, r.y, r.x + r.w, r.y + r.h, cSame, radius);
+    }
+    drawText(label, r.x + r.w / 2, r.y + r.h / 2, fit(label, msgH * 0.36f, msgW * 0.7f), ink, 3);
+}
+
 static void drawMessage() {
-    if (!game.active || !game_hint_active(&game)) return;
+    if (!game.active) return;
+    if (!game_hint_active(&game)) {
+        drawRowAction();
+        return;
+    }
     Str first = hintMessage();
     float cx = msgX + msgW / 2;
     float size = msgH * 0.36f;
@@ -2340,6 +2385,7 @@ static int targetAt(float x, float y) {
     }
     if (x >= topX && x < topX + topW && y >= topY && y < topY + topH) return 300;
     if (explainable() && x >= msgX && x < msgX + msgW && y >= msgY && y < msgY + msgH) return 302;
+    if (rowAction() != ROW_NONE && x >= msgX && x < msgX + msgW && y >= msgY && y < msgY + msgH) return ROW_TARGET;
     return -1;
 }
 
@@ -2408,6 +2454,11 @@ static void act(int t) {
     if (t >= 100 && t < 109 && colorMode) changed = t - 99 <= 7 && game_paint(&game, t - 99 <= 6 ? t - 99 : 0);
     else if (t >= 100 && t < 109) changed = game_key(&game, t - 99);
     else if (t == 200) changed = game_undo(&game);
+    else if (t == REDO_KEY) changed = game_redo(&game);
+    else if (t == ROW_TARGET) {
+        int row = rowAction();
+        changed = row == ROW_FINISH ? game_finish(&game) : row == ROW_REDO && game_redo(&game);
+    }
     else if (t == 201) changed = colorMode ? game_paint(&game, 0) : game_erase(&game);
     else if (t == 202) {
         game_cycle_notes(&game);
@@ -2718,6 +2769,7 @@ static bool handleKey(WPARAM vk) {
     else if (vk == VK_RIGHT) dir = 3;
     else if (vk == VK_TAB) dir = GetKeyState(VK_SHIFT) < 0 ? 2 : 3;
     else if (vk == VK_BACK || vk == VK_DELETE || vk == '0' || vk == VK_NUMPAD0) tool = 201;
+    else if ((vk == 'Y' && GetKeyState(VK_CONTROL) < 0) || ((vk == 'U' || (vk == 'Z' && GetKeyState(VK_CONTROL) < 0)) && GetKeyState(VK_SHIFT) < 0)) tool = REDO_KEY;
     else if (vk == 'U' || (vk == 'Z' && GetKeyState(VK_CONTROL) < 0)) tool = 200;
     else if (vk == 'N') tool = 202;
     else if (vk == 'F') tool = 203;
@@ -3204,6 +3256,37 @@ static void selftestRun() {
     }
     if (strcmp(selftestMode, "daily") == 0) {
         dailyTest();
+        return;
+    }
+    if (strcmp(selftestMode, "finish") == 0) {
+        float rowX = msgX + msgW / 2, rowY = msgY + msgH / 2;
+        if (step == 0) { forcedDark = 0; applyTheme(); pressMenu(400); }
+        else if (step == 1) {
+            int moves = 0;
+            for (int i = 0; i < game.size && moves < 3; i++) {
+                if (game.value[i] != 0) continue;
+                game_select(&game, i);
+                game_enter(&game, game.solution[i]);
+                moves++;
+            }
+            game_select(&game, GAME_NONE);
+            pressTool(0);
+            pressTool(0);
+            snapshot("redo");
+        } else if (step == 2) { press(rowX, rowY); snapshot("redo-after"); }
+        else if (step == 3) {
+            for (int i = 0; i < game.size && !game_finishable(&game); i++) {
+                if (game.value[i] != 0) continue;
+                game_select(&game, i);
+                game_enter(&game, game.solution[i]);
+            }
+            game_select(&game, GAME_NONE);
+            finish(true);
+            snapshot("finish");
+        } else if (step == 4) { press(rowX, rowY); snapshot("finish-done"); }
+        fprintf(stderr, "finishtest %d: row=%d redo=%d finishable=%d solved=%d hist=%d\n", step, rowAction(), game.redoCount, game_finishable(&game), game.solved, game.histCount);
+        if (step < 4) selftestNext(500);
+        else PostMessageW(window, WM_CLOSE, 0, 0);
         return;
     }
     if (strcmp(selftestMode, "halves") == 0) {
