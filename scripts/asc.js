@@ -3,12 +3,13 @@ import { basename } from "path";
 import { createSign, createHash } from "crypto";
 
 const BUNDLE_ID = "com.baresudoku";
-const API = "https://api.appstoreconnect.apple.com/v1";
+const ASC_ROOT = process.env.ASC_ROOT || "https://api.appstoreconnect.apple.com";
+const API = `${ASC_ROOT}/v1`;
 const STORE = new URL("../ios/store/", import.meta.url);
 const PLATFORM = { ios: "IOS", mac: "MAC_OS", tv: "TV_OS", vision: "VISION_OS" };
 const DISPLAY_TYPES = { IOS: ["APP_IPHONE_69", "APP_IPAD_PRO_3GEN_129"], MAC_OS: ["APP_DESKTOP"], TV_OS: ["APP_APPLE_TV"], VISION_OS: ["APP_APPLE_VISION_PRO"] };
 const FALLBACK_TYPE = { APP_IPHONE_69: "APP_IPHONE_67" };
-const API_V2 = "https://api.appstoreconnect.apple.com/v2";
+const API_V2 = `${ASC_ROOT}/v2`;
 const SHOP = [
   {
     id: "com.baresudoku.supporter",
@@ -47,10 +48,18 @@ const SHOP_SHOT = "inAppPurchaseAppStoreReviewScreenshots";
 const SHOP_SHOT_LEAST = { short: 640, long: 920 };
 const SHOP_READY = "READY_TO_SUBMIT";
 const FIRST_PRICE = "${price1}";
+const GAME_CENTER = "GAME_CENTER";
+const FIRST_BOARD_VERSION = "${version1}";
+const BOARD_LEVELS = ["easy", "medium", "hard", "expert", "master"];
+const BOARD_RANGE = { start: "1", end: "359999" };
+const BOARD_NAME_LIMIT = 32;
+const STORE_LANGUAGE = { "en-US": "en", "es-MX": "es", "de-DE": "de", "fr-FR": "fr", "es-ES": "es", "nl-NL": "nl", "pt-BR": "pt", "pt-PT": "pt", no: "nb", "sl-SI": "sl", "ar-SA": "ar", "ur-PK": "ur", "bn-BD": "bn", "ta-IN": "ta", "te-IN": "te" };
+const boardId = level => `${BUNDLE_ID}.level${level + 1}`;
 const b64 = s => Buffer.from(s).toString("base64url");
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 let cfg;
-const config = () => (cfg ||= JSON.parse(readFileSync(`${process.env.HOME}/.baresudoku/asc.json`, "utf8")));
+const CONFIG = process.env.ASC_CONFIG || `${process.env.HOME}/.baresudoku/asc.json`;
+const config = () => (cfg ||= JSON.parse(readFileSync(CONFIG, "utf8")));
 
 function token() {
   config();
@@ -497,6 +506,139 @@ async function attachShop(app) {
   return true;
 }
 
+function boardNames() {
+  const texts = JSON.parse(readFileSync(new URL("../i18n/texts.json", import.meta.url), "utf8"));
+  const listing = JSON.parse(readFileSync(new URL("listing.json", STORE), "utf8"));
+  const names = BOARD_LEVELS.map(() => ({}));
+  for (const locale of Object.keys(listing.locales)) {
+    const words = texts.languages[STORE_LANGUAGE[locale] || locale];
+    if (!words) throw new Error(`${locale}: i18n/texts.json icinde dil yok`);
+    BOARD_LEVELS.forEach((key, level) => {
+      const name = words[texts.keys.indexOf(key)];
+      if (!name || [...name].length > BOARD_NAME_LIMIT) throw new Error(`${locale}: ${key} adi bos ya da ${BOARD_NAME_LIMIT} karakterden uzun`);
+      names[level][locale] = name;
+    });
+  }
+  return names;
+}
+
+async function boardState() {
+  const registered = (await api("GET", `/bundleIds?filter[identifier]=${BUNDLE_ID}&limit=5`)).data.find(b => b.attributes.identifier === BUNDLE_ID);
+  if (!registered) throw new Error(`paket kimligi kayitli degil: ${BUNDLE_ID}`);
+  const capabilities = (await api("GET", `/bundleIds/${registered.id}/bundleIdCapabilities`)).data.map(c => c.attributes.capabilityType);
+  const app = await appId();
+  const detail = await related(`/apps/${app}/gameCenterDetail`);
+  const tables = detail ? (await api("GET", `/gameCenterDetails/${detail.id}/gameCenterLeaderboardsV2?limit=200`)).data : [];
+  const releases = [];
+  for (const platform of Object.values(PLATFORM)) {
+    const editable = (await versions(app, platform)).find(v => EDITABLE.has(state(v)));
+    if (editable) releases.push({ platform, version: editable });
+  }
+  return { registered, capabilities, app, detail, tables, releases };
+}
+
+async function boardVersions(table) {
+  const listed = (await api("GET", `${API_V2}/gameCenterLeaderboards/${table.id}/versions?limit=50`)).data;
+  return listed.sort((a, b) => a.attributes.version - b.attributes.version);
+}
+
+async function boardLocales(version) {
+  return (await api("GET", `${API_V2}/gameCenterLeaderboardVersions/${version.id}/localizations?limit=200`)).data.map(l => l.attributes.locale);
+}
+
+async function board() {
+  const names = boardNames();
+  const now = await boardState();
+  console.log(`Game Center yetenegi (${BUNDLE_ID}): ${now.capabilities.includes(GAME_CENTER) ? "acik" : "kapali"}`);
+  console.log(`uygulamada Game Center: ${now.detail ? "acik" : "acilmamis"}`);
+  for (let level = 0; level < BOARD_LEVELS.length; level++) {
+    const table = now.tables.find(t => t.attributes.vendorIdentifier === boardId(level));
+    if (!table) { console.log(`skor tablosu ${boardId(level)}: yok`); continue; }
+    const a = table.attributes;
+    console.log(`skor tablosu ${boardId(level)}: ${a.referenceName}, ${a.defaultFormatter}, ${a.scoreSortType}, ${a.submissionType}`);
+    for (const version of await boardVersions(table)) {
+      const locales = await boardLocales(version);
+      const missing = Object.keys(names[level]).filter(l => !locales.includes(l));
+      console.log(`  surum ${version.attributes.version} ${version.attributes.state}: ${locales.length} dil${missing.length ? `, eksik ${missing.join(" ")}` : ""}`);
+    }
+  }
+  for (const { platform, version } of now.releases) {
+    const linked = await related(`/appStoreVersions/${version.id}/gameCenterAppVersion`);
+    console.log(`${platform} ${version.attributes.versionString}: Game Center ${linked ? (linked.attributes.enabled ? "acik" : "kapali") : "baglanmamis"}`);
+  }
+  if (!now.releases.length) console.log("duzenlenebilir magaza surumu yok");
+}
+
+async function openBoard() {
+  const names = boardNames();
+  const now = await boardState();
+  if (now.capabilities.includes(GAME_CENTER)) console.log("Game Center yetenegi zaten acik");
+  else {
+    await api("POST", "/bundleIdCapabilities", { data: { type: "bundleIdCapabilities", attributes: { capabilityType: GAME_CENTER }, relationships: { bundleId: { data: { type: "bundleIds", id: now.registered.id } } } } });
+    console.log(`${BUNDLE_ID}: Game Center yetenegi eklendi`);
+  }
+  let detail = now.detail;
+  if (detail) console.log("uygulamada Game Center zaten acik");
+  else {
+    detail = (await api("POST", "/gameCenterDetails", { data: { type: "gameCenterDetails", relationships: { app: { data: { type: "apps", id: now.app } } } } })).data;
+    console.log("uygulamada Game Center acildi");
+  }
+  const failed = [];
+  for (let level = 0; level < BOARD_LEVELS.length; level++) {
+    const id = boardId(level);
+    let table = now.tables.find(t => t.attributes.vendorIdentifier === id);
+    if (table) console.log(`skor tablosu zaten var: ${id}`);
+    else {
+      table = (await api("POST", `${API_V2}/gameCenterLeaderboards`, {
+        data: {
+          type: "gameCenterLeaderboards",
+          attributes: { referenceName: `${names[level]["en-US"]} fastest time`, vendorIdentifier: id, defaultFormatter: "ELAPSED_TIME_SECOND", submissionType: "BEST_SCORE", scoreSortType: "ASC", scoreRangeStart: BOARD_RANGE.start, scoreRangeEnd: BOARD_RANGE.end },
+          relationships: {
+            gameCenterDetail: { data: { type: "gameCenterDetails", id: detail.id } },
+            versions: { data: [{ type: "gameCenterLeaderboardVersions", id: FIRST_BOARD_VERSION }] },
+          },
+        },
+        included: [{ type: "gameCenterLeaderboardVersions", id: FIRST_BOARD_VERSION }],
+      })).data;
+      console.log(`skor tablosu acildi: ${id}`);
+    }
+    let listed = await boardVersions(table);
+    if (!listed.length) {
+      listed = [(await api("POST", `${API_V2}/gameCenterLeaderboardVersions`, { data: { type: "gameCenterLeaderboardVersions", relationships: { leaderboard: { data: { type: "gameCenterLeaderboards", id: table.id } } } } })).data];
+      console.log(`${id}: ilk surum eklendi`);
+    }
+    const version = listed[listed.length - 1];
+    const named = await boardLocales(version);
+    let added = 0;
+    for (const [locale, name] of Object.entries(names[level])) {
+      if (named.includes(locale)) continue;
+      try {
+        await api("POST", `${API_V2}/gameCenterLeaderboardLocalizations`, { data: { type: "gameCenterLeaderboardLocalizations", attributes: { locale, name }, relationships: { version: { data: { type: "gameCenterLeaderboardVersions", id: version.id } } } } });
+        added++;
+      } catch (e) {
+        failed.push(`${id} ${locale}: ${String(e.message).slice(0, 200)}`);
+      }
+    }
+    console.log(`${id}: ${added} dil adi eklendi, ${named.length} zaten vardi`);
+  }
+  for (const { platform, version } of now.releases) {
+    let linked = await related(`/appStoreVersions/${version.id}/gameCenterAppVersion`);
+    if (!linked) {
+      linked = (await api("POST", "/gameCenterAppVersions", { data: { type: "gameCenterAppVersions", relationships: { appStoreVersion: { data: { type: "appStoreVersions", id: version.id } } } } })).data;
+      console.log(`${platform} ${version.attributes.versionString}: Game Center'a baglandi`);
+    }
+    if (!linked.attributes.enabled) {
+      await api("PATCH", `/gameCenterAppVersions/${linked.id}`, { data: { type: "gameCenterAppVersions", id: linked.id, attributes: { enabled: true } } });
+      console.log(`${platform} ${version.attributes.versionString}: Game Center acildi`);
+    }
+  }
+  if (!now.releases.length) console.log("duzenlenebilir magaza surumu yok, Game Center surume sonra baglanir (yeniden calistir)");
+  if (failed.length) {
+    console.error(`eklenemeyen dil adlari (${failed.length}):\n${failed.join("\n")}`);
+    process.exit(1);
+  }
+}
+
 async function accessibility() {
   const app = await appId();
   const wanted = JSON.parse(readFileSync(new URL("accessibility.json", STORE), "utf8"));
@@ -534,7 +676,9 @@ else if (cmd === "shop" && args[0] === "prices") await shopPricesToList();
 else if (cmd === "shop" && args[0] === "shots" && args[1]) await shopShots(args[1]);
 else if (cmd === "shop" && !args.length) await shop();
 else if (cmd === "a11y" && !args.length) await accessibility();
+else if (cmd === "board" && !args.length) await board();
+else if (cmd === "board" && args[0] === "open" && args.length === 1) await openBoard();
 else {
-  console.error("kullanim: bun scripts/asc.js submit <surum> <derleme> [ios|mac|tv|vision] | metadata <surum> [ios|mac|tv|vision] | review <surum> [ios|mac|tv|vision] | shop [open | prices | shots <png>] | a11y");
+  console.error("kullanim: bun scripts/asc.js submit <surum> <derleme> [ios|mac|tv|vision] | metadata <surum> [ios|mac|tv|vision] | review <surum> [ios|mac|tv|vision] | shop [open | prices | shots <png>] | a11y | board [open]");
   process.exit(1);
 }

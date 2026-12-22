@@ -68,6 +68,8 @@ The store steps need two credential files and are skipped with a notice when the
 
 First-time store setup: `bun scripts/asc.js metadata <version> [ios|mac|tv|vision]` and `bun scripts/play.js listing` upload the texts, categories and screenshots from `ios/store/listing.json` and `android/store/listing.json`. The questionnaires (App Privacy, Data safety, content rating) have no API; the answers are in the two `metadata.md` files. Release notes for both stores come from `release-notes.json`.
 
+Leaderboards (fastest time per level, classic games solved from scratch without hints): `bun scripts/asc.js board` shows the Game Center setup and `bun scripts/asc.js board open` creates it (capability, Game Center, five leaderboards `com.baresudoku.level1` to `level5`, names from `i18n/texts.json`, link to the editable store versions); `bun scripts/board-test.js` runs both against a local fake server. On Android only the Google Play package uses Play Games Services; its project ID and the five leaderboard IDs go in `android/play/res/values/board.xml`, and while they are empty the library does not start and the button stays hidden.
+
 ## License
 
 GPL-3.0, see LICENSE. Releases published before 2026-12-05 were licensed under MIT.
