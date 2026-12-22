@@ -29,7 +29,7 @@ Rating: when the installer is AppGallery (`com.huawei.appmarket`), the rate row 
 ## App information
 
 - Texts: `../listing.json` (en-US, tr-TR, az-AZ, kk, ky-KG). Name = `title`, brief introduction = `short`, introduction = `full`.
-- The `full` text describes the library free build. Before pasting it into AppGallery, replace its size sentence with the Huawei one:
+- The `full` text describes the library free build. Before pasting it into AppGallery, delete the internet permission item from the first paragraph (en-US ", no internet permission", tr-TR ", internet izni yok", az-AZ ", internet icazəsi yoxdur", kk ", интернет рұқсаты жоқ", ky-KG ", интернет уруксаты жок") and replace its size sentence with the Huawei one:
   - en-US: "about 78 KB, smaller than a single photo. No permissions at all." becomes "about 520 KB. It asks only for network access, for purchases."
   - tr-TR: "yaklaşık 78 KB, tek bir fotoğraftan küçük. Hiçbir izin istemez." becomes "yaklaşık 520 KB. Yalnızca satın almalar için ağ erişimi ister."
   - az-AZ: "təxminən 78 KB-dır, bir fotodan da kiçikdir. Heç bir icazə istəmir." becomes "təxminən 520 KB-dır. Yalnız alışlar üçün şəbəkə icazəsi istəyir."
