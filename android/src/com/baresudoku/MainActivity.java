@@ -22,7 +22,6 @@ public class MainActivity extends Activity implements Runnable {
     static boolean showTimer = true;
     static int theme;
     static boolean recorded;
-    static boolean reviewOffered;
     static boolean questBuild;
     static boolean ranked;
 
@@ -154,59 +153,8 @@ public class MainActivity extends Activity implements Runnable {
         }
     }
 
-    static final int REVIEW_EVERY = 2;
-
-    static boolean reviewDue() {
-        if (questBuild) return false;
-        int[] a = stats();
-        int total = 0;
-        for (int level = 0; level < Sudoku.LEVELS; level++) total += a[level * 4 + 1];
-        int asked = prefs.getInt("rv", 0);
-        if (asked == Integer.MAX_VALUE || total < REVIEW_EVERY || total - asked < REVIEW_EVERY) return false;
-        prefs.edit().putInt("rv", total).apply();
-        return true;
-    }
-
-    static void offerReviewIfDue() {
-        reviewOffered = reviewDue();
-    }
-
-    void rateTapped() {
-        prefs.edit().putInt("rv", Integer.MAX_VALUE).apply();
-        reviewOffered = false;
-        openStore();
-    }
-
-    static final String APPGALLERY = "com.huawei.appmarket";
-    static final String APPGALLERY_PAGE = "appmarket://details?id=com.baresudoku";
-    static final int RATE_REQUEST = 1;
-    static final int GALLERY_RATED = 102;
-    static final int GALLERY_COMMENTED = 103;
-    static final int GALLERY_CANCELLED = 108;
-
-    boolean installedFromAppGallery() {
-        return APPGALLERY.equals(getPackageManager().getInstallerPackageName(getPackageName()));
-    }
-
-    void openStore() {
-        if (installedFromAppGallery()) {
-            try {
-                startActivityForResult(new Intent(APPGALLERY + ".intent.action.guidecomment").setPackage(APPGALLERY), RATE_REQUEST);
-            } catch (RuntimeException e) {
-                open(APPGALLERY_PAGE);
-            }
-            return;
-        }
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.baresudoku")));
-        } catch (RuntimeException e) {
-            open("https://play.google.com/store/apps/details?id=com.baresudoku");
-        }
-    }
-
     protected void onActivityResult(int request, int result, Intent data) {
-        boolean galleryRefused = result > 100 && result != GALLERY_RATED && result != GALLERY_COMMENTED && result != GALLERY_CANCELLED;
-        if (request == RATE_REQUEST && galleryRefused) open(APPGALLERY_PAGE);
+        Review.result(this, request, result);
         Flavor.result(this, request, result, data);
     }
 
@@ -225,7 +173,7 @@ public class MainActivity extends Activity implements Runnable {
         Daily.date = day;
         ranked = day.isEmpty();
         recorded = false;
-        reviewOffered = false;
+        Review.offered = false;
         recordStart(level);
         Saves.save();
         pendingLevel = -1;

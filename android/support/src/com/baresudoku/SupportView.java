@@ -37,7 +37,7 @@ final class SupportView extends BoardView {
     }
 
     boolean supportShown() {
-        return menuPage == PAGE_MAIN && !(game.active && game.solved && MainActivity.reviewOffered);
+        return menuPage == PAGE_MAIN && !(game.active && game.solved && Review.offered);
     }
 
     int[][] buildMenuSpec() {

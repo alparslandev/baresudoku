@@ -53,7 +53,7 @@ final class Saves {
         Daily.date = "";
         MainActivity.ranked = false;
         MainActivity.recorded = false;
-        MainActivity.reviewOffered = false;
+        Review.offered = false;
         save();
         MainActivity.rateSaved();
         return true;

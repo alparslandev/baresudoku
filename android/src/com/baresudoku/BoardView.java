@@ -363,7 +363,7 @@ class BoardView extends View {
                 MainActivity.recordSolved(game.level, seconds, Daily.date);
                 if (MainActivity.ranked && Daily.date.isEmpty() && !game.assisted) Flavor.postScore(host, game.level, seconds);
                 Daily.menu = false;
-                MainActivity.offerReviewIfDue();
+                Review.offerIfDue();
             }
         } else if (game.active && game.lost()) {
             game.pause(SystemClock.elapsedRealtime());
@@ -546,7 +546,7 @@ class BoardView extends View {
             rows.add(themes);
             rows.add(new int[] {BACK});
         } else if (solved) {
-            if (MainActivity.reviewOffered) rows.add(new int[] {413});
+            if (Review.offered) rows.add(new int[] {413});
             rows.add(new int[] {412});
             rows.add(new int[] {NEW_GAME});
             if (Flavor.board()) rows.add(new int[] {BOARD});
@@ -787,7 +787,7 @@ class BoardView extends View {
         } else if (t == 412 && game.active && game.solved) {
             host.share(shareText());
         } else if (t == 413 && game.active && game.solved) {
-            host.rateTapped();
+            Review.tapped(host);
         } else if (t == 406 && cancellable()) {
             game.restart();
             Saves.save();
