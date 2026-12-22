@@ -12,7 +12,7 @@ SUPPORT = os.path.join(ROOT, "android", "support", "src", "com", "baresudoku", "
 SUPPORT_KEYS = ["support", "supporter", "supportFree", "become", "tip", "restore", "thanks", "storeFail", "nothing", "storeWaitAny", "storeOffAny"]
 PLISTS = [os.path.join(ROOT, "ios", "Info.plist"), os.path.join(ROOT, "ios", "Info-tv.plist")]
 ANDROID_LAST = "resume"
-ANDROID_TAIL = ["settings", "navy", "olive", "pink"]
+ANDROID_TAIL = ["settings", "navy", "olive", "pink", "finish", "redo"]
 BLOCK = "\x1e"
 BUNDLE_CODES = {"tl": "fil"}
 
