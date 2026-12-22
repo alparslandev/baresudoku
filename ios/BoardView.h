@@ -91,4 +91,17 @@ extern BOOL recorded;
 
 extern BOOL pricesFetched;
 
+extern BOOL dailyMenu;
+extern NSString *dailyDay;
+NSString *todayKey(void);
+NSString *shiftDay(NSString *day, int days);
+int dailySeed(NSString *day, int level);
+void logDay(NSString *key, NSString *day);
+BOOL daySolved(NSString *day);
+int dailyStreak(void);
+
+@interface BoardView (Daily)
+- (NSString *)dateText:(NSString *)day;
+@end
+
 #endif

@@ -62,42 +62,14 @@ static NSString *const DIGITS[] = {@"", @"1", @"2", @"3", @"4", @"5", @"6", @"7"
 
 static int menuKind = -1;
 static int pendingLevel = -1;
-static BOOL dailyMenu;
 static BOOL showTimer = YES;
 BOOL recorded;
 BOOL pricesFetched;
 static BOOL supporter, tipped;
 static int theme;
-static NSString *dailyDay = @"";
 static NSString *const SITE = @"https://baresudoku.com/";
 static NSString *const REVIEW_URL = @"https://apps.apple.com/app/id6817510508?action=write-review";
 
-
-static NSString *dateKey(NSDate *date) {
-    NSDateComponents *c = [[NSCalendar currentCalendar] components:NSCalendarUnitYear | NSCalendarUnitMonth | NSCalendarUnitDay fromDate:date];
-    return [NSString stringWithFormat:@"%04ld-%02ld-%02ld", (long)c.year, (long)c.month, (long)c.day];
-}
-
-static NSString *todayKey(void) {
-    return dateKey([NSDate date]);
-}
-
-static NSDate *dateOf(NSString *day) {
-    NSDateComponents *c = [NSDateComponents new];
-    c.year = [day substringWithRange:NSMakeRange(0, 4)].integerValue;
-    c.month = [day substringWithRange:NSMakeRange(5, 2)].integerValue;
-    c.day = [day substringWithRange:NSMakeRange(8, 2)].integerValue;
-    return [[NSCalendar currentCalendar] dateFromComponents:c];
-}
-
-static NSString *shiftDay(NSString *day, int days) {
-    return dateKey([[NSCalendar currentCalendar] dateByAddingUnit:NSCalendarUnitDay value:days toDate:dateOf(day) options:0]);
-}
-
-static int dailySeed(NSString *day, int level) {
-    int ymd = (int)[day substringWithRange:NSMakeRange(0, 4)].integerValue * 10000 + (int)[day substringWithRange:NSMakeRange(5, 2)].integerValue * 100 + (int)[day substringWithRange:NSMakeRange(8, 2)].integerValue;
-    return ymd * 8 + level + 1;
-}
 
 static void loadStats(int *a) {
     NSArray *parts = [([[NSUserDefaults standardUserDefaults] stringForKey:@"st"] ?: @"") componentsSeparatedByString:@","];
@@ -115,25 +87,6 @@ static void recordStart(int level) {
     loadStats(a);
     a[level * 4]++;
     storeStats(a);
-}
-
-static NSMutableArray *dayLog(NSString *key) {
-    NSMutableArray *days = [NSMutableArray array];
-    for (NSString *day in [([[NSUserDefaults standardUserDefaults] stringForKey:key] ?: @"") componentsSeparatedByString:@";"]) if (day.length == 10) [days addObject:day];
-    return days;
-}
-
-static void logDay(NSString *key, NSString *day) {
-    NSMutableArray *days = dayLog(key);
-    if ([days containsObject:day]) return;
-    [days addObject:day];
-    [days sortUsingSelector:@selector(compare:)];
-    while (days.count > 800) [days removeObjectAtIndex:0];
-    [[NSUserDefaults standardUserDefaults] setObject:[days componentsJoinedByString:@";"] forKey:key];
-}
-
-static BOOL daySolved(NSString *day) {
-    return [dayLog(@"dl") containsObject:day] || [dayLog(@"dx") containsObject:day];
 }
 
 static void recordSolved(int level, int seconds, NSString *day, BOOL archive) {
@@ -162,19 +115,6 @@ static BOOL reviewDue(int solvedTotal) {
     if (solvedTotal < REVIEW_EVERY || solvedTotal - asked < REVIEW_EVERY) return NO;
     [defaults setInteger:solvedTotal forKey:@"rv"];
     return YES;
-}
-
-static int dailyStreak(void) {
-    NSArray *days = dayLog(@"dl");
-    NSCalendar *calendar = [NSCalendar currentCalendar];
-    NSDate *date = [NSDate date];
-    if (![days containsObject:dateKey(date)]) date = [calendar dateByAddingUnit:NSCalendarUnitDay value:-1 toDate:date options:0];
-    int n = 0;
-    while ([days containsObject:dateKey(date)]) {
-        n++;
-        date = [calendar dateByAddingUnit:NSCalendarUnitDay value:-1 toDate:date options:0];
-    }
-    return n;
 }
 
 static NSString *digitString(const int *values) {
@@ -1446,10 +1386,6 @@ static int activeTheme(void) {
         }
     }
     return -1;
-}
-
-- (NSString *)dateText:(NSString *)day {
-    return [NSDateFormatter localizedStringFromDate:dateOf(day) dateStyle:NSDateFormatterLongStyle timeStyle:NSDateFormatterNoStyle];
 }
 
 - (NSString *)gameName {
