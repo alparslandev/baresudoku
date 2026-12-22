@@ -9,10 +9,10 @@ SOURCE = os.path.join(ROOT, "i18n", "texts.json")
 JAVA = os.path.join(ROOT, "android", "src", "com", "baresudoku", "Texts.java")
 HEADER = os.path.join(ROOT, "ios", "Texts.h")
 SUPPORT = os.path.join(ROOT, "android", "support", "src", "com", "baresudoku", "SupportTexts.java")
-SUPPORT_KEYS = ["become", "tip", "restore", "thanks", "storeFail", "nothing", "storeWaitAny", "storeOffAny"]
+SUPPORT_KEYS = ["become", "tip", "restore", "thanks", "storeFail", "nothing", "storeWaitAny", "storeOffAny", "supportPerks"]
 PLISTS = [os.path.join(ROOT, "ios", "Info.plist"), os.path.join(ROOT, "ios", "Info-tv.plist")]
 ANDROID_LAST = "resume"
-ANDROID_TAIL = ["settings", "navy", "olive", "pink", "finish", "redo", "leaderboard"]
+ANDROID_TAIL = ["settings", "navy", "olive", "pink", "finish", "redo", "leaderboard", "prevDay", "nextDay", "variants", "diag", "reveal", "cage"]
 BLOCK = "\x1e"
 BUNDLE_CODES = {"tl": "fil"}
 

@@ -53,6 +53,14 @@ final class Words {
     static final int S_FINISH = S_MASTER + 27;
     static final int S_REDO = S_MASTER + 28;
     static final int S_LEADERBOARD = S_MASTER + 29;
+    static final int S_PREV_DAY = S_MASTER + 30;
+    static final int S_NEXT_DAY = S_MASTER + 31;
+    static final int S_VARIANTS = S_MASTER + 32;
+    static final int S_DIAG = S_MASTER + 33;
+    static final int S_REVEAL = S_MASTER + 34;
+    static final int S_CAGE = S_MASTER + 35;
+    static final int S_VARIANT_NAME = S_MASTER + 36;
+    static final int[] VARIANT_ORDER = {Variant.KIND_KILLER, Variant.KIND_DIAGONAL, Variant.KIND_MINI};
     static final String SITE = "https://baresudoku.com/";
     static final String[] EN = {"Easy", "Medium", "Hard", "Expert", "Undo", "Erase", "Notes", "Fill notes", "Hint",
         "New game", "Show mistakes", "On", "Off", "Cancel", "Solved!", "Preparing…", "This digit is wrong",
@@ -69,7 +77,9 @@ final class Words {
         "Nested Forcing Net", "Sashimi X-Wing", "Sashimi Swordfish", "Sashimi Jellyfish", "Master",
         "Daily Sudoku", "Share", "Play Sudoku", "Statistics", "Solved", "Best time", "Average time", "Daily streak",
         "Explain", "Show timer", "Color", "Corner", "★ Rate Bare Sudoku", "Theme", "Blue", "Green", "Purple", "Teal", "Beige",
-        "Mistake limit", "Mistakes", "Continue", "Settings", "Navy", "Olive", "Pink", "Finish", "Redo", "Leaderboard"};
+        "Mistake limit", "Mistakes", "Continue", "Settings", "Navy", "Olive", "Pink", "Finish", "Redo", "Leaderboard",
+        "\u2039 Previous day", "Next day \u203a", "Variants", "Only place for # in this diagonal", "This cell is #", "Cage sum: #",
+        "Diagonal Sudoku", "Killer Sudoku", "Mini Sudoku 6\u00d76"};
     static final String[] DIGITS = {"", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
     final Game game;
@@ -129,10 +139,15 @@ final class Words {
     String hintMessage() {
         if (game.hintKind == Game.HINT_WRONG) return text[S_WRONG];
         int u = game.hintUnit;
-        String s = text[u == 0 ? S_ROW : u == 1 ? S_COL : u == 2 ? S_BOX : S_NAKED].replace("#", DIGITS[game.hintDigit]);
+        String s = text[u == 0 ? S_ROW : u == 1 ? S_COL : u == 2 ? S_BOX : u == Variant.UNIT_DIAGONAL ? S_DIAG : u == Variant.UNIT_REVEAL ? S_REVEAL : S_NAKED].replace("#", DIGITS[game.hintDigit]);
         int t = game.hintTech;
         if (t > 0) s = s + " (" + text[t < 7 ? S_TECH + t - 1 : S_TECH_EXTRA + t - 7] + ")";
         return s;
+    }
+
+    String gameName() {
+        Variant v = MainActivity.variant;
+        return v == null ? "" : text[S_VARIANT_NAME + v.shape.kind];
     }
 
     String hearts() {
