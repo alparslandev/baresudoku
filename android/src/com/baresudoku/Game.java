@@ -25,6 +25,7 @@ final class Game {
     boolean limited;
     boolean assisted;
     int mistakes;
+    int slips;
     int level;
     int rating;
     int selected = NONE;
@@ -81,6 +82,7 @@ final class Game {
         recordLength = 0;
         solved = false;
         mistakes = 0;
+        slips = 0;
         noteMode = false;
         cornerMode = false;
         selected = NONE;
@@ -123,7 +125,10 @@ final class Game {
         if (was != 0) lift(c);
         if (was == d) return commit();
         value[c] = d;
-        if (limited && d != solution[c]) mistakes++;
+        if (d != solution[c]) {
+            slips++;
+            if (limited) mistakes++;
+        }
         notes[c] = 0;
         corner[c] = 0;
         int b = Sudoku.bit(d);
@@ -555,6 +560,7 @@ final class Game {
         sb.append('|').append(cornerMode ? 1 : 0);
         sb.append('|').append(limited ? 1 : 0).append('|').append(mistakes);
         sb.append('|').append(assisted ? 1 : 0);
+        sb.append('|').append(slips);
         return sb.toString();
     }
 
@@ -601,9 +607,10 @@ final class Game {
             String[] f = s.split("\\|", -1);
             if (f.length < 12) return false;
             int stated = stated(f[11]);
-            boolean tagged = stated >= 0 && f.length == 18 + stated;
+            boolean counted = stated >= 0 && f.length == 19 + stated;
+            boolean tagged = counted || stated >= 0 && f.length == 18 + stated;
             showErrors = f[3].equals("1");
-            limited = f.length >= 17 && f[f.length - (tagged ? 3 : 2)].equals("1");
+            limited = f.length >= 17 && f[f.length - (counted ? 4 : tagged ? 3 : 2)].equals("1");
             if (!f[0].equals("1")) return true;
             int lvl = Integer.parseInt(f[1]);
             int sel = Integer.parseInt(f[5]);
@@ -643,11 +650,14 @@ final class Game {
             }
             int lapses = lives ? Integer.parseInt(f[16 + n]) : 0;
             if (lapses < 0) return false;
+            int slipped = counted ? Integer.parseInt(f[18 + n]) : lapses;
+            if (slipped < 0) return false;
             recordLength = 0;
             level = lvl;
             rating = 0;
             solved = f[2].equals("1");
             mistakes = lapses;
+            slips = slipped;
             assisted = tagged && f[17 + n].equals("1");
             noteMode = f[4].equals("1");
             cornerMode = noteMode && cornerMode;

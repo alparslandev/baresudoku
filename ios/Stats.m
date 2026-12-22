@@ -18,11 +18,19 @@ void recordStart(int level) {
     storeStats(a);
 }
 
+static int priorLevel = -1, priorBest;
+
+int bestBefore(int level, int stored) {
+    return level == priorLevel ? priorBest : stored;
+}
+
 void recordSolved(int level, int seconds, NSString *day, BOOL archive) {
     int a[SUDOKU_LEVELS * 4];
     loadStats(a);
     a[level * 4 + 1]++;
     a[level * 4 + 2] += seconds;
+    priorLevel = level;
+    priorBest = a[level * 4 + 3];
     if (a[level * 4 + 3] == 0 || seconds < a[level * 4 + 3]) a[level * 4 + 3] = seconds;
     storeStats(a);
     if (day.length) logDay(archive ? @"dx" : @"dl", day);

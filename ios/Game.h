@@ -41,6 +41,7 @@ typedef struct Game {
     int limited;
     int assisted;
     int mistakes;
+    int slips;
     int level;
     int rating;
     int selected;

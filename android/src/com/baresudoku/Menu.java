@@ -104,12 +104,12 @@ final class Menu {
         if (variantsOpen) return 1;
         boolean main = page == PAGE_MAIN;
         boolean solved = main && game.active && game.solved;
-        return 1 + (solved ? 1 : 0) + (titleDated() ? 1 : 0) + (main && bestLine() != null ? 1 : 0) + (solved && game.limited ? 1 : 0);
+        return 1 + (solved ? 1 : 0) + (titleDated() ? 1 : 0) + (main && bestLine() != null ? 1 : 0) + (solved ? 1 : 0);
     }
 
     private String bestLine() {
         if (!game.active || !game.solved || MainActivity.variant != null) return null;
-        int best = Stats.read()[game.level * 4 + 3];
+        int best = Stats.bestBefore(game.level, Stats.read()[game.level * 4 + 3]);
         return best > 0 ? text[S_BEST] + ": " + clock(best * 1000L) : null;
     }
 
@@ -162,7 +162,7 @@ final class Menu {
         if (titleDated()) lines[k++] = solved ? dateText(Daily.date) : Daily.solved(Daily.day) ? dateText(Daily.day) + " \u2713" : dateText(Daily.day);
         String best = main ? bestLine() : null;
         if (best != null) lines[k++] = best;
-        if (solved && game.limited) lines[k++] = words.mistakesLine();
+        if (solved) lines[k++] = game.limited ? words.mistakesLine() : text[S_MISTAKES] + ": " + game.slips;
         return lines;
     }
 

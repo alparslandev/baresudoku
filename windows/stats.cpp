@@ -26,11 +26,15 @@ void recordStart(int level) {
     storeStats(a);
 }
 
+static int priorLevel = -1, priorBest;
+
 void recordSolved(int level, int seconds, const char *day, bool archive) {
     int a[SUDOKU_LEVELS * 4];
     loadStats(a);
     a[level * 4 + 1]++;
     a[level * 4 + 2] += seconds;
+    priorLevel = level;
+    priorBest = a[level * 4 + 3];
     if (a[level * 4 + 3] == 0 || seconds < a[level * 4 + 3]) a[level * 4 + 3] = seconds;
     storeStats(a);
     if (day[0]) logDay(archive ? "dx" : "dl", day);
@@ -55,7 +59,7 @@ int bestSeconds() {
     if (!game.active || !game.solved || variant) return 0;
     int a[SUDOKU_LEVELS * 4];
     loadStats(a);
-    return a[game.level * 4 + 3];
+    return game.level == priorLevel ? priorBest : a[game.level * 4 + 3];
 }
 
 static void layoutStats() {

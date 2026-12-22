@@ -128,6 +128,7 @@ int dailyStreak(void);
 void loadStats(int *a);
 void recordStart(int level);
 void recordSolved(int level, int seconds, NSString *day, BOOL archive);
+int bestBefore(int level, int stored);
 
 @interface BoardView (Stats)
 - (void)layoutStats;

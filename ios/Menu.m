@@ -76,7 +76,7 @@ int menuKind = -1;
     if (!game.active || !game.solved || variant) return nil;
     int a[SUDOKU_LEVELS * 4];
     loadStats(a);
-    int best = a[game.level * 4 + 3];
+    int best = bestBefore(game.level, a[game.level * 4 + 3]);
     return best > 0 ? [NSString stringWithFormat:@"%@: %@", text[S_BEST], [self clockString:(int64_t)best * 1000]] : nil;
 }
 
@@ -159,7 +159,7 @@ int menuKind = -1;
     if (solved && dailyDate.length) [lines addObject:[self dateText:dailyDate]];
     NSString *best = [self bestLine];
     if (best) [lines addObject:best];
-    if (solved && game.limited) [lines addObject:[self mistakesLine]];
+    if (solved) [lines addObject:game.limited ? [self mistakesLine] : [NSString stringWithFormat:@"%@: %d", text[S_MISTAKES], game.slips]];
     return lines;
 }
 

@@ -82,6 +82,7 @@ void game_restart(Game *g) {
     clearHistory(g);
     g->solved = 0;
     g->mistakes = 0;
+    g->slips = 0;
     g->noteMode = 0;
     g->cornerMode = 0;
     g->selected = GAME_NONE;
@@ -219,7 +220,10 @@ int game_enter(Game *g, int d) {
     if (was != 0) lift(g, c);
     if (was == d) return commit(g);
     g->value[c] = d;
-    if (g->limited && d != g->solution[c]) g->mistakes++;
+    if (d != g->solution[c]) {
+        g->slips++;
+        if (g->limited) g->mistakes++;
+    }
     g->notes[c] = 0;
     g->corner[c] = 0;
     int b = sudoku_bit(d);
@@ -640,7 +644,7 @@ char *game_encode(const Game *g, int64_t now) {
     appendMasks(&p, g->corner, g->size);
     *p++ = '|';
     appendDigits(&p, g->color, g->size);
-    p += sprintf(p, "|%d|%d|%d|%d", g->cornerMode ? 1 : 0, g->limited ? 1 : 0, g->mistakes, g->assisted ? 1 : 0);
+    p += sprintf(p, "|%d|%d|%d|%d|%d", g->cornerMode ? 1 : 0, g->limited ? 1 : 0, g->mistakes, g->assisted ? 1 : 0, g->slips);
     *p = 0;
     return out;
 }
@@ -692,13 +696,14 @@ int game_decode(Game *g, const char *text) {
     char *tok;
     while ((tok = strsep(&cursor, "|")) != NULL) f[n++] = tok;
     int ok = 0;
-    int lvl = 0, sel = 0, count = 0, lapses = 0;
+    int lvl = 0, sel = 0, count = 0, lapses = 0, slips = 0;
     long long time = 0;
     if (n < 12) goto done;
     int stated = -1;
-    int tagged = parseInt(f[11], &stated) && stated >= 0 && n == 18 + stated;
+    int counted = parseInt(f[11], &stated) && stated >= 0 && n == 19 + stated;
+    int tagged = counted || (parseInt(f[11], &stated) && stated >= 0 && n == 18 + stated);
     g->showErrors = strcmp(f[3], "1") == 0;
-    g->limited = n >= 17 && strcmp(f[n - (tagged ? 3 : 2)], "1") == 0;
+    g->limited = n >= 17 && strcmp(f[n - (counted ? 4 : tagged ? 3 : 2)], "1") == 0;
     if (strcmp(f[0], "1") != 0) {
         ok = 1;
         goto done;
@@ -750,11 +755,14 @@ int game_decode(Game *g, const char *text) {
         g->cornerMode = strcmp(f[14 + count], "1") == 0;
     }
     if (lives && (!parseInt(f[16 + count], &lapses) || lapses < 0)) goto done;
+    slips = lapses;
+    if (counted && (!parseInt(f[18 + count], &slips) || slips < 0)) goto done;
     g->recordLength = 0;
     g->level = lvl;
     g->rating = 0;
     g->solved = strcmp(f[2], "1") == 0;
     g->mistakes = lapses;
+    g->slips = slips;
     g->assisted = tagged && strcmp(f[17 + count], "1") == 0;
     g->noteMode = strcmp(f[4], "1") == 0;
     g->cornerMode = g->noteMode && g->cornerMode;

@@ -229,7 +229,7 @@ static int titleTexts(Str *lines) {
     }
     int best = bestSeconds();
     if (best > 0) lines[count++] = format(L"%ls: %ls", text[S_BEST], clockString((int64_t)best * 1000).s);
-    if (solved && game.limited) lines[count++] = mistakes;
+    if (solved) lines[count++] = game.limited ? mistakes : format(L"%ls: %d", text[S_MISTAKES], game.slips);
     return count;
 }
 
