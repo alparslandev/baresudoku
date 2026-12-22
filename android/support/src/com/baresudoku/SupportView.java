@@ -13,6 +13,8 @@ final class SupportView extends BoardView {
     static final int NOTHING = 5;
     static final int WAIT = 6;
     static final int OFF = 7;
+    static final int PERKS_TEXT = 8;
+    static final int PERKS = 426;
     static final int TIP_FIRST = 442;
     static final int RESTORE_BUTTON = 445;
     static final int STATUS = 447;
@@ -51,7 +53,10 @@ final class SupportView extends BoardView {
         }
         if (!supportShown()) return rows;
         java.util.ArrayList<int[]> out = new java.util.ArrayList<>();
-        if (!Store.supporter()) out.add(new int[] {BUY});
+        if (!Store.supporter()) {
+            out.add(new int[] {PERKS});
+            out.add(new int[] {BUY});
+        }
         out.add(new int[] {TIP_FIRST, TIP_FIRST + 1, TIP_FIRST + 2});
         if (supportStatus() != null) out.add(new int[] {STATUS});
         for (int[] row : rows) out.add(row);
@@ -59,14 +64,15 @@ final class SupportView extends BoardView {
     }
 
     float rowScale(int id) {
-        return id == STATUS ? STATUS_SCALE : super.rowScale(id);
+        return id == STATUS || id == PERKS ? STATUS_SCALE : super.rowScale(id);
     }
 
     boolean menuText(int id) {
-        return id == STATUS || super.menuText(id);
+        return id == STATUS || id == PERKS || super.menuText(id);
     }
 
     int menuTextColor(int id) {
+        if (id == PERKS) return colors.keyText;
         return id == STATUS && Store.shownStatus() == THANKS ? colors.accent : super.menuTextColor(id);
     }
 
@@ -77,6 +83,7 @@ final class SupportView extends BoardView {
     String menuLabel(int id) {
         if (id == BUY || id == RESTORE_BUTTON || (id >= TIP_FIRST && id < TIP_FIRST + HEARTS.length)) return supportLabel(id, false);
         if (id == STATUS) return supportStatus();
+        if (id == PERKS) return words[PERKS_TEXT];
         return super.menuLabel(id);
     }
 
@@ -90,7 +97,7 @@ final class SupportView extends BoardView {
         if (t == BUY && !Store.supporter()) Store.buy(host, Store.SUPPORTER);
         else if (t >= TIP_FIRST && t < TIP_FIRST + HEARTS.length) Store.buy(host, Store.TIPS[t - TIP_FIRST]);
         else if (t == RESTORE_BUTTON) Store.restore(host);
-        else if (t != STATUS) super.menuAction(t);
+        else if (t != STATUS && t != PERKS) super.menuAction(t);
     }
 
     protected void onDraw(android.graphics.Canvas c) {
@@ -114,7 +121,7 @@ final class SupportView extends BoardView {
             return;
         }
         int left = 0;
-        for (int i = 0; i < 81; i++) if (game.value[i] == 0) left++;
+        for (int i = 0; i < game.size; i++) if (game.value[i] == 0) left++;
         if (left > FETCH_CELLS_LEFT) {
             pricesFetched = false;
         } else if (!pricesFetched) {
@@ -124,6 +131,12 @@ final class SupportView extends BoardView {
     }
 
     void storeChanged() {
+        if (!Store.supporter()) {
+            menu.variantsOpen = false;
+            MainActivity.menuKind = -1;
+            if (Daily.menu) Daily.day = Daily.today();
+        }
+        applyColors();
         invalidate();
         String status = overlay() ? supportStatus() : null;
         if (status != null && !status.equals(spokenStatus)) announceForAccessibility(status);
