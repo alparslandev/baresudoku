@@ -867,6 +867,7 @@ static bool timerOn;
 static float menuX, menuW, menuTop, menuRowH, menuTitleH;
 static int menuRows;
 static int menuItems[MENU_MAX][THEMES + 1], menuItemCount[MENU_MAX];
+static float menuScale[MENU_MAX];
 static float statsX, statsW, statsTop, statsRowH;
 static int statsLines;
 static int menuCursor, menuPage;
@@ -1937,15 +1938,20 @@ static void drawTop(bool generating) {
     pathStroke(cKeyText, topH * 0.07f);
 }
 
+static const float TEXT_ROW_SCALE = 0.62f;
+
 static void addMenuRow(int *n, int a, int b) {
     menuItems[*n][0] = a;
     menuItemCount[*n] = 1;
+    menuScale[*n] = a == MENU_STATUS ? TEXT_ROW_SCALE : 1;
     if (b >= 0) {
         menuItems[*n][1] = b;
         menuItemCount[*n] = 2;
     }
     (*n)++;
 }
+
+static const wchar_t *supportStatus();
 
 static void buildMenu() {
     int n = 0;
@@ -1971,12 +1977,18 @@ static void buildMenu() {
         addMenuRow(&n, 419, -1);
         menuItems[n][0] = 441;
         for (int k = 0; k < THEMES; k++) menuItems[n][k + 1] = 460 + k;
+        menuScale[n] = 1;
         menuItemCount[n++] = THEMES + 1;
+        addMenuRow(&n, MENU_RESTORE, -1);
         addMenuRow(&n, MENU_BACK, -1);
         menuRows = n;
         return;
     }
-    addMenuRow(&n, 414, -1);
+    if (!supporter) addMenuRow(&n, MENU_BUY, -1);
+    addMenuRow(&n, MENU_TIP, MENU_TIP + 1);
+    menuItems[n - 1][2] = MENU_TIP + 2;
+    menuItemCount[n - 1] = 3;
+    if (supportStatus()) addMenuRow(&n, MENU_STATUS, -1);
     if (solved) {
         addMenuRow(&n, 412, -1);
         if (reviewOffered) addMenuRow(&n, 413, -1);
@@ -2011,21 +2023,29 @@ static void layoutMenu() {
     float base = fminf(viewW, viewH);
     menuW = base * 0.82f;
     buildMenu();
+    float span = 0;
+    for (int row = 0; row < menuRows; row++) span += menuScale[row];
     float titleRows = 0.4f + titleLines() * 0.6f;
-    menuRowH = fminf(base * 0.095f, viewH * 0.94f / (titleRows + menuRows + 0.4f));
+    menuRowH = fminf(base * 0.095f, viewH * 0.94f / (titleRows + span + 0.4f));
     menuTitleH = menuRowH * titleRows;
-    float total = menuTitleH + menuRows * menuRowH + menuRowH * 0.4f;
+    float total = menuTitleH + span * menuRowH + menuRowH * 0.4f;
     menuX = (viewW - menuW) / 2;
     menuTop = (viewH - total) / 2;
 }
 
 static float menuRowY(int row) {
-    return menuTop + menuTitleH + row * menuRowH;
+    float y = menuTop + menuTitleH;
+    for (int k = 0; k < row; k++) y += menuScale[k] * menuRowH;
+    return y;
+}
+
+static bool menuText(int target) {
+    return target == 441 || target == MENU_STATUS;
 }
 
 static Box menuRowRect(int row) {
     float side = menuRowH * 0.4f;
-    return rectOf(menuX + side, menuRowY(row), menuW - 2 * side, menuRowH);
+    return rectOf(menuX + side, menuRowY(row), menuW - 2 * side, menuRowH * menuScale[row]);
 }
 
 static float themeUnit(Box row) {
@@ -2043,7 +2063,7 @@ static Box menuItemRect(int row, int item) {
     float side = menuRowH * 0.4f, gap = menuRowH * 0.12f;
     if (menuItems[row][0] == 441) return themeRect(item, menuRowRect(row));
     float w = (menuW - 2 * side - gap * (n - 1)) / n;
-    return rectOf(menuX + side + item * (w + gap), menuRowY(row), w, menuRowH);
+    return rectOf(menuX + side + item * (w + gap), menuRowY(row), w, menuRowH * menuScale[row]);
 }
 
 static uint32_t themeAccent(int k) {
@@ -2087,14 +2107,14 @@ static Box menuRectOf(int target) {
 
 static int menuFlatCount() {
     int n = 0;
-    for (int row = 0; row < menuRows; row++) for (int item = 0; item < menuItemCount[row]; item++) if (menuItems[row][item] != 441) n++;
+    for (int row = 0; row < menuRows; row++) for (int item = 0; item < menuItemCount[row]; item++) if (!menuText(menuItems[row][item])) n++;
     return n;
 }
 
 static int menuFlatTarget(int index) {
     for (int row = 0; row < menuRows; row++) {
         for (int item = 0; item < menuItemCount[row]; item++) {
-            if (menuItems[row][item] == 441) continue;
+            if (menuText(menuItems[row][item])) continue;
             if (index-- == 0) return menuItems[row][item];
         }
     }
@@ -2173,15 +2193,16 @@ static void drawLabel(const wchar_t *label, int glyph, Box r, float size, uint32
 }
 
 static int menuGlyph(int target) {
-    if (target == 414) return G_HEART;
+    if (target == MENU_BUY) return G_HEART;
+    if (target == MENU_RESTORE) return G_RESTORE;
     if (target == 413) return G_STAR;
     if (target == 412) return G_SHARE;
     if (target == MENU_NEW) return G_PLUS;
     if (target == 411) return G_CHART;
     if (target == 409) return G_CALENDAR;
     if (target == MENU_SETTINGS) return G_GEAR;
-    if (target == 407 || target == MENU_CLASSIC) return G_PLAY;
-    if (target == MENU_BACK) return G_BACK;
+    if (target == MENU_CLASSIC) return G_PLAY;
+    if (target == MENU_BACK || target == 407) return G_BACK;
     if (target == 406) return G_RESTORE;
     if (target == 405) return G_EYE;
     if (target == 408) return G_CLOCK;
@@ -2189,7 +2210,14 @@ static int menuGlyph(int target) {
     return G_NONE;
 }
 
+static Str supportLabel(int target);
+
 static Str menuLabel(int target) {
+    if (target == MENU_BUY || target == MENU_RESTORE || (target >= MENU_TIP && target < MENU_TIP + TIPS)) return supportLabel(target);
+    if (target == MENU_STATUS) {
+        const wchar_t *status = supportStatus();
+        return format(L"%ls", status ? status : L"");
+    }
     if (target < 405) return format(L"%ls", levelName(target - 400));
     if (target >= 470 && target < 470 + SUDOKU_LEVELS) return format(L"%ls", text[S_RESUME]);
     if (target == 405) return format(L"%ls: %ls", text[S_ERRORS], text[game.showErrors ? S_ON : S_OFF]);
@@ -2205,7 +2233,6 @@ static Str menuLabel(int target) {
     if (target == 411) return format(L"%ls", text[S_STATS]);
     if (target == 412) return format(shared ? L"%ls ✓" : L"%ls", text[S_SHARE]);
     if (target == 413) return format(L"%ls", text[S_RATE]);
-    if (target == 414) return format(L"%ls", text[supporter ? S_SUPPORTER : S_SUPPORT]);
     if (target == 441) return format(L"%ls", text[S_THEME]);
     if (target >= 460 && target < 460 + THEMES) return format(L"%ls", text[S_THEME_NAME + target - 460]);
     if (target == 415 || target == 416) return format(L"%ls", text[target == 415 ? S_PREV_DAY : S_NEXT_DAY]);
@@ -2240,10 +2267,16 @@ static void drawMenu() {
             continue;
         }
         for (int item = 0; item < menuItemCount[row]; item++) {
+            int target = menuItems[row][item];
             Box r = menuItemRect(row, item);
-            Str label = menuLabel(menuItems[row][item]);
-            fillRect(r.x, r.y + inset, r.x + r.w, r.y + r.h - inset, cKey, menuRowH * 0.25f);
-            drawLabel(label.s, menuGlyph(menuItems[row][item]), r, menuRowH * 0.4f, menuEnabled(menuItems[row][item]) ? cKeyText : cMuted, 0);
+            Str label = menuLabel(target);
+            if (target == MENU_STATUS) {
+                drawText(label.s, cx, r.y + r.h / 2, fit(label.s, r.h * 0.5f, menuW * 0.9f), storeStatus == S_THANKS ? cAccent : cMuted, 0);
+                continue;
+            }
+            bool buy = target == MENU_BUY;
+            fillRect(r.x, r.y + inset, r.x + r.w, r.y + r.h - inset, buy ? cAccent : cKey, menuRowH * 0.25f);
+            drawLabel(label.s, menuGlyph(target), r, menuRowH * 0.4f, buy ? cBg : menuEnabled(target) ? cKeyText : cMuted, buy ? 1 : 0);
         }
     }
     if (keyboardFocus) {
@@ -2307,7 +2340,7 @@ static void drawStats() {
     Str streak = format(L"%ls: %d", text[S_STREAK], dailyStreak());
     drawText(streak.s, cx, y + statsRowH * 1.1f, fit(streak.s, statsRowH * 0.38f, statsW * 0.9f), cMuted, 0);
     fillRect(close.x, close.y + statsRowH * 0.08f, close.x + close.w, close.y + close.h - statsRowH * 0.08f, cKey, statsRowH * 0.25f);
-    drawLabel(text[S_CANCEL], G_CLOSE, close, statsRowH * 0.4f, cKeyText, 0);
+    drawLabel(text[S_CANCEL], G_BACK, close, statsRowH * 0.4f, cKeyText, 0);
     if (keyboardFocus) drawRing(rectOf(close.x, close.y + statsRowH * 0.08f, close.w, close.h - statsRowH * 0.16f));
 }
 
@@ -2319,137 +2352,25 @@ static int statsTargetAt(float px, float py) {
     return 430;
 }
 
-static const float SUPPORT_BUTTONS_TOP = 1.4f;
-static const int SUPPORT_TARGETS[] = {448, 442, 443, 444, 445, 446};
 static const wchar_t *const TIP_HEARTS[TIPS] = {L"♥", L"♥♥", L"♥♥♥"};
-static bool supportOpen;
-static float supportX, supportW, supportTop, supportRowH;
-static int supportCursor;
-
-static float supportFirstRow() {
-    return supporter ? SUPPORT_BUTTONS_TOP - 1 : SUPPORT_BUTTONS_TOP;
-}
-
-static float supportPanelRows() {
-    return supportFirstRow() + 5.2f;
-}
-
-static int supportTargetCount() {
-    return supporter ? 5 : 6;
-}
-
-static int supportTargetAtIndex(int index) {
-    return SUPPORT_TARGETS[supporter ? index + 1 : index];
-}
-
-static void layoutSupport() {
-    float base = fminf(viewW, viewH);
-    supportW = base * 0.9f;
-    supportRowH = fminf(base * 0.095f, viewH * 0.94f / supportPanelRows());
-    supportX = (viewW - supportW) / 2;
-    supportTop = (viewH - supportRowH * supportPanelRows()) / 2;
-}
-
-static Box supportRect(int target) {
-    float side = supportRowH * 0.4f, gap = supportRowH * 0.12f, full = supportW - 2 * side;
-    float first = supportFirstRow();
-    if (target >= 442 && target < 442 + TIPS) {
-        float w = (full - gap * (TIPS - 1)) / TIPS;
-        return rectOf(supportX + side + (target - 442) * (w + gap), supportTop + supportRowH * (first + 1), w, supportRowH);
-    }
-    float row = first + (target == 448 ? 0 : target == 445 ? 2 : 3.8f);
-    return rectOf(supportX + side, supportTop + supportRowH * row, full, supportRowH);
-}
 
 static Str supportLabel(int target) {
-    if (target == 448) {
+    if (target == MENU_BUY) {
         const wchar_t *price = offers[SUPPORTER_OFFER].price;
         return price[0] ? format(L"%ls · %ls", text[S_BECOME], price) : format(L"%ls", text[S_BECOME]);
     }
-    if (target >= 442 && target < 442 + TIPS) {
-        int i = target - 442;
+    if (target >= MENU_TIP && target < MENU_TIP + TIPS) {
+        int i = target - MENU_TIP;
         const wchar_t *price = offers[i + 1].price;
         return price[0] ? format(L"%ls %ls", TIP_HEARTS[i], price) : format(L"%ls", TIP_HEARTS[i]);
     }
-    return format(L"%ls", text[target == 445 ? S_RESTORE : S_CANCEL]);
+    return format(L"%ls", text[S_RESTORE]);
 }
 
 static const wchar_t *supportStatus() {
     if (storeStatus) return text[storeStatus];
-    if (storeOps[STORE_PRODUCTS]) return text[S_STORE_WAIT_ANY];
-    if (productsAsked && offerCount == 0) return text[S_STORE_OFF_ANY];
+    if (productsAsked && offerCount == 0 && !storeOps[STORE_PRODUCTS]) return text[S_STORE_OFF_ANY];
     return NULL;
-}
-
-static int supportCursorClamped() {
-    int last = supportTargetCount() - 1;
-    return supportCursor < 0 ? 0 : supportCursor > last ? last : supportCursor;
-}
-
-static void drawSupport() {
-    fillArea(0, 0, viewW, viewH, cDim);
-    layoutSupport();
-    float h = supportRowH;
-    fillRect(supportX, supportTop, supportX + supportW, supportTop + h * supportPanelRows(), cPanel, h * 0.3f);
-    float cx = supportX + supportW / 2;
-    const wchar_t *title = text[supporter ? S_SUPPORTER : S_SUPPORT];
-    drawText(title, cx, supportTop + h * 0.75f, fit(title, h * 0.5f, supportW * 0.9f), cKeyText, 1);
-    float inset = h * 0.08f;
-    for (int i = 0; i < supportTargetCount(); i++) {
-        int target = supportTargetAtIndex(i);
-        Box r = supportRect(target);
-        bool buy = target == 448;
-        fillRect(r.x, r.y + inset, r.x + r.w, r.y + r.h - inset, buy ? cAccent : cKey, h * 0.25f);
-        Str label = supportLabel(target);
-        int glyph = buy ? G_HEART : target == 445 ? G_RESTORE : target == 446 ? G_CLOSE : G_NONE;
-        drawLabel(label.s, glyph, r, h * 0.4f, buy ? cBg : cKeyText, buy ? 1 : 0);
-    }
-    const wchar_t *status = supportStatus();
-    if (status) drawText(status, cx, supportTop + h * (supportFirstRow() + 3.4f), fit(status, h * 0.34f, supportW * 0.9f), storeStatus == S_THANKS ? cAccent : cMuted, 0);
-    if (keyboardFocus) {
-        supportCursor = supportCursorClamped();
-        Box r = supportRect(supportTargetAtIndex(supportCursor));
-        drawRing(rectOf(r.x, r.y + inset, r.w, r.h - 2 * inset));
-    }
-}
-
-static int supportTargetAt(float px, float py) {
-    layoutSupport();
-    if (px < supportX || px > supportX + supportW || py < supportTop || py > supportTop + supportRowH * supportPanelRows()) return 446;
-    for (int i = 0; i < supportTargetCount(); i++) {
-        int target = supportTargetAtIndex(i);
-        if (contains(supportRect(target), px, py)) return target;
-    }
-    return 440;
-}
-
-static void openSupport() {
-    supportOpen = true;
-    supportCursor = 0;
-    storeStatus = 0;
-    storeLoad();
-    invalidate();
-}
-
-static void closeSupport() {
-    supportOpen = false;
-    storeStatus = 0;
-    invalidate();
-}
-
-static void supportAction(int t) {
-    if (t == 448 && !supporter) storeBuy(SUPPORTER_OFFER);
-    else if (t >= 442 && t < 442 + TIPS) storeBuy(t - 441);
-    else if (t == 445) storeRestore();
-    else if (t == 446) closeSupport();
-    invalidate();
-}
-
-static void moveSupportCursor(int dir) {
-    if (!keyboardFocus) keyboardFocus = true;
-    else supportCursor = supportCursorClamped() + (dir == 0 || dir == 2 ? -1 : 1);
-    supportCursor = supportCursorClamped();
-    invalidate();
 }
 
 static void paintAll() {
@@ -2470,7 +2391,6 @@ static void paintAll() {
     drawKeys();
     if (overlay()) {
         if (statsOpen) drawStats();
-        else if (supportOpen) drawSupport();
         else drawMenu();
     }
 }
@@ -2502,6 +2422,8 @@ static void openMenu() {
     variantsOpen = false;
     menuCursor = 0;
     shared = false;
+    storeStatus = 0;
+    storeLoad();
     game_pause(&game, nowMs());
     stopTimer();
     invalidate();
@@ -2509,6 +2431,7 @@ static void openMenu() {
 
 static void closeMenu() {
     menuOpen = false;
+    storeStatus = 0;
     menuPage = PAGE_MAIN;
     statsOpen = false;
     variantsOpen = false;
@@ -2643,7 +2566,6 @@ static void startGame(int level) {
     menuOpen = false;
     menuPage = PAGE_MAIN;
     statsOpen = false;
-    supportOpen = false;
     idle = false;
     Job *job = (Job *)calloc(1, sizeof(Job));
     job->kind = menuKind;
@@ -2785,8 +2707,15 @@ static void menuAction(int t) {
         share();
     } else if (t == 413 && game.active && game.solved) {
         rateTapped();
-    } else if (t == 414) {
-        openSupport();
+    } else if (t == MENU_BUY && !supporter) {
+        storeBuy(SUPPORTER_OFFER);
+        invalidate();
+    } else if (t >= MENU_TIP && t < MENU_TIP + TIPS) {
+        storeBuy(t - MENU_TIP + 1);
+        invalidate();
+    } else if (t == MENU_RESTORE) {
+        storeRestore();
+        invalidate();
     } else if ((t == 415 || t == 416) && menuEnabled(t)) {
         memcpy(dailyDay, shiftDay(dailyDay, t == 415 ? -1 : 1).s, 11);
         invalidate();
@@ -2802,7 +2731,7 @@ static void menuAction(int t) {
 static void downAt(float x, float y) {
     input();
     if (overlay()) {
-        downTarget = statsOpen ? statsTargetAt(x, y) : supportOpen ? supportTargetAt(x, y) : menuTargetAt(x, y);
+        downTarget = statsOpen ? statsTargetAt(x, y) : menuTargetAt(x, y);
         return;
     }
     if (pendingLevel >= 0) return;
@@ -2825,10 +2754,9 @@ static void moveAt(float x, float y) {
 
 static void upAt(float x, float y) {
     if (overlay()) {
-        int t = statsOpen ? statsTargetAt(x, y) : supportOpen ? supportTargetAt(x, y) : menuTargetAt(x, y);
+        int t = statsOpen ? statsTargetAt(x, y) : menuTargetAt(x, y);
         if (t == downTarget) {
             if (statsOpen) closeStats();
-            else if (supportOpen) supportAction(downTarget);
             else menuAction(downTarget);
         }
         downTarget = -1;
@@ -2893,19 +2821,6 @@ static bool handleKey(WPARAM vk) {
             else if (dir >= 0) {
                 keyboardFocus = true;
                 invalidate();
-            }
-            return true;
-        }
-        if (supportOpen) {
-            if (dir >= 0) {
-                moveSupportCursor(dir);
-            } else if (select && !keyboardFocus) {
-                keyboardFocus = true;
-                invalidate();
-            } else if (select) {
-                supportAction(supportTargetAtIndex(supportCursorClamped()));
-            } else if (escape) {
-                closeSupport();
             }
             return true;
         }
@@ -3115,12 +3030,6 @@ static void selftestNext(int delayMs) {
     SetTimer(window, TIMER_SELFTEST, (UINT)delayMs, NULL);
 }
 
-static void pressSupport(int target) {
-    layoutSupport();
-    Box r = supportRect(target);
-    press(r.x + r.w / 2, r.y + r.h / 2);
-}
-
 static int supportPhase;
 
 static void supportTest() {
@@ -3128,21 +3037,21 @@ static void supportTest() {
     int phase = supportPhase;
     if (phase == 0) {
         snapshot("support-0-menu");
-        pressMenu(414);
     } else if (phase == 1) {
-        snapshot("support-1-store-off");
+        pressMenu(MENU_BUY);
+        pressMenu(MENU_TIP);
+        pressMenu(MENU_TIP + 2);
+        snapshot("support-1-pressed");
     } else if (phase == 2) {
-        pressSupport(448);
-        pressSupport(442);
-        pressSupport(444);
-        pressSupport(445);
-        snapshot("support-2-pressed");
+        pressMenu(MENU_SETTINGS);
+        pressMenu(MENU_RESTORE);
+        snapshot("support-2-settings");
+        pressMenu(MENU_BACK);
     } else if (phase == 3) {
         handleKey(VK_DOWN);
         handleKey(VK_DOWN);
         snapshot("support-3-keyboard");
     } else if (phase == 4) {
-        handleKey(VK_ESCAPE);
         pressMenu(400);
     } else if (phase == 5 || phase == 7 || phase == 11) {
         if (game.active && !game.solved) {
@@ -3159,11 +3068,9 @@ static void supportTest() {
     } else if (phase == 8) {
         snapshot("support-5-rate-no-auto-open");
         unlockSupporter();
-        pressMenu(414);
+        invalidate();
     } else if (phase == 9) {
         snapshot("support-6-supporter");
-        handleKey(VK_ESCAPE);
-        snapshot("support-7-supporter-menu");
     } else if (phase == 10) {
         pressMenu(400);
     } else if (phase == 12) {
@@ -3171,7 +3078,7 @@ static void supportTest() {
     }
     supportPhase++;
     const wchar_t *status = supportStatus();
-    fprintf(stderr, "supporttest %d: menu=%d support=%d supporter=%d active=%d solved=%d rate=%d prices=%d asked=%d focus=%d cursor=%d status=%ls\n", phase, menuOpen, supportOpen, supporter, game.active, game.solved, reviewOffered, pricesFetched, productsAsked, keyboardFocus, supportCursor, status ? status : L"-");
+    fprintf(stderr, "supporttest %d: menu=%d page=%d rows=%d supporter=%d active=%d solved=%d rate=%d prices=%d asked=%d focus=%d cursor=%d target=%d status=%ls\n", phase, menuOpen, menuPage, menuRows, supporter, game.active, game.solved, reviewOffered, pricesFetched, productsAsked, keyboardFocus, menuCursor, menuFlatTarget(menuCursor), status ? status : L"-");
     if (phase < 12) selftestNext(delay);
     else PostMessageW(window, WM_CLOSE, 0, 0);
 }
@@ -3185,7 +3092,6 @@ static bool sameGivens() {
 }
 
 static void openMenuForTest() {
-    if (supportOpen) closeSupport();
     if (!menuOpen) pressMenuButton();
 }
 
