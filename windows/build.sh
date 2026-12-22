@@ -36,6 +36,6 @@ done
 for job in "$@"; do wait "$job"; done
 set --
 for f in $UI; do set -- "$@" "$OUT/$f.o"; done
-$CXX -municode -mwindows -static -s -flto=auto $FLAGS -Wl,--gc-sections -o "$OUT/BareSudoku.exe" "$@" "$OUT/Sudoku.o" "$OUT/Game.o" "$OUT/Variant.o" "$OUT/compat.o" "$OUT/inflate.o" "$OUT/awake.o" "$OUT/app.res" \
+$CXX -municode -mwindows -static -s -Os -fno-asynchronous-unwind-tables -fno-unwind-tables -flto=auto $EXTRA -Wl,--gc-sections -o "$OUT/BareSudoku.exe" "$@" "$OUT/Sudoku.o" "$OUT/Game.o" "$OUT/Variant.o" "$OUT/compat.o" "$OUT/inflate.o" "$OUT/awake.o" "$OUT/app.res" \
   -lgdiplus -ldwrite -lwindowscodecs -ldwmapi -lshell32 -lole32 -luuid -lbcrypt -ladvapi32 -luser32 -lgdi32
 printf 'exe: %s bayt\n' "$(wc -c < "$OUT/BareSudoku.exe" | tr -d ' ')"
