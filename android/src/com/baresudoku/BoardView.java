@@ -596,7 +596,56 @@ class BoardView extends View implements Runnable {
         }
         if (x >= topX && x < topX + topW && y >= topY && y < topY + topH) return 300;
         if (explainable() && x >= msgX && x < msgX + msgW && y >= msgY && y < msgY + msgH) return 302;
+        if (rowAction() != ROW_NONE && x >= msgX && x < msgX + msgW && y >= msgY && y < msgY + msgH) return ROW_TARGET;
         return -1;
+    }
+
+    static final int ROW_NONE = 0;
+    static final int ROW_FINISH = 1;
+    static final int ROW_REDO = 2;
+    static final int ROW_TARGET = 303;
+
+    int rowAction() {
+        if (!game.active || game.over() || MainActivity.pendingLevel >= 0 || game.hintActive()) return ROW_NONE;
+        if (game.finishable()) return ROW_FINISH;
+        return game.canRedo() ? ROW_REDO : ROW_NONE;
+    }
+
+    String rowLabel() {
+        int row = rowAction();
+        return row == ROW_FINISH ? text[S_FINISH] : row == ROW_REDO ? text[S_REDO] : null;
+    }
+
+    RectF rowRect() {
+        String label = rowLabel();
+        if (label == null) return new RectF();
+        float h = msgH * 0.74f;
+        float size = fit(label, msgH * 0.36f, msgW * 0.7f);
+        float w = Math.min(msgW, width(label, size, ENTERED_FACE) + h * 1.4f);
+        return new RectF(msgX + (msgW - w) / 2, msgY + (msgH - h) / 2, msgX + (msgW + w) / 2, msgY + (msgH + h) / 2);
+    }
+
+    private void drawRowAction(Canvas c) {
+        int row = rowAction();
+        if (row == ROW_NONE) return;
+        String label = rowLabel();
+        RectF r = rowRect();
+        float radius = r.height() / 2;
+        int ink = cAccent;
+        if (row == ROW_FINISH) {
+            fillRect(c, r.left, r.top, r.right, r.bottom, cAccent, radius);
+            ink = cBg;
+        } else if (highContrast) {
+            float w = Math.max(1.5f, msgH * 0.04f);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(w);
+            paint.setColor(cAccent);
+            rect.set(r.left + w / 2, r.top + w / 2, r.right - w / 2, r.bottom - w / 2);
+            c.drawRoundRect(rect, radius - w / 2, radius - w / 2, paint);
+        } else {
+            fillRect(c, r.left, r.top, r.right, r.bottom, cSame, radius);
+        }
+        drawText(c, label, r.centerX(), r.centerY(), fit(label, msgH * 0.36f, msgW * 0.7f), ink, ENTERED_FACE);
     }
 
     private boolean explainable() {
@@ -646,6 +695,10 @@ class BoardView extends View implements Runnable {
         if (t >= 100 && t < 109 && colorMode) changed = t - 99 <= 7 && game.paint(t - 99 <= 6 ? t - 99 : 0);
         else if (t >= 100 && t < 109) changed = game.key(t - 99);
         else if (t == 200) changed = game.undo();
+        else if (t == ROW_TARGET) {
+            int row = rowAction();
+            changed = row == ROW_FINISH ? game.finish() : row == ROW_REDO && game.redo();
+        }
         else if (t == 201) changed = colorMode ? game.paint(0) : game.erase();
         else if (t == 202) {
             game.cycleNotes();
@@ -768,7 +821,11 @@ class BoardView extends View implements Runnable {
     }
 
     private void drawMessage(Canvas c) {
-        if (!game.active || !game.hintActive()) return;
+        if (!game.active) return;
+        if (!game.hintActive()) {
+            drawRowAction(c);
+            return;
+        }
         String first = hintMessage();
         float cx = msgX + msgW / 2;
         float size = msgH * 0.36f;
@@ -1364,11 +1421,13 @@ class BoardView extends View implements Runnable {
             return ids;
         }
         boolean hint = game.active && game.hintActive();
-        int[] ids = new int[(hint ? 93 : 92) + TOOLS];
+        boolean row = rowAction() != ROW_NONE;
+        int[] ids = new int[(hint || row ? 93 : 92) + TOOLS];
         int n = 0;
         ids[n++] = 301;
         ids[n++] = 300;
         if (hint) ids[n++] = 302;
+        else if (row) ids[n++] = ROW_TARGET;
         for (int i = 0; i < 81; i++) ids[n++] = i;
         for (int d = 1; d <= 9; d++) ids[n++] = 99 + d;
         for (int i = 0; i < TOOLS; i++) ids[n++] = 200 + i;
@@ -1381,6 +1440,7 @@ class BoardView extends View implements Runnable {
 
     boolean axClickable(int id) {
         if (id == 302) return explainable();
+        if (id == ROW_TARGET) return rowAction() != ROW_NONE;
         return id != 301 && id != 410 && id != 420 && id != 430 && id != 441;
     }
 
@@ -1393,6 +1453,10 @@ class BoardView extends View implements Runnable {
         if (id >= 400) return menuLabel(id);
         if (id == 301) return game.active ? (MainActivity.showTimer ? levelText() + ", " + clock(game.time(SystemClock.elapsedRealtime())) : levelText()) + (game.limited ? ", " + mistakesLine() : "") : "";
         if (id == 300) return text[S_NEW];
+        if (id == ROW_TARGET) {
+            String label = rowLabel();
+            return label == null ? "" : label;
+        }
         if (id == 302) {
             String message = hintMessage();
             return game.hintKind == Game.HINT_PLACE ? message + ". " + text[S_AGAIN] + ". " + text[S_EXPLAIN] : message;
@@ -1459,7 +1523,7 @@ class BoardView extends View implements Runnable {
         }
         if (id == 301) return new Rect((int) topX, (int) topY, (int) (topX + topW - topH * 0.9f), (int) (topY + topH));
         if (id == 300) return new Rect((int) (topX + topW - topH * 0.9f), (int) topY, (int) (topX + topW), (int) (topY + topH));
-        if (id == 302) return new Rect((int) msgX, (int) msgY, (int) (msgX + msgW), (int) (msgY + msgH));
+        if (id == 302 || id == ROW_TARGET) return new Rect((int) msgX, (int) msgY, (int) (msgX + msgW), (int) (msgY + msgH));
         if (id >= 200) return new Rect((int) toolX[id - 200], (int) toolY, (int) (toolX[id - 200] + toolW), (int) (toolY + toolH));
         if (id >= 100) return new Rect((int) keyX[id - 100], (int) keyY[id - 100], (int) (keyX[id - 100] + keyW), (int) (keyY[id - 100] + keyH));
         float x = boardX + Sudoku.COL[id] * cell;
@@ -1479,6 +1543,7 @@ class BoardView extends View implements Runnable {
         if (t < 81) finish(game.tap(t));
         else if (t >= 100 && t <= 300) act(t);
         else if (t == 302 && explainable()) act(t);
+        else if (t == ROW_TARGET && rowAction() != ROW_NONE) act(t);
     }
 
     boolean back() {
