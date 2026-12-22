@@ -793,6 +793,58 @@ static void pathStroke(uint32_t color, float width) {
     pathStrokeWith(color, width, true, NULL);
 }
 
+static void curveTo(float x1, float y1, float x2, float y2, float x, float y) {
+    if (path) GdipAddPathBezier(path, pathX, pathY, x1, y1, x2, y2, x, y);
+    pathX = x;
+    pathY = y;
+}
+
+static void circleTo(float cx, float cy, float r) {
+    if (path) GdipAddPathEllipse(path, cx - r, cy - r, r * 2, r * 2);
+}
+
+enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK, G_SHARE, G_CLOSE, G_TROPHY, G_STAR, G_EYE, G_CLOCK, G_RESTORE };
+
+static const float GLYPH_PATHS[] = {
+    0, 0, 0.56f, 2, -0.16f, 0.44f, -0.62f, 0.14f, -0.62f, -0.2f, 2, -0.62f, -0.44f, -0.44f, -0.58f, -0.26f, -0.58f, 2, -0.13f, -0.58f, -0.03f, -0.5f, 0, -0.4f, 2, 0.03f, -0.5f, 0.13f, -0.58f, 0.26f, -0.58f, 2, 0.44f, -0.58f, 0.62f, -0.44f, 0.62f, -0.2f, 2, 0.62f, 0.14f, 0.16f, 0.44f, 0, 0.56f, 3,
+    0, 0, -0.58f, 1, 0, 0.58f, 0, -0.58f, 0, 1, 0.58f, 0,
+    0, -0.32f, -0.56f, 1, 0.56f, 0, 1, -0.32f, 0.56f, 3,
+    0, -0.62f, 0.6f, 1, 0.62f, 0.6f, 0, -0.36f, 0.36f, 1, -0.36f, 0.06f, 0, 0, 0.36f, 1, 0, -0.56f, 0, 0.36f, 0.36f, 1, 0.36f, -0.22f,
+    0, -0.58f, -0.42f, 1, 0.58f, -0.42f, 1, 0.58f, 0.6f, 1, -0.58f, 0.6f, 3, 0, -0.58f, -0.1f, 1, 0.58f, -0.1f, 0, -0.28f, -0.64f, 1, -0.28f, -0.3f, 0, 0.28f, -0.64f, 1, 0.28f, -0.3f, 5, 0.24f, 0.27f, 0.1f,
+    0, 0.425f, -0.114f, 1, 0.622f, -0.099f, 1, 0.622f, 0.099f, 1, 0.425f, 0.114f, 1, 0.381f, 0.22f, 1, 0.51f, 0.37f, 1, 0.37f, 0.51f, 1, 0.22f, 0.381f, 1, 0.114f, 0.425f, 1, 0.099f, 0.622f, 1, -0.099f, 0.622f, 1, -0.114f, 0.425f, 1, -0.22f, 0.381f, 1, -0.37f, 0.51f, 1, -0.51f, 0.37f, 1, -0.381f, 0.22f, 1, -0.425f, 0.114f, 1, -0.622f, 0.099f, 1, -0.622f, -0.099f, 1, -0.425f, -0.114f, 1, -0.381f, -0.22f, 1, -0.51f, -0.37f, 1, -0.37f, -0.51f, 1, -0.22f, -0.381f, 1, -0.114f, -0.425f, 1, -0.099f, -0.622f, 1, 0.099f, -0.622f, 1, 0.114f, -0.425f, 1, 0.22f, -0.381f, 1, 0.37f, -0.51f, 1, 0.51f, -0.37f, 1, 0.381f, -0.22f, 3, 4, 0, 0, 0.17f,
+    0, 0.2f, -0.52f, 1, -0.32f, 0, 1, 0.2f, 0.52f,
+    0, -0.24f, -0.16f, 1, -0.5f, -0.16f, 1, -0.5f, 0.62f, 1, 0.5f, 0.62f, 1, 0.5f, -0.16f, 1, 0.24f, -0.16f, 0, 0, 0.22f, 1, 0, -0.64f, 0, -0.25f, -0.4f, 1, 0, -0.64f, 1, 0.25f, -0.4f,
+    0, -0.46f, -0.46f, 1, 0.46f, 0.46f, 0, 0.46f, -0.46f, 1, -0.46f, 0.46f,
+    0, -0.38f, -0.58f, 1, 0.38f, -0.58f, 1, 0.38f, -0.2f, 2, 0.38f, 0.05f, 0.2f, 0.2f, 0, 0.2f, 2, -0.2f, 0.2f, -0.38f, 0.05f, -0.38f, -0.2f, 3, 0, 0.38f, -0.46f, 1, 0.6f, -0.46f, 1, 0.6f, -0.32f, 2, 0.6f, -0.16f, 0.5f, -0.07f, 0.37f, -0.06f, 0, -0.38f, -0.46f, 1, -0.6f, -0.46f, 1, -0.6f, -0.32f, 2, -0.6f, -0.16f, -0.5f, -0.07f, -0.37f, -0.06f, 0, 0, 0.2f, 1, 0, 0.6f, 0, -0.3f, 0.6f, 1, 0.3f, 0.6f,
+    0, 0, -0.6f, 1, 0.165f, -0.167f, 1, 0.628f, -0.144f, 1, 0.266f, 0.147f, 1, 0.388f, 0.594f, 1, 0, 0.34f, 1, -0.388f, 0.594f, 1, -0.266f, 0.147f, 1, -0.628f, -0.144f, 1, -0.165f, -0.167f, 3,
+    0, -0.64f, 0, 2, -0.38f, -0.44f, 0.38f, -0.44f, 0.64f, 0, 2, 0.38f, 0.44f, -0.38f, 0.44f, -0.64f, 0, 3, 4, 0, 0, 0.18f,
+    4, 0, 0.07f, 0.52f, 0, -0.16f, -0.62f, 1, 0.16f, -0.62f, 0, 0, -0.62f, 1, 0, -0.45f, 0, 0, 0.07f, 1, 0.2f, -0.13f,
+    0, 0.45f, -0.21f, 2, 0.555f, -0.028f, 0.541f, 0.2f, 0.413f, 0.367f, 2, 0.285f, 0.533f, 0.069f, 0.607f, -0.135f, 0.552f, 2, -0.338f, 0.498f, -0.488f, 0.326f, -0.516f, 0.118f, 2, -0.543f, -0.091f, -0.442f, -0.295f, -0.26f, -0.4f, 0, 0.398f, 0.085f, 1, 0.45f, -0.21f, 1, 0.732f, -0.107f
+};
+static const int GLYPH_START[] = {0, 46, 58, 68, 92, 127, 228, 237, 270, 282, 350, 381, 403, 425, 465};
+
+static void drawGlyph(int kind, float cx, float cy, float s, uint32_t color) {
+    const float *v = GLYPH_PATHS + GLYPH_START[kind], *end = GLYPH_PATHS + GLYPH_START[kind + 1];
+    pathBegin();
+    while (v < end) {
+        int op = (int)*v++;
+        if (op == 0) moveTo(cx + v[0] * s, cy + v[1] * s);
+        else if (op == 1) lineTo(cx + v[0] * s, cy + v[1] * s);
+        else if (op == 2) curveTo(cx + v[0] * s, cy + v[1] * s, cx + v[2] * s, cy + v[3] * s, cx + v[4] * s, cy + v[5] * s);
+        else if (op == 3) closeFigure();
+        else if (op == 4) {
+            if (path) GdipStartPathFigure(path);
+            circleTo(cx + v[0] * s, cy + v[1] * s, v[2] * s);
+        } else {
+            pathStroke(color, s * 0.18f);
+            fillCircle(cx + v[0] * s, cy + v[1] * s, v[2] * s, color);
+            pathBegin();
+        }
+        v += op == 2 ? 6 : op >= 4 ? 3 : op == 3 ? 0 : 2;
+    }
+    pathStroke(color, s * 0.18f);
+}
+
 static const wchar_t *localized[TEXT_TOTAL];
 static const wchar_t *const *text = EN;
 static wchar_t langCode[16];
@@ -2093,6 +2145,50 @@ static bool menuEnabled(int target) {
     return true;
 }
 
+static const wchar_t *glyphless(const wchar_t *label, int glyph) {
+    const wchar_t *mark = glyph == G_HEART ? L"\u2665 " : glyph == G_STAR ? L"\u2605 " : NULL;
+    return mark && wcsncmp(label, mark, 2) == 0 ? label + 2 : label;
+}
+
+static void drawLabel(const wchar_t *label, int glyph, Box r, float size, uint32_t color, int style) {
+    float maxWidth = r.w * 0.9f, cy = r.y + r.h / 2;
+    if (glyph != G_NONE) {
+        const wchar_t *bare = glyphless(label, glyph);
+        float font = fit(bare, size, maxWidth), wide = textWidth(bare, font, style);
+        float s = font * 0.62f, gap = font * 0.42f, room = s * 1.3f + gap;
+        float spare = maxWidth - wide;
+        if (spare < room && spare >= room * 0.6f) {
+            s *= spare / room;
+            gap *= spare / room;
+            room = spare;
+        }
+        if (spare >= room) {
+            float left = r.x + r.w / 2 - (wide + room) / 2;
+            drawGlyph(glyph, left + s * 0.65f, cy, s, color);
+            drawText(bare, left + room + wide / 2, cy, font, color, style);
+            return;
+        }
+    }
+    drawText(label, r.x + r.w / 2, cy, fit(label, size, maxWidth), color, style);
+}
+
+static int menuGlyph(int target) {
+    if (target == 414) return G_HEART;
+    if (target == 413) return G_STAR;
+    if (target == 412) return G_SHARE;
+    if (target == MENU_NEW) return G_PLUS;
+    if (target == 411) return G_CHART;
+    if (target == 409) return G_CALENDAR;
+    if (target == MENU_SETTINGS) return G_GEAR;
+    if (target == 407 || target == MENU_CLASSIC) return G_PLAY;
+    if (target == MENU_BACK) return G_BACK;
+    if (target == 406) return G_RESTORE;
+    if (target == 405) return G_EYE;
+    if (target == 408) return G_CLOCK;
+    if (target == 419) return G_HEART;
+    return G_NONE;
+}
+
 static Str menuLabel(int target) {
     if (target < 405) return format(L"%ls", levelName(target - 400));
     if (target >= 470 && target < 470 + SUDOKU_LEVELS) return format(L"%ls", text[S_RESUME]);
@@ -2147,7 +2243,7 @@ static void drawMenu() {
             Box r = menuItemRect(row, item);
             Str label = menuLabel(menuItems[row][item]);
             fillRect(r.x, r.y + inset, r.x + r.w, r.y + r.h - inset, cKey, menuRowH * 0.25f);
-            drawText(label.s, r.x + r.w / 2, r.y + r.h / 2, fit(label.s, menuRowH * 0.4f, r.w * 0.9f), menuEnabled(menuItems[row][item]) ? cKeyText : cMuted, 0);
+            drawLabel(label.s, menuGlyph(menuItems[row][item]), r, menuRowH * 0.4f, menuEnabled(menuItems[row][item]) ? cKeyText : cMuted, 0);
         }
     }
     if (keyboardFocus) {
@@ -2211,7 +2307,7 @@ static void drawStats() {
     Str streak = format(L"%ls: %d", text[S_STREAK], dailyStreak());
     drawText(streak.s, cx, y + statsRowH * 1.1f, fit(streak.s, statsRowH * 0.38f, statsW * 0.9f), cMuted, 0);
     fillRect(close.x, close.y + statsRowH * 0.08f, close.x + close.w, close.y + close.h - statsRowH * 0.08f, cKey, statsRowH * 0.25f);
-    drawText(text[S_CANCEL], close.x + close.w / 2, close.y + close.h / 2, fit(text[S_CANCEL], statsRowH * 0.4f, close.w * 0.9f), cKeyText, 0);
+    drawLabel(text[S_CANCEL], G_CLOSE, close, statsRowH * 0.4f, cKeyText, 0);
     if (keyboardFocus) drawRing(rectOf(close.x, close.y + statsRowH * 0.08f, close.w, close.h - statsRowH * 0.16f));
 }
 
@@ -2305,7 +2401,8 @@ static void drawSupport() {
         bool buy = target == 448;
         fillRect(r.x, r.y + inset, r.x + r.w, r.y + r.h - inset, buy ? cAccent : cKey, h * 0.25f);
         Str label = supportLabel(target);
-        drawText(label.s, r.x + r.w / 2, r.y + r.h / 2, fit(label.s, h * 0.4f, r.w * 0.9f), buy ? cBg : cKeyText, buy ? 1 : 0);
+        int glyph = buy ? G_HEART : target == 445 ? G_RESTORE : target == 446 ? G_CLOSE : G_NONE;
+        drawLabel(label.s, glyph, r, h * 0.4f, buy ? cBg : cKeyText, buy ? 1 : 0);
     }
     const wchar_t *status = supportStatus();
     if (status) drawText(status, cx, supportTop + h * (supportFirstRow() + 3.4f), fit(status, h * 0.34f, supportW * 0.9f), storeStatus == S_THANKS ? cAccent : cMuted, 0);
