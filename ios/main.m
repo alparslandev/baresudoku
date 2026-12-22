@@ -16,8 +16,9 @@ enum { S_UNDO = 4, S_ERASE, S_NOTE, S_FILL, S_HINT, S_NEW, S_ERRORS, S_ON, S_OFF
     S_EXPLAIN, S_TIMER, S_COLOR, S_CORNER, S_RATE, S_SUPPORT, S_SUPPORTER, S_SUPPORT_FREE, S_SUPPORT_PERKS, S_BECOME,
     S_TIP, S_RESTORE, S_THANKS, S_STORE_WAIT, S_STORE_FAIL, S_STORE_OFF, S_NOTHING, S_THEME, S_THEME_NAME,
     S_PREV_DAY = S_THEME_NAME + THEMES, S_NEXT_DAY, S_VARIANTS, S_DIAG, S_REVEAL, S_CAGE, S_STORE_WAIT_ANY, S_STORE_OFF_ANY,
-    S_VARIANT_NAME, S_LIMIT = S_VARIANT_NAME + 3, S_MISTAKES, S_RESUME, S_SETTINGS };
+    S_VARIANT_NAME, S_LIMIT = S_VARIANT_NAME + 3, S_MISTAKES, S_RESUME, S_SETTINGS, S_FINISH, S_REDO };
 enum { IDLE_MS = 60000, MENU_MAX = 14, TOOLS = 6 };
+enum { ROW_NONE, ROW_FINISH, ROW_REDO, ROW_TARGET = 303, REDO_KEY = 304 };
 static const uint32_t PALETTE_LIGHT[7] = {0, 0xFFF1D854, 0xFF85DF99, 0xFF79D2FE, 0xFFFFB9CB, 0xFFFFC295, 0xFFC2B9FF};
 static const uint32_t PALETTE_DARK[7] = {0, 0xFF524703, 0xFF085123, 0xFF004A6D, 0xFF712849, 0xFF703505, 0xFF49317A};
 static const uint32_t THEME_LIGHT[THEMES][4] = {{0xFF1A73E8, 0xFFD2E3FC, 0xFFAECBFA, 0xFFEEF3FC}, {0xFF188038, 0xFFCEEAD6, 0xFFA8DAB5, 0xFFEEF7F0},
@@ -61,7 +62,7 @@ static NSString *const EN[] = {@"Easy", @"Medium", @"Hard", @"Expert", @"Undo", 
     @"Tip", @"Restore purchases", @"Thank you for your support!", @"Waiting for the App Store\u2026", @"Purchase failed",
     @"App Store is not available", @"No purchases to restore", @"Theme", @"Blue", @"Green", @"Purple", @"Teal", @"Beige", @"Navy", @"Olive", @"Pink",
     @"\u2039 Previous day", @"Next day \u203a", @"Variants", @"Only place for # in this diagonal", @"This cell is #",
-    @"Cage sum: #", @"Waiting for the store\u2026", @"The store is not available", @"Diagonal Sudoku", @"Killer Sudoku", @"Mini Sudoku 6\u00d76", @"Mistake limit", @"Mistakes", @"Continue", @"Settings"};
+    @"Cage sum: #", @"Waiting for the store\u2026", @"The store is not available", @"Diagonal Sudoku", @"Killer Sudoku", @"Mini Sudoku 6\u00d76", @"Mistake limit", @"Mistakes", @"Continue", @"Settings", @"Finish", @"Redo"};
 enum { TEXT_TOTAL = sizeof(EN) / sizeof(EN[0]) };
 static const unsigned char TEXT_SLOTS[] = {0, 1, 2, 3, S_UNDO, S_ERASE, S_NOTE, S_FILL, S_HINT, S_NEW, S_ERRORS, S_ON, S_OFF, S_CANCEL, S_SOLVED,
     S_PREPARING, S_WRONG, S_NAKED, S_ROW, S_COL, S_BOX, S_AGAIN, S_TECH, S_TECH + 1, S_RESTART, S_ROWLABEL, S_COLLABEL, S_LEFT,
@@ -69,7 +70,7 @@ static const unsigned char TEXT_SLOTS[] = {0, 1, 2, 3, S_UNDO, S_ERASE, S_NOTE, 
     S_RATE, S_THEME, S_THEME_NAME, S_THEME_NAME + 1, S_THEME_NAME + 2, S_THEME_NAME + 3, S_THEME_NAME + 4, S_LIMIT, S_MISTAKES, S_RESUME,
     S_SUPPORT, S_SUPPORTER, S_SUPPORT_FREE, S_SUPPORT_PERKS, S_BECOME, S_TIP, S_RESTORE, S_THANKS, S_STORE_WAIT, S_STORE_FAIL,
     S_STORE_OFF, S_NOTHING, S_PREV_DAY, S_NEXT_DAY, S_VARIANTS, S_DIAG, S_REVEAL, S_CAGE, S_STORE_WAIT_ANY, S_STORE_OFF_ANY,
-    S_SETTINGS, S_THEME_NAME + 5, S_THEME_NAME + 6, S_THEME_NAME + 7};
+    S_SETTINGS, S_THEME_NAME + 5, S_THEME_NAME + 6, S_THEME_NAME + 7, S_FINISH, S_REDO};
 _Static_assert(sizeof(TEXT_SLOTS) == TEXT_KEYS, "TEXT_SLOTS");
 static NSString *localized[TEXT_TOTAL];
 static NSString *const DIGITS[] = {@"", @"1", @"2", @"3", @"4", @"5", @"6", @"7", @"8", @"9"};
@@ -692,6 +693,27 @@ static int activeTheme(void) {
     if (layoutN != game.n) [self layoutWidth:self.bounds.size.width height:self.bounds.size.height];
     if (cursor < 100 && cursor >= game.size) cursor = game.size / 2;
     if (cursor >= 100 + game.n && cursor < 109) cursor = 99 + game.n;
+    if (cursor == ROW_TARGET && [self rowAction] == ROW_NONE) cursor = 200;
+}
+
+- (int)rowAction {
+    if (!game.active || game_over(&game) || pendingLevel >= 0 || game_hint_active(&game)) return ROW_NONE;
+    if (game_finishable(&game)) return ROW_FINISH;
+    return game_can_redo(&game) ? ROW_REDO : ROW_NONE;
+}
+
+- (NSString *)rowLabel {
+    int row = [self rowAction];
+    return row == ROW_FINISH ? text[S_FINISH] : row == ROW_REDO ? text[S_REDO] : nil;
+}
+
+- (CGRect)rowRect {
+    NSString *label = [self rowLabel];
+    if (!label) return CGRectZero;
+    CGFloat h = msgH * 0.74;
+    CGFloat size = fit(label, msgH * 0.36, msgW * 0.7);
+    CGFloat w = MIN(msgW, textWidth(label, size, 3) + h * 1.4);
+    return CGRectMake(msgX + (msgW - w) / 2, msgY + (msgH - h) / 2, w, h);
 }
 
 - (void)layoutWidth:(CGFloat)w height:(CGFloat)h {
@@ -936,6 +958,7 @@ static int activeTheme(void) {
     if (x >= boardX && x < boardX + boardSize && y >= boardY && y < boardY + boardSize) {
         return MIN(n - 1, (int)((y - boardY) / cell)) * n + MIN(n - 1, (int)((x - boardX) / cell));
     }
+    if (x >= msgX && x < msgX + msgW && y >= msgY && y < msgY + msgH && [self rowAction] != ROW_NONE) return ROW_TARGET;
     for (int i = 0; i < n; i++) {
         CGFloat keyLeft = keyX[i] - (i == 0 ? keySlopSide : 0);
         CGFloat keyRight = keyX[i] + keyW + (i == n - 1 ? keySlopSide : 0);
@@ -1036,6 +1059,11 @@ static int activeTheme(void) {
     if (t >= 100 && t < 109 && colorMode) changed = t - 99 <= 7 && game_paint(&game, t - 99 <= 6 ? t - 99 : 0);
     else if (t >= 100 && t < 109) changed = game_key(&game, t - 99);
     else if (t == 200) changed = game_undo(&game);
+    else if (t == REDO_KEY) changed = game_redo(&game);
+    else if (t == ROW_TARGET) {
+        int row = [self rowAction];
+        changed = row == ROW_FINISH ? game_finish(&game) : row == ROW_REDO && game_redo(&game);
+    }
     else if (t == 201) changed = colorMode ? game_paint(&game, 0) : game_erase(&game);
     else if (t == 202) {
         game_cycle_notes(&game);
@@ -1159,8 +1187,34 @@ static int activeTheme(void) {
     return s;
 }
 
+- (void)drawRowAction {
+    int row = [self rowAction];
+    if (row == ROW_NONE) return;
+    NSString *label = [self rowLabel];
+    CGRect r = [self rowRect];
+    CGFloat radius = r.size.height / 2;
+    UIColor *ink = cAccent;
+    if (row == ROW_FINISH) {
+        fillRect(r.origin.x, r.origin.y, CGRectGetMaxX(r), CGRectGetMaxY(r), cAccent, radius);
+        ink = cBg;
+    } else if (highContrast) {
+        CGContextRef c = UIGraphicsGetCurrentContext();
+        CGFloat w = MAX(1.5, msgH * 0.04);
+        strokeSetup(c, cAccent, w);
+        CGContextAddPath(c, [UIBezierPath bezierPathWithRoundedRect:CGRectInset(r, w / 2, w / 2) cornerRadius:radius - w / 2].CGPath);
+        CGContextStrokePath(c);
+    } else {
+        fillRect(r.origin.x, r.origin.y, CGRectGetMaxX(r), CGRectGetMaxY(r), cSame, radius);
+    }
+    drawText(label, CGRectGetMidX(r), CGRectGetMidY(r), fit(label, msgH * 0.36, msgW * 0.7), ink, 3);
+}
+
 - (void)drawMessage {
-    if (!game.active || !game_hint_active(&game)) return;
+    if (!game.active) return;
+    if (!game_hint_active(&game)) {
+        [self drawRowAction];
+        return;
+    }
     NSString *first = [self hintMessage];
     CGFloat cx = msgX + msgW / 2;
     CGFloat size = msgH * 0.36;
@@ -1998,6 +2052,7 @@ static int activeTheme(void) {
     if (t < 100) return CGRectMake(boardX + (t % game.n) * cell, boardY + (t / game.n) * cell, cell, cell);
     if (t < 109) return CGRectMake(keyX[t - 100], keyY[t - 100], keyW, keyH);
     if (t < 200 + TOOLS) return CGRectMake(toolX[t - 200], toolY, toolW, toolH);
+    if (t == ROW_TARGET) return [self rowRect];
     return CGRectMake(topX + topW - topH * 0.9, topY, topH * 0.9, topH);
 }
 
@@ -2006,8 +2061,9 @@ static int activeTheme(void) {
     CGFloat ax = CGRectGetMidX(a), ay = CGRectGetMidY(a);
     int best = from;
     CGFloat bestScore = 1e9;
-    for (int t = 0; t <= 300; t++) {
-        if (t == from || (t >= game.size && t < 100) || (t >= 100 + game.n && t < 200) || (t >= 200 + TOOLS && t < 300)) continue;
+    BOOL row = [self rowAction] != ROW_NONE;
+    for (int t = 0; t <= ROW_TARGET; t++) {
+        if (t == from || (t >= game.size && t < 100) || (t >= 100 + game.n && t < 200) || (t >= 200 + TOOLS && t < 300) || t == 301 || t == 302 || (t == ROW_TARGET && !row)) continue;
         CGRect b = [self targetRect:t];
         CGFloat dx = CGRectGetMidX(b) - ax, dy = CGRectGetMidY(b) - ay;
         CGFloat primary = dir == 0 ? -dy : dir == 1 ? dy : dir == 2 ? -dx : dx;
@@ -2065,7 +2121,8 @@ static int activeTheme(void) {
         else if (u == UIKeyboardHIDUsageKeyboardLeftArrow) dir = 2;
         else if (u == UIKeyboardHIDUsageKeyboardRightArrow) dir = 3;
         else if (u == UIKeyboardHIDUsageKeyboardDeleteOrBackspace || u == UIKeyboardHIDUsageKeyboardDeleteForward) tool = 201;
-        else if (u == UIKeyboardHIDUsageKeyboardU) tool = 200;
+        else if (u == UIKeyboardHIDUsageKeyboardU) tool = key.modifierFlags & UIKeyModifierShift ? REDO_KEY : 200;
+        else if (u == UIKeyboardHIDUsageKeyboardZ && (key.modifierFlags & UIKeyModifierCommand)) tool = key.modifierFlags & UIKeyModifierShift ? REDO_KEY : 200;
         else if (u == UIKeyboardHIDUsageKeyboardN) tool = 202;
         else if (u == UIKeyboardHIDUsageKeyboardF) tool = 203;
         else if (u == UIKeyboardHIDUsageKeyboardH) tool = 204;
@@ -2304,6 +2361,7 @@ static int activeTheme(void) {
         if ([self explainable]) message = [NSString stringWithFormat:@"%@. %@", message, text[S_EXPLAIN]];
         [list addObject:[self axElement:302 frame:CGRectMake(msgX, msgY, msgW, msgH) label:message value:nil traits:[self explainable] ? UIAccessibilityTraitButton : UIAccessibilityTraitStaticText]];
     }
+    if ([self rowAction] != ROW_NONE) [list addObject:[self axElement:ROW_TARGET frame:CGRectMake(msgX, msgY, msgW, msgH) label:[self rowLabel] value:nil traits:UIAccessibilityTraitButton]];
     for (int i = 0; i < game.size; i++) {
         NSString *label = [NSString stringWithFormat:@"%@ %d, %@ %d", text[S_ROWLABEL], i / game.n + 1, text[S_COLLABEL], i % game.n + 1];
         UIAccessibilityTraits traits = UIAccessibilityTraitButton;
@@ -2545,6 +2603,44 @@ static int activeTheme(void) {
     if (step < 40 && !(step > 1 && !game.limited && game.running)) [self performSelector:@selector(livesTest:) withObject:@(step + 1) afterDelay:step == 0 ? 1.5 : 0.5];
 }
 
+- (void)finishTest:(NSNumber *)stepNumber {
+    int step = stepNumber.intValue;
+    if (pendingLevel >= 0) {
+        [self performSelector:@selector(finishTest:) withObject:stepNumber afterDelay:0.5];
+        return;
+    }
+    CGPoint row = CGPointMake(msgX + msgW / 2, msgY + msgH / 2);
+    CGPoint undo = CGPointMake(toolX[0] + toolW / 2, toolY + toolH / 2);
+    if (step == 0) { self.window.overrideUserInterfaceStyle = UIUserInterfaceStyleLight; [self applyTheme]; [self press:[self menuPointOf:400]]; }
+    else if (step == 1) {
+        int moves = 0;
+        for (int i = 0; i < game.size && moves < 3; i++) {
+            if (game.value[i] != 0) continue;
+            game_select(&game, i);
+            game_enter(&game, game.solution[i]);
+            moves++;
+        }
+        game_select(&game, GAME_NONE);
+        [self press:undo];
+        [self press:undo];
+        [self snapshot:@"redo"];
+        [self axDump:step];
+    } else if (step == 2) { [self press:row]; [self snapshot:@"redo-after"]; }
+    else if (step == 3) {
+        for (int i = 0; i < game.size && !game_finishable(&game); i++) {
+            if (game.value[i] != 0) continue;
+            game_select(&game, i);
+            game_enter(&game, game.solution[i]);
+        }
+        game_select(&game, GAME_NONE);
+        [self finish:YES];
+        [self snapshot:@"finish"];
+        [self axDump:step];
+    } else if (step == 4) { [self press:row]; [self snapshot:@"finish-done"]; }
+    NSLog(@"finishtest %d: row=%d redo=%d finishable=%d solved=%d hist=%d", step, [self rowAction], game.redoCount, game_finishable(&game), game.solved, game.histCount);
+    if (step < 4) [self performSelector:@selector(finishTest:) withObject:@(step + 1) afterDelay:1.0];
+}
+
 - (void)colorTest:(NSNumber *)stepNumber {
     int step = stepNumber.intValue;
     int empty[3] = {0, 0, 0}, found = 0;
@@ -2610,7 +2706,7 @@ static int activeTheme(void) {
     if (getenv("BARESUDOKU_SELFTEST") && !started) {
         started = YES;
         const char *mode = getenv("BARESUDOKU_SELFTEST");
-        SEL run = strcmp(mode, "demo") == 0 ? @selector(demo:) : strcmp(mode, "solve") == 0 ? @selector(solveTest:) : strcmp(mode, "support") == 0 ? @selector(supportTest:) : strcmp(mode, "variants") == 0 ? @selector(variants:) : strcmp(mode, "color") == 0 ? @selector(colorTest:) : strcmp(mode, "cross") == 0 ? @selector(crossTest:) : strcmp(mode, "lives") == 0 ? @selector(livesTest:) : strcmp(mode, "themes") == 0 ? @selector(themesTest:) : @selector(selftest:);
+        SEL run = strcmp(mode, "demo") == 0 ? @selector(demo:) : strcmp(mode, "solve") == 0 ? @selector(solveTest:) : strcmp(mode, "support") == 0 ? @selector(supportTest:) : strcmp(mode, "variants") == 0 ? @selector(variants:) : strcmp(mode, "color") == 0 ? @selector(colorTest:) : strcmp(mode, "cross") == 0 ? @selector(crossTest:) : strcmp(mode, "lives") == 0 ? @selector(livesTest:) : strcmp(mode, "themes") == 0 ? @selector(themesTest:) : strcmp(mode, "finish") == 0 ? @selector(finishTest:) : @selector(selftest:);
         [current performSelector:run withObject:@0 afterDelay:1.5];
     }
 #endif
