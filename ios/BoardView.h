@@ -63,7 +63,6 @@ enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK
 - (NSString *)clockString:(int64_t)ms;
 - (void)drawRing:(CGRect)r;
 - (void)addMenuRow:(int)a second:(int)b;
-- (void)applyTheme;
 @end
 
 @interface BoardView (Leaderboard)
@@ -153,5 +152,20 @@ extern int menuKind;
 extern NSString *localized[];
 extern NSString *const DIGITS[];
 NSString *loadTexts(void);
+
+extern int theme;
+BOOL themeOpen(int k);
+int activeTheme(void);
+
+@interface BoardView (Theme)
+- (void)applyTheme;
+- (int)themeCount;
+- (int)themeAt:(int)slot;
+- (CGFloat)themeUnit:(CGRect)row;
+- (CGRect)themeRect:(int)item inRow:(CGRect)row;
+- (UIColor *)themeAccent:(int)k;
+- (void)drawThemeRow:(CGRect)row;
+- (void)setTheme:(int)value;
+@end
 
 #endif

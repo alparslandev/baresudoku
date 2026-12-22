@@ -9,9 +9,11 @@ mkdir -p "$OUT"
 git show "${TEXTS_REV:-HEAD}:ios/main.m" > "$OUT/main.m"
 git show "${TEXTS_REV:-HEAD}:ios/BoardView.h" > "$OUT/BoardView.h"
 git show "${TEXTS_REV:-HEAD}:ios/Language.m" > "$OUT/Language.m"
+git show "${TEXTS_REV:-HEAD}:ios/Theme.m" > "$OUT/Theme.m"
 {
   awk '/^enum \{ THEMES/,/S_LEADERBOARD \};/' "$OUT/BoardView.h"
-  awk '/^static const uint32_t PALETTE_LIGHT/,/^static const int VARIANT_ORDER/' "$OUT/main.m"
+  awk '/^static const uint32_t PALETTE_LIGHT/,/^static const float ENTERED_SHADE/' "$OUT/Theme.m"
+  grep '^static const int VARIANT_ORDER' "$OUT/main.m"
   awk '/^static NSString \*const EN\[\]/,/^enum \{ TEXT_TOTAL/' "$OUT/Language.m" | sed -e 's/static NSString \*const/static const wchar_t *const/' -e 's/@"/L"/g'
   awk '/^static const unsigned char TEXT_SLOTS/,/\};$/' "$OUT/Language.m"
   git show "${TEXTS_REV:-HEAD}:ios/Texts.h"

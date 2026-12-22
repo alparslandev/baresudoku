@@ -34,6 +34,8 @@
 		BA000112 /* Support.m in Sources */ = {isa = PBXBuildFile; fileRef = BA000110 /* Support.m */; };
 		BA000114 /* Language.m in Sources */ = {isa = PBXBuildFile; fileRef = BA000113 /* Language.m */; };
 		BA000115 /* Language.m in Sources */ = {isa = PBXBuildFile; fileRef = BA000113 /* Language.m */; };
+		BA000117 /* Theme.m in Sources */ = {isa = PBXBuildFile; fileRef = BA000116 /* Theme.m */; };
+		BA000118 /* Theme.m in Sources */ = {isa = PBXBuildFile; fileRef = BA000116 /* Theme.m */; };
 		BA000010 /* BareSudoku.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BareSudoku.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BA000011 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		BA000012 /* Sudoku.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = Sudoku.c; sourceTree = "<group>"; };
@@ -58,6 +60,7 @@
 		BA00010D /* Stats.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Stats.m; sourceTree = "<group>"; };
 		BA000110 /* Support.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Support.m; sourceTree = "<group>"; };
 		BA000113 /* Language.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Language.m; sourceTree = "<group>"; };
+		BA000116 /* Theme.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Theme.m; sourceTree = "<group>"; };
 		BA000083 /* Awake.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Awake.h; sourceTree = "<group>"; };
 		BA000020 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
@@ -76,6 +79,7 @@
 				BA000003 /* Game.c in Sources */,
 				BA000009 /* Variant.c in Sources */,
 				BA000080 /* Awake.m in Sources */,
+				BA000117 /* Theme.m in Sources */,
 				BA000114 /* Language.m in Sources */,
 				BA000111 /* Support.m in Sources */,
 				BA00010E /* Stats.m in Sources */,
@@ -104,6 +108,7 @@
 				BA000007 /* Game.c in Sources */,
 				BA00000A /* Variant.c in Sources */,
 				BA000081 /* Awake.m in Sources */,
+				BA000118 /* Theme.m in Sources */,
 				BA000115 /* Language.m in Sources */,
 				BA000112 /* Support.m in Sources */,
 				BA00010F /* Stats.m in Sources */,
@@ -155,6 +160,7 @@
 				BA00001C /* Variant.c */,
 				BA00001D /* Variant.h */,
 				BA000082 /* Awake.m */,
+				BA000116 /* Theme.m */,
 				BA000113 /* Language.m */,
 				BA000110 /* Support.m */,
 				BA00010D /* Stats.m */,
