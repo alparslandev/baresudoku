@@ -61,7 +61,6 @@ enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK
 - (NSString *)levelName:(int)level;
 - (void)addMenuRow:(int)a second:(int)b;
 - (void)act:(int)t;
-- (BOOL)explainable;
 - (void)finish:(BOOL)changed;
 - (NSString *)gameName;
 - (NSString *)hintMessage;
@@ -87,6 +86,7 @@ enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK
 - (int)menuTargetAt:(CGPoint)p;
 - (void)openMenu;
 - (int)targetAt:(CGPoint)p;
+- (CGRect)menuRectOf:(int)target;
 @end
 
 @interface BoardView (Leaderboard)
@@ -229,6 +229,16 @@ extern BOOL showTimer;
 - (void)stopTimer;
 - (void)run;
 - (NSString *)clockString:(int64_t)ms;
+@end
+
+
+@interface BoardView (Share)
+- (void)explain;
+- (BOOL)explainable;
+- (NSString *)langPath;
+- (BOOL)canShare;
+- (NSString *)shareText;
+- (void)share;
 @end
 
 #endif
