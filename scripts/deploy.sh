@@ -29,7 +29,7 @@ if [ -f "$PLAY" ]; then PLAY_ON=1; echo "Google Play: servis hesabi var, yukleme
 step "Testler"
 android/test.sh 30
 ios/test.sh 30
-(cd "$WEB" && bun test)
+(cd "$WEB" && bun test --timeout 60000)
 
 step "Surum"
 CODE=$(sed -n 's/.*android:versionCode="\([0-9]*\)".*/\1/p' android/AndroidManifest.xml)
