@@ -30,8 +30,8 @@ class BoardView extends View {
     final boolean systemDark;
     final Colors colors = new Colors();
     final Layout layout = new Layout();
+    final Stats stats = new Stats(this);
     boolean menuOpen;
-    boolean statsOpen;
     boolean colorMode;
     final Timer timer;
     int downTarget = -1;
@@ -102,7 +102,7 @@ class BoardView extends View {
         drawTools(c);
         drawKeys(c);
         if (overlay()) {
-            if (statsOpen) drawStats(c);
+            if (stats.open) stats.draw(c);
             else drawMenu(c);
         }
     }
@@ -289,11 +289,11 @@ class BoardView extends View {
         if (action == MotionEvent.ACTION_DOWN) timer.input();
         if (overlay()) {
             if (action == MotionEvent.ACTION_DOWN) {
-                downTarget = statsOpen ? statsTarget(x, y) : menuTarget(x, y);
+                downTarget = stats.open ? stats.target(x, y) : menuTarget(x, y);
             } else if (action == MotionEvent.ACTION_UP) {
-                int t = statsOpen ? statsTarget(x, y) : menuTarget(x, y);
+                int t = stats.open ? stats.target(x, y) : menuTarget(x, y);
                 if (t == downTarget) {
-                    if (statsOpen) closeStats();
+                    if (stats.open) stats.close();
                     else menuAction(downTarget);
                 }
                 downTarget = -1;
@@ -360,7 +360,7 @@ class BoardView extends View {
             if (!MainActivity.recorded) {
                 MainActivity.recorded = true;
                 int seconds = (int) (game.time(now) / 1000);
-                MainActivity.recordSolved(game.level, seconds, Daily.date);
+                Stats.recordSolved(game.level, seconds, Daily.date);
                 if (MainActivity.ranked && Daily.date.isEmpty() && !game.assisted) Flavor.postScore(host, game.level, seconds);
                 Daily.menu = false;
                 Review.offerIfDue();
@@ -576,7 +576,7 @@ class BoardView extends View {
 
     private String bestLine() {
         if (!game.active || !game.solved) return null;
-        int best = MainActivity.stats()[game.level * 4 + 3];
+        int best = Stats.read()[game.level * 4 + 3];
         return best > 0 ? text[S_BEST] + ": " + clock(best * 1000L) : null;
     }
 
@@ -781,9 +781,7 @@ class BoardView extends View {
             invalidate();
             sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
         } else if (t == 411) {
-            statsOpen = true;
-            invalidate();
-            sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
+            stats.show();
         } else if (t == 412 && game.active && game.solved) {
             host.share(shareText());
         } else if (t == 413 && game.active && game.solved) {
@@ -803,91 +801,11 @@ class BoardView extends View {
         return text[S_TITLE] + " \u00b7 " + result + "\n" + SITE + words.langPath + "?p=" + digits(game.given);
     }
 
-    float statsX;
-    float statsW;
-    float statsTop;
-    float statsRowH;
-    int statsLines;
-
-    private void layoutStats(int w, int h) {
-        float base = Math.min(w - layout.insetL - layout.insetR, h - layout.insetT - layout.insetB);
-        statsW = base * 0.9f;
-        statsLines = 0;
-        int[] a = MainActivity.stats();
-        for (int level = 0; level < Sudoku.LEVELS; level++) if (a[level * 4] > 0 || a[level * 4 + 1] > 0) statsLines++;
-        float rows = 1.4f + 1 + statsLines + 1.2f + 1.2f;
-        statsRowH = Math.min(base * 0.085f, (h - layout.insetT - layout.insetB) * 0.94f / rows);
-        float total = statsRowH * rows;
-        statsX = layout.insetL + (w - layout.insetL - layout.insetR - statsW) / 2;
-        statsTop = layout.insetT + (h - layout.insetT - layout.insetB - total) / 2;
-    }
-
-    private RectF statsCloseRect() {
-        float y = statsTop + statsRowH * (1.4f + 1 + statsLines + 1.2f);
-        float side = statsRowH * 0.4f;
-        return new RectF(statsX + side, y, statsX + statsW - side, y + statsRowH);
-    }
-
-    private String[] statsRow(int level, int[] a) {
-        int p = a[level * 4], s = a[level * 4 + 1], t = a[level * 4 + 2], b = a[level * 4 + 3];
-        return new String[] {words.levelName(level), s + " / " + p, b > 0 ? clock(b * 1000L) : "-", s > 0 ? clock(Math.round((double) t / s) * 1000L) : "-"};
-    }
-
-    private void drawStats(Canvas c) {
-        c.drawColor(colors.dim);
-        layoutStats(getWidth(), getHeight());
-        RectF close = statsCloseRect();
-        pen.fillRect(c, statsX, statsTop, statsX + statsW, close.bottom + statsRowH * 0.4f, colors.panel, statsRowH * 0.3f);
-        float cx = statsX + statsW / 2;
-        pen.drawText(c, text[S_STATS], cx, statsTop + statsRowH * 0.75f, pen.fit(text[S_STATS], statsRowH * 0.55f, statsW * 0.9f), colors.keyText, Typeface.DEFAULT_BOLD);
-        float[] colX = {statsX + statsW * 0.2f, statsX + statsW * 0.45f, statsX + statsW * 0.66f, statsX + statsW * 0.86f};
-        float colW = statsW * 0.2f;
-        float y = statsTop + statsRowH * 1.4f + statsRowH / 2;
-        String[] head = {"", text[S_PLAYED], text[S_BEST], text[S_AVERAGE]};
-        for (int k = 1; k < 4; k++) pen.drawText(c, head[k], colX[k], y, pen.fit(head[k], statsRowH * 0.3f, colW), colors.muted, Typeface.DEFAULT);
-        int[] a = MainActivity.stats();
-        for (int level = 0; level < Sudoku.LEVELS; level++) {
-            if (a[level * 4] == 0 && a[level * 4 + 1] == 0) continue;
-            y += statsRowH;
-            String[] cells = statsRow(level, a);
-            for (int k = 0; k < 4; k++) pen.drawText(c, cells[k], colX[k], y, pen.fit(cells[k], statsRowH * 0.38f, k == 0 ? statsW * 0.28f : colW), colors.keyText, k == 0 ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-        }
-        String streak = text[S_STREAK] + ": " + Daily.streak();
-        pen.drawText(c, streak, cx, y + statsRowH * 1.1f, pen.fit(streak, statsRowH * 0.38f, statsW * 0.9f), colors.muted, Typeface.DEFAULT);
-        pen.fillRect(c, close.left, close.top + statsRowH * 0.08f, close.right, close.bottom - statsRowH * 0.08f, colors.key, statsRowH * 0.25f);
-        pen.drawLabel(c, text[S_CANCEL], Pen.G_BACK, close, statsRowH * 0.4f, colors.keyText, Typeface.DEFAULT);
-    }
-
-    private int statsTarget(float x, float y) {
-        layoutStats(getWidth(), getHeight());
-        RectF close = statsCloseRect();
-        if (close.contains(x, y)) return 431;
-        if (x < statsX || x > statsX + statsW || y < statsTop || y > close.bottom + statsRowH * 0.4f) return 431;
-        return 430;
-    }
-
-    private String statsSummary() {
-        StringBuilder sb = new StringBuilder(text[S_STATS]);
-        int[] a = MainActivity.stats();
-        for (int level = 0; level < Sudoku.LEVELS; level++) {
-            if (a[level * 4] == 0 && a[level * 4 + 1] == 0) continue;
-            String[] cells = statsRow(level, a);
-            sb.append(". ").append(cells[0]).append(": ").append(text[S_PLAYED]).append(' ').append(cells[1]).append(", ").append(text[S_BEST]).append(' ').append(cells[2]).append(", ").append(text[S_AVERAGE]).append(' ').append(cells[3]);
-        }
-        return sb.append(". ").append(text[S_STREAK]).append(": ").append(Daily.streak()).toString();
-    }
-
-    private void closeStats() {
-        statsOpen = false;
-        invalidate();
-        sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
-    }
-
     private void startGame(int level) {
         if (MainActivity.pendingLevel >= 0) return;
         menuOpen = false;
         menuPage = PAGE_MAIN;
-        statsOpen = false;
+        stats.open = false;
         timer.idle = false;
         game.pause(SystemClock.elapsedRealtime());
         timer.stop();
@@ -909,7 +827,7 @@ class BoardView extends View {
     private void closeMenu() {
         menuOpen = false;
         menuPage = PAGE_MAIN;
-        statsOpen = false;
+        stats.open = false;
         timer.idle = false;
         timer.awake.input(SystemClock.elapsedRealtime());
         timer.resume();
@@ -955,7 +873,7 @@ class BoardView extends View {
     int axTargetAt(float x, float y) {
         if (MainActivity.pendingLevel >= 0) return -1;
         if (overlay()) {
-            if (statsOpen) return statsTarget(x, y);
+            if (stats.open) return stats.target(x, y);
             int t = menuTarget(x, y);
             return t >= 400 && t < 499 ? t : -1;
         }
@@ -975,7 +893,7 @@ class BoardView extends View {
     int[] axTargets() {
         if (MainActivity.pendingLevel >= 0) return new int[] {420};
         if (overlay()) {
-            if (statsOpen) return new int[] {430, 431};
+            if (stats.open) return new int[] {430, 431};
             layoutMenu(getWidth(), getHeight());
             int n = 1;
             for (int[] row : menuSpec) n += row.length;
@@ -1011,7 +929,7 @@ class BoardView extends View {
 
     String axLabel(int id) {
         if (id == 420) return text[S_PREPARING];
-        if (id == 430) return statsSummary();
+        if (id == 430) return stats.summary();
         if (id == 431) return text[S_CANCEL];
         if (id == 410) return String.join(". ", titleTexts());
         if (id >= 470 && id < 475) return text[S_RESUME] + ", " + words.levelName(id - 470);
@@ -1069,12 +987,7 @@ class BoardView extends View {
 
     Rect axRect(int id) {
         if (id == 420) return new Rect(0, 0, getWidth(), getHeight());
-        if (id == 430 || id == 431) {
-            layoutStats(getWidth(), getHeight());
-            RectF close = statsCloseRect();
-            if (id == 431) return new Rect((int) close.left, (int) close.top, (int) close.right, (int) close.bottom);
-            return new Rect((int) statsX, (int) statsTop, (int) (statsX + statsW), (int) close.top);
-        }
+        if (id == 430 || id == 431) return stats.bounds(id);
         if (id == 410) return new Rect((int) menuX, (int) menuTop, (int) (menuX + menuW), (int) (menuTop + menuTitleH));
         if (id >= 400) {
             for (int row = 0; row < menuRows; row++) {
@@ -1100,8 +1013,8 @@ class BoardView extends View {
         if (MainActivity.pendingLevel >= 0 || t < 0) return;
         timer.input();
         if (overlay()) {
-            if (statsOpen) {
-                if (t == 431) closeStats();
+            if (stats.open) {
+                if (t == 431) stats.close();
             } else if (t >= 400 && t != 410 && t != 420) menuAction(t);
             return;
         }
@@ -1112,8 +1025,8 @@ class BoardView extends View {
     }
 
     boolean back() {
-        if (statsOpen) {
-            closeStats();
+        if (stats.open) {
+            stats.close();
             return true;
         }
         if (overlay() && menuPage != PAGE_MAIN) {

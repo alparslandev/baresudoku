@@ -15,7 +15,7 @@ final class Review {
 
     static boolean due() {
         if (MainActivity.questBuild) return false;
-        int[] a = MainActivity.stats();
+        int[] a = Stats.read();
         int total = 0;
         for (int level = 0; level < Sudoku.LEVELS; level++) total += a[level * 4 + 1];
         int asked = MainActivity.prefs.getInt("rv", 0);

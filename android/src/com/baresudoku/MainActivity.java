@@ -97,43 +97,6 @@ public class MainActivity extends Activity implements Runnable {
         if (current == view) current = null;
     }
 
-    static int[] stats() {
-        int[] a = new int[Sudoku.LEVELS * 4];
-        String[] parts = prefs.getString("st", "").split(",");
-        for (int i = 0; i < a.length && i < parts.length; i++) {
-            try {
-                a[i] = Math.max(0, Integer.parseInt(parts[i]));
-            } catch (NumberFormatException e) {
-                a[i] = 0;
-            }
-        }
-        return a;
-    }
-
-    static void storeStats(int[] a) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < a.length; i++) {
-            if (i > 0) sb.append(',');
-            sb.append(a[i]);
-        }
-        prefs.edit().putString("st", sb.toString()).apply();
-    }
-
-    static void recordStart(int level) {
-        int[] a = stats();
-        a[level * 4]++;
-        storeStats(a);
-    }
-
-    static void recordSolved(int level, int seconds, String day) {
-        int[] a = stats();
-        a[level * 4 + 1]++;
-        a[level * 4 + 2] += seconds;
-        if (a[level * 4 + 3] == 0 || seconds < a[level * 4 + 3]) a[level * 4 + 3] = seconds;
-        storeStats(a);
-        if (!day.isEmpty()) Daily.record(day);
-    }
-
     void open(String url) {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
@@ -174,7 +137,7 @@ public class MainActivity extends Activity implements Runnable {
         ranked = day.isEmpty();
         recorded = false;
         Review.offered = false;
-        recordStart(level);
+        Stats.recordStart(level);
         Saves.save();
         pendingLevel = -1;
         BoardView v = current;
