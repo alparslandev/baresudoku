@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 OUT="${OUT:-build}"
 CC=x86_64-w64-mingw32-gcc
 CXX=x86_64-w64-mingw32-g++
-UI="main prefs language theme canvas icons layout format"
+UI="main prefs language theme canvas icons layout format daily"
 mkdir -p "$OUT"
 git show "${TEXTS_REV:-HEAD}:ios/main.m" > "$OUT/main.m"
 {
