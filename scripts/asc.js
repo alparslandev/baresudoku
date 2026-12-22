@@ -678,7 +678,8 @@ else if (cmd === "shop" && !args.length) await shop();
 else if (cmd === "a11y" && !args.length) await accessibility();
 else if (cmd === "board" && !args.length) await board();
 else if (cmd === "board" && args[0] === "open" && args.length === 1) await openBoard();
+else if (cmd === "cancel" && PLATFORM[args[0] || "ios"]) await cancelSubmissions(await appId(), PLATFORM[args[0] || "ios"]);
 else {
-  console.error("kullanim: bun scripts/asc.js submit <surum> <derleme> [ios|mac|tv|vision] | metadata <surum> [ios|mac|tv|vision] | review <surum> [ios|mac|tv|vision] | shop [open | prices | shots <png>] | a11y | board [open]");
+  console.error("kullanim: bun scripts/asc.js submit <surum> <derleme> [ios|mac|tv|vision] | metadata <surum> [ios|mac|tv|vision] | review <surum> [ios|mac|tv|vision] | shop [open | prices | shots <png>] | a11y | board [open] | cancel [ios|mac|tv|vision]");
   process.exit(1);
 }
