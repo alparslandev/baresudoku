@@ -58,6 +58,7 @@ enum { ROW_NONE, ROW_FINISH, ROW_REDO, ROW_TARGET = 303, REDO_KEY = 304 };
 - (void)hidden;
 - (void)focusChanged:(BOOL)focused;
 - (void)storeChanged;
+- (void)closeMenu;
 @end
 
 @interface BoardView (Leaderboard)
@@ -66,5 +67,28 @@ enum { ROW_NONE, ROW_FINISH, ROW_REDO, ROW_TARGET = 303, REDO_KEY = 304 };
 
 void startBoard(void);
 void postScore(int level, int seconds);
+
+extern Game game;
+extern Sudoku engine;
+extern Variant *variant;
+extern NSString *dailyDate;
+extern BOOL dailyArchive;
+extern BOOL ranked;
+int64_t nowMs(void);
+void useVariant(Variant *next);
+BOOL restoreVariant(NSUserDefaults *defaults);
+void saveGame(void);
+BOOL hasHalf(int level);
+void putHalf(int level, NSString *half);
+void stashHalf(void);
+void loadHalves(NSUserDefaults *defaults);
+
+@interface BoardView (Save)
+- (void)resumeHalf:(int)level;
+@end
+
+extern BOOL recorded;
+
+extern BOOL pricesFetched;
 
 #endif
