@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="game_services_project_id" translatable="false"></string>
-    <string name="board_level1" translatable="false"></string>
-    <string name="board_level2" translatable="false"></string>
-    <string name="board_level3" translatable="false"></string>
-    <string name="board_level4" translatable="false"></string>
-    <string name="board_level5" translatable="false"></string>
+    <string name="game_services_project_id" translatable="false">754662739080</string>
+    <string name="board_level1" translatable="false">CgkIiJmeq_sVEAIQAA</string>
+    <string name="board_level2" translatable="false">CgkIiJmeq_sVEAIQAQ</string>
+    <string name="board_level3" translatable="false">CgkIiJmeq_sVEAIQAg</string>
+    <string name="board_level4" translatable="false">CgkIiJmeq_sVEAIQAw</string>
+    <string name="board_level5" translatable="false">CgkIiJmeq_sVEAIQBA</string>
 </resources>
