@@ -362,9 +362,9 @@ class BoardView extends View implements Runnable {
             if (!MainActivity.recorded) {
                 MainActivity.recorded = true;
                 int seconds = (int) (game.time(now) / 1000);
-                MainActivity.recordSolved(game.level, seconds, MainActivity.dailyDate);
-                if (MainActivity.ranked && MainActivity.dailyDate.isEmpty() && !game.assisted) Flavor.postScore(host, game.level, seconds);
-                MainActivity.dailyMenu = false;
+                MainActivity.recordSolved(game.level, seconds, Daily.date);
+                if (MainActivity.ranked && Daily.date.isEmpty() && !game.assisted) Flavor.postScore(host, game.level, seconds);
+                Daily.menu = false;
                 MainActivity.offerReviewIfDue();
             }
         } else if (game.active && game.lost()) {
@@ -598,7 +598,7 @@ class BoardView extends View implements Runnable {
         boolean solved = game.active && game.solved;
         java.util.ArrayList<int[]> rows = new java.util.ArrayList<>();
         if (menuPage == PAGE_LEVELS) {
-            for (int level = 0; level < 5; level++) rows.add(!MainActivity.dailyMenu && MainActivity.hasHalf(level) ? new int[] {400 + level, 470 + level} : new int[] {400 + level});
+            for (int level = 0; level < 5; level++) rows.add(!Daily.menu && MainActivity.hasHalf(level) ? new int[] {400 + level, 470 + level} : new int[] {400 + level});
             if (cancellable()) rows.add(new int[] {406});
             rows.add(new int[] {BACK});
         } else if (menuPage == PAGE_SETTINGS) {
@@ -628,8 +628,8 @@ class BoardView extends View implements Runnable {
 
     private boolean titleDated() {
         boolean solved = game.active && game.solved;
-        if (menuPage == PAGE_LEVELS) return MainActivity.dailyMenu;
-        return menuPage == PAGE_MAIN && solved && !MainActivity.dailyDate.isEmpty();
+        if (menuPage == PAGE_LEVELS) return Daily.menu;
+        return menuPage == PAGE_MAIN && solved && !Daily.date.isEmpty();
     }
 
     private int titleLines() {
@@ -734,7 +734,7 @@ class BoardView extends View implements Runnable {
     }
 
     private String dateText(String day) {
-        return java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG, Locale.getDefault()).format(MainActivity.parseDate(day).getTime());
+        return java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG, Locale.getDefault()).format(Daily.parseDate(day).getTime());
     }
 
     private String[] titleTexts() {
@@ -742,11 +742,11 @@ class BoardView extends View implements Runnable {
         boolean solved = main && game.active && game.solved;
         String[] lines = new String[titleLines()];
         int k = 0;
-        if (menuPage == PAGE_LEVELS) lines[k++] = text[MainActivity.dailyMenu ? S_DAILY : S_NEW];
+        if (menuPage == PAGE_LEVELS) lines[k++] = text[Daily.menu ? S_DAILY : S_NEW];
         else if (menuPage == PAGE_SETTINGS) lines[k++] = text[S_SETTINGS];
         else lines[k++] = game.active && game.lost() ? words.mistakesLine() : text[solved ? S_SOLVED : S_TITLE];
         if (solved) lines[k++] = words.levelText() + "  " + clock(game.time(0));
-        if (titleDated()) lines[k++] = dateText(solved ? MainActivity.dailyDate : MainActivity.today());
+        if (titleDated()) lines[k++] = dateText(solved ? Daily.date : Daily.today());
         String best = main ? bestLine() : null;
         if (best != null) lines[k++] = best;
         if (solved && game.limited) lines[k++] = words.mistakesLine();
@@ -809,7 +809,7 @@ class BoardView extends View implements Runnable {
 
     void menuAction(int t) {
         if (t == NEW_GAME) {
-            MainActivity.dailyMenu = false;
+            Daily.menu = false;
             showPage(PAGE_LEVELS);
         } else if (t == SETTINGS) {
             showPage(PAGE_SETTINGS);
@@ -819,7 +819,7 @@ class BoardView extends View implements Runnable {
             showPage(PAGE_MAIN);
         } else if (t >= 400 && t < 405) {
             startGame(t - 400);
-        } else if (t >= 470 && t < 475 && !MainActivity.dailyMenu) {
+        } else if (t >= 470 && t < 475 && !Daily.menu) {
             if (MainActivity.resumeHalf(t - 470)) closeMenu();
             else invalidate();
         } else if (t == 405) {
@@ -836,7 +836,7 @@ class BoardView extends View implements Runnable {
             MainActivity.prefs.edit().putString("t", MainActivity.showTimer ? "1" : "0").apply();
             invalidate();
         } else if (t == 409) {
-            MainActivity.dailyMenu = true;
+            Daily.menu = true;
             showPage(PAGE_LEVELS);
         } else if (t >= 460 && t < 460 + Colors.THEMES) {
             MainActivity.theme = t - 460;
@@ -863,7 +863,7 @@ class BoardView extends View implements Runnable {
 
     private String shareText() {
         String result = words.levelText() + " \u00b7 " + clock(game.time(0));
-        if (!MainActivity.dailyDate.isEmpty()) return text[S_DAILY] + " " + dateText(MainActivity.dailyDate) + " \u00b7 " + result + "\n" + SITE + words.langPath + "daily/";
+        if (!Daily.date.isEmpty()) return text[S_DAILY] + " " + dateText(Daily.date) + " \u00b7 " + result + "\n" + SITE + words.langPath + "daily/";
         return text[S_TITLE] + " \u00b7 " + result + "\n" + SITE + words.langPath + "?p=" + digits(game.given);
     }
 
@@ -916,7 +916,7 @@ class BoardView extends View implements Runnable {
             String[] cells = statsRow(level, a);
             for (int k = 0; k < 4; k++) pen.drawText(c, cells[k], colX[k], y, pen.fit(cells[k], statsRowH * 0.38f, k == 0 ? statsW * 0.28f : colW), colors.keyText, k == 0 ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         }
-        String streak = text[S_STREAK] + ": " + MainActivity.streak();
+        String streak = text[S_STREAK] + ": " + Daily.streak();
         pen.drawText(c, streak, cx, y + statsRowH * 1.1f, pen.fit(streak, statsRowH * 0.38f, statsW * 0.9f), colors.muted, Typeface.DEFAULT);
         pen.fillRect(c, close.left, close.top + statsRowH * 0.08f, close.right, close.bottom - statsRowH * 0.08f, colors.key, statsRowH * 0.25f);
         pen.drawLabel(c, text[S_CANCEL], Pen.G_BACK, close, statsRowH * 0.4f, colors.keyText, Typeface.DEFAULT);
@@ -938,7 +938,7 @@ class BoardView extends View implements Runnable {
             String[] cells = statsRow(level, a);
             sb.append(". ").append(cells[0]).append(": ").append(text[S_PLAYED]).append(' ').append(cells[1]).append(", ").append(text[S_BEST]).append(' ').append(cells[2]).append(", ").append(text[S_AVERAGE]).append(' ').append(cells[3]);
         }
-        return sb.append(". ").append(text[S_STREAK]).append(": ").append(MainActivity.streak()).toString();
+        return sb.append(". ").append(text[S_STREAK]).append(": ").append(Daily.streak()).toString();
     }
 
     private void closeStats() {
@@ -956,7 +956,7 @@ class BoardView extends View implements Runnable {
         game.pause(SystemClock.elapsedRealtime());
         stopClock();
         wasGenerating = true;
-        host.generate(level, MainActivity.dailyMenu);
+        host.generate(level, Daily.menu);
         invalidate();
         sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
     }

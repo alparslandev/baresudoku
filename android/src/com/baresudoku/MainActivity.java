@@ -10,10 +10,7 @@ import android.os.SystemClock;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsetsController;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Calendar;
-import java.util.Collections;
 
 public class MainActivity extends Activity implements Runnable {
     static final Game game = new Game();
@@ -22,8 +19,6 @@ public class MainActivity extends Activity implements Runnable {
     static BoardView current;
     static volatile int pendingLevel = -1;
     static volatile String pendingDaily = "";
-    static String dailyDate = "";
-    static boolean dailyMenu;
     static boolean showTimer = true;
     static int theme;
     static boolean recorded;
@@ -40,8 +35,8 @@ public class MainActivity extends Activity implements Runnable {
         if (prefs == null) {
             prefs = getApplicationContext().getSharedPreferences("s", MODE_PRIVATE);
             game.decode(prefs.getString("g", null));
-            dailyDate = game.active ? prefs.getString("dd", "") : "";
-            dailyMenu = !dailyDate.isEmpty() && !game.solved;
+            Daily.date = game.active ? prefs.getString("dd", "") : "";
+            Daily.menu = !Daily.date.isEmpty() && !game.solved;
             loadHalves();
             showTimer = !"0".equals(prefs.getString("t", "1"));
             theme = Math.max(0, Math.min(Colors.THEMES - 1, prefs.getInt("th", 0)));
@@ -106,12 +101,12 @@ public class MainActivity extends Activity implements Runnable {
 
     static void save() {
         synchronized (game) {
-            prefs.edit().putString("g", game.encode(SystemClock.elapsedRealtime())).putString("dd", dailyDate).putBoolean("gr", ranked).apply();
+            prefs.edit().putString("g", game.encode(SystemClock.elapsedRealtime())).putString("dd", Daily.date).putBoolean("gr", ranked).apply();
         }
     }
 
     static boolean playingHalf() {
-        return game.active && !game.over() && dailyDate.isEmpty();
+        return game.active && !game.over() && Daily.date.isEmpty();
     }
 
     static boolean hasHalf(int level) {
@@ -147,34 +142,13 @@ public class MainActivity extends Activity implements Runnable {
             game.loadHalf(s, level);
             putHalf(level, null);
         }
-        dailyDate = "";
+        Daily.date = "";
         ranked = false;
         recorded = false;
         reviewOffered = false;
         save();
         rateSaved();
         return true;
-    }
-
-    static String today() {
-        return dateKey(Calendar.getInstance());
-    }
-
-    static String dateKey(Calendar c) {
-        int y = c.get(Calendar.YEAR), m = c.get(Calendar.MONTH) + 1, d = c.get(Calendar.DAY_OF_MONTH);
-        return y + (m < 10 ? "-0" : "-") + m + (d < 10 ? "-0" : "-") + d;
-    }
-
-    static Calendar parseDate(String day) {
-        Calendar c = Calendar.getInstance();
-        c.clear();
-        c.set(Integer.parseInt(day.substring(0, 4)), Integer.parseInt(day.substring(5, 7)) - 1, Integer.parseInt(day.substring(8, 10)));
-        return c;
-    }
-
-    static int dailySeed(String day, int level) {
-        int ymd = Integer.parseInt(day.substring(0, 4)) * 10000 + Integer.parseInt(day.substring(5, 7)) * 100 + Integer.parseInt(day.substring(8, 10));
-        return ymd * 8 + level + 1;
     }
 
     static int[] stats() {
@@ -211,39 +185,7 @@ public class MainActivity extends Activity implements Runnable {
         a[level * 4 + 2] += seconds;
         if (a[level * 4 + 3] == 0 || seconds < a[level * 4 + 3]) a[level * 4 + 3] = seconds;
         storeStats(a);
-        if (!day.isEmpty()) logDaily(day);
-    }
-
-    static ArrayList<String> dailyLog() {
-        ArrayList<String> days = new ArrayList<String>();
-        for (String day : prefs.getString("dl", "").split(";")) if (day.length() == 10) days.add(day);
-        return days;
-    }
-
-    static void logDaily(String day) {
-        ArrayList<String> days = dailyLog();
-        if (days.contains(day)) return;
-        days.add(day);
-        Collections.sort(days);
-        while (days.size() > 400) days.remove(0);
-        StringBuilder sb = new StringBuilder();
-        for (String d : days) {
-            if (sb.length() > 0) sb.append(';');
-            sb.append(d);
-        }
-        prefs.edit().putString("dl", sb.toString()).apply();
-    }
-
-    static int streak() {
-        ArrayList<String> days = dailyLog();
-        Calendar c = Calendar.getInstance();
-        if (!days.contains(dateKey(c))) c.add(Calendar.DAY_OF_MONTH, -1);
-        int n = 0;
-        while (days.contains(dateKey(c))) {
-            n++;
-            c.add(Calendar.DAY_OF_MONTH, -1);
-        }
-        return n;
+        if (!day.isEmpty()) Daily.record(day);
     }
 
     void open(String url) {
@@ -325,7 +267,7 @@ public class MainActivity extends Activity implements Runnable {
         Sudoku worker = new Sudoku();
         int level = pendingLevel;
         String day = pendingDaily;
-        if (!day.isEmpty()) worker.seed(dailySeed(day, level));
+        if (!day.isEmpty()) worker.seed(Daily.seed(day, level));
         int[] puzzle = worker.generate(level);
         synchronized (game) {
             stashHalf();
@@ -333,7 +275,7 @@ public class MainActivity extends Activity implements Runnable {
             game.start(puzzle, worker.solution, level);
             game.rating = worker.rating;
         }
-        dailyDate = day;
+        Daily.date = day;
         ranked = day.isEmpty();
         recorded = false;
         reviewOffered = false;
@@ -363,7 +305,7 @@ public class MainActivity extends Activity implements Runnable {
 
     void generate(int level, boolean daily) {
         if (pendingLevel >= 0) return;
-        pendingDaily = daily ? today() : "";
+        pendingDaily = daily ? Daily.today() : "";
         pendingLevel = level;
         new Thread(this).start();
     }
