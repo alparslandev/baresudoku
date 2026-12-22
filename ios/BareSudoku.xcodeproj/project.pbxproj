@@ -52,6 +52,8 @@
 		BA00012D /* Play.m in Sources */ = {isa = PBXBuildFile; fileRef = BA00012B /* Play.m */; };
 		BA00012F /* Menu.m in Sources */ = {isa = PBXBuildFile; fileRef = BA00012E /* Menu.m */; };
 		BA000130 /* Menu.m in Sources */ = {isa = PBXBuildFile; fileRef = BA00012E /* Menu.m */; };
+		BA000132 /* Selftest.m in Sources */ = {isa = PBXBuildFile; fileRef = BA000131 /* Selftest.m */; };
+		BA000133 /* Selftest.m in Sources */ = {isa = PBXBuildFile; fileRef = BA000131 /* Selftest.m */; };
 		BA000010 /* BareSudoku.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BareSudoku.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BA000011 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		BA000012 /* Sudoku.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = Sudoku.c; sourceTree = "<group>"; };
@@ -85,6 +87,7 @@
 		BA000128 /* Settings.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Settings.m; sourceTree = "<group>"; };
 		BA00012B /* Play.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Play.m; sourceTree = "<group>"; };
 		BA00012E /* Menu.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Menu.m; sourceTree = "<group>"; };
+		BA000131 /* Selftest.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Selftest.m; sourceTree = "<group>"; };
 		BA000083 /* Awake.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Awake.h; sourceTree = "<group>"; };
 		BA000020 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
@@ -103,6 +106,7 @@
 				BA000003 /* Game.c in Sources */,
 				BA000009 /* Variant.c in Sources */,
 				BA000080 /* Awake.m in Sources */,
+				BA000132 /* Selftest.m in Sources */,
 				BA00012F /* Menu.m in Sources */,
 				BA00012C /* Play.m in Sources */,
 				BA000129 /* Settings.m in Sources */,
@@ -140,6 +144,7 @@
 				BA000007 /* Game.c in Sources */,
 				BA00000A /* Variant.c in Sources */,
 				BA000081 /* Awake.m in Sources */,
+				BA000133 /* Selftest.m in Sources */,
 				BA000130 /* Menu.m in Sources */,
 				BA00012D /* Play.m in Sources */,
 				BA00012A /* Settings.m in Sources */,
@@ -200,6 +205,7 @@
 				BA00001C /* Variant.c */,
 				BA00001D /* Variant.h */,
 				BA000082 /* Awake.m */,
+				BA000131 /* Selftest.m */,
 				BA00012E /* Menu.m */,
 				BA00012B /* Play.m */,
 				BA000128 /* Settings.m */,

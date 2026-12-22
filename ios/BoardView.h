@@ -277,6 +277,27 @@ extern BOOL showTimer;
 - (NSString *)menuLabel:(int)target;
 @end
 
+#ifdef SELFTEST
+@interface BoardView (Selftest)
+- (CGPoint)menuPointOf:(int)target;
+- (void)axDump:(int)step;
+- (void)press:(CGPoint)p;
+- (CGPoint)cellPoint:(int)i;
+- (void)selftest:(NSNumber *)stepNumber;
+- (void)solveTest:(NSNumber *)stepNumber;
+- (void)themesTest:(NSNumber *)stepNumber;
+- (void)supportTest:(NSNumber *)stepNumber;
+- (void)variants:(NSNumber *)stepNumber;
+- (void)snapshot:(NSString *)name;
+- (void)demo:(NSNumber *)stepNumber;
+- (void)crossTest:(NSNumber *)stepNumber;
+- (void)livesTest:(NSNumber *)stepNumber;
+- (void)finishTest:(NSNumber *)stepNumber;
+- (void)iconsTest:(NSNumber *)stepNumber;
+- (void)colorTest:(NSNumber *)stepNumber;
+@end
+#endif
+
 #pragma GCC visibility pop
 
 #endif
