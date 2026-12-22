@@ -372,7 +372,7 @@ class BoardView extends View implements Runnable {
             stopClock();
             if (changed && !menuOpen) openMenu();
         }
-        if (changed) MainActivity.save();
+        if (changed) Saves.save();
         invalidate();
         String message = game.active && game.hintActive() ? words.hintMessage() : null;
         if (message != null && !message.equals(axLastMessage)) announceForAccessibility(message);
@@ -397,7 +397,7 @@ class BoardView extends View implements Runnable {
         }
         game.pause(SystemClock.elapsedRealtime());
         stopClock();
-        MainActivity.save();
+        Saves.save();
         invalidate();
     }
 
@@ -433,7 +433,7 @@ class BoardView extends View implements Runnable {
             idle = true;
             game.pause(now);
             awake.release();
-            MainActivity.save();
+            Saves.save();
             invalidate();
             return;
         }
@@ -598,7 +598,7 @@ class BoardView extends View implements Runnable {
         boolean solved = game.active && game.solved;
         java.util.ArrayList<int[]> rows = new java.util.ArrayList<>();
         if (menuPage == PAGE_LEVELS) {
-            for (int level = 0; level < 5; level++) rows.add(!Daily.menu && MainActivity.hasHalf(level) ? new int[] {400 + level, 470 + level} : new int[] {400 + level});
+            for (int level = 0; level < 5; level++) rows.add(!Daily.menu && Saves.hasHalf(level) ? new int[] {400 + level, 470 + level} : new int[] {400 + level});
             if (cancellable()) rows.add(new int[] {406});
             rows.add(new int[] {BACK});
         } else if (menuPage == PAGE_SETTINGS) {
@@ -820,15 +820,15 @@ class BoardView extends View implements Runnable {
         } else if (t >= 400 && t < 405) {
             startGame(t - 400);
         } else if (t >= 470 && t < 475 && !Daily.menu) {
-            if (MainActivity.resumeHalf(t - 470)) closeMenu();
+            if (Saves.resumeHalf(t - 470)) closeMenu();
             else invalidate();
         } else if (t == 405) {
             game.showErrors = !game.showErrors;
-            MainActivity.save();
+            Saves.save();
             invalidate();
         } else if (t == 419) {
             game.limited = !game.limited;
-            MainActivity.save();
+            Saves.save();
             invalidate();
             sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
         } else if (t == 408) {
@@ -854,7 +854,7 @@ class BoardView extends View implements Runnable {
             host.rateTapped();
         } else if (t == 406 && cancellable()) {
             game.restart();
-            MainActivity.save();
+            Saves.save();
             closeMenu();
         } else if ((t == 407 || t == 499) && cancellable()) {
             closeMenu();
