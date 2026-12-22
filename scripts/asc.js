@@ -188,12 +188,26 @@ async function submit(version, build, platform) {
       },
     },
   });
+  if (platform === "IOS") await attachBoards(sub);
   if (platform === "IOS" && !(await attachShop(app))) {
     console.log(`App Store ${platform}: ${version} (${build}) gonderime hazir, gonderilmedi: ilk kalici urun yalniz surum sayfasindan secilir (App Store Connect > iOS ${version} > Add for Review; Monetization > In-App Purchases > urunleri sec > Add for Review; Draft Submissions > Submit for Review)`);
     return;
   }
   await api("PATCH", `/reviewSubmissions/${sub}`, { data: { type: "reviewSubmissions", id: sub, attributes: { submitted: true } } });
   console.log(`App Store ${platform}: ${version} (${build}) incelemeye gonderildi`);
+}
+
+async function attachBoards(sub) {
+  const app = await appId();
+  const detail = await related(`/apps/${app}/gameCenterDetail`);
+  if (!detail) return;
+  for (const table of (await api("GET", `/gameCenterDetails/${detail.id}/gameCenterLeaderboardsV2?limit=200`)).data) {
+    for (const version of await boardVersions(table)) {
+      if (version.attributes.state !== "PREPARE_FOR_SUBMISSION") continue;
+      await api("POST", "/reviewSubmissionItems", { data: { type: "reviewSubmissionItems", relationships: { reviewSubmission: { data: { type: "reviewSubmissions", id: sub } }, gameCenterLeaderboardVersion: { data: { type: "gameCenterLeaderboardVersions", id: version.id } } } } });
+      console.log(`skor tablosu ${table.attributes.vendorIdentifier} gonderime eklendi`);
+    }
+  }
 }
 
 async function createSet(locId, displayType) {
