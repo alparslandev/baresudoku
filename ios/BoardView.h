@@ -6,6 +6,8 @@
 #include "Game.h"
 #include "Variant.h"
 
+#pragma GCC visibility push(hidden)
+
 enum { THEMES = 8, PAPER = 4, NAVY = 5, OLIVE = 6, PINK = 7, TIPS = 3 };
 enum { PAGE_MAIN, PAGE_LEVELS, PAGE_SETTINGS };
 enum { MENU_SETTINGS = 421, MENU_BACK = 422, MENU_NEW = 423, MENU_BOARD = 424, MENU_CLASSIC = 425, MENU_PERKS = 426,
@@ -57,33 +59,12 @@ enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK
     int demoDigit;
 #endif
 }
-- (void)closeMenu;
-- (NSString *)levelName:(int)level;
-- (void)addMenuRow:(int)a second:(int)b;
-- (NSString *)gameName;
-- (void)layoutMenu;
-- (NSString *)levelText;
-- (void)menuAction:(int)t;
-- (BOOL)menuEnabled:(int)target;
-- (CGRect)menuItemRect:(int)row item:(int)item;
-- (NSString *)menuLabel:(int)target;
-- (CGRect)menuRowRect:(int)row;
-- (BOOL)menuText:(int)target;
-- (NSString *)mistakesLine;
 - (BOOL)overlay;
 - (int)rowAction;
 - (NSString *)rowLabel;
 - (void)syncLayout;
 - (CGRect)targetRect:(int)t;
-- (NSArray *)titleTexts;
-- (BOOL)cancellable;
-- (int)menuFlatCount;
-- (int)menuFlatTarget:(int)index;
-- (int)menuTargetAt:(CGPoint)p;
-- (void)openMenu;
 - (int)targetAt:(CGPoint)p;
-- (CGRect)menuRectOf:(int)target;
-- (NSString *)mistakeCount;
 - (CGRect)rowRect;
 @end
 
@@ -263,5 +244,39 @@ extern BOOL showTimer;
 - (void)finish:(BOOL)changed;
 - (void)startGame:(int)level;
 @end
+
+
+@interface BoardView (Menu)
+- (BOOL)cancellable;
+- (void)addMenuRow:(int)a second:(int)b;
+- (void)buildMenu;
+- (int)titleLines;
+- (NSString *)mistakeCount;
+- (NSString *)mistakesLine;
+- (NSString *)bestLine;
+- (void)layoutMenu;
+- (CGFloat)menuRowY:(int)row;
+- (CGRect)menuItemRect:(int)row item:(int)item;
+- (CGRect)menuRowRect:(int)row;
+- (BOOL)menuText:(int)target;
+- (CGRect)menuRectOf:(int)target;
+- (int)menuFlatCount;
+- (int)menuFlatTarget:(int)index;
+- (NSString *)gameName;
+- (NSArray *)titleTexts;
+- (void)drawMenu;
+- (int)menuTargetAt:(CGPoint)p;
+- (void)menuAction:(int)t;
+- (void)showPage:(int)page;
+- (BOOL)menuEnabled:(int)target;
+- (void)openMenu;
+- (void)closeMenu;
+- (NSString *)levelName:(int)level;
+- (NSString *)levelText;
+- (int)menuGlyph:(int)target;
+- (NSString *)menuLabel:(int)target;
+@end
+
+#pragma GCC visibility pop
 
 #endif
