@@ -60,6 +60,9 @@ enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK
 - (void)focusChanged:(BOOL)focused;
 - (void)storeChanged;
 - (void)closeMenu;
+- (NSString *)levelName:(int)level;
+- (NSString *)clockString:(int64_t)ms;
+- (void)drawRing:(CGRect)r;
 @end
 
 @interface BoardView (Leaderboard)
@@ -112,5 +115,19 @@ void drawText(NSString *s, CGFloat cx, CGFloat cy, CGFloat size, UIColor *color,
 void fillRect(CGFloat l, CGFloat t, CGFloat r, CGFloat b, UIColor *color, CGFloat radius);
 void strokeSetup(CGContextRef c, UIColor *color, CGFloat width);
 void drawLabel(NSString *label, int glyph, CGRect r, CGFloat size, UIColor *color, int style);
+
+void loadStats(int *a);
+void recordStart(int level);
+void recordSolved(int level, int seconds, NSString *day, BOOL archive);
+
+@interface BoardView (Stats)
+- (void)layoutStats;
+- (CGRect)statsCloseRect;
+- (NSArray *)statsRow:(int)level stats:(const int *)a;
+- (void)drawStats;
+- (int)statsTargetAt:(CGPoint)p;
+- (NSString *)statsSummary;
+- (void)closeStats;
+@end
 
 #endif
