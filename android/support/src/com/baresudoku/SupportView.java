@@ -81,8 +81,8 @@ final class SupportView extends BoardView {
     }
 
     int menuGlyph(int id) {
-        if (id == BUY) return G_HEART;
-        if (id == RESTORE_BUTTON) return G_RESTORE;
+        if (id == BUY) return Pen.G_HEART;
+        if (id == RESTORE_BUTTON) return Pen.G_RESTORE;
         return super.menuGlyph(id);
     }
 
