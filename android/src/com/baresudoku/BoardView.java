@@ -95,7 +95,6 @@ class BoardView extends View implements Runnable {
     static final int[] PALETTE_PINK = {0, 0xFFECD06A, 0xFF9FD6A3, 0xFF8EC8F2, 0xFFF6A3BD, 0xFFFBB98F, 0xFFC9B4F5};
     static final int[] PALETTE_DARK = {0, 0xFF524703, 0xFF085123, 0xFF004A6D, 0xFF712849, 0xFF703505, 0xFF49317A};
     static final int TOOLS = 6;
-    static final long IDLE_MS = 60000;
     static final String SITE = "https://baresudoku.com/";
     static final String[] EN = {"Easy", "Medium", "Hard", "Expert", "Undo", "Erase", "Notes", "Fill notes", "Hint",
         "New game", "Show mistakes", "On", "Off", "Cancel", "Solved!", "Preparing…", "This digit is wrong",
@@ -178,7 +177,7 @@ class BoardView extends View implements Runnable {
     boolean statsOpen;
     boolean colorMode;
     boolean idle;
-    long lastInput = SystemClock.elapsedRealtime();
+    final Awake awake;
     int downTarget = -1;
     BoardNodes nodes;
     boolean highContrast;
@@ -188,6 +187,7 @@ class BoardView extends View implements Runnable {
     BoardView(MainActivity activity) {
         super(activity);
         host = activity;
+        awake = new Awake(activity.getWindow(), SystemClock.elapsedRealtime());
         game = MainActivity.game;
         game.brush = Game.NONE;
         systemDark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
@@ -458,7 +458,7 @@ class BoardView extends View implements Runnable {
         boolean generating = MainActivity.pendingLevel >= 0;
         if (wasGenerating && !generating) {
             wasGenerating = false;
-            lastInput = SystemClock.elapsedRealtime();
+            awake.input(SystemClock.elapsedRealtime());
             resumeIfAllowed();
             sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
         }
@@ -732,7 +732,7 @@ class BoardView extends View implements Runnable {
         if (game.solved) {
             long now = SystemClock.elapsedRealtime();
             game.pause(now);
-            removeCallbacks(this);
+            stopClock();
             if (!MainActivity.recorded) {
                 MainActivity.recorded = true;
                 MainActivity.recordSolved(game.level, (int) (game.time(now) / 1000), MainActivity.dailyDate);
@@ -741,7 +741,7 @@ class BoardView extends View implements Runnable {
             }
         } else if (game.active && game.lost()) {
             game.pause(SystemClock.elapsedRealtime());
-            removeCallbacks(this);
+            stopClock();
             if (changed && !menuOpen) openMenu();
         }
         if (changed) MainActivity.save();
@@ -753,13 +753,13 @@ class BoardView extends View implements Runnable {
     }
 
     void shown() {
-        lastInput = SystemClock.elapsedRealtime();
+        awake.input(SystemClock.elapsedRealtime());
         resumeIfAllowed();
     }
 
     void hidden() {
         game.pause(SystemClock.elapsedRealtime());
-        removeCallbacks(this);
+        stopClock();
     }
 
     void focusChanged(boolean hasFocus) {
@@ -768,13 +768,13 @@ class BoardView extends View implements Runnable {
             return;
         }
         game.pause(SystemClock.elapsedRealtime());
-        removeCallbacks(this);
+        stopClock();
         MainActivity.save();
         invalidate();
     }
 
     private void input() {
-        lastInput = SystemClock.elapsedRealtime();
+        awake.input(SystemClock.elapsedRealtime());
         if (idle) {
             idle = false;
             resumeIfAllowed();
@@ -789,17 +789,27 @@ class BoardView extends View implements Runnable {
         invalidate();
     }
 
+    private void stopClock() {
+        removeCallbacks(this);
+        awake.release();
+    }
+
     public void run() {
         removeCallbacks(this);
-        if (!game.running) return;
+        if (!game.running) {
+            awake.release();
+            return;
+        }
         long now = SystemClock.elapsedRealtime();
-        if (now - lastInput >= IDLE_MS) {
+        if (awake.expired(now)) {
             idle = true;
             game.pause(now);
+            awake.release();
             MainActivity.save();
             invalidate();
             return;
         }
+        awake.hold();
         invalidate();
         postDelayed(this, 1000);
     }
@@ -1317,7 +1327,7 @@ class BoardView extends View implements Runnable {
         statsOpen = false;
         idle = false;
         game.pause(SystemClock.elapsedRealtime());
-        removeCallbacks(this);
+        stopClock();
         wasGenerating = true;
         host.generate(level, MainActivity.dailyMenu);
         invalidate();
@@ -1328,7 +1338,7 @@ class BoardView extends View implements Runnable {
         menuOpen = true;
         menuPage = PAGE_MAIN;
         game.pause(SystemClock.elapsedRealtime());
-        removeCallbacks(this);
+        stopClock();
         invalidate();
         sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
     }
@@ -1338,7 +1348,7 @@ class BoardView extends View implements Runnable {
         menuPage = PAGE_MAIN;
         statsOpen = false;
         idle = false;
-        lastInput = SystemClock.elapsedRealtime();
+        awake.input(SystemClock.elapsedRealtime());
         resumeIfAllowed();
         sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
     }
