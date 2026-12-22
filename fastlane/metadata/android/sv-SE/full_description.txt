@@ -22,7 +22,7 @@ SKONSAM FÖR ÖGONEN
 Stora, tydliga siffror. Felaktiga siffror både färgas och stryks under, appen följer systemets inställning för hög kontrast, och TalkBack läser upp varje ruta, knapp och menyval. Telefoner, surfplattor och vikbara enheter, stående och liggande, Android 8.0 och senare.
 
 LITEN OCH ÄRLIG
-Hela appen är ungefär 78 KB, mindre än ett enda foto. Inga behörigheter alls. Ditt spel sparas på enheten och fortsätter där du slutade. 59 språk. Öppen källkod under GPL-3.0-licensen: github.com/alparslandev/baresudoku
+Hela appen är ungefär 86 KB, mindre än ett enda foto. Inga behörigheter alls. Ditt spel sparas på enheten och fortsätter där du slutade. 59 språk. Öppen källkod under GPL-3.0-licensen: github.com/alparslandev/baresudoku
 
 GJORD AV EN UTVECKLARE
 Bare Sudoku görs av en oberoende utvecklare och formas av spelarna: det beige temat, de mörkare rutfärgerna och felgränsen kom från spelarnas önskemål. Skicka dina idéer till supportens e-postadress på den här sidan.

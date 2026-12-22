@@ -22,7 +22,7 @@ GÖZÜ YORMAZ
 Büyük, net rakamlar. Yanlış rakamlar hem renklenir hem altı çizilir, uygulama sistemin yüksek kontrast ayarına uyar, TalkBack her hücreyi, tuşu ve menü satırını sesli okur. Telefonda, tablette ve katlanabilir ekranda, dikey ve yatay, Android 8.0 ve üstünde çalışır.
 
 KÜÇÜK VE DÜRÜST
-Uygulamanın tamamı yaklaşık 78 KB, tek bir fotoğraftan küçük. Hiçbir izin istemez. Oyunun cihazda saklanır, kaldığın yerden devam edersin. 59 dil. GPL-3.0 lisansıyla açık kaynak: github.com/alparslandev/baresudoku
+Uygulamanın tamamı yaklaşık 86 KB, tek bir fotoğraftan küçük. Hiçbir izin istemez. Oyunun cihazda saklanır, kaldığın yerden devam edersin. 59 dil. GPL-3.0 lisansıyla açık kaynak: github.com/alparslandev/baresudoku
 
 TEK GELİŞTİRİCİ YAPIYOR
 Bare Sudoku'yu tek bir bağımsız geliştirici yapıyor, oyuncular şekillendiriyor: bej tema, daha koyu hücre renkleri ve yanlış hakkı oyuncuların isteğiyle geldi. Fikirlerini bu sayfadaki destek e-postasına yaz.

@@ -22,7 +22,7 @@ UGODNO ZA OČI
 Velike, jasne znamenke. Pogrešne znamenke su i obojene i podcrtane, aplikacija prati sustavnu postavku visokog kontrasta, a TalkBack čita svako polje, tipku i stavku izbornika. Mobiteli, tableti i preklopni uređaji, uspravno i vodoravno, Android 8.0 i noviji.
 
 MALO I POŠTENO
-Cijela aplikacija ima oko 78 KB, manje od jedne fotografije. Bez ikakvih dozvola. Igra se sprema na uređaj i nastavlja tamo gdje je prekinuta. 59 jezika. Otvoreni kod pod licencom GPL-3.0: github.com/alparslandev/baresudoku
+Cijela aplikacija ima oko 86 KB, manje od jedne fotografije. Bez ikakvih dozvola. Igra se sprema na uređaj i nastavlja tamo gdje je prekinuta. 59 jezika. Otvoreni kod pod licencom GPL-3.0: github.com/alparslandev/baresudoku
 
 DJELO JEDNOG PROGRAMERA
 Bare Sudoku izrađuje jedan neovisni programer, a oblikuju ga igrači: bež tema, tamnije boje polja i ograničenje pogrešaka stigli su na njihov zahtjev. Pošalji svoje ideje na adresu e-pošte za podršku na ovoj stranici.

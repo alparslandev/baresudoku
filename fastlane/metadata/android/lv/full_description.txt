@@ -22,7 +22,7 @@ SAUDZĒ ACIS
 Lieli, skaidri cipari. Nepareizie cipari ir gan pasvītroti, gan iekrāsoti, lietotne ievēro sistēmas augsta kontrasta iestatījumu, un TalkBack nolasa katru rūtiņu, taustiņu un izvēlnes vienumu. Telefoni, planšetdatori un salokāmās ierīces, vertikāli un horizontāli, Android 8.0 un jaunāka versija.
 
 MAZA UN GODĪGA
-Visa lietotne ir apmēram 78 KB, mazāka par vienu fotogrāfiju. Nekādu atļauju. Tava spēle tiek saglabāta ierīcē un turpinās tur, kur pārtrauci. 59 valodas. Atvērtā pirmkoda ar GPL-3.0 licenci: github.com/alparslandev/baresudoku
+Visa lietotne ir apmēram 86 KB, mazāka par vienu fotogrāfiju. Nekādu atļauju. Tava spēle tiek saglabāta ierīcē un turpinās tur, kur pārtrauci. 59 valodas. Atvērtā pirmkoda ar GPL-3.0 licenci: github.com/alparslandev/baresudoku
 
 VIENA IZSTRĀDĀTĀJA DARBS
 Bare Sudoku izstrādā viens neatkarīgs izstrādātājs, bet tā veidolu nosaka spēlētāji: bēšais motīvs, tumšākās rūtiņu krāsas un kļūdu limits radās pēc spēlētāju lūguma. Sūti savas idejas uz atbalsta e-pastu, kas norādīts šajā lapā.

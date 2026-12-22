@@ -22,7 +22,7 @@ Označování chyb, které lze vypnout, a volitelný limit chyb se třemi srdci.
 Velké, zřetelné číslice. Špatné číslice jsou barevné i podtržené, aplikace respektuje systémové nastavení vysokého kontrastu a TalkBack čte každé políčko, tlačítko i položku menu. Telefony, tablety i skládací zařízení, na výšku i na šířku, Android 8.0 a novější.
 
 MALÁ A POCTIVÁ
-Celá aplikace má asi 78 KB, méně než jediná fotka. Žádná oprávnění. Vaše hra se ukládá do zařízení a pokračuje tam, kde jste skončili. 59 jazyků. Open source pod licencí GPL-3.0: github.com/alparslandev/baresudoku
+Celá aplikace má asi 86 KB, méně než jediná fotka. Žádná oprávnění. Vaše hra se ukládá do zařízení a pokračuje tam, kde jste skončili. 59 jazyků. Open source pod licencí GPL-3.0: github.com/alparslandev/baresudoku
 
 OD JEDNOHO VÝVOJÁŘE
 Bare Sudoku vytváří jeden nezávislý vývojář a formují ho hráči: béžový motiv, tmavší barvy políček a limit chyb vznikly na jejich přání. Své nápady pošlete na e-mail podpory uvedený na této stránce.

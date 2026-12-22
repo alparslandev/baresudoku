@@ -22,7 +22,7 @@ CÓMODO PARA LA VISTA
 Números grandes y nítidos. Los números incorrectos se colorean y se subrayan, la app sigue la configuración de alto contraste del sistema y TalkBack lee cada casilla, tecla y opción del menú. Celulares, tabletas y plegables, en vertical y en horizontal, con Android 8.0 o superior.
 
 PEQUEÑA Y HONESTA
-La app entera ocupa unos 78 KB, menos que una sola foto. No pide ningún permiso. Tu partida se guarda en el dispositivo y continúa donde la dejaste. 59 idiomas. Código abierto bajo la licencia GPL-3.0: github.com/alparslandev/baresudoku
+La app entera ocupa unos 86 KB, menos que una sola foto. No pide ningún permiso. Tu partida se guarda en el dispositivo y continúa donde la dejaste. 59 idiomas. Código abierto bajo la licencia GPL-3.0: github.com/alparslandev/baresudoku
 
 HECHO POR UN SOLO DESARROLLADOR
 Bare Sudoku lo hace un desarrollador independiente y lo moldean sus jugadores: el tema beige, los colores de casilla más oscuros y el límite de errores surgieron de sus pedidos. Envía tus ideas al correo de soporte de esta página.

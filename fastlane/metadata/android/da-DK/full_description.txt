@@ -22,7 +22,7 @@ SKÅNSOM FOR ØJNENE
 Store, tydelige tal. Forkerte tal bliver både farvet og understreget, appen følger systemets indstilling for høj kontrast, og TalkBack læser hvert felt, hver tast og hvert menupunkt op. Telefoner, tablets og foldbare enheder, på højkant og på langs, Android 8.0 og nyere.
 
 LILLE OG ÆRLIG
-Hele appen fylder omkring 78 KB, mindre end et enkelt foto. Slet ingen tilladelser. Dit spil gemmes på enheden og fortsætter, hvor du slap. 59 sprog. Open source under GPL-3.0-licensen: github.com/alparslandev/baresudoku
+Hele appen fylder omkring 86 KB, mindre end et enkelt foto. Slet ingen tilladelser. Dit spil gemmes på enheden og fortsætter, hvor du slap. 59 sprog. Open source under GPL-3.0-licensen: github.com/alparslandev/baresudoku
 
 LAVET AF ÉN UDVIKLER
 Bare Sudoku laves af én uafhængig udvikler og formes af spillerne: det beige tema, de mørkere feltfarver og fejlgrænsen kom fra spillernes ønsker. Send dine idéer til support-mailen på denne side.

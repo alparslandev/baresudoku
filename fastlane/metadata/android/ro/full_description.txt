@@ -22,7 +22,7 @@ BLÂND CU OCHII
 Cifre mari și clare. Cifrele greșite sunt colorate și subliniate, aplicația respectă setarea de contrast ridicat a sistemului, iar TalkBack citește fiecare celulă, tastă și opțiune din meniu. Telefoane, tablete și dispozitive pliabile, pe verticală și pe orizontală, Android 8.0 și mai nou.
 
 MIC ȘI CINSTIT
-Toată aplicația are aproximativ 78 KB, mai puțin decât o singură fotografie. Nicio permisiune. Jocul tău se salvează pe dispozitiv și continuă de unde ai rămas. 59 de limbi. Open source sub licența GPL-3.0: github.com/alparslandev/baresudoku
+Toată aplicația are aproximativ 86 KB, mai puțin decât o singură fotografie. Nicio permisiune. Jocul tău se salvează pe dispozitiv și continuă de unde ai rămas. 59 de limbi. Open source sub licența GPL-3.0: github.com/alparslandev/baresudoku
 
 FĂCUT DE UN SINGUR DEZVOLTATOR
 Bare Sudoku este făcut de un dezvoltator independent și modelat de jucători: tema bej, culorile mai închise ale celulelor și limita de greșeli au venit la cererea lor. Trimite-ți ideile la adresa de e-mail de asistență de pe această pagină.

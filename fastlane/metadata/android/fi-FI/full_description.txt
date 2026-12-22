@@ -22,7 +22,7 @@ SILMIÄ SÄÄSTÄVÄ
 Isot, selkeät numerot. Väärät numerot sekä värjätään että alleviivataan, sovellus noudattaa järjestelmän suuren kontrastin asetusta, ja TalkBack lukee jokaisen ruudun, näppäimen ja valikon kohdan. Puhelimet, tabletit ja taitettavat laitteet, pysty- ja vaaka-asento, Android 8.0 ja uudempi.
 
 PIENI JA REHELLINEN
-Koko sovellus on noin 78 KB, pienempi kuin yksi valokuva. Ei lainkaan käyttöoikeuksia. Pelisi tallentuu laitteelle ja jatkuu siitä, mihin jäit. 59 kieltä. Avointa lähdekoodia GPL-3.0-lisenssillä: github.com/alparslandev/baresudoku
+Koko sovellus on noin 86 KB, pienempi kuin yksi valokuva. Ei lainkaan käyttöoikeuksia. Pelisi tallentuu laitteelle ja jatkuu siitä, mihin jäit. 59 kieltä. Avointa lähdekoodia GPL-3.0-lisenssillä: github.com/alparslandev/baresudoku
 
 YHDEN KEHITTÄJÄN TEKEMÄ
 Bare Sudokua tekee yksi itsenäinen kehittäjä, ja sitä muovaavat pelaajat: beige teema, tummemmat ruutujen värit ja virherajoitus tulivat pelaajien toiveista. Lähetä ideasi tukisähköpostiin, joka löytyy tältä sivulta.

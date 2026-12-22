@@ -22,7 +22,7 @@ DỄ NHÌN
 Chữ số lớn, rõ ràng. Số sai vừa được tô màu vừa được gạch chân, ứng dụng tuân theo cài đặt độ tương phản cao của hệ thống, và TalkBack đọc to mọi ô, phím và mục menu. Chạy trên điện thoại, máy tính bảng và thiết bị gập, cả dọc lẫn ngang, trên Android 8.0 trở lên.
 
 NHỎ GỌN VÀ TRUNG THỰC
-Toàn bộ ứng dụng chỉ khoảng 78 KB, nhỏ hơn một bức ảnh. Không cần bất kỳ quyền nào. Ván chơi được lưu trên thiết bị và tiếp tục từ chỗ bạn dừng lại. 59 ngôn ngữ. Mã nguồn mở theo giấy phép GPL-3.0: github.com/alparslandev/baresudoku
+Toàn bộ ứng dụng chỉ khoảng 86 KB, nhỏ hơn một bức ảnh. Không cần bất kỳ quyền nào. Ván chơi được lưu trên thiết bị và tiếp tục từ chỗ bạn dừng lại. 59 ngôn ngữ. Mã nguồn mở theo giấy phép GPL-3.0: github.com/alparslandev/baresudoku
 
 DO MỘT NHÀ PHÁT TRIỂN LÀM RA
 Bare Sudoku do một nhà phát triển độc lập làm ra và được người chơi định hình: chủ đề be, màu ô đậm hơn và giới hạn lỗi sai đến từ yêu cầu của người chơi. Hãy gửi ý tưởng của bạn đến email hỗ trợ trên trang này.

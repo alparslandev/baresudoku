@@ -22,7 +22,7 @@ EASY ON THE EYES
 Large, clear digits. Wrong digits are underlined as well as colored, the app follows the system high contrast setting, and TalkBack reads every cell, key and menu item. Phones, tablets and foldables, portrait and landscape, Android 8.0 and newer.
 
 SMALL AND HONEST
-The whole app is about 78 KB, smaller than a single photo. No permissions at all. Your game is saved on the device and continues where you left off. 59 languages. Open source under the GPL-3.0 license: github.com/alparslandev/baresudoku
+The whole app is about 86 KB, smaller than a single photo. No permissions at all. Your game is saved on the device and continues where you left off. 59 languages. Open source under the GPL-3.0 license: github.com/alparslandev/baresudoku
 
 MADE BY ONE DEVELOPER
 Bare Sudoku is made by one independent developer and shaped by its players: the beige theme, the darker cell colors and the mistake limit came from their requests. Send your ideas to the support email on this page.

@@ -22,7 +22,7 @@ MAGAAN SA MATA
 May kulay at salungguhit ang maling digit, kaya hindi mo kailangang umasa sa kulay lang. Sinusunod ng app ang high contrast ng system at gumagana sa TalkBack: may binibigkas na label ang bawat selda, button at item sa menu. Phone, tablet at foldable, Android 8.0 pataas.
 
 MALIIT AT TAPAT
-78 KB ang buong app, mas maliit pa sa isang larawan. Walang kahit anong permiso. Naka-save sa device ang laro mo at nagpapatuloy sa kung saan ka huminto. 59 wika. Open source sa ilalim ng GPL-3.0 license: github.com/alparslandev/baresudoku
+86 KB ang buong app, mas maliit pa sa isang larawan. Walang kahit anong permiso. Naka-save sa device ang laro mo at nagpapatuloy sa kung saan ka huminto. 59 wika. Open source sa ilalim ng GPL-3.0 license: github.com/alparslandev/baresudoku
 
 GAWA NG ISANG DEVELOPER
 Gawa ang Bare Sudoku ng iisang independent developer at hinuhubog ng mga manlalaro: galing sa hiling nila ang beige na tema, ang mas madidilim na kulay ng selda at ang limitasyon ng mali. Ipadala ang mga ideya mo sa support email sa page na ito.
