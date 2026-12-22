@@ -26,13 +26,14 @@ extern "C" {
 #include "Sudoku.h"
 #include "Game.h"
 #include "Variant.h"
+#include "Awake.h"
 }
 #include "win_texts.h"
 #include "inflate.h"
 
 static_assert(sizeof(TEXT_SLOTS) == TEXT_KEYS, "TEXT_SLOTS");
 
-enum { IDLE_MS = 60000, MENU_MAX = 13, TOOLS = 6, TITLE_MAX = 6 };
+enum { MENU_MAX = 13, TOOLS = 6, TITLE_MAX = 6 };
 enum { WM_GENERATED = WM_APP + 1 };
 enum { TIMER_CLOCK = 1, TIMER_SELFTEST = 2, TIMER_STORE = 3 };
 enum { PREF_MAX = 32, LOG_MAX = 800 };
@@ -809,7 +810,6 @@ static float keyX[9], keyY[9], keyW, keyH;
 static float keyDigit, keyCount, keySlopTop, keySlopBottom, keySlopSide, keyInset;
 static bool menuOpen, wasGenerating, statsOpen, idle, colorMode, variantsOpen;
 static int layoutN;
-static int64_t lastInput;
 static int downTarget = -1;
 static bool timerOn;
 static float menuX, menuW, menuTop, menuRowH, menuTitleH;
@@ -1519,22 +1519,32 @@ static bool focused() {
     return window && GetForegroundWindow() == window && !IsIconic(window);
 }
 
-static void stopTimer() {
+static void killClock() {
     if (timerOn && window) KillTimer(window, TIMER_CLOCK);
     timerOn = false;
 }
 
+static void stopTimer() {
+    killClock();
+    awake_release();
+}
+
 static void run() {
-    stopTimer();
-    if (!game.running) return;
+    killClock();
+    if (!game.running) {
+        awake_release();
+        return;
+    }
     int64_t now = nowMs();
-    if (now - lastInput >= IDLE_MS) {
+    if (awake_expired(now)) {
         idle = true;
         game_pause(&game, now);
+        awake_release();
         saveGame();
         invalidate();
         return;
     }
+    awake_hold();
     invalidate();
     if (window) timerOn = SetTimer(window, TIMER_CLOCK, 1000, NULL) != 0;
 }
@@ -1546,7 +1556,7 @@ static void resumeIfAllowed() {
 }
 
 static void input() {
-    lastInput = nowMs();
+    awake_input(nowMs());
     if (idle) {
         idle = false;
         resumeIfAllowed();
@@ -1554,7 +1564,7 @@ static void input() {
 }
 
 static void shown() {
-    lastInput = nowMs();
+    awake_input(nowMs());
     resumeIfAllowed();
 }
 
@@ -2352,7 +2362,7 @@ static void paintAll() {
     bool generating = pendingLevel >= 0;
     if (wasGenerating && !generating) {
         wasGenerating = false;
-        lastInput = nowMs();
+        awake_input(nowMs());
         resumeIfAllowed();
     }
     drawTop(generating);
@@ -2407,7 +2417,7 @@ static void closeMenu() {
     variantsOpen = false;
     shared = false;
     idle = false;
-    lastInput = nowMs();
+    awake_input(nowMs());
     resumeIfAllowed();
 }
 
@@ -3540,7 +3550,7 @@ static void restoreState() {
     recorded = game.solved;
     if (game.active && !variant) game.rating = sudoku_rate(&engine, game.given);
     menuOpen = !game.active && pendingLevel < 0;
-    lastInput = nowMs();
+    awake_input(nowMs());
 }
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
