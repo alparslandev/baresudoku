@@ -29,6 +29,12 @@ Rating: when the installer is AppGallery (`com.huawei.appmarket`), the rate row 
 ## App information
 
 - Texts: `../listing.json` (en-US, tr-TR, az-AZ, kk, ky-KG). Name = `title`, brief introduction = `short`, introduction = `full`.
+- The `full` text describes the library free build. Before pasting it into AppGallery, replace its size sentence with the Huawei one:
+  - en-US: "about 78 KB, smaller than a single photo. No permissions at all." becomes "about 520 KB. It asks only for network access, for purchases."
+  - tr-TR: "yaklaşık 78 KB, tek bir fotoğraftan küçük. Hiçbir izin istemez." becomes "yaklaşık 520 KB. Yalnızca satın almalar için ağ erişimi ister."
+  - az-AZ: "təxminən 78 KB-dır, bir fotodan da kiçikdir. Heç bir icazə istəmir." becomes "təxminən 520 KB-dır. Yalnız alışlar üçün şəbəkə icazəsi istəyir."
+  - kk: "шамамен 78 КБ, бір суреттен де кіші. Ешқандай рұқсат сұрамайды." becomes "шамамен 520 КБ. Тек сатып алу үшін желі рұқсатын сұрайды."
+  - ky-KG: "болжол менен 78 КБ, бир сүрөттөн да кичине. Эч кандай уруксат сурабайт." becomes "болжол менен 520 КБ. Сатып алуулар үчүн гана тармак уруксатын сурайт."
 - Icon: `icon-216.png` (216 x 216, square, no transparency).
 - Screenshots: `../1-board.png` to `../5-dark.png` (1080 x 1920).
 - Category: Games, Puzzle. Website: https://baresudoku.com/ Privacy policy: https://baresudoku.com/privacy/
