@@ -123,16 +123,16 @@ static void supportTest() {
         layoutMenu();
         bool perks = menuRectOf(MENU_PERKS).w > 0;
         snapshot("support-0-menu");
-        pressMenu(MENU_SETTINGS);
+        menuPage = PAGE_SETTINGS;
         layoutMenu();
         bool navy = menuRectOf(460 + NAVY).w > 0, paper = menuRectOf(460 + PAPER).w > 0;
         snapshot("support-0-locked-themes");
-        pressMenu(MENU_BACK);
-        pressMenu(409);
+        menuAction(409);
         layoutMenu();
         bool archive = menuRectOf(415).w > 0;
         snapshot("support-0-locked-daily");
-        pressMenu(MENU_BACK);
+        dailyMenu = false;
+        menuPage = PAGE_MAIN;
         fprintf(stderr, "support locked: perks=%d navy=%d paper=%d active=%d archive=%d\n", perks, navy, paper, activeTheme(), archive);
     } else if (phase == 1) {
         pressMenu(MENU_BUY);
