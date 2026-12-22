@@ -7,7 +7,7 @@ CXX=x86_64-w64-mingw32-g++
 mkdir -p "$OUT"
 git show "${TEXTS_REV:-HEAD}:ios/main.m" > "$OUT/main.m"
 {
-  awk '/^enum \{ THEMES/,/S_REDO \};/' "$OUT/main.m"
+  awk '/^enum \{ THEMES/,/S_LEADERBOARD \};/' "$OUT/main.m"
   awk '/^static const uint32_t PALETTE_LIGHT/,/^static const int VARIANT_ORDER/' "$OUT/main.m"
   awk '/^static NSString \*const EN\[\]/,/^enum \{ TEXT_TOTAL/' "$OUT/main.m" | sed -e 's/static NSString \*const/static const wchar_t *const/' -e 's/@"/L"/g'
   awk '/^static const unsigned char TEXT_SLOTS/,/\};$/' "$OUT/main.m"
