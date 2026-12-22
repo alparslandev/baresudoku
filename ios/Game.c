@@ -52,15 +52,26 @@ int game_sees(const Game *g, int a, int b) {
 void game_free(Game *g) {
     free(g->hist);
     free(g->recStart);
+    free(g->redo);
+    free(g->redoStart);
     g->hist = NULL;
     g->recStart = NULL;
+    g->redo = NULL;
+    g->redoStart = NULL;
     g->histLen = g->histCap = g->histCount = g->recCap = 0;
+    g->redoLen = g->redoCap = g->redoCount = g->redoRecCap = 0;
+}
+
+static void clearRedo(Game *g) {
+    g->redoLen = 0;
+    g->redoCount = 0;
 }
 
 static void clearHistory(Game *g) {
     g->histLen = 0;
     g->histCount = 0;
     g->recordLength = 0;
+    clearRedo(g);
 }
 
 void game_restart(Game *g) {
@@ -117,25 +128,34 @@ static void touch(Game *g, int cell) {
     g->record[g->recordLength++] = g->corner[cell];
 }
 
+static void pushOnto(int **data, int *len, int *cap, int **start, int *count, int *startCap, const int *values, int n) {
+    if (*count + 1 >= *startCap) {
+        *startCap = *startCap ? *startCap * 2 : 64;
+        *start = realloc(*start, sizeof(int) * (size_t)(*startCap + 1));
+    }
+    if (*len + n > *cap) {
+        while (*len + n > *cap) *cap = *cap ? *cap * 2 : 1024;
+        *data = realloc(*data, sizeof(int) * (size_t)*cap);
+    }
+    (*start)[*count] = *len;
+    memcpy(*data + *len, values, sizeof(int) * (size_t)n);
+    *len += n;
+    (*count)++;
+}
+
 static void pushRecord(Game *g, const int *values, int n) {
-    if (g->histCount + 1 >= g->recCap) {
-        g->recCap = g->recCap ? g->recCap * 2 : 64;
-        g->recStart = realloc(g->recStart, sizeof(int) * (size_t)(g->recCap + 1));
-    }
-    if (g->histLen + n > g->histCap) {
-        while (g->histLen + n > g->histCap) g->histCap = g->histCap ? g->histCap * 2 : 1024;
-        g->hist = realloc(g->hist, sizeof(int) * (size_t)g->histCap);
-    }
-    g->recStart[g->histCount] = g->histLen;
-    memcpy(g->hist + g->histLen, values, sizeof(int) * (size_t)n);
-    g->histLen += n;
-    g->histCount++;
+    pushOnto(&g->hist, &g->histLen, &g->histCap, &g->recStart, &g->histCount, &g->recCap, values, n);
+}
+
+static void pushRedo(Game *g, const int *values, int n) {
+    pushOnto(&g->redo, &g->redoLen, &g->redoCap, &g->redoStart, &g->redoCount, &g->redoRecCap, values, n);
 }
 
 static int commit(Game *g) {
     if (g->recordLength == 0) return 0;
     pushRecord(g, g->record, g->recordLength);
     g->recordLength = 0;
+    clearRedo(g);
     return 1;
 }
 
@@ -238,6 +258,7 @@ int game_tap(Game *g, int cell) {
     if (!g->active || game_over(g)) return 0;
     if (g->brush != GAME_NONE) {
         g->color[cell] = g->color[cell] == g->brush ? 0 : g->brush;
+        clearRedo(g);
         return 1;
     }
     if (g->sticky == 0) {
@@ -290,6 +311,7 @@ int game_paint(Game *g, int k) {
         return 0;
     }
     g->color[g->selected] = g->color[g->selected] == k ? 0 : k;
+    clearRedo(g);
     return 1;
 }
 
@@ -352,16 +374,32 @@ static int commitSweep(Game *g) {
     return commit(g);
 }
 
-int game_undo(Game *g) {
-    if (!g->active || game_over(g) || g->histCount == 0) return 0;
-    int start = g->recStart[g->histCount - 1];
-    const int *r = g->hist + start;
-    int n = g->histLen - start;
+static void snapshot(const Game *g, const int *r, int n, int *out) {
+    for (int i = 0; i < n; i += 4) {
+        out[i] = r[i];
+        out[i + 1] = g->value[r[i]];
+        out[i + 2] = g->notes[r[i]];
+        out[i + 3] = g->corner[r[i]];
+    }
+}
+
+static void apply(Game *g, const int *r, int n) {
     for (int i = 0; i < n; i += 4) {
         g->value[r[i]] = r[i + 1];
         g->notes[r[i]] = r[i + 2];
         g->corner[r[i]] = r[i + 3];
     }
+}
+
+int game_undo(Game *g) {
+    if (!g->active || game_over(g) || g->histCount == 0) return 0;
+    int start = g->recStart[g->histCount - 1];
+    const int *r = g->hist + start;
+    int n = g->histLen - start;
+    int after[328];
+    snapshot(g, r, n, after);
+    pushRedo(g, after, n);
+    apply(g, r, n);
     if (isSweep(r, n)) {
         g->noteMode = hidesNotes(r, n);
         g->cornerMode = 0;
@@ -369,6 +407,62 @@ int game_undo(Game *g) {
     if (g->sticky == 0 && g->brush == GAME_NONE) g->selected = r[0];
     g->histLen = start;
     g->histCount--;
+    return 1;
+}
+
+int game_can_redo(const Game *g) {
+    return g->active && !game_over(g) && g->redoCount > 0;
+}
+
+int game_redo(Game *g) {
+    if (!game_can_redo(g)) return 0;
+    int start = g->redoStart[g->redoCount - 1];
+    const int *r = g->redo + start;
+    int n = g->redoLen - start;
+    int before[328];
+    snapshot(g, r, n, before);
+    pushRecord(g, before, n);
+    apply(g, r, n);
+    if (isSweep(r, n)) {
+        g->noteMode = hidesNotes(r, n);
+        g->cornerMode = 0;
+    }
+    if (g->sticky == 0 && g->brush == GAME_NONE) g->selected = r[0];
+    g->redoLen = start;
+    g->redoCount--;
+    checkSolved(g);
+    if (g->sticky != 0 && (game_over(g) || game_remaining(g, g->sticky) <= 0)) g->sticky = 0;
+    return 1;
+}
+
+int game_finishable(const Game *g) {
+    if (!g->active || game_over(g)) return 0;
+    int empty = 0;
+    for (int i = 0; i < g->size; i++) {
+        if (g->value[i] != 0) {
+            if (g->value[i] != g->solution[i]) return 0;
+            continue;
+        }
+        if (game_candidates(g, i) != sudoku_bit(g->solution[i])) return 0;
+        empty++;
+    }
+    return empty > 0;
+}
+
+int game_finish(Game *g) {
+    if (!game_finishable(g)) return 0;
+    for (int i = 0; i < g->size; i++) {
+        if (g->value[i] != 0) continue;
+        touch(g, i);
+        g->value[i] = g->solution[i];
+        g->notes[i] = 0;
+        g->corner[i] = 0;
+    }
+    commit(g);
+    g->sticky = 0;
+    g->brush = GAME_NONE;
+    g->hintKind = HINT_NONE;
+    checkSolved(g);
     return 1;
 }
 

@@ -620,6 +620,186 @@ static void variantTests(void) {
     printf("Varyant testleri gecti\n");
 }
 
+static int singlesLeft(const Game *g) {
+    int empty = 0;
+    for (int i = 0; i < g->size; i++) {
+        if (g->value[i] != 0) {
+            if (g->value[i] != g->solution[i]) return 0;
+            continue;
+        }
+        int m = game_candidates(g, i);
+        if (m == 0 || (m & (m - 1)) != 0) return 0;
+        empty++;
+    }
+    return empty > 0;
+}
+
+static void finishWalk(Game *g, const char *what) {
+    int before[81];
+    int first = 1;
+    for (int i = 0; i < g->size && !g->solved; i++) {
+        if (g->value[i] != 0) continue;
+        int expected = singlesLeft(g);
+        check(game_finishable(g) == expected, what);
+        if (expected) {
+            if (first) {
+                int wrong = g->solution[i] == g->n ? 1 : g->solution[i] + 1;
+                game_select(g, i);
+                check(game_enter(g, wrong) && !game_finishable(g), "yanlis rakam varken bitir cikti");
+                check(game_undo(g) && game_finishable(g), "yanlis geri alininca bitir donmedi");
+                game_select(g, GAME_NONE);
+                first = 0;
+            }
+            memcpy(before, g->value, sizeof(before));
+            int count = g->histCount;
+            check(game_finish(g) && g->solved && g->histCount == count + 1 && memcmp(g->value, g->solution, sizeof(int) * (size_t)g->size) == 0, "bitir cozmedi");
+            check(!game_finishable(g) && !game_finish(g), "cozulmus oyunda bitir cikti");
+            g->solved = 0;
+            check(game_undo(g) && memcmp(g->value, before, sizeof(before)) == 0, "bitir tek geri al ile donmedi");
+            check(game_finish(g) && g->solved, "bitir ikinci kez cozmedi");
+            return;
+        }
+        game_select(g, i);
+        check(game_enter(g, g->solution[i]), "bitir yuruyusunde rakam girilmedi");
+    }
+    check(g->solved, "bitir yuruyusu bitmedi");
+}
+
+static void finishTests(Sudoku *e) {
+    int puzzle[81];
+    sudoku_generate(e, 1, puzzle);
+    Game g;
+    game_init(&g);
+    game_start(&g, puzzle, e->solution, 1);
+    check(!game_finishable(&g) && !game_finish(&g), "yeni oyunda bitir cikti");
+    finishWalk(&g, "bitir kosulu tek aday sayimiyla uyusmuyor");
+    game_restart(&g);
+    g.limited = 1;
+    int cell = firstEmpty(puzzle);
+    int wrong = e->solution[cell] == 9 ? 1 : e->solution[cell] + 1;
+    game_select(&g, cell);
+    for (int k = 0; k < 3; k++) {
+        game_enter(&g, wrong);
+        if (g.value[cell] == 0) game_enter(&g, wrong);
+    }
+    check(game_lost(&g), "kaybetme kurulamadi");
+    for (int i = 0; i < 81; i++) if (i != cell) g.value[i] = e->solution[i];
+    check(!game_finishable(&g), "kaybedilen oyunda bitir cikti");
+    game_free(&g);
+}
+
+static void redoTests(Sudoku *e) {
+    int puzzle[81];
+    sudoku_generate(e, 1, puzzle);
+    Game g;
+    game_init(&g);
+    game_start(&g, puzzle, e->solution, 1);
+    check(!game_can_redo(&g) && !game_redo(&g), "yeni oyunda ileri al var");
+    int cells[3], k = 0;
+    int states[4][81];
+    memcpy(states[0], g.value, sizeof(states[0]));
+    for (int i = 0; i < 81 && k < 3; i++) {
+        if (puzzle[i] != 0) continue;
+        cells[k] = i;
+        game_select(&g, i);
+        check(game_enter(&g, e->solution[i]), "ileri al testi rakam girilmedi");
+        k++;
+        memcpy(states[k], g.value, sizeof(states[k]));
+    }
+    check(!game_can_redo(&g), "hamleden sonra ileri al var");
+    check(game_undo(&g) && game_undo(&g) && memcmp(g.value, states[1], sizeof(states[1])) == 0, "iki geri al yanlis");
+    check(game_can_redo(&g) && g.redoCount == 2, "geri aldiktan sonra ileri al yok");
+    check(game_redo(&g) && memcmp(g.value, states[2], sizeof(states[2])) == 0 && g.selected == cells[1], "ileri al ikinci hamleyi donmedi");
+    check(game_redo(&g) && memcmp(g.value, states[3], sizeof(states[3])) == 0, "ileri al ucuncu hamleyi donmedi");
+    check(!game_can_redo(&g) && !game_redo(&g), "yigin bitince ileri al var");
+    check(game_undo(&g) && game_undo(&g) && game_undo(&g) && memcmp(g.value, states[0], sizeof(states[0])) == 0, "uc geri al yanlis");
+    check(game_redo(&g) && game_redo(&g) && game_redo(&g) && memcmp(g.value, states[3], sizeof(states[3])) == 0 && g.histCount == 3, "uc ileri al yanlis");
+    check(game_undo(&g) && game_can_redo(&g), "geri al ileri al acmadi");
+    int other = -1;
+    for (int i = 0; i < 81 && other < 0; i++) if (g.value[i] == 0 && i != cells[2]) other = i;
+    game_select(&g, other);
+    check(game_enter(&g, e->solution[other]) && !game_can_redo(&g), "yeni hamle ileri al yiginini silmedi");
+    check(game_undo(&g) && game_can_redo(&g), "geri al ileri al acmadi");
+    game_select(&g, other);
+    check(game_paint(&g, 2) && !game_can_redo(&g), "boya ileri al yiginini silmedi");
+    game_paint(&g, 2);
+    int notesBefore[81], cornerBefore[81];
+    memcpy(notesBefore, g.notes, sizeof(notesBefore));
+    check(game_fill_notes(&g) && g.noteMode, "notlar dolmadi");
+    int filled[81];
+    memcpy(filled, g.notes, sizeof(filled));
+    check(game_undo(&g) && memcmp(g.notes, notesBefore, sizeof(notesBefore)) == 0, "not doldurma geri alinmadi");
+    g.noteMode = 0;
+    check(game_redo(&g) && memcmp(g.notes, filled, sizeof(filled)) == 0 && g.noteMode && !g.cornerMode, "not doldurma ileri alinmadi");
+    check(game_undo(&g) && memcmp(g.notes, notesBefore, sizeof(notesBefore)) == 0, "ileri alinan not doldurma geri alinmadi");
+    g.noteMode = 0;
+    check(game_redo(&g), "ikinci ileri al");
+    memcpy(cornerBefore, g.notes, sizeof(cornerBefore));
+    check(game_clear_notes(&g) && !game_can_redo(&g), "notlari temizle yigini silmedi");
+    check(game_undo(&g) && memcmp(g.notes, cornerBefore, sizeof(cornerBefore)) == 0 && game_redo(&g), "notlari temizle ileri alinmadi");
+    for (int i = 0; i < 81; i++) if (g.value[i] == 0) check(g.notes[i] == 0, "temizleme ileri alinca not kaldi");
+    check(game_undo(&g), "temizleme geri alinmadi");
+    char *saved = game_encode(&g, 0);
+    Game h;
+    game_init(&h);
+    check(game_decode(&h, saved) && h.redoCount == 0 && !game_can_redo(&h), "ileri al kayda girdi");
+    char *again = game_encode(&h, 0);
+    check(strcmp(saved, again) == 0, "ileri al kayit bicimini degistirdi");
+    free(saved);
+    free(again);
+    game_free(&h);
+    check(game_can_redo(&g), "ileri al kayit sonrasi kayboldu");
+    game_restart(&g);
+    check(!game_can_redo(&g), "bastan baslayinca ileri al kaldi");
+    int last = -1;
+    for (int i = 0; i < 81; i++) {
+        if (g.value[i] != 0) continue;
+        if (last >= 0) {
+            game_select(&g, last);
+            game_enter(&g, e->solution[last]);
+        }
+        last = i;
+    }
+    game_select(&g, last);
+    check(game_enter(&g, e->solution[last] == 9 ? 1 : e->solution[last] + 1) && game_undo(&g), "son kare yanlis girilip geri alinmadi");
+    game_select(&g, last);
+    check(game_enter(&g, e->solution[last]) && g.solved, "son kare cozmedi");
+    game_free(&g);
+    game_start(&g, puzzle, e->solution, 1);
+    for (int i = 0; i < 81; i++) {
+        if (g.value[i] != 0 || i == last) continue;
+        game_select(&g, i);
+        game_enter(&g, e->solution[i]);
+    }
+    game_select(&g, last);
+    check(game_enter(&g, e->solution[last]) && g.solved, "son kare cozmedi");
+    g.solved = 0;
+    check(game_undo(&g) && !g.solved && game_redo(&g) && g.solved && !game_can_redo(&g), "son hamleyi ileri almak cozmedi");
+    game_free(&g);
+}
+
+static void variantFinishTests(void) {
+    for (int kind = 0; kind < 3; kind++) {
+        Variant *v = &variantA;
+        variant_init(v, kind, 91);
+        int puzzle[81] = {0};
+        variant_generate(v, 1, puzzle);
+        Game g;
+        game_init(&g);
+        game_set_shape(&g, &v->shape);
+        game_start(&g, puzzle, v->solution, 1);
+        check(!game_finishable(&g), "varyant yeni oyunda bitir cikti");
+        finishWalk(&g, "varyant bitir kosulu tek aday sayimiyla uyusmuyor");
+        game_restart(&g);
+        int cell = 0;
+        while (puzzle[cell] != 0) cell++;
+        game_select(&g, cell);
+        check(game_enter(&g, v->solution[cell]) && game_undo(&g) && game_redo(&g) && g.value[cell] == v->solution[cell], "varyant ileri al");
+        game_free(&g);
+    }
+    printf("Bitir ve ileri al testleri gecti\n");
+}
+
 static Sudoku engine;
 
 static void halfTests(Sudoku *e) {
@@ -716,6 +896,9 @@ int main(int argc, char **argv) {
     stickyTests(&engine);
     cornerTests(&engine);
     variantTests();
+    finishTests(&engine);
+    redoTests(&engine);
+    variantFinishTests();
     printf("%s\n", failures == 0 ? "TAMAM" : "HATA");
     return failures == 0 ? 0 : 1;
 }
