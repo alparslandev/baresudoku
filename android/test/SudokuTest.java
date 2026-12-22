@@ -42,6 +42,8 @@ final class SudokuTest {
         eraseTests(engine);
         stickyTests(engine);
         cornerTests(engine);
+        finishTests(engine);
+        redoTests(engine);
         System.out.println(failures == 0 ? "TAMAM" : "HATA: " + failures);
         if (failures != 0) System.exit(1);
     }
@@ -209,6 +211,137 @@ final class SudokuTest {
         if (ok) return;
         failures++;
         if (failures <= 20) System.out.println("HATA: " + what);
+    }
+
+    static boolean singlesLeft(Game g) {
+        int empty = 0;
+        for (int i = 0; i < 81; i++) {
+            if (g.value[i] != 0) {
+                if (g.value[i] != g.solution[i]) return false;
+                continue;
+            }
+            int m = Sudoku.candidates(g.value, i);
+            if (m == 0 || (m & (m - 1)) != 0) return false;
+            empty++;
+        }
+        return empty > 0;
+    }
+
+    static void finishWalk(Game g) {
+        boolean first = true;
+        for (int i = 0; i < 81 && !g.solved; i++) {
+            if (g.value[i] != 0) continue;
+            boolean expected = singlesLeft(g);
+            check(g.finishable() == expected, "bitir kosulu tek aday sayimiyla uyusmuyor");
+            if (expected) {
+                if (first) {
+                    int wrong = g.solution[i] == 9 ? 1 : g.solution[i] + 1;
+                    g.select(i);
+                    check(g.enter(wrong) && !g.finishable(), "yanlis rakam varken bitir cikti");
+                    check(g.undo() && g.finishable(), "yanlis geri alininca bitir donmedi");
+                    g.select(Game.NONE);
+                    first = false;
+                }
+                int[] before = g.value.clone();
+                int count = g.history.size();
+                check(g.finish() && g.solved && g.history.size() == count + 1 && Arrays.equals(g.value, g.solution), "bitir cozmedi");
+                check(!g.finishable() && !g.finish(), "cozulmus oyunda bitir cikti");
+                g.solved = false;
+                check(g.undo() && Arrays.equals(g.value, before), "bitir tek geri al ile donmedi");
+                check(g.finish() && g.solved, "bitir ikinci kez cozmedi");
+                return;
+            }
+            g.select(i);
+            check(g.enter(g.solution[i]), "bitir yuruyusunde rakam girilmedi");
+        }
+        check(g.solved, "bitir yuruyusu bitmedi");
+    }
+
+    static void finishTests(Sudoku e) {
+        int[] puzzle = e.generate(1);
+        Game g = new Game();
+        g.start(puzzle, e.solution, 1);
+        check(!g.finishable() && !g.finish(), "yeni oyunda bitir cikti");
+        finishWalk(g);
+        g.restart();
+        g.limited = true;
+        int cell = firstEmpty(puzzle);
+        int wrong = g.solution[cell] == 9 ? 1 : g.solution[cell] + 1;
+        g.select(cell);
+        for (int k = 0; k < 3; k++) {
+            g.enter(wrong);
+            if (g.value[cell] == 0) g.enter(wrong);
+        }
+        check(g.lost(), "kaybetme kurulamadi");
+        for (int i = 0; i < 81; i++) if (i != cell) g.value[i] = g.solution[i];
+        check(!g.finishable(), "kaybedilen oyunda bitir cikti");
+    }
+
+    static void redoTests(Sudoku e) {
+        int[] puzzle = e.generate(1);
+        int[] solution = e.solution.clone();
+        Game g = new Game();
+        g.start(puzzle, solution, 1);
+        check(!g.canRedo() && !g.redo(), "yeni oyunda ileri al var");
+        int[] cells = new int[3];
+        int[][] states = new int[4][];
+        states[0] = g.value.clone();
+        int k = 0;
+        for (int i = 0; i < 81 && k < 3; i++) {
+            if (puzzle[i] != 0) continue;
+            cells[k] = i;
+            g.select(i);
+            check(g.enter(solution[i]), "ileri al testi rakam girilmedi");
+            k++;
+            states[k] = g.value.clone();
+        }
+        check(!g.canRedo(), "hamleden sonra ileri al var");
+        check(g.undo() && g.undo() && Arrays.equals(g.value, states[1]), "iki geri al yanlis");
+        check(g.canRedo() && g.future.size() == 2, "geri aldiktan sonra ileri al yok");
+        check(g.redo() && Arrays.equals(g.value, states[2]) && g.selected == cells[1], "ileri al ikinci hamleyi donmedi");
+        check(g.redo() && Arrays.equals(g.value, states[3]), "ileri al ucuncu hamleyi donmedi");
+        check(!g.canRedo() && !g.redo(), "yigin bitince ileri al var");
+        check(g.undo() && g.undo() && g.undo() && Arrays.equals(g.value, states[0]), "uc geri al yanlis");
+        check(g.redo() && g.redo() && g.redo() && Arrays.equals(g.value, states[3]) && g.history.size() == 3, "uc ileri al yanlis");
+        check(g.undo() && g.canRedo(), "geri al ileri al acmadi");
+        int other = -1;
+        for (int i = 0; i < 81 && other < 0; i++) if (g.value[i] == 0 && i != cells[2]) other = i;
+        g.select(other);
+        check(g.enter(solution[other]) && !g.canRedo(), "yeni hamle ileri al yiginini silmedi");
+        check(g.undo() && g.canRedo(), "geri al ileri al acmadi");
+        g.select(other);
+        check(g.paint(2) && !g.canRedo(), "boya ileri al yiginini silmedi");
+        g.paint(2);
+        int[] notesBefore = g.notes.clone();
+        check(g.fillNotes() && g.noteMode, "notlar dolmadi");
+        int[] filled = g.notes.clone();
+        check(g.undo() && Arrays.equals(g.notes, notesBefore), "not doldurma geri alinmadi");
+        g.noteMode = false;
+        check(g.redo() && Arrays.equals(g.notes, filled) && g.noteMode && !g.cornerMode, "not doldurma ileri alinmadi");
+        int[] shown = g.notes.clone();
+        check(g.clearNotes() && !g.canRedo(), "notlari temizle yigini silmedi");
+        check(g.undo() && Arrays.equals(g.notes, shown) && g.redo(), "notlari temizle ileri alinmadi");
+        for (int i = 0; i < 81; i++) if (g.value[i] == 0) check(g.notes[i] == 0, "temizleme ileri alinca not kaldi");
+        check(g.undo(), "temizleme geri alinmadi");
+        String saved = g.encode(0);
+        Game h = new Game();
+        check(h.decode(saved) && h.future.isEmpty() && !h.canRedo(), "ileri al kayda girdi");
+        check(saved.equals(h.encode(0)), "ileri al kayit bicimini degistirdi");
+        check(g.canRedo(), "ileri al kayit sonrasi kayboldu");
+        g.restart();
+        check(!g.canRedo(), "bastan baslayinca ileri al kaldi");
+        int last = -1;
+        for (int i = 0; i < 81; i++) if (g.value[i] == 0) last = i;
+        for (int i = 0; i < 81; i++) {
+            if (g.value[i] != 0 || i == last) continue;
+            g.select(i);
+            g.enter(solution[i]);
+        }
+        g.select(last);
+        check(g.enter(solution[last]) && g.solved, "son kare cozmedi");
+        g.solved = false;
+        check(g.undo() && !g.solved && g.redo() && g.solved && !g.canRedo(), "son hamleyi ileri almak cozmedi");
+        System.out.println("Bitir ve ileri al testleri gecti");
     }
 
     static void eraseTests(Sudoku e) {

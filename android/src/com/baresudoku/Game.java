@@ -14,6 +14,7 @@ final class Game {
     final int[] corner = new int[81];
     final int[] color = new int[81];
     final ArrayList<int[]> history = new ArrayList<int[]>();
+    final ArrayList<int[]> future = new ArrayList<int[]>();
     private final int[] record = new int[328];
     private int recordLength;
     boolean active;
@@ -47,6 +48,7 @@ final class Game {
         Arrays.fill(corner, 0);
         Arrays.fill(color, 0);
         history.clear();
+        future.clear();
         recordLength = 0;
         solved = false;
         mistakes = 0;
@@ -128,6 +130,7 @@ final class Game {
         if (!active || over()) return false;
         if (brush != NONE) {
             color[cell] = color[cell] == brush ? 0 : brush;
+            future.clear();
             return true;
         }
         if (sticky == 0) {
@@ -180,6 +183,7 @@ final class Game {
             return false;
         }
         color[selected] = color[selected] == k ? 0 : k;
+        future.clear();
         return true;
     }
 
@@ -224,6 +228,7 @@ final class Game {
         if (recordLength == 0) return false;
         history.add(Arrays.copyOf(record, recordLength));
         recordLength = 0;
+        future.clear();
         return true;
     }
 
@@ -272,19 +277,85 @@ final class Game {
         return elapsed + (running ? now - runningSince : 0);
     }
 
-    boolean undo() {
-        if (!active || over() || history.isEmpty()) return false;
-        int[] r = history.remove(history.size() - 1);
+    private int[] snapshot(int[] r) {
+        int[] out = new int[r.length];
+        for (int i = 0; i < r.length; i += 4) {
+            out[i] = r[i];
+            out[i + 1] = value[r[i]];
+            out[i + 2] = notes[r[i]];
+            out[i + 3] = corner[r[i]];
+        }
+        return out;
+    }
+
+    private void apply(int[] r) {
         for (int i = 0; i < r.length; i += 4) {
             value[r[i]] = r[i + 1];
             notes[r[i]] = r[i + 2];
             corner[r[i]] = r[i + 3];
         }
+    }
+
+    boolean undo() {
+        if (!active || over() || history.isEmpty()) return false;
+        int[] r = history.remove(history.size() - 1);
+        future.add(snapshot(r));
+        apply(r);
         if (isSweep(r)) {
             noteMode = hidesNotes(r);
             cornerMode = false;
         }
         if (sticky == 0 && brush == NONE) selected = r[0];
+        return true;
+    }
+
+    boolean canRedo() {
+        return active && !over() && !future.isEmpty();
+    }
+
+    boolean redo() {
+        if (!canRedo()) return false;
+        int[] r = future.remove(future.size() - 1);
+        history.add(snapshot(r));
+        apply(r);
+        if (isSweep(r)) {
+            noteMode = hidesNotes(r);
+            cornerMode = false;
+        }
+        if (sticky == 0 && brush == NONE) selected = r[0];
+        checkSolved();
+        if (sticky != 0 && (over() || remaining(sticky) <= 0)) sticky = 0;
+        return true;
+    }
+
+    boolean finishable() {
+        if (!active || over()) return false;
+        int empty = 0;
+        for (int i = 0; i < 81; i++) {
+            if (value[i] != 0) {
+                if (value[i] != solution[i]) return false;
+                continue;
+            }
+            if (Sudoku.candidates(value, i) != Sudoku.bit(solution[i])) return false;
+            empty++;
+        }
+        return empty > 0;
+    }
+
+    boolean finish() {
+        if (!finishable()) return false;
+        for (int i = 0; i < 81; i++) {
+            if (value[i] != 0) continue;
+            touch(i);
+            value[i] = solution[i];
+            notes[i] = 0;
+            corner[i] = 0;
+        }
+        commit();
+        sticky = 0;
+        brush = NONE;
+        hintKind = HINT_NONE;
+        checkSolved();
         return true;
     }
 
@@ -491,6 +562,7 @@ final class Game {
             if (n < 0 || (!extended && f.length != 12 + n)) return false;
             int width = extended ? 4 : 3;
             history.clear();
+            future.clear();
             for (int k = 0; k < n; k++) {
                 String[] parts = f[12 + k].split(",");
                 if (parts.length % width != 0) return false;
