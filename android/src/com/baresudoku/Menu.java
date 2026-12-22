@@ -33,6 +33,7 @@ final class Menu {
     float titleH;
     int rowCount;
     int[][] spec = new int[0][];
+    final Settings settings;
 
     Menu(BoardView view) {
         this.view = view;
@@ -42,6 +43,7 @@ final class Menu {
         pen = view.pen;
         colors = view.colors;
         layout = view.layout;
+        settings = new Settings(this);
     }
 
     boolean cancellable() {
@@ -56,12 +58,7 @@ final class Menu {
             if (cancellable()) rows.add(new int[] {406});
             rows.add(new int[] {BACK});
         } else if (page == PAGE_SETTINGS) {
-            rows.add(new int[] {405, 408});
-            rows.add(new int[] {419});
-            int[] themes = new int[Colors.THEMES + 1];
-            themes[0] = 441;
-            for (int k = 0; k < Colors.THEMES; k++) themes[k + 1] = 460 + k;
-            rows.add(themes);
+            settings.addRows(rows);
             rows.add(new int[] {BACK});
         } else if (solved) {
             if (Review.offered) rows.add(new int[] {413});
@@ -113,7 +110,7 @@ final class Menu {
         top = layout.insetT + (h - layout.insetT - layout.insetB - total) / 2;
     }
 
-    private float rowY(int row) {
+    float rowY(int row) {
         float y = top + titleH;
         for (int k = 0; k < row && k < spec.length; k++) y += view.rowScale(spec[k][0]) * rowH;
         return y;
@@ -122,53 +119,12 @@ final class Menu {
     RectF itemRect(int row, int item) {
         int n = spec[row].length;
         float side = rowH * 0.4f;
-        if (spec[row][0] == 441) return themeItemRect(row, item, side);
+        if (spec[row][0] == 441) return settings.themeItemRect(row, item, side);
         float gap = rowH * 0.12f;
         float itemW = (panelW - 2 * side - gap * (n - 1)) / n;
         float itemX = panelX + side + item * (itemW + gap);
         float ry = rowY(row);
         return new RectF(itemX, ry, itemX + itemW, ry + rowH * view.rowScale(spec[row][0]));
-    }
-
-    private float themeDotW(float side) {
-        float span = panelW - 2 * side - rowH * 0.1f;
-        return Math.min(rowH, span / (Colors.THEMES + 2.2f));
-    }
-
-    private RectF themeItemRect(int row, int item, float side) {
-        float ry = rowY(row);
-        float unit = themeDotW(side);
-        float right = panelX + panelW - side - rowH * 0.1f;
-        if (item == 0) return new RectF(panelX + side, ry, right - Colors.THEMES * unit, ry + rowH);
-        float dotX = right - (Colors.THEMES - item + 1) * unit;
-        return new RectF(dotX, ry, dotX + unit, ry + rowH);
-    }
-
-    private void drawThemeRow(Canvas c, int row, float inset) {
-        float ry = rowY(row);
-        float side = rowH * 0.4f;
-        pen.fillRect(c, panelX + side, ry + inset, panelX + panelW - side, ry + rowH - inset, colors.key, rowH * 0.25f);
-        RectF label = itemRect(row, 0);
-        String name = text[S_THEME] + ":";
-        pen.drawText(c, name, label.centerX(), label.centerY(), pen.fit(name, rowH * 0.4f, label.width() * 0.9f), colors.keyText, Typeface.DEFAULT);
-        float unit = themeDotW(side);
-        float dot = unit * 0.28f;
-        for (int theme = 0; theme < Colors.THEMES; theme++) {
-            RectF r = itemRect(row, theme + 1);
-            float dotX = r.centerX();
-            float dotY = r.centerY();
-            if (theme == MainActivity.theme) {
-                float ring = dot + unit * 0.1f;
-                pen.fillRect(c, dotX - ring, dotY - ring, dotX + ring, dotY + ring, colors.keyText, ring);
-                ring -= unit * 0.045f;
-                pen.fillRect(c, dotX - ring, dotY - ring, dotX + ring, dotY + ring, colors.key, ring);
-            }
-            pen.fillRect(c, dotX - dot, dotY - dot, dotX + dot, dotY + dot, colors.themeAccent(theme), dot);
-            if (theme >= Colors.PAPER) {
-                float paperDot = dot * 0.72f;
-                pen.fillRect(c, dotX - paperDot, dotY - paperDot, dotX + paperDot, dotY + paperDot, Colors.FULL_BG[theme - Colors.PAPER], paperDot);
-            }
-        }
     }
 
     private String dateText(String day) {
@@ -209,7 +165,7 @@ final class Menu {
         float inset = rowH * 0.08f;
         for (int row = 0; row < rowCount; row++) {
             if (spec[row][0] == 441) {
-                drawThemeRow(c, row, inset);
+                settings.drawThemeRow(c, row, inset);
                 continue;
             }
             for (int item = 0; item < spec[row].length; item++) {
@@ -260,28 +216,11 @@ final class Menu {
         } else if (t >= 470 && t < 475 && !Daily.menu) {
             if (Saves.resumeHalf(t - 470)) hide();
             else view.invalidate();
-        } else if (t == 405) {
-            game.showErrors = !game.showErrors;
-            Saves.save();
-            view.invalidate();
-        } else if (t == 419) {
-            game.limited = !game.limited;
-            Saves.save();
-            view.invalidate();
-            view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
-        } else if (t == 408) {
-            MainActivity.showTimer = !MainActivity.showTimer;
-            MainActivity.prefs.edit().putString("t", MainActivity.showTimer ? "1" : "0").apply();
-            view.invalidate();
+        } else if (Settings.owns(t)) {
+            settings.act(t);
         } else if (t == 409) {
             Daily.menu = true;
             showPage(PAGE_LEVELS);
-        } else if (t >= 460 && t < 460 + Colors.THEMES) {
-            MainActivity.theme = t - 460;
-            MainActivity.prefs.edit().putInt("th", MainActivity.theme).apply();
-            view.applyColors();
-            view.invalidate();
-            view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
         } else if (t == 411) {
             view.stats.show();
         } else if (t == 412 && game.active && game.solved) {
@@ -338,9 +277,7 @@ final class Menu {
 
     String label(int id) {
         if (id < 405) return words.levelName(id - 400);
-        if (id == 405) return text[S_ERRORS] + ": " + text[game.showErrors ? S_ON : S_OFF];
-        if (id == 408) return text[S_TIMER] + ": " + text[MainActivity.showTimer ? S_ON : S_OFF];
-        if (id == 419) return text[S_LIMIT] + ": " + (game.limited ? String.valueOf(Game.MISTAKE_LIMIT) : text[S_OFF]);
+        if (id == 405 || id == 408 || id == 419 || id == 441) return settings.label(id);
         if (id == 409) return text[S_DAILY];
         if (id == NEW_GAME) return text[S_NEW];
         if (id == SETTINGS) return text[S_SETTINGS];
@@ -349,9 +286,8 @@ final class Menu {
         if (id == 411) return text[S_STATS];
         if (id == 412) return text[S_SHARE];
         if (id == 413) return text[S_RATE];
-        if (id == 441) return text[S_THEME];
         if (id >= 470 && id < 475) return text[S_RESUME];
-        if (id >= 460) return id - 460 < Colors.PAPER + 1 ? text[S_THEME_NAME + id - 460] : text[S_THEME_LATER + id - 465];
+        if (id >= 460) return settings.label(id);
         return text[id == 406 ? S_RESTART : S_CANCEL];
     }
 
@@ -366,9 +302,7 @@ final class Menu {
         if (id == 407) return Pen.G_BACK;
         if (id == BACK) return Pen.G_BACK;
         if (id == 406) return Pen.G_RESTORE;
-        if (id == 405) return Pen.G_EYE;
-        if (id == 408) return Pen.G_CLOCK;
-        if (id == 419) return Pen.G_HEART;
+        if (id == 405 || id == 408 || id == 419) return settings.glyph(id);
         return Pen.G_NONE;
     }
 }
