@@ -21,6 +21,10 @@ enum { MENU_MAX = 14, TOOLS = 6 };
 enum { ROW_NONE, ROW_FINISH, ROW_REDO, ROW_TARGET = 303, REDO_KEY = 304 };
 enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK, G_SHARE, G_CLOSE, G_TROPHY, G_STAR, G_EYE, G_CLOCK, G_RESTORE };
 
+@interface BoardElement : UIAccessibilityElement
+@property (nonatomic) int target;
+@end
+
 @interface BoardView : UIView {
     NSString *const *text;
     NSString *langCode;
@@ -54,7 +58,6 @@ enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK
 #endif
 }
 - (BOOL)handlePress:(UIPress *)press;
-- (void)activateTarget:(int)t;
 - (void)shown;
 - (void)hidden;
 - (void)focusChanged:(BOOL)focused;
@@ -63,6 +66,28 @@ enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK
 - (NSString *)clockString:(int64_t)ms;
 - (void)drawRing:(CGRect)r;
 - (void)addMenuRow:(int)a second:(int)b;
+- (void)act:(int)t;
+- (BOOL)explainable;
+- (void)finish:(BOOL)changed;
+- (NSString *)gameName;
+- (NSString *)hintMessage;
+- (void)input;
+- (void)layoutMenu;
+- (NSString *)levelText;
+- (void)menuAction:(int)t;
+- (BOOL)menuEnabled:(int)target;
+- (CGRect)menuItemRect:(int)row item:(int)item;
+- (NSString *)menuLabel:(int)target;
+- (CGRect)menuRowRect:(int)row;
+- (BOOL)menuText:(int)target;
+- (NSString *)mistakesLine;
+- (BOOL)overlay;
+- (int)rowAction;
+- (NSString *)rowLabel;
+- (void)syncLayout;
+- (CGRect)targetRect:(int)t;
+- (NSArray *)titleTexts;
+- (NSString *)toolLabel:(int)i;
 @end
 
 @interface BoardView (Leaderboard)
@@ -168,4 +193,15 @@ int activeTheme(void);
 - (void)setTheme:(int)value;
 @end
 
+@interface BoardView (Accessibility)
+- (BOOL)isAccessibilityElement;
+- (BoardElement *)axElement:(int)key frame:(CGRect)frame label:(NSString *)label value:(NSString *)value traits:(UIAccessibilityTraits)traits;
+- (NSString *)cellValue:(int)i;
+- (NSString *)cageLabel:(int)i;
+- (NSArray *)accessibilityElements;
+- (void)activateTarget:(int)t;
+@end
+
+extern int pendingLevel;
+extern BOOL showTimer;
 #endif
