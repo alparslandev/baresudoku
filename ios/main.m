@@ -10,7 +10,6 @@ static const CGFloat TEXT_ROW_SCALE = 0.62;
 
 int menuKind = -1;
 int pendingLevel = -1;
-BOOL showTimer = YES;
 BOOL recorded;
 BOOL pricesFetched;
 
@@ -304,14 +303,7 @@ BoardView *current;
         return;
     }
     if (menuPage == PAGE_SETTINGS) {
-        [self addMenuRow:405 second:408];
-        [self addMenuRow:419 second:0];
-        menuItems[menuRows][0] = 441;
-        for (int slot = 0; slot < [self themeCount]; slot++) menuItems[menuRows][slot + 1] = 460 + [self themeAt:slot];
-        menuScale[menuRows] = 1;
-        menuItemCount[menuRows++] = [self themeCount] + 1;
-        [self addMenuRow:MENU_RESTORE second:0];
-        [self addMenuRow:MENU_BACK second:0];
+        [self addSettingsRows];
         return;
     }
     [self addSupportRows];
@@ -524,19 +516,6 @@ BoardView *current;
         [self startGame:t - 400];
     } else if (t >= 470 && t < 470 + SUDOKU_LEVELS && menuKind < 0 && !dailyMenu) {
         [self resumeHalf:t - 470];
-    } else if (t == 405) {
-        game.showErrors = !game.showErrors;
-        saveGame();
-        [self setNeedsDisplay];
-    } else if (t == 419) {
-        game.limited = !game.limited;
-        saveGame();
-        [self setNeedsDisplay];
-        UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, nil);
-    } else if (t == 408) {
-        showTimer = !showTimer;
-        [[NSUserDefaults standardUserDefaults] setObject:showTimer ? @"1" : @"0" forKey:@"t"];
-        [self setNeedsDisplay];
     } else if (t == 417 && supporter) {
         variantsOpen = YES;
         menuCursor = 0;
@@ -563,6 +542,7 @@ BoardView *current;
     } else if ((t == 407 || t == 499) && [self cancellable]) {
         [self closeMenu];
     } else {
+        [self settingsAction:t];
         [self supportAction:t];
     }
 }

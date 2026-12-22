@@ -255,4 +255,9 @@ extern BOOL showTimer;
 - (void)drawTop:(BOOL)generating;
 @end
 
+@interface BoardView (Settings)
+- (void)addSettingsRows;
+- (void)settingsAction:(int)t;
+@end
+
 #endif
