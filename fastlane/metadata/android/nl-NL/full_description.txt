@@ -22,7 +22,7 @@ PRETTIG VOOR JE OGEN
 Grote, duidelijke cijfers. Foute cijfers krijgen een kleur én een onderstreping, de app volgt de systeeminstelling voor hoog contrast en TalkBack leest elk vakje, elke toets en elk menu-item voor. Telefoons, tablets en vouwbare toestellen, staand en liggend, Android 8.0 en nieuwer.
 
 KLEIN EN EERLIJK
-De hele app is ongeveer 86 KB, kleiner dan één enkele foto. Helemaal geen toestemmingen nodig. Je spel wordt op het apparaat bewaard en gaat verder waar je gebleven was. 59 talen. Open source onder de GPL-3.0-licentie: github.com/alparslandev/baresudoku
+De hele app is ongeveer 234 KB, kleiner dan één enkele foto. Helemaal geen toestemmingen nodig. Je spel wordt op het apparaat bewaard en gaat verder waar je gebleven was. 59 talen. Open source onder de GPL-3.0-licentie: github.com/alparslandev/baresudoku
 
 GEMAAKT DOOR ÉÉN ONTWIKKELAAR
 Bare Sudoku wordt gemaakt door één onafhankelijke ontwikkelaar en gevormd door de spelers: het beige thema, de donkerdere vakjeskleuren en de foutenlimiet kwamen er op hun verzoek. Stuur je ideeën naar het supportadres op deze pagina.

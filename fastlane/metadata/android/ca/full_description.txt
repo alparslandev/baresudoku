@@ -22,7 +22,7 @@ AGRADABLE PER ALS ULLS
 Dígits grans i clars. Els dígits erronis queden subratllats i acolorits alhora, l'app segueix l'opció d'alt contrast del sistema i TalkBack llegeix cada casella, tecla i element del menú. Mòbils, tauletes i plegables, en vertical i en horitzontal, amb Android 8.0 o superior.
 
 PETITA I HONESTA
-Tota l'app ocupa uns 86 KB, menys que una sola foto. Cap permís en absolut. La partida es desa al dispositiu i continua on la vas deixar. 59 idiomes. Codi obert sota la llicència GPL-3.0: github.com/alparslandev/baresudoku
+Tota l'app ocupa uns 234 KB, menys que una sola foto. Cap permís en absolut. La partida es desa al dispositiu i continua on la vas deixar. 59 idiomes. Codi obert sota la llicència GPL-3.0: github.com/alparslandev/baresudoku
 
 FET PER UN SOL DESENVOLUPADOR
 Bare Sudoku el fa un sol desenvolupador independent i el modelen els seus jugadors: el tema beix, els colors de casella més foscos i el límit d'errors van arribar per petició dels jugadors. Envia les teves idees al correu de suport d'aquesta pàgina.

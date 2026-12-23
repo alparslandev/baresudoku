@@ -22,7 +22,7 @@ NYAMAN DI MATA
 Angka besar dan jelas. Angka yang salah diberi warna sekaligus garis bawah, jadi Anda tak perlu mengandalkan warna saja. Aplikasi mengikuti pengaturan kontras tinggi sistem dan mendukung TalkBack: setiap sel, tombol, dan item menu punya label suara. Ponsel, tablet, dan perangkat lipat, potret dan lanskap, Android 8.0 ke atas.
 
 KECIL DAN JUJUR
-Seluruh aplikasi hanya sekitar 86 KB, lebih kecil dari satu foto. Tanpa izin apa pun. Permainan tersimpan otomatis dan berlanjut dari posisi terakhir. 59 bahasa. Sumber terbuka dengan lisensi GPL-3.0: github.com/alparslandev/baresudoku
+Seluruh aplikasi hanya sekitar 234 KB, lebih kecil dari satu foto. Tanpa izin apa pun. Permainan tersimpan otomatis dan berlanjut dari posisi terakhir. 59 bahasa. Sumber terbuka dengan lisensi GPL-3.0: github.com/alparslandev/baresudoku
 
 DIBUAT OLEH SATU PENGEMBANG
 Bare Sudoku dibuat oleh satu pengembang independen dan dibentuk oleh pemainnya: tema krem, warna sel yang lebih gelap, dan batas kesalahan lahir dari permintaan pemain. Kirim ide Anda ke email dukungan di halaman ini.

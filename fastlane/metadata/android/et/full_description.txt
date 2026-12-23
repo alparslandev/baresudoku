@@ -22,7 +22,7 @@ SILMASÕBRALIK
 Suured ja selged numbrid. Valed numbrid on nii värvitud kui ka alla joonitud, rakendus järgib süsteemi kõrge kontrastsuse seadet ja TalkBack loeb ette iga lahtri, klahvi ja menüüüksuse. Telefonid, tahvelarvutid ja volditavad seadmed, püst- ja rõhtpaigutus, Android 8.0 ja uuem.
 
 VÄIKE JA AUS
-Kogu rakendus on umbes 86 KB, väiksem kui üks foto. Mingeid õigusi ei küsita. Sinu mäng salvestatakse seadmesse ja jätkub sealt, kus pooleli jäi. 59 keelt. Avatud lähtekood GPL-3.0 litsentsi all: github.com/alparslandev/baresudoku
+Kogu rakendus on umbes 234 KB, väiksem kui üks foto. Mingeid õigusi ei küsita. Sinu mäng salvestatakse seadmesse ja jätkub sealt, kus pooleli jäi. 59 keelt. Avatud lähtekood GPL-3.0 litsentsi all: github.com/alparslandev/baresudoku
 
 ÜHE ARENDAJA LOODUD
 Bare Sudokut teeb üks sõltumatu arendaja ja seda kujundavad mängijad: beež teema, tumedamad lahtrivärvid ja vigade piir tulid mängijate soovil. Saada oma ideed sellel lehel olevale toe e-posti aadressile.

@@ -113,6 +113,14 @@ async function replaceImages(tok, edit, lang, type, files) {
   }
 }
 
+async function feature() {
+  await withEdit(async (tok, edit) => {
+    const langs = ((await call(tok, "GET", `${API}/edits/${edit}/listings`)).listings || []).map(l => l.language);
+    for (const lang of langs) await replaceImages(tok, edit, lang, "featureGraphic", ["feature.png"]);
+    console.log(`Play: tanitim gorseli guncellendi (${langs.length} dil)`);
+  });
+}
+
 async function shots() {
   await withEdit(async (tok, edit) => {
     const langs = ((await call(tok, "GET", `${API}/edits/${edit}/listings`)).listings || []).map(l => l.language);
@@ -184,8 +192,9 @@ const [cmd, ...args] = process.argv.slice(2);
 if (cmd === "release" && args.length >= 2) await release(args[0], args[1], args[2] || "production");
 else if (cmd === "listing") await listing();
 else if (cmd === "shots") await shots();
+else if (cmd === "feature") await feature();
 else if (cmd === "check") await check();
 else {
-  console.error("kullanim: bun scripts/play.js release <aab> <surum> [kanal] | listing | shots | check");
+  console.error("kullanim: bun scripts/play.js release <aab> <surum> [kanal] | listing | shots | feature | check");
   process.exit(1);
 }

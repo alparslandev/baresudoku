@@ -22,7 +22,7 @@ GÖZÜ YORMUR
 Böyük, aydın rəqəmlər. Səhv rəqəmlər həm rənglənir, həm də altından xətt çəkilir; yalnız rəngə güvənmək məcburiyyətində qalmırsan. Tətbiq sistemin yüksək kontrast ayarına uyğunlaşır və TalkBack ilə işləyir: hər xana, düymə və menyu bəndi səsli oxunur. Telefonda, planşetdə və qatlanan ekranda, şaquli və üfüqi, Android 8.0 və daha yenisində işləyir.
 
 KİÇİK VƏ DÜRÜST
-Tətbiqin hamısı təxminən 86 KB-dır, bir fotodan da kiçikdir. Heç bir icazə istəmir. Oyunun cihazda saxlanılır, qaldığın yerdən davam edirsən. 59 dil. GPL-3.0 lisenziyası ilə açıq mənbə: github.com/alparslandev/baresudoku
+Tətbiqin hamısı təxminən 234 KB-dır, bir fotodan da kiçikdir. Heç bir icazə istəmir. Oyunun cihazda saxlanılır, qaldığın yerdən davam edirsən. 59 dil. GPL-3.0 lisenziyası ilə açıq mənbə: github.com/alparslandev/baresudoku
 
 TƏK TƏRTİBATÇI HAZIRLAYIR
 Bare Sudoku-nu tək bir müstəqil tərtibatçı hazırlayır, oyunçular formalaşdırır: bej mövzu, daha tünd xana rəngləri və səhv limiti oyunçuların istəyi ilə gəldi. Fikirlərini bu səhifədəki dəstək e-poçtuna yaz.

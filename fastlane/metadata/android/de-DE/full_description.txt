@@ -22,7 +22,7 @@ SCHONEND FÜR DIE AUGEN
 Große, klare Ziffern. Falsche Ziffern sind farbig und unterstrichen, die App folgt der Systemeinstellung für hohen Kontrast, und TalkBack liest jedes Feld, jede Taste und jeden Menüpunkt vor. Smartphones, Tablets und faltbare Geräte, Hoch- und Querformat, Android 8.0 und neuer.
 
 KLEIN UND EHRLICH
-Die ganze App ist etwa 86 KB groß, kleiner als ein einzelnes Foto. Sie braucht gar keine Berechtigungen. Dein Spiel wird auf dem Gerät gespeichert und geht dort weiter, wo du aufgehört hast. 59 Sprachen. Open Source unter der GPL-3.0-Lizenz: github.com/alparslandev/baresudoku
+Die ganze App ist etwa 234 KB groß, kleiner als ein einzelnes Foto. Sie braucht gar keine Berechtigungen. Dein Spiel wird auf dem Gerät gespeichert und geht dort weiter, wo du aufgehört hast. 59 Sprachen. Open Source unter der GPL-3.0-Lizenz: github.com/alparslandev/baresudoku
 
 VON EINEM ENTWICKLER
 Bare Sudoku stammt von einem unabhängigen Entwickler und wird von den Spielern geprägt: Das beige Design, die dunkleren Feldfarben und das Fehlerlimit kamen auf ihren Wunsch. Schick deine Ideen an die Support-E-Mail auf dieser Seite.

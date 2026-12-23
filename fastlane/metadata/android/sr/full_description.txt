@@ -22,7 +22,7 @@ PRIJATNO ZA OČI
 Velike, jasne cifre. Pogrešne cifre su i podvučene i obojene, aplikacija prati sistemsko podešavanje visokog kontrasta, a TalkBack čita svako polje, taster i stavku menija. Radi na telefonima, tabletima i preklopnim uređajima, uspravno i vodoravno, na Android 8.0 i novijim verzijama.
 
 MALO I POŠTENO
-Cela aplikacija ima oko 86 KB, manje od jedne fotografije. Bez ikakvih dozvola. Igra se čuva na uređaju i nastavlja se tamo gde si stao. 59 jezika. Otvoreni kod pod licencom GPL-3.0: github.com/alparslandev/baresudoku
+Cela aplikacija ima oko 234 KB, manje od jedne fotografije. Bez ikakvih dozvola. Igra se čuva na uređaju i nastavlja se tamo gde si stao. 59 jezika. Otvoreni kod pod licencom GPL-3.0: github.com/alparslandev/baresudoku
 
 DELO JEDNOG PROGRAMERA
 Bare Sudoku pravi jedan nezavisni programer, a oblikuju ga igrači: bež tema, tamnije boje polja i limit grešaka došli su na zahtev igrača. Pošalji svoje ideje na imejl podrške sa ove stranice.

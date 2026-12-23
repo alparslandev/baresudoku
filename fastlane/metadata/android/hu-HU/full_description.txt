@@ -22,7 +22,7 @@ KÍMÉLI A SZEMET
 Nagy, tiszta számok. A hibás számok színesek és alá is vannak húzva, az alkalmazás követi a rendszer nagy kontrasztú beállítását, a TalkBack pedig felolvas minden mezőt, gombot és menüpontot. Telefonok, táblagépek és hajlítható készülékek, álló és fekvő elrendezés, Android 8.0 és újabb.
 
 KICSI ÉS BECSÜLETES
-Az egész alkalmazás körülbelül 86 KB, kisebb, mint egyetlen fénykép. Egyáltalán nincs szükség engedélyekre. A játékod az eszközön tárolódik, és ott folytatódik, ahol abbahagytad. 59 nyelv. Nyílt forráskódú, GPL-3.0 licenc alatt: github.com/alparslandev/baresudoku
+Az egész alkalmazás körülbelül 234 KB, kisebb, mint egyetlen fénykép. Egyáltalán nincs szükség engedélyekre. A játékod az eszközön tárolódik, és ott folytatódik, ahol abbahagytad. 59 nyelv. Nyílt forráskódú, GPL-3.0 licenc alatt: github.com/alparslandev/baresudoku
 
 EGYETLEN FEJLESZTŐ MUNKÁJA
 A Bare Sudoku-t egyetlen független fejlesztő készíti, és a játékosai formálják: a bézs téma, a sötétebb mezőszínek és a hibakorlát az ő kérésükre születtek. Ötleteidet küldd el az oldalon található támogatási e-mail-címre.
