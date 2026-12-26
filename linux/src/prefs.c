@@ -47,7 +47,8 @@ void prefsOpen(void) {
     if (custom) {
         prefPath = g_strdup(custom);
     } else {
-        char *dir = g_build_filename(g_get_user_data_dir(), "baresudoku", NULL);
+        const char *snapCommon = getenv("SNAP_USER_COMMON");
+        char *dir = g_build_filename(snapCommon && snapCommon[0] ? snapCommon : g_get_user_data_dir(), "baresudoku", NULL);
         g_mkdir_with_parents(dir, 0700);
         prefPath = g_build_filename(dir, "prefs.txt", NULL);
         g_free(dir);
