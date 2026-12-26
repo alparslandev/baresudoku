@@ -112,7 +112,7 @@ void startGame(int level) {
     statsOpen = false;
     idle = false;
     Job *job = (Job *)calloc(1, sizeof(Job));
-    job->kind = supporter ? menuKind : -1;
+    job->kind = variantOpen(menuKind) ? menuKind : -1;
     job->level = level;
     if (dailyMenu && job->kind < 0) memcpy(job->day, supporter ? dailyDay : todayKey().s, 11);
     job->archive = job->day[0] && strcmp(job->day, todayKey().s) != 0;

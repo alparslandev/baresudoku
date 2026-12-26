@@ -224,9 +224,9 @@ static void selftestRun(void) {
         return;
     }
     if (strcmp(selftestMode, "variants") == 0) {
-        static const int menuSteps[3][2] = {{450, 401}, {451, 402}, {452, 400}};
+        static const int menuSteps[4][2] = {{450, 401}, {451, 402}, {452, 400}, {454, 400}};
         int round = step / 5, phase = step % 5;
-        if (round < 3) {
+        if (round < 4) {
             if (phase == 0) {
                 if (round == 0) {
                     menuKind = -1;
@@ -244,7 +244,7 @@ static void selftestRun(void) {
             else { pressTool(4); pressTool(3); char name[32]; snprintf(name, sizeof name, "v%d-notes", round); snapshot(name); }
         }
         fprintf(stderr, "variants %d: kind=%d size=%d n=%d active=%d hint=%d menu=%d variantsOpen=%d\n", step, variant ? variant->shape.kind : -1, game.size, game.n, game.active, game.hintKind, menuOpen, variantsOpen);
-        if (step < 14) selftestNext(300);
+        if (step < 19) selftestNext(300);
         else closeWindow();
         return;
     }

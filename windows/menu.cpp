@@ -2,6 +2,19 @@
 
 static const char ARCHIVE_FIRST[] = "2025-01-01";
 int menuKind = -1;
+
+bool variantOpen(int kind) {
+    return kind >= 0 && kind < VARIANT_KINDS && (supporter || variant_free_kind(kind));
+}
+
+static int variantOfTarget(int target) {
+    for (int k = 0; k < VARIANT_KINDS; k++) if (VARIANT_ORDER_IDS[k] == target) return VARIANT_ORDER[k];
+    return -1;
+}
+
+static const wchar_t *variantName(int kind) {
+    return text[kind == VARIANT_KIND_TINY ? S_VARIANT_TINY : S_VARIANT_NAME + kind];
+}
 bool dailyMenu;
 char dailyDay[11];
 bool menuOpen, variantsOpen;
@@ -44,7 +57,8 @@ static int themeAt(int slot) {
 static void buildMenu() {
     int n = 0;
     if (variantsOpen) {
-        for (int k = 0; k < 4; k++) addMenuRow(&n, 450 + k, -1);
+        for (int k = 0; k < VARIANT_KINDS; k++) if (variantOpen(VARIANT_ORDER[k])) addMenuRow(&n, VARIANT_ORDER_IDS[k], -1);
+        addMenuRow(&n, 453, -1);
         menuRows = n;
         return;
     }
@@ -54,7 +68,7 @@ static void buildMenu() {
         int levels = variants ? VARIANT_LEVELS : SUDOKU_LEVELS;
         if (dailyMenu && supporter) addMenuRow(&n, 415, 416);
         for (int level = 0; level < levels; level++) addMenuRow(&n, 400 + level, !variants && !dailyMenu && hasHalf(level) ? 470 + level : -1);
-        if (supporter && !dailyMenu) addMenuRow(&n, variants ? MENU_CLASSIC : 417, variants ? 417 : -1);
+        if (!dailyMenu) addMenuRow(&n, variants ? MENU_CLASSIC : 417, variants ? 417 : -1);
         if (cancellable()) addMenuRow(&n, 406, -1);
         addMenuRow(&n, MENU_BACK, -1);
         menuRows = n;
@@ -196,7 +210,7 @@ int menuFlatTarget(int index) {
 }
 
 const wchar_t *gameName() {
-    return variant ? text[S_VARIANT_NAME + variant->shape.kind] : L"";
+    return variant ? variantName(variant->shape.kind) : L"";
 }
 
 static int titleTexts(Str *lines) {
@@ -215,7 +229,7 @@ static int titleTexts(Str *lines) {
             Str date = dateText(dailyDay);
             lines[count++] = daySolved(dailyDay) ? format(L"%ls ✓", date.s) : date;
         } else {
-            lines[count++] = format(L"%ls", menuKind >= 0 ? text[S_VARIANT_NAME + menuKind] : text[S_NEW]);
+            lines[count++] = format(L"%ls", menuKind >= 0 ? variantName(menuKind) : text[S_NEW]);
         }
         return count;
     }
@@ -302,7 +316,7 @@ static Str menuLabel(int target) {
     if (target == MENU_SETTINGS) return format(L"%ls", text[S_SETTINGS]);
     if (target == MENU_BACK) return format(L"%ls", text[S_CANCEL]);
     if (target == 417) return format(L"%ls", text[S_VARIANTS]);
-    if (target >= 450 && target <= 452) return format(L"%ls", text[S_VARIANT_NAME + VARIANT_ORDER[target - 450]]);
+    if (variantOfTarget(target) >= 0) return format(L"%ls", variantName(variantOfTarget(target)));
     if (target == 411) return format(L"%ls", text[S_STATS]);
     if (target == 412) return format(shared ? L"%ls ✓" : L"%ls", text[S_SHARE]);
     if (target == 413) return format(L"%ls", text[S_RATE]);
@@ -407,11 +421,12 @@ static void showPage(int page) {
 
 void menuAction(int t) {
     if (variantsOpen) {
-        if (t >= 450 && t <= 452) {
-            menuKind = VARIANT_ORDER[t - 450];
+        int kind = variantOfTarget(t);
+        if (variantOpen(kind)) {
+            menuKind = kind;
             dailyMenu = false;
         }
-        if ((t >= 450 && t <= 453) || t == 499) {
+        if (kind >= 0 || t == 453 || t == 499) {
             variantsOpen = false;
             menuPage = PAGE_LEVELS;
             menuCursor = 0;
@@ -449,7 +464,7 @@ void menuAction(int t) {
         showTimer = !showTimer;
         prefSet("t", showTimer ? "1" : "0");
         invalidate();
-    } else if (t == 417 && supporter) {
+    } else if (t == 417 && !dailyMenu) {
         variantsOpen = true;
         menuCursor = 0;
         invalidate();

@@ -2,6 +2,19 @@
 
 static const char ARCHIVE_FIRST[] = "2025-01-01";
 int menuKind = -1;
+
+bool variantOpen(int kind) {
+    return kind >= 0 && kind < VARIANT_KINDS;
+}
+
+static int variantOfTarget(int target) {
+    for (int k = 0; k < VARIANT_KINDS; k++) if (VARIANT_ORDER_IDS[k] == target) return VARIANT_ORDER[k];
+    return -1;
+}
+
+static const char *variantName(int kind) {
+    return text[kind == VARIANT_KIND_TINY ? S_VARIANT_TINY : S_VARIANT_NAME + kind];
+}
 bool dailyMenu;
 char dailyDay[11];
 bool menuOpen, variantsOpen;
@@ -42,7 +55,8 @@ static int themeAt(int slot) {
 static void buildMenu(void) {
     int n = 0;
     if (variantsOpen) {
-        for (int k = 0; k < 4; k++) addMenuRow(&n, 450 + k, -1);
+        for (int k = 0; k < VARIANT_KINDS; k++) if (variantOpen(VARIANT_ORDER[k])) addMenuRow(&n, VARIANT_ORDER_IDS[k], -1);
+        addMenuRow(&n, 453, -1);
         menuRows = n;
         return;
     }
@@ -186,7 +200,7 @@ int menuFlatTarget(int index) {
 }
 
 const char *gameName(void) {
-    return variant ? text[S_VARIANT_NAME + variant->shape.kind] : "";
+    return variant ? variantName(variant->shape.kind) : "";
 }
 
 static int titleTexts(Str *lines) {
@@ -205,7 +219,7 @@ static int titleTexts(Str *lines) {
             Str date = dateText(dailyDay);
             lines[count++] = daySolved(dailyDay) ? format("%s ✓", date.s) : date;
         } else {
-            lines[count++] = format("%s", menuKind >= 0 ? text[S_VARIANT_NAME + menuKind] : text[S_NEW]);
+            lines[count++] = format("%s", menuKind >= 0 ? variantName(menuKind) : text[S_NEW]);
         }
         return count;
     }
@@ -284,7 +298,7 @@ static Str menuLabel(int target) {
     if (target == MENU_BACK) return format("%s", text[S_CANCEL]);
     if (target == MENU_TIP) return format("%s", text[S_TIP]);
     if (target == 417) return format("%s", text[S_VARIANTS]);
-    if (target >= 450 && target <= 452) return format("%s", text[S_VARIANT_NAME + VARIANT_ORDER[target - 450]]);
+    if (variantOfTarget(target) >= 0) return format("%s", variantName(variantOfTarget(target)));
     if (target == 411) return format("%s", text[S_STATS]);
     if (target == 412) return format(shared ? "%s ✓" : "%s", text[S_SHARE]);
     if (target == 441) return format("%s", text[S_THEME]);
@@ -376,11 +390,12 @@ static void showPage(int page) {
 
 void menuAction(int t) {
     if (variantsOpen) {
-        if (t >= 450 && t <= 452) {
-            menuKind = VARIANT_ORDER[t - 450];
+        int kind = variantOfTarget(t);
+        if (variantOpen(kind)) {
+            menuKind = kind;
             dailyMenu = false;
         }
-        if ((t >= 450 && t <= 453) || t == 499) {
+        if (kind >= 0 || t == 453 || t == 499) {
             variantsOpen = false;
             menuPage = PAGE_LEVELS;
             menuCursor = 0;

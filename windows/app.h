@@ -232,6 +232,7 @@ int rowAction();
 void paintAll();
 
 extern int menuKind;
+bool variantOpen(int kind);
 extern bool dailyMenu;
 extern char dailyDay[11];
 extern bool menuOpen, variantsOpen;

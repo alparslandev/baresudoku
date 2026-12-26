@@ -51,7 +51,7 @@ static bool restoreVariant() {
     int kind = atoi(kindText);
     char check[16];
     snprintf(check, sizeof check, "%d", kind);
-    if (strcmp(check, kindText) != 0 || kind < 0 || kind > VARIANT_KIND_MINI) return false;
+    if (strcmp(check, kindText) != 0 || kind < 0 || kind >= VARIANT_KINDS) return false;
     Variant *v = (Variant *)malloc(sizeof(Variant));
     variant_init(v, kind, random32());
     if (kind == VARIANT_KIND_KILLER && !readCages(&v->shape, prefStr("vc"))) {
@@ -116,7 +116,7 @@ void restoreState() {
     dailyMenu = dailyDate[0] != 0 && !game.solved;
     showTimer = strcmp(prefStr("t"), "0") != 0;
     supporter = strcmp(prefStr("sp"), "1") == 0;
-    menuKind = supporter && variant ? variant->shape.kind : -1;
+    menuKind = variant && variantOpen(variant->shape.kind) ? variant->shape.kind : -1;
     tipped = strcmp(prefStr("tp"), "1") == 0;
     theme = prefInt("th");
     if (theme < 0) theme = 0;

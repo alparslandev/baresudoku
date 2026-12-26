@@ -175,6 +175,7 @@ int rowAction(void);
 void paintAll(void);
 
 extern int menuKind;
+bool variantOpen(int kind);
 extern bool dailyMenu;
 extern char dailyDay[11];
 extern bool menuOpen, variantsOpen;

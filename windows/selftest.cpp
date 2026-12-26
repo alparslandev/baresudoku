@@ -327,9 +327,9 @@ void selftestRun() {
         return;
     }
     if (strcmp(selftestMode, "variants") == 0) {
-        static const int menuSteps[3][2] = {{450, 401}, {451, 402}, {452, 400}};
+        static const int menuSteps[4][2] = {{450, 401}, {451, 402}, {452, 400}, {454, 400}};
         int round = step / 5, phase = step % 5;
-        if (round < 3) {
+        if (round < 4) {
             if (phase == 0) {
                 if (round == 0) {
                     supporter = false;
@@ -340,7 +340,9 @@ void selftestRun() {
                     bool offered = menuRectOf(417).w > 0;
                     snapshot("v-locked");
                     pressMenu(417);
-                    fprintf(stderr, "variants locked: offered=%d opened=%d\n", offered, variantsOpen);
+                    layoutMenu();
+                    fprintf(stderr, "variants locked: offered=%d opened=%d killer=%d diagonal=%d mini=%d tiny=%d\n", offered, variantsOpen, menuRectOf(450).w > 0, menuRectOf(451).w > 0, menuRectOf(452).w > 0, menuRectOf(454).w > 0);
+                    snapshot("v-free-menu");
                     variantsOpen = false;
                     supporter = true;
                 }
@@ -353,7 +355,7 @@ void selftestRun() {
             else { pressTool(4); pressTool(3); char name[16]; snprintf(name, sizeof name, "v%d-notes", round); snapshot(name); }
         }
         fprintf(stderr, "variants %d: kind=%d size=%d n=%d active=%d hint=%d menu=%d variantsOpen=%d\n", step, variant ? variant->shape.kind : -1, game.size, game.n, game.active, game.hintKind, menuOpen, variantsOpen);
-        if (step < 14) selftestNext(300);
+        if (step < 19) selftestNext(300);
         else PostMessageW(window, WM_CLOSE, 0, 0);
         return;
     }
