@@ -104,7 +104,7 @@
         for (int i = 0; i < TOOLS; i++) toolX[i] = px + i * toolW;
         CGFloat ky = toolY + toolH + pad;
         keyW = pw / 3; keyInset = keyW * 0.06;
-        keyH = (boardY + boardSize - ky) / (n / 3);
+        keyH = (boardY + boardSize - ky) / MAX(2, n / 3);
         for (int i = 0; i < n; i++) {
             keyX[i] = px + (i % 3) * keyW;
             keyY[i] = ky + (i / 3) * keyH;

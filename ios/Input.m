@@ -85,7 +85,7 @@
         CGFloat dx = CGRectGetMidX(b) - ax, dy = CGRectGetMidY(b) - ay;
         CGFloat primary = dir == 0 ? -dy : dir == 1 ? dy : dir == 2 ? -dx : dx;
         CGFloat secondary = fabs(dir < 2 ? dx : dy);
-        if (primary < cell * 0.4) continue;
+        if (primary < boardSize / MAX(game.n, 6) * 0.4) continue;
         CGFloat score = primary + secondary * 2;
         if (score < bestScore) {
             bestScore = score;

@@ -44,7 +44,7 @@
     XCTAssertTrue(app.buttons[@"Killer Sudoku"].exists);
     [self refund:shop];
     XCTAssertTrue([support waitForExistenceWithTimeout:10], @"İade sonrası varyant menüsü kapanmadı");
-    XCTAssertFalse(app.buttons[@"Variants"].exists);
+    XCTAssertFalse(app.buttons[@"Killer Sudoku"].exists);
     XCTAssertTrue(app.buttons[@"Blue"].selected);
     [app terminate];
     [app launch];
@@ -73,7 +73,7 @@
     [app launch];
     XCTAssertTrue([board waitForExistenceWithTimeout:10]);
     [app.buttons[@"New game"] tap];
-    XCTAssertFalse(app.buttons[@"Variants"].exists);
+    XCTAssertFalse(app.buttons[@"Killer Sudoku"].exists);
     XCTAssertTrue(app.buttons[@"Daily Sudoku"].exists);
     [support tap];
     XCTAssertTrue([buy waitForExistenceWithTimeout:10]);
@@ -85,7 +85,7 @@
     XCTAssertTrue([board waitForExistenceWithTimeout:10]);
     [app.buttons[@"New game"] tap];
     XCTAssertTrue([support waitForExistenceWithTimeout:10]);
-    XCTAssertFalse(app.buttons[@"Variants"].exists);
+    XCTAssertFalse(app.buttons[@"Killer Sudoku"].exists);
     XCTAssertTrue(app.buttons[@"Blue"].selected);
 }
 

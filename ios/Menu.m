@@ -1,11 +1,21 @@
 #include "BoardView.h"
 #include "Awake.h"
 
-static const int VARIANT_ORDER[3] = {VARIANT_KIND_KILLER, VARIANT_KIND_DIAGONAL, VARIANT_KIND_MINI};
+static const int VARIANT_ORDER[4] = {VARIANT_KIND_KILLER, VARIANT_KIND_DIAGONAL, VARIANT_KIND_MINI, VARIANT_KIND_TINY};
+static const int VARIANT_ORDER_IDS[4] = {450, 451, 452, 454};
 static NSString *const ARCHIVE_FIRST = @"2025-01-01";
 static const CGFloat TEXT_ROW_SCALE = 0.62;
 
 int menuKind = -1;
+
+BOOL variantOpen(int kind) {
+    return kind >= 0 && (supporter || variant_free_kind(kind));
+}
+
+static int variantOfTarget(int target) {
+    for (int k = 0; k < 4; k++) if (VARIANT_ORDER_IDS[k] == target) return VARIANT_ORDER[k];
+    return -1;
+}
 
 @implementation BoardView (Menu)
 
@@ -23,7 +33,8 @@ int menuKind = -1;
 - (void)buildMenu {
     menuRows = 0;
     if (variantsOpen) {
-        for (int k = 0; k < 4; k++) [self addMenuRow:450 + k second:0];
+        for (int k = 0; k < 4; k++) if (variantOpen(VARIANT_ORDER[k])) [self addMenuRow:VARIANT_ORDER_IDS[k] second:0];
+        [self addMenuRow:453 second:0];
         return;
     }
     BOOL solved = game.active && game.solved;
@@ -32,7 +43,7 @@ int menuKind = -1;
         int levels = variants ? VARIANT_LEVELS : SUDOKU_LEVELS;
         if (dailyMenu && supporter) [self addMenuRow:415 second:416];
         for (int level = 0; level < levels; level++) [self addMenuRow:400 + level second:!variants && !dailyMenu && hasHalf(level) ? 470 + level : 0];
-        if (supporter && !dailyMenu) [self addMenuRow:variants ? MENU_CLASSIC : 417 second:variants ? 417 : 0];
+        if (!dailyMenu) [self addMenuRow:variants ? MENU_CLASSIC : 417 second:variants ? 417 : 0];
         if ([self cancellable]) [self addMenuRow:406 second:0];
         [self addMenuRow:MENU_BACK second:0];
         return;
@@ -142,7 +153,11 @@ int menuKind = -1;
 }
 
 - (NSString *)gameName {
-    return variant ? text[S_VARIANT_NAME + variant->shape.kind] : @"";
+    return variant ? [self variantName:variant->shape.kind] : @"";
+}
+
+- (NSString *)variantName:(int)kind {
+    return text[kind == VARIANT_KIND_TINY ? S_VARIANT_TINY : S_VARIANT_NAME + kind];
 }
 
 - (NSArray *)titleTexts {
@@ -150,7 +165,7 @@ int menuKind = -1;
     if (menuPage == PAGE_SETTINGS) return @[text[S_SETTINGS]];
     if (menuPage == PAGE_LEVELS) {
         if (dailyMenu) return @[text[S_DAILY], daySolved(dailyDay) ? [NSString stringWithFormat:@"%@ \u2713", [self dateText:dailyDay]] : [self dateText:dailyDay]];
-        return @[menuKind >= 0 ? text[S_VARIANT_NAME + menuKind] : text[S_NEW]];
+        return @[menuKind >= 0 ? [self variantName:menuKind] : text[S_NEW]];
     }
     BOOL solved = game.active && game.solved;
     NSMutableArray *lines = [NSMutableArray array];
@@ -220,11 +235,12 @@ int menuKind = -1;
 
 - (void)menuAction:(int)t {
     if (variantsOpen) {
-        if (t >= 450 && t <= 452) {
-            menuKind = VARIANT_ORDER[t - 450];
+        int kind = variantOfTarget(t);
+        if (variantOpen(kind)) {
+            menuKind = kind;
             dailyMenu = NO;
         }
-        if ((t >= 450 && t <= 453) || t == 499) {
+        if (kind >= 0 || t == 453 || t == 499) {
             variantsOpen = NO;
             menuPage = PAGE_LEVELS;
             menuCursor = 0;
@@ -251,7 +267,7 @@ int menuKind = -1;
         [self startGame:t - 400];
     } else if (t >= 470 && t < 470 + SUDOKU_LEVELS && menuKind < 0 && !dailyMenu) {
         [self resumeHalf:t - 470];
-    } else if (t == 417 && supporter) {
+    } else if (t == 417 && !dailyMenu) {
         variantsOpen = YES;
         menuCursor = 0;
         [self setNeedsDisplay];
@@ -361,7 +377,7 @@ int menuKind = -1;
     if (target == MENU_BACK) return text[S_CANCEL];
     if (target == MENU_BOARD) return text[S_LEADERBOARD];
     if (target == 417) return text[S_VARIANTS];
-    if (target >= 450 && target <= 452) return text[S_VARIANT_NAME + VARIANT_ORDER[target - 450]];
+    if (variantOfTarget(target) >= 0) return [self variantName:variantOfTarget(target)];
     if (target == 411) return text[S_STATS];
     if (target == 412) return text[S_SHARE];
     if (target == MENU_BUY || (target >= MENU_TIP && target < MENU_TIP + TIPS)) return [self supportLabel:target spoken:NO];

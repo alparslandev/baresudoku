@@ -20,7 +20,7 @@ static NSString *const EN[] = {@"Easy", @"Medium", @"Hard", @"Expert", @"Undo", 
     @"Tip", @"Restore purchases", @"Thank you for your support!", @"Waiting for the App Store\u2026", @"Purchase failed",
     @"App Store is not available", @"No purchases to restore", @"Theme", @"Blue", @"Green", @"Purple", @"Teal", @"Beige", @"Navy", @"Olive", @"Pink",
     @"\u2039 Previous day", @"Next day \u203a", @"Variants", @"Only place for # in this diagonal", @"This cell is #",
-    @"Cage sum: #", @"Waiting for the store\u2026", @"The store is not available", @"Diagonal Sudoku", @"Killer Sudoku", @"Mini Sudoku 6\u00d76", @"Mistake limit", @"Mistakes", @"Continue", @"Settings", @"Finish", @"Redo", @"Leaderboard"};
+    @"Cage sum: #", @"Waiting for the store\u2026", @"The store is not available", @"Diagonal Sudoku", @"Killer Sudoku", @"Mini Sudoku 6\u00d76", @"Mistake limit", @"Mistakes", @"Continue", @"Settings", @"Finish", @"Redo", @"Mini Sudoku 3\u00d73", @"Leaderboard"};
 enum { TEXT_TOTAL = sizeof(EN) / sizeof(EN[0]) };
 static const unsigned char TEXT_SLOTS[] = {0, 1, 2, 3, S_UNDO, S_ERASE, S_NOTE, S_FILL, S_HINT, S_NEW, S_ERRORS, S_ON, S_OFF, S_CANCEL, S_SOLVED,
     S_PREPARING, S_WRONG, S_NAKED, S_ROW, S_COL, S_BOX, S_AGAIN, S_TECH, S_TECH + 1, S_RESTART, S_ROWLABEL, S_COLLABEL, S_LEFT,

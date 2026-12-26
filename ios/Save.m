@@ -58,7 +58,7 @@ BOOL restoreVariant(NSUserDefaults *defaults) {
     NSString *kindText = [defaults stringForKey:@"vk"] ?: @"";
     if (kindText.length == 0) return YES;
     int kind = kindText.intValue;
-    if (![kindText isEqualToString:@(kind).stringValue] || kind < 0 || kind > VARIANT_KIND_MINI) return NO;
+    if (![kindText isEqualToString:@(kind).stringValue] || kind < 0 || kind >= VARIANT_KINDS) return NO;
     Variant *v = malloc(sizeof(Variant));
     variant_init(v, kind, arc4random());
     if (kind == VARIANT_KIND_KILLER && !readCages(&v->shape, [defaults stringForKey:@"vc"] ?: @"")) {

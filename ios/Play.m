@@ -75,7 +75,7 @@ BOOL pricesFetched;
     menuPage = PAGE_MAIN;
     statsOpen = NO;
     idle = NO;
-    int kind = supporter ? menuKind : -1;
+    int kind = variantOpen(menuKind) ? menuKind : -1;
     NSString *day = dailyMenu && kind < 0 ? (supporter ? dailyDay : todayKey()) : @"";
     BOOL archive = day.length > 0 && ![day isEqualToString:todayKey()];
     game_pause(&game, nowMs());

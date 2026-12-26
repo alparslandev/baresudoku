@@ -96,18 +96,33 @@
         return;
     }
     if (step == 0) setSupporter(YES);
-    static const int menuSteps[3][2] = {{450, 401}, {451, 402}, {452, 400}};
+    static const int menuSteps[4][2] = {{450, 401}, {451, 402}, {452, 400}, {454, 400}};
     CGPoint hint = CGPointMake(toolX[4] + toolW / 2, toolY + toolH / 2);
     int round = step / 5, phase = step % 5;
-    if (round < 3) {
+    if (round < 4) {
         if (phase == 0) { if (!menuOpen) [self press:CGPointMake(topX + topW - topH * 0.45, topY + topH / 2)]; [self press:[self menuPointOf:417]]; }
         else if (phase == 1) [self press:[self menuPointOf:menuSteps[round][0]]];
         else if (phase == 2) [self press:[self menuPointOf:menuSteps[round][1]]];
         else if (phase == 3) { [self press:hint]; [self snapshot:[NSString stringWithFormat:@"v%d-hint", round]]; [self axDump:step]; }
         else { [self press:hint]; [self press:CGPointMake(toolX[3] + toolW / 2, toolY + toolH / 2)]; [self snapshot:[NSString stringWithFormat:@"v%d-notes", round]]; }
     }
+    if (step == 20) {
+        setSupporter(NO);
+        [self storeChanged];
+        if (!menuOpen) [self press:CGPointMake(topX + topW - topH * 0.45, topY + topH / 2)];
+        [self press:[self menuPointOf:417]];
+        [self layoutMenu];
+        NSLog(@"variants free: open=%d rows=%d killer=%d diagonal=%d mini=%d tiny=%d", variantsOpen, menuRows, !CGRectIsEmpty([self menuRectOf:450]), !CGRectIsEmpty([self menuRectOf:451]), !CGRectIsEmpty([self menuRectOf:452]), !CGRectIsEmpty([self menuRectOf:454]));
+        [self snapshot:@"v-free-menu"];
+    } else if (step == 21) {
+        [self press:[self menuPointOf:454]];
+        [self press:[self menuPointOf:400]];
+    } else if (step == 22) {
+        [self snapshot:@"v-free-tiny"];
+        [self axDump:step];
+    }
     NSLog(@"variants %d: kind=%d size=%d n=%d active=%d hint=%d menu=%d variantsOpen=%d", step, variant ? variant->shape.kind : -1, game.size, game.n, game.active, game.hintKind, menuOpen, variantsOpen);
-    if (step < 14) [self performSelector:@selector(variants:) withObject:@(step + 1) afterDelay:1.0];
+    if (step < 22) [self performSelector:@selector(variants:) withObject:@(step + 1) afterDelay:1.0];
 }
 
 - (void)snapshot:(NSString *)name {

@@ -18,7 +18,7 @@ enum { S_UNDO = 4, S_ERASE, S_NOTE, S_FILL, S_HINT, S_NEW, S_ERRORS, S_ON, S_OFF
     S_EXPLAIN, S_TIMER, S_COLOR, S_CORNER, S_RATE, S_SUPPORT_PERKS, S_BECOME,
     S_TIP, S_RESTORE, S_THANKS, S_STORE_WAIT, S_STORE_FAIL, S_STORE_OFF, S_NOTHING, S_THEME, S_THEME_NAME,
     S_PREV_DAY = S_THEME_NAME + THEMES, S_NEXT_DAY, S_VARIANTS, S_DIAG, S_REVEAL, S_CAGE, S_STORE_WAIT_ANY, S_STORE_OFF_ANY,
-    S_VARIANT_NAME, S_LIMIT = S_VARIANT_NAME + 3, S_MISTAKES, S_RESUME, S_SETTINGS, S_FINISH, S_REDO, S_LEADERBOARD };
+    S_VARIANT_NAME, S_LIMIT = S_VARIANT_NAME + 3, S_MISTAKES, S_RESUME, S_SETTINGS, S_FINISH, S_REDO, S_VARIANT_TINY, S_LEADERBOARD };
 enum { MENU_MAX = 14, TOOLS = 6 };
 enum { ROW_NONE, ROW_FINISH, ROW_REDO, ROW_TARGET = 303, REDO_KEY = 304 };
 enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK, G_SHARE, G_CLOSE, G_TROPHY, G_STAR, G_EYE, G_CLOCK, G_RESTORE };
@@ -142,6 +142,7 @@ int bestBefore(int level, int stored);
 extern BOOL supporter, tipped;
 extern int storeStatus;
 void setSupporter(BOOL active);
+BOOL variantOpen(int kind);
 void startStore(void);
 void loadStore(void);
 BOOL pricesDue(void);
@@ -184,6 +185,7 @@ extern int menuKind;
 - (int)menuFlatCount;
 - (int)menuFlatTarget:(int)index;
 - (NSString *)gameName;
+- (NSString *)variantName:(int)kind;
 - (NSArray *)titleTexts;
 - (void)drawMenu;
 - (int)menuTargetAt:(CGPoint)p;

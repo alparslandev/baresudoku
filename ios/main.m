@@ -75,7 +75,7 @@ BoardView *current;
     dailyDate = game.active ? ([defaults stringForKey:@"dd"] ?: @"") : @"";
     dailyMenu = dailyDate.length > 0 && !game.solved;
     supporter = [defaults boolForKey:@"sp"];
-    menuKind = supporter && variant ? variant->shape.kind : -1;
+    menuKind = variant && variantOpen(variant->shape.kind) ? variant->shape.kind : -1;
     showTimer = ![[defaults stringForKey:@"t"] isEqualToString:@"0"];
     tipped = [defaults boolForKey:@"tp"];
     theme = MAX(0, MIN(THEMES - 1, (int)[defaults integerForKey:@"th"]));

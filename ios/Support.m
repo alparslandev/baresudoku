@@ -173,7 +173,7 @@ BOOL pricesDue(void) {
 - (void)storeChanged {
     if (!supporter) {
         variantsOpen = NO;
-        menuKind = -1;
+        if (!variantOpen(menuKind)) menuKind = -1;
         if (dailyMenu) dailyDay = todayKey();
         menuCursor = 0;
     }
