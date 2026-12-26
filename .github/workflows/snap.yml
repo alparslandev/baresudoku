@@ -54,6 +54,13 @@ jobs:
           mkdir -p snap-test
           cp "${{ steps.build.outputs.snap }}" "$HOME/review.snap"
           review-tools.snap-review "$HOME/review.snap" | tee snap-test/review.log
+      - uses: snapcore/action-publish@v1
+        if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        with:
+          snap: ${{ steps.build.outputs.snap }}
+          release: stable
       - uses: actions/upload-artifact@v4
         if: always()
         with:
