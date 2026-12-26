@@ -97,7 +97,7 @@
 
 - (void)drawRing:(CGRect)r {
     CGContextRef c = UIGraphicsGetCurrentContext();
-    CGFloat w = cell * 0.08;
+    CGFloat w = MIN(cell, boardSize / 6) * 0.08;
     strokeSetup(c, cAccent, w);
     CGContextAddPath(c, [UIBezierPath bezierPathWithRoundedRect:CGRectInset(r, w * 0.6, w * 0.6) cornerRadius:w * 1.5].CGPath);
     CGContextStrokePath(c);

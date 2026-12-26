@@ -106,7 +106,7 @@ final class Grid {
         for (int pass = 0; pass < 2; pass++) {
             boolean thick = pass == 1;
             pen.paint.setColor(thick ? colors.thick : colors.line);
-            pen.paint.setStrokeWidth(cell * (thick ? 0.06f : 0.02f) * 9 / n);
+            pen.paint.setStrokeWidth(layout.boardSize * (thick ? 0.06f : 0.02f) * 9 / (n < 6 ? 36 : n * n));
             for (int k = 0; k <= n; k++) {
                 float p = k * cell;
                 if ((k % boxH == 0) == thick) c.drawLine(layout.boardX, layout.boardY + p, layout.boardX + layout.boardSize, layout.boardY + p, pen.paint);
@@ -114,7 +114,7 @@ final class Grid {
             }
         }
         if (sel >= 0 && (colors.highContrast || game.color[sel] != 0)) {
-            float w = cell * 0.08f;
+            float w = Math.min(cell, layout.boardSize / 6) * 0.08f;
             float x = layout.boardX + (sel % n) * cell;
             float y = layout.boardY + (sel / n) * cell;
             pen.paint.setColor(colors.accent);

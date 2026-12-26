@@ -100,7 +100,7 @@ static void drawBoard(void) {
     int boxH = shape ? shape->boxH : 3, boxW = shape ? shape->boxW : 3;
     for (int pass = 0; pass < 2; pass++) {
         bool thick = pass == 1;
-        float width = cell * (thick ? 0.06f : 0.02f) * 9 / n;
+        float width = boardSize * (thick ? 0.06f : 0.02f) * 9 / (n < 6 ? 36 : n * n);
         uint32_t color = thick ? cThick : cLine;
         for (int k = 0; k <= n; k++) {
             float p = k * cell;
@@ -109,7 +109,7 @@ static void drawBoard(void) {
         }
     }
     if (sel >= 0 && (highContrast || game.color[sel] != 0)) {
-        float w = cell * 0.08f;
+        float w = fminf(cell, boardSize / 6) * 0.08f;
         float x = boardX + (sel % n) * cell, y = boardY + (sel / n) * cell;
         strokeRect(x + w / 2, y + w / 2, x + cell - w / 2, y + cell - w / 2, cAccent, w);
     }

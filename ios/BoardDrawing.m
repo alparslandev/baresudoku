@@ -61,7 +61,7 @@
     for (int pass = 0; pass < 2; pass++) {
         BOOL thick = pass == 1;
         CGContextSetStrokeColorWithColor(c, (thick ? cThick : cLine).CGColor);
-        CGContextSetLineWidth(c, cell * (thick ? 0.06 : 0.02) * 9 / n);
+        CGContextSetLineWidth(c, boardSize * (thick ? 0.06 : 0.02) * 9 / (n < 6 ? 36 : n * n));
         for (int k = 0; k <= n; k++) {
             CGFloat p = k * cell;
             if ((k % boxH == 0) == thick) {
@@ -76,7 +76,7 @@
         CGContextStrokePath(c);
     }
     if (sel >= 0 && (highContrast || game.color[sel] != 0)) {
-        CGFloat w = cell * 0.08;
+        CGFloat w = MIN(cell, boardSize / 6) * 0.08;
         CGContextSetStrokeColorWithColor(c, cAccent.CGColor);
         CGContextSetLineWidth(c, w);
         CGContextStrokeRect(c, CGRectMake(boardX + (sel % n) * cell + w / 2, boardY + (sel / n) * cell + w / 2, cell - w, cell - w));
