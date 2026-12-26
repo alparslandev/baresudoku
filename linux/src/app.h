@@ -207,6 +207,7 @@ void upAt(float x, float y);
 bool handleKey(int key, int digit);
 
 void invalidate(void);
+#define SPONSOR_URL "https://github.com/sponsors/alparslandev"
 void openUrl(const char *url);
 void copyText(const char *s);
 void closeWindow(void);

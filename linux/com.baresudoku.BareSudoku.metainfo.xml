@@ -61,6 +61,7 @@
     </screenshot>
   </screenshots>
   <url type="homepage">https://baresudoku.com</url>
+  <url type="donation">https://github.com/sponsors/alparslandev</url>
   <url type="bugtracker">https://github.com/alparslandev/baresudoku/issues</url>
   <url type="vcs-browser">https://github.com/alparslandev/baresudoku</url>
   <categories>

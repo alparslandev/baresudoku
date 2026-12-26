@@ -70,12 +70,14 @@ static void buildMenu(void) {
         return;
     }
     if (solved) {
+        addMenuRow(&n, MENU_TIP, -1);
         addMenuRow(&n, 412, -1);
         addMenuRow(&n, MENU_NEW, -1);
         addMenuRow(&n, 411, -1);
         menuRows = n;
         return;
     }
+    addMenuRow(&n, MENU_TIP, -1);
     addMenuRow(&n, MENU_NEW, -1);
     addMenuRow(&n, 411, -1);
     addMenuRow(&n, 409, -1);
@@ -265,7 +267,7 @@ static int menuGlyph(int target) {
     if (target == 406) return G_RESTORE;
     if (target == 405) return G_EYE;
     if (target == 408) return G_CLOCK;
-    if (target == 419) return G_HEART;
+    if (target == 419 || target == MENU_TIP) return G_HEART;
     return G_NONE;
 }
 
@@ -280,6 +282,7 @@ static Str menuLabel(int target) {
     if (target == MENU_NEW) return format("%s", text[S_NEW]);
     if (target == MENU_SETTINGS) return format("%s", text[S_SETTINGS]);
     if (target == MENU_BACK) return format("%s", text[S_CANCEL]);
+    if (target == MENU_TIP) return format("%s", text[S_TIP]);
     if (target == 417) return format("%s", text[S_VARIANTS]);
     if (target >= 450 && target <= 452) return format("%s", text[S_VARIANT_NAME + VARIANT_ORDER[target - 450]]);
     if (target == 411) return format("%s", text[S_STATS]);
@@ -394,6 +397,8 @@ void menuAction(int t) {
         showPage(PAGE_LEVELS);
     } else if (t == MENU_SETTINGS) {
         showPage(PAGE_SETTINGS);
+    } else if (t == MENU_TIP) {
+        openUrl(SPONSOR_URL);
     } else if (t == MENU_BACK || (t == 499 && menuPage != PAGE_MAIN)) {
         showPage(PAGE_MAIN);
     } else if (t == MENU_CLASSIC) {
