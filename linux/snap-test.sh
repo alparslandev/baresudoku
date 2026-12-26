@@ -74,6 +74,18 @@ status=$?
 cat "$out/launch.log"
 test $status -eq 124 || fail launch "exited early with status $status"
 
+echo "== open url through the portal"
+apps=$HOME/.local/share/applications
+mkdir -p "$apps"
+rm -f /tmp/snap-opened-url
+printf '[Desktop Entry]\nType=Application\nName=Fake browser\nExec=sh -c "echo %%u > /tmp/snap-opened-url"\nMimeType=x-scheme-handler/https;\nNoDisplay=true\n' >"$apps/fake-browser.desktop"
+xdg-mime default fake-browser.desktop x-scheme-handler/https
+snap run --shell $snap -c 'gdbus call --session --dest org.freedesktop.portal.Desktop --object-path /org/freedesktop/portal/desktop --method org.freedesktop.portal.OpenURI.OpenURI "" "https://github.com/sponsors/alparslandev" "{}"' >"$out/portal.log" 2>&1
+echo "portal call status $?"
+cat "$out/portal.log"
+for i in $(seq 15); do test -s /tmp/snap-opened-url && break; sleep 1; done
+if test -s /tmp/snap-opened-url; then echo "opened: $(cat /tmp/snap-opened-url)"; else echo "WARN url not opened on the host"; fi
+
 cp -r "$common/shots" "$out/shots"
 sudo journalctl --no-pager -k 2>/dev/null | grep -i "apparmor=\"DENIED\"" | grep "profile=\"snap.$snap" >"$out/denials.log" || true
 echo "== apparmor denials"

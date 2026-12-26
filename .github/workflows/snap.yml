@@ -40,7 +40,7 @@ jobs:
       - name: Test tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb >/dev/null
+          sudo apt-get install -y -qq xvfb xdg-desktop-portal xdg-desktop-portal-gtk xdg-utils >/dev/null
       - name: Selftests
         run: sh linux/snap-test.sh "$PWD/snap-test"
       - name: Review
