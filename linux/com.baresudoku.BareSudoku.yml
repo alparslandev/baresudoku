@@ -56,6 +56,9 @@ modules:
         path: ../ios/Variant.h
         dest: ios
       - type: file
+        path: ../ios/Awake.h
+        dest: ios
+      - type: file
         path: ../ios/BoardView.h
         dest: ios
       - type: file
