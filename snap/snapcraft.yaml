@@ -1,0 +1,47 @@
+name: bare-sudoku
+title: Bare Sudoku
+base: core24
+grade: stable
+confinement: strict
+adopt-info: bare-sudoku
+license: GPL-3.0-or-later
+icon: linux/icon-512.png
+website: https://baresudoku.com
+donation: https://github.com/sponsors/alparslandev
+source-code: https://github.com/alparslandev/baresudoku
+issues: https://github.com/alparslandev/baresudoku/issues
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  bare-sudoku:
+    command: usr/bin/baresudoku
+    extensions: [gnome]
+    common-id: com.baresudoku.BareSudoku
+    desktop: usr/share/applications/com.baresudoku.BareSudoku.desktop
+
+parts:
+  bare-sudoku:
+    plugin: nil
+    source: .
+    build-packages:
+      - gcc
+    parse-info:
+      - usr/share/metainfo/com.baresudoku.BareSudoku.metainfo.xml
+    override-build: |
+      version=$(sed -n '/<key>CFBundleShortVersionString<\/key>/{n;s/.*<string>\(.*\)<\/string>.*/\1/p;}' ios/Info.plist)
+      test -n "$version"
+      craftctl set version="$version"
+      OUT="$CRAFT_PART_BUILD/out" sh linux/build.sh
+      install -Dm755 out/baresudoku "$CRAFT_PART_INSTALL/usr/bin/baresudoku"
+      install -Dm644 linux/com.baresudoku.BareSudoku.desktop "$CRAFT_PART_INSTALL/usr/share/applications/com.baresudoku.BareSudoku.desktop"
+      install -Dm644 linux/com.baresudoku.BareSudoku.metainfo.xml "$CRAFT_PART_INSTALL/usr/share/metainfo/com.baresudoku.BareSudoku.metainfo.xml"
+      install -Dm644 ios/icon.svg "$CRAFT_PART_INSTALL/usr/share/icons/hicolor/scalable/apps/com.baresudoku.BareSudoku.svg"
+      install -Dm644 linux/icon-512.png "$CRAFT_PART_INSTALL/usr/share/icons/hicolor/512x512/apps/com.baresudoku.BareSudoku.png"
+    prime:
+      - usr/bin/baresudoku
+      - usr/share/applications
+      - usr/share/metainfo
+      - usr/share/icons
