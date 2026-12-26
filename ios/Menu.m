@@ -1,8 +1,8 @@
 #include "BoardView.h"
 #include "Awake.h"
 
-static const int VARIANT_ORDER[4] = {VARIANT_KIND_KILLER, VARIANT_KIND_DIAGONAL, VARIANT_KIND_MINI, VARIANT_KIND_TINY};
-static const int VARIANT_ORDER_IDS[4] = {450, 451, 452, 454};
+static const int VARIANT_ORDER[VARIANT_KINDS] = {VARIANT_KIND_KILLER, VARIANT_KIND_DIAGONAL, VARIANT_KIND_MINI, VARIANT_KIND_TINY};
+static const int VARIANT_ORDER_IDS[VARIANT_KINDS] = {450, 451, 452, 454};
 static NSString *const ARCHIVE_FIRST = @"2025-01-01";
 static const CGFloat TEXT_ROW_SCALE = 0.62;
 
@@ -13,7 +13,7 @@ BOOL variantOpen(int kind) {
 }
 
 static int variantOfTarget(int target) {
-    for (int k = 0; k < 4; k++) if (VARIANT_ORDER_IDS[k] == target) return VARIANT_ORDER[k];
+    for (int k = 0; k < VARIANT_KINDS; k++) if (VARIANT_ORDER_IDS[k] == target) return VARIANT_ORDER[k];
     return -1;
 }
 
@@ -33,7 +33,7 @@ static int variantOfTarget(int target) {
 - (void)buildMenu {
     menuRows = 0;
     if (variantsOpen) {
-        for (int k = 0; k < 4; k++) if (variantOpen(VARIANT_ORDER[k])) [self addMenuRow:VARIANT_ORDER_IDS[k] second:0];
+        for (int k = 0; k < VARIANT_KINDS; k++) if (variantOpen(VARIANT_ORDER[k])) [self addMenuRow:VARIANT_ORDER_IDS[k] second:0];
         [self addMenuRow:453 second:0];
         return;
     }
