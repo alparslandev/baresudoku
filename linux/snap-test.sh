@@ -6,16 +6,14 @@ mkdir -p "$out"
 common=$HOME/snap/$snap/common
 mkdir -p "$common"
 uid=$(id -u)
+sudo loginctl enable-linger "$(id -un)"
 export XDG_RUNTIME_DIR=/run/user/$uid
-sudo mkdir -p "$XDG_RUNTIME_DIR"
-sudo chown "$uid" "$XDG_RUNTIME_DIR"
-chmod 700 "$XDG_RUNTIME_DIR"
+for i in $(seq 30); do test -S "$XDG_RUNTIME_DIR/bus" && break; sleep 1; done
+export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
 Xvfb :99 -screen 0 1280x1024x24 -ac -nolisten tcp >"$out/xvfb.log" 2>&1 &
 xvfb=$!
 export DISPLAY=:99
 sleep 2
-dbus-daemon --session --address="unix:path=$XDG_RUNTIME_DIR/bus" --fork --print-pid >"$out/dbus.pid"
-export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
 failed=0
 
 fail() {

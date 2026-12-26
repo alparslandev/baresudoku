@@ -40,7 +40,7 @@ jobs:
       - name: Test tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb dbus-daemon >/dev/null
+          sudo apt-get install -y -qq xvfb >/dev/null
       - name: Selftests
         run: sh linux/snap-test.sh "$PWD/snap-test"
       - name: Review
@@ -48,6 +48,10 @@ jobs:
         shell: bash
         run: |
           sudo snap install review-tools
+          sudo loginctl enable-linger "$(id -un)"
+          export XDG_RUNTIME_DIR=/run/user/$(id -u)
+          export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
+          mkdir -p snap-test
           cp "${{ steps.build.outputs.snap }}" "$HOME/review.snap"
           review-tools.snap-review "$HOME/review.snap" | tee snap-test/review.log
       - uses: actions/upload-artifact@v4
