@@ -441,7 +441,7 @@ int game_redo(Game *g) {
 }
 
 int game_finishable(const Game *g) {
-    if (!g->active || game_over(g)) return 0;
+    if (!g->active || game_over(g) || g->n < 4) return 0;
     int empty = 0;
     for (int i = 0; i < g->size; i++) {
         if (g->value[i] != 0) {

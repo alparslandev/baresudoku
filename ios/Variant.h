@@ -6,6 +6,8 @@
 #define VARIANT_KIND_DIAGONAL 0
 #define VARIANT_KIND_KILLER 1
 #define VARIANT_KIND_MINI 2
+#define VARIANT_KIND_TINY 3
+#define VARIANT_KINDS 4
 #define VARIANT_LEVELS 3
 #define VARIANT_UNIT_ROW 0
 #define VARIANT_UNIT_COL 1
@@ -70,6 +72,7 @@ typedef struct Variant {
 
 void variant_shape_init(VariantShape *s, int kind);
 void variant_set_cages(VariantShape *s, const int *cells, const int *sums, int count);
+int variant_free_kind(int kind);
 int variant_seen(const VariantShape *s, const int *values, int cell);
 int variant_cage_head(const VariantShape *s, int cell);
 void variant_init(Variant *v, int kind, uint32_t seed);

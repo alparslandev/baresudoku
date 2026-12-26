@@ -7,7 +7,7 @@ static Variant v;
 
 int main(int argc, char **argv) {
     int n = argc > 1 ? atoi(argv[1]) : 10;
-    for (int kind = 0; kind < 3; kind++) {
+    for (int kind = 0; kind < VARIANT_KINDS; kind++) {
         for (int level = 0; level < VARIANT_LEVELS; level++) {
             for (int seed = 1; seed <= n; seed++) {
                 variant_init(&v, kind, (uint32_t)(seed * 7919 + level));

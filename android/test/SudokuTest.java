@@ -230,7 +230,7 @@ final class SudokuTest {
     }
 
     static void variantTests() {
-        for (int kind = 0; kind < 3; kind++) {
+        for (int kind = 0; kind < Variant.KINDS; kind++) {
             for (int level = 0; level < Variant.LEVELS; level++) {
                 Variant v = new Variant(kind, 1000 + level);
                 int[] puzzle = v.generate(level);
@@ -278,6 +278,49 @@ final class SudokuTest {
         }
         Variant a = new Variant(Variant.KIND_MINI), b = new Variant(Variant.KIND_MINI);
         check(!Arrays.equals(a.generate(1), b.generate(1)), "tohumsuz iki varyant ayni bulmacayi uretti");
+        tinyTests();
+    }
+
+    static void tinyTests() {
+        check(Variant.freeKind(Variant.KIND_MINI) && Variant.freeKind(Variant.KIND_TINY), "mini varyantlar herkese acik degil");
+        check(!Variant.freeKind(Variant.KIND_KILLER) && !Variant.freeKind(Variant.KIND_DIAGONAL), "killer ya da diagonal herkese acildi");
+        Variant.Shape s = new Variant(Variant.KIND_TINY, 5).shape;
+        check(s.n == 3 && s.size == 9 && s.all == 7 && s.unitCount == 6, "3x3 sekli");
+        for (int u = 0; u < s.unitCount; u++) check(s.unitType[u] != Variant.UNIT_BOX, "3x3 seklinde kutu var");
+        for (int c = 0; c < s.size; c++) check(s.peerCount[c] == 4, "3x3 esi dort degil");
+        for (int level = 0; level < Variant.LEVELS; level++) {
+            for (int seed = 1; seed <= 40; seed++) {
+                Variant v = new Variant(Variant.KIND_TINY, seed * 31 + level);
+                int[] puzzle = v.generate(level);
+                int clues = 0;
+                for (int d : puzzle) {
+                    check(d >= 0 && d <= 3, "3x3 rakami 1-3 disinda");
+                    if (d != 0) clues++;
+                }
+                check(v.countSolutions(puzzle, 2) == 1, "3x3 tek cozumlu degil");
+                if (level == 0) check(clues == 6, "3x3 kolayda 6 veri yok");
+                if (level == 1) check(clues == 4, "3x3 ortada 4 veri yok");
+                if (level == 2) {
+                    check(clues >= 2 && clues <= 3, "3x3 zorda veri sayisi");
+                    for (int c = 0; c < 9; c++) {
+                        if (puzzle[c] == 0) continue;
+                        int d = puzzle[c];
+                        puzzle[c] = 0;
+                        check(v.countSolutions(puzzle, 2) != 1, "3x3 zor bulmaca en kucuk degil");
+                        puzzle[c] = d;
+                    }
+                }
+                Game g = new Game();
+                g.setShape(v.shape);
+                g.start(puzzle, Arrays.copyOf(v.solution, 9), level);
+                for (int c = 0; c < 9; c++) {
+                    g.select(c);
+                    if (g.value[c] == 0) g.enter(v.solution[c]);
+                    check(g.solved || !g.finishable(), "3x3 oyunda bitir cikti");
+                }
+                check(g.solved, "3x3 dogru rakamlarla cozulmedi");
+            }
+        }
     }
 
     static void check(boolean ok, String what) {

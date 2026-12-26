@@ -7,6 +7,8 @@ final class Variant {
     static final int KIND_DIAGONAL = 0;
     static final int KIND_KILLER = 1;
     static final int KIND_MINI = 2;
+    static final int KIND_TINY = 3;
+    static final int KINDS = 4;
     static final int LEVELS = 3;
     static final int UNIT_ROW = 0;
     static final int UNIT_COL = 1;
@@ -41,7 +43,7 @@ final class Variant {
 
         Shape(int kind) {
             this.kind = kind;
-            n = kind == KIND_MINI ? 6 : 9;
+            n = kind == KIND_MINI ? 6 : kind == KIND_TINY ? 3 : 9;
             boxH = kind == KIND_MINI ? 2 : 3;
             size = n * n;
             all = (1 << n) - 1;
@@ -55,7 +57,7 @@ final class Variant {
                 for (int k = 0; k < n; k++) unitCells[u * 9 + k] = k * n + c;
             }
             int across = n / boxW;
-            for (int b = 0; b < n; b++) {
+            for (int b = 0; b < n && kind != KIND_TINY; b++) {
                 int top = b / across * boxH, left = b % across * boxW;
                 int u = addUnit(UNIT_BOX);
                 for (int k = 0; k < n; k++) unitCells[u * 9 + k] = (top + k / boxW) * n + left + k % boxW;
@@ -126,6 +128,10 @@ final class Variant {
             int k = cageOf[cell];
             return k >= 0 && cageCells[k * 9] == cell;
         }
+    }
+
+    static boolean freeKind(int kind) {
+        return kind == KIND_MINI || kind == KIND_TINY;
     }
 
     final Shape shape;
@@ -382,6 +388,15 @@ final class Variant {
         }
     }
 
+    private static boolean needsGuess(Shape s, int level) {
+        return level == 2 && s.n > 3;
+    }
+
+    private static int keepClues(Shape s, int level) {
+        if (s.n == 3) return level == 0 ? 6 : level == 1 ? 4 : 0;
+        return level == 0 ? (s.n == 9 ? 36 : 18) : 0;
+    }
+
     private void dig(int level) {
         Shape s = shape;
         for (int c = 0; c < s.size; c++) {
@@ -389,12 +404,12 @@ final class Variant {
             order[c] = c;
         }
         shuffle(order, s.size);
-        int keep = level == 0 ? (s.n == 9 ? 36 : 18) : 0;
+        int keep = keepClues(s, level);
         int clues = s.size;
         for (int i = 0; i < s.size && clues > keep; i++) {
             int c = order[i], v = puzzle[c];
             puzzle[c] = 0;
-            boolean ok = countSolutions(puzzle, 2) == 1 && (level == 2 || singlesSolve(puzzle));
+            boolean ok = countSolutions(puzzle, 2) == 1 && (needsGuess(s, level) || singlesSolve(puzzle));
             if (ok) clues--;
             else puzzle[c] = v;
         }
@@ -430,7 +445,7 @@ final class Variant {
                 killerGivens(level);
             } else {
                 dig(level);
-                if (level == 2 && singlesSolve(puzzle)) continue;
+                if (needsGuess(s, level) && singlesSolve(puzzle)) continue;
             }
             if (countSolutions(puzzle, 2) != 1) continue;
             for (int c = 0; c < s.size; c++) solution[c] = full[c];

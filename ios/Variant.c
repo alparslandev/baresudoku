@@ -31,7 +31,7 @@ static void buildPeers(VariantShape *s) {
 void variant_shape_init(VariantShape *s, int kind) {
     memset(s, 0, sizeof(*s));
     s->kind = kind;
-    s->n = kind == VARIANT_KIND_MINI ? 6 : 9;
+    s->n = kind == VARIANT_KIND_MINI ? 6 : kind == VARIANT_KIND_TINY ? 3 : 9;
     s->boxH = kind == VARIANT_KIND_MINI ? 2 : 3;
     s->boxW = 3;
     s->size = s->n * s->n;
@@ -47,7 +47,7 @@ void variant_shape_init(VariantShape *s, int kind) {
         for (int k = 0; k < n; k++) s->unitCells[u * 9 + k] = k * n + c;
     }
     int across = n / s->boxW;
-    for (int b = 0; b < n; b++) {
+    for (int b = 0; b < n && kind != VARIANT_KIND_TINY; b++) {
         int top = b / across * s->boxH, left = b % across * s->boxW;
         int u = addUnit(s, VARIANT_UNIT_BOX);
         for (int k = 0; k < n; k++) s->unitCells[u * 9 + k] = (top + k / s->boxW) * n + left + k % s->boxW;
@@ -76,6 +76,10 @@ void variant_set_cages(VariantShape *s, const int *cells, const int *sums, int c
         if (k + 1 > s->cageCount) s->cageCount = k + 1;
     }
     buildPeers(s);
+}
+
+int variant_free_kind(int kind) {
+    return kind == VARIANT_KIND_MINI || kind == VARIANT_KIND_TINY;
 }
 
 int variant_seen(const VariantShape *s, const int *values, int cell) {
@@ -319,6 +323,15 @@ static int singlesSolve(Variant *v, const int *puzzle) {
     }
 }
 
+static int needsGuess(const VariantShape *s, int level) {
+    return level == 2 && s->n > 3;
+}
+
+static int keepClues(const VariantShape *s, int level) {
+    if (s->n == 3) return level == 0 ? 6 : level == 1 ? 4 : 0;
+    return level == 0 ? (s->n == 9 ? 36 : 18) : 0;
+}
+
 static void dig(Variant *v, int level) {
     const VariantShape *s = &v->shape;
     int *puzzle = v->puzzle, *order = v->order;
@@ -327,12 +340,12 @@ static void dig(Variant *v, int level) {
         order[c] = c;
     }
     shuffle(v, order, s->size);
-    int keep = level == 0 ? (s->n == 9 ? 36 : 18) : 0;
+    int keep = keepClues(s, level);
     int clues = s->size;
     for (int i = 0; i < s->size && clues > keep; i++) {
         int c = order[i], d = puzzle[c];
         puzzle[c] = 0;
-        int ok = variant_count_solutions(v, puzzle, 2) == 1 && (level == 2 || singlesSolve(v, puzzle));
+        int ok = variant_count_solutions(v, puzzle, 2) == 1 && (needsGuess(s, level) || singlesSolve(v, puzzle));
         if (ok) clues--;
         else puzzle[c] = d;
     }
@@ -389,7 +402,7 @@ void variant_generate(Variant *v, int level, int *out) {
             killerGivens(v, level);
         } else {
             dig(v, level);
-            if (level == 2 && singlesSolve(v, v->puzzle)) continue;
+            if (needsGuess(s, level) && singlesSolve(v, v->puzzle)) continue;
         }
         if (variant_count_solutions(v, v->puzzle, 2) != 1) continue;
         for (int c = 0; c < s->size; c++) v->solution[c] = v->full[c];

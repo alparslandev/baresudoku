@@ -364,7 +364,7 @@ final class Game {
     }
 
     boolean finishable() {
-        if (!active || over()) return false;
+        if (!active || over() || n < 4) return false;
         int empty = 0;
         for (int i = 0; i < size; i++) {
             if (value[i] != 0) {

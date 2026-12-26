@@ -579,8 +579,44 @@ static int unitsOk(const Variant *v, const int *grid) {
 static Variant variantA;
 static Variant variantB;
 
+static void tinyTests(void) {
+    check(variant_free_kind(VARIANT_KIND_MINI) && variant_free_kind(VARIANT_KIND_TINY), "mini varyantlar herkese acik degil");
+    check(!variant_free_kind(VARIANT_KIND_KILLER) && !variant_free_kind(VARIANT_KIND_DIAGONAL), "killer ya da diagonal herkese acildi");
+    Variant *v = &variantA;
+    variant_init(v, VARIANT_KIND_TINY, 5);
+    const VariantShape *s = &v->shape;
+    check(s->n == 3 && s->size == 9 && s->all == 7 && s->unitCount == 6, "3x3 sekli");
+    for (int u = 0; u < s->unitCount; u++) check(s->unitType[u] != VARIANT_UNIT_BOX, "3x3 seklinde kutu var");
+    for (int c = 0; c < s->size; c++) check(s->peerCount[c] == 4, "3x3 esi dort degil");
+    for (int level = 0; level < VARIANT_LEVELS; level++) {
+        for (int seed = 1; seed <= 40; seed++) {
+            variant_init(v, VARIANT_KIND_TINY, (uint32_t)(seed * 31 + level));
+            int puzzle[81] = {0};
+            variant_generate(v, level, puzzle);
+            int clues = 0;
+            for (int c = 0; c < 9; c++) {
+                check(puzzle[c] >= 0 && puzzle[c] <= 3, "3x3 rakami 1-3 disinda");
+                if (puzzle[c] != 0) clues++;
+            }
+            check(variant_count_solutions(v, puzzle, 2) == 1, "3x3 tek cozumlu degil");
+            if (level == 0) check(clues == 6, "3x3 kolayda 6 veri yok");
+            if (level == 1) check(clues == 4, "3x3 ortada 4 veri yok");
+            if (level == 2) {
+                check(clues >= 2 && clues <= 3, "3x3 zorda veri sayisi");
+                for (int c = 0; c < 9; c++) {
+                    if (puzzle[c] == 0) continue;
+                    int d = puzzle[c];
+                    puzzle[c] = 0;
+                    check(variant_count_solutions(v, puzzle, 2) != 1, "3x3 zor bulmaca en kucuk degil");
+                    puzzle[c] = d;
+                }
+            }
+        }
+    }
+}
+
 static void variantTests(void) {
-    for (int kind = 0; kind < 3; kind++) {
+    for (int kind = 0; kind < VARIANT_KINDS; kind++) {
         for (int level = 0; level < VARIANT_LEVELS; level++) {
             Variant *v = &variantA;
             variant_init(v, kind, (uint32_t)(1000 + level));
@@ -640,6 +676,7 @@ static void variantTests(void) {
         game_free(&g);
         free(saved);
     }
+    tinyTests();
     printf("Varyant testleri gecti\n");
 }
 
@@ -818,7 +855,7 @@ static void awakeTests(void) {
 }
 
 static void variantFinishTests(void) {
-    for (int kind = 0; kind < 3; kind++) {
+    for (int kind = 0; kind < VARIANT_KINDS; kind++) {
         Variant *v = &variantA;
         variant_init(v, kind, 91);
         int puzzle[81] = {0};
@@ -828,7 +865,14 @@ static void variantFinishTests(void) {
         game_set_shape(&g, &v->shape);
         game_start(&g, puzzle, v->solution, 1);
         check(!game_finishable(&g), "varyant yeni oyunda bitir cikti");
-        finishWalk(&g, "varyant bitir kosulu tek aday sayimiyla uyusmuyor");
+        if (kind == VARIANT_KIND_TINY) {
+            for (int c = 0; c < g.size; c++) {
+                game_select(&g, c);
+                if (g.value[c] == 0) game_enter(&g, v->solution[c]);
+                check(g.solved || !game_finishable(&g), "3x3 oyunda bitir cikti");
+            }
+            check(g.solved, "3x3 dogru rakamlarla cozulmedi");
+        } else finishWalk(&g, "varyant bitir kosulu tek aday sayimiyla uyusmuyor");
         game_restart(&g);
         int cell = 0;
         while (puzzle[cell] != 0) cell++;

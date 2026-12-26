@@ -4,7 +4,7 @@ final class VariantTrace {
     public static void main(String[] args) {
         int n = Integer.parseInt(args[0]);
         StringBuilder out = new StringBuilder();
-        for (int kind = 0; kind < 3; kind++) {
+        for (int kind = 0; kind < Variant.KINDS; kind++) {
             for (int level = 0; level < Variant.LEVELS; level++) {
                 for (int seed = 1; seed <= n; seed++) {
                     Variant v = new Variant(kind, seed * 7919 + level);
