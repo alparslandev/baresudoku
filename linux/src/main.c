@@ -280,7 +280,8 @@ int main(int argc, char **argv) {
     const char *scale = getenv("BARESUDOKU_SHOT_SCALE");
     if (scale) shotScale = (float)g_ascii_strtod(scale, NULL);
     if (shotScale <= 0) shotScale = 1;
-    app = GTK_APPLICATION(adw_application_new(APP_ID, selftestMode ? G_APPLICATION_NON_UNIQUE : G_APPLICATION_DEFAULT_FLAGS));
+    bool insideSnap = getenv("SNAP_NAME") != NULL;
+    app = GTK_APPLICATION(adw_application_new(APP_ID, selftestMode || insideSnap ? G_APPLICATION_NON_UNIQUE : G_APPLICATION_DEFAULT_FLAGS));
     g_signal_connect(app, "startup", G_CALLBACK(startup), NULL);
     g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
     g_signal_connect(app, "shutdown", G_CALLBACK(shutdown), NULL);
