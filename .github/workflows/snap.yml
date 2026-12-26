@@ -3,6 +3,8 @@ name: Snap
 on:
   workflow_dispatch:
   push:
+    branches:
+      - snap
     tags:
       - 'v*'
 
