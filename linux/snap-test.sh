@@ -59,7 +59,7 @@ for lang in en tr; do
   expect_line solve-$lang "^solved menu rows="
   expect_shots solve-$lang solved
   run_mode daily $lang
-  expect_line daily-$lang "^dailytest saved: daily=1 .* solved=1"
+  expect_line daily-$lang "^dailytest saved: .* same=1 solved=1"
 done
 
 echo "== default data dir"
@@ -75,7 +75,7 @@ cat "$out/launch.log"
 test $status -eq 124 || fail launch "exited early with status $status"
 
 cp -r "$common/shots" "$out/shots"
-sudo journalctl --no-pager -k 2>/dev/null | grep -i "apparmor=\"DENIED\"" | grep "$snap" >"$out/denials.log" || true
+sudo journalctl --no-pager -k 2>/dev/null | grep -i "apparmor=\"DENIED\"" | grep "profile=\"snap.$snap" >"$out/denials.log" || true
 echo "== apparmor denials"
 cat "$out/denials.log"
 kill $xvfb 2>/dev/null
