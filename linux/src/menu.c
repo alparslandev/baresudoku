@@ -1,0 +1,439 @@
+#include "app.h"
+
+static const char ARCHIVE_FIRST[] = "2025-01-01";
+int menuKind = -1;
+bool dailyMenu;
+char dailyDay[11];
+bool menuOpen, variantsOpen;
+static float menuX, menuW, menuTop, menuRowH, menuTitleH;
+int menuRows;
+int menuItems[MENU_MAX][THEMES + 1], menuItemCount[MENU_MAX];
+static float menuScale[MENU_MAX];
+int menuCursor;
+int menuPage;
+
+bool overlay(void) {
+    return menuOpen || (game.active && game.solved);
+}
+
+bool cancellable(void) {
+    return game.active && !game.solved;
+}
+
+static void addMenuRow(int *n, int a, int b) {
+    menuItems[*n][0] = a;
+    menuItemCount[*n] = 1;
+    menuScale[*n] = 1;
+    if (b >= 0) {
+        menuItems[*n][1] = b;
+        menuItemCount[*n] = 2;
+    }
+    (*n)++;
+}
+
+static int themeCount(void) {
+    return THEMES;
+}
+
+static int themeAt(int slot) {
+    return slot;
+}
+
+static void buildMenu(void) {
+    int n = 0;
+    if (variantsOpen) {
+        for (int k = 0; k < 4; k++) addMenuRow(&n, 450 + k, -1);
+        menuRows = n;
+        return;
+    }
+    bool solved = game.active && game.solved;
+    bool variants = menuKind >= 0;
+    if (menuPage == PAGE_LEVELS) {
+        int levels = variants ? VARIANT_LEVELS : SUDOKU_LEVELS;
+        if (dailyMenu) addMenuRow(&n, 415, 416);
+        for (int level = 0; level < levels; level++) addMenuRow(&n, 400 + level, !variants && !dailyMenu && hasHalf(level) ? 470 + level : -1);
+        if (!dailyMenu) addMenuRow(&n, variants ? MENU_CLASSIC : 417, variants ? 417 : -1);
+        if (cancellable()) addMenuRow(&n, 406, -1);
+        addMenuRow(&n, MENU_BACK, -1);
+        menuRows = n;
+        return;
+    }
+    if (menuPage == PAGE_SETTINGS) {
+        addMenuRow(&n, 405, 408);
+        addMenuRow(&n, 419, -1);
+        menuItems[n][0] = 441;
+        for (int slot = 0; slot < themeCount(); slot++) menuItems[n][slot + 1] = 460 + themeAt(slot);
+        menuScale[n] = 1;
+        menuItemCount[n++] = themeCount() + 1;
+        addMenuRow(&n, MENU_BACK, -1);
+        menuRows = n;
+        return;
+    }
+    if (solved) {
+        addMenuRow(&n, 412, -1);
+        addMenuRow(&n, MENU_NEW, -1);
+        addMenuRow(&n, 411, -1);
+        menuRows = n;
+        return;
+    }
+    addMenuRow(&n, MENU_NEW, -1);
+    addMenuRow(&n, 411, -1);
+    addMenuRow(&n, 409, -1);
+    addMenuRow(&n, MENU_SETTINGS, -1);
+    if (cancellable()) addMenuRow(&n, 407, -1);
+    menuRows = n;
+}
+
+static int titleTexts(Str *lines);
+
+static int titleLines(void) {
+    Str lines[TITLE_MAX];
+    return titleTexts(lines);
+}
+
+void layoutMenu(void) {
+    float base = fminf(viewW, viewH);
+    menuW = base * 0.82f;
+    buildMenu();
+    float span = 0;
+    for (int row = 0; row < menuRows; row++) span += menuScale[row];
+    float titleRows = 0.4f + titleLines() * 0.6f;
+    menuRowH = fminf(base * 0.095f, viewH * 0.94f / (titleRows + span + 0.4f));
+    menuTitleH = menuRowH * titleRows;
+    float total = menuTitleH + span * menuRowH + menuRowH * 0.4f;
+    menuX = (viewW - menuW) / 2;
+    menuTop = (viewH - total) / 2;
+}
+
+static float menuRowY(int row) {
+    float y = menuTop + menuTitleH;
+    for (int k = 0; k < row; k++) y += menuScale[k] * menuRowH;
+    return y;
+}
+
+static bool menuText(int target) {
+    return target == 441;
+}
+
+static Box menuRowRect(int row) {
+    float side = menuRowH * 0.4f;
+    return rectOf(menuX + side, menuRowY(row), menuW - 2 * side, menuRowH * menuScale[row]);
+}
+
+static float themeUnit(Box row) {
+    return fminf(row.h, (row.w - row.h * 0.1f) / (themeCount() + 2.2f));
+}
+
+static Box themeRect(int item, Box row) {
+    float h = row.h, right = row.x + row.w - h * 0.1f, unit = themeUnit(row);
+    int n = themeCount();
+    if (item == 0) return rectOf(row.x, row.y, right - n * unit - row.x, h);
+    return rectOf(right - (n - item + 1) * unit, row.y, unit, h);
+}
+
+static Box menuItemRect(int row, int item) {
+    int n = menuItemCount[row];
+    float side = menuRowH * 0.4f, gap = menuRowH * 0.12f;
+    if (menuItems[row][0] == 441) return themeRect(item, menuRowRect(row));
+    float w = (menuW - 2 * side - gap * (n - 1)) / n;
+    return rectOf(menuX + side + item * (w + gap), menuRowY(row), w, menuRowH * menuScale[row]);
+}
+
+static void drawThemeRow(Box row) {
+    float h = row.h, inset = h * 0.08f;
+    fillRect(row.x, row.y + inset, row.x + row.w, row.y + row.h - inset, cKey, h * 0.25f);
+    Box label = themeRect(0, row);
+    Str name = format("%s:", text[S_THEME]);
+    drawText(name.s, label.x + label.w / 2, label.y + label.h / 2, fit(name.s, h * 0.4f, label.w * 0.9f), cKeyText, 0);
+    float unit = themeUnit(row), dot = unit * 0.28f;
+    for (int slot = 0; slot < themeCount(); slot++) {
+        int k = themeAt(slot);
+        Box r = themeRect(slot + 1, row);
+        float x = r.x + r.w / 2, y = r.y + r.h / 2;
+        if (k == activeTheme()) {
+            float ring = dot + unit * 0.1f;
+            fillCircle(x, y, ring, cKeyText);
+            fillCircle(x, y, ring - unit * 0.045f, cKey);
+        }
+        fillCircle(x, y, dot, themeAccent(k));
+        if (k >= PAPER) fillCircle(x, y, dot * 0.72f, FULL_BG[k - PAPER]);
+    }
+}
+
+Box menuRectOf(int target) {
+    for (int row = 0; row < menuRows; row++) {
+        for (int item = 0; item < menuItemCount[row]; item++) if (menuItems[row][item] == target) return menuItemRect(row, item);
+    }
+    return rectOf(0, 0, 0, 0);
+}
+
+int menuFlatCount(void) {
+    int n = 0;
+    for (int row = 0; row < menuRows; row++) for (int item = 0; item < menuItemCount[row]; item++) if (!menuText(menuItems[row][item])) n++;
+    return n;
+}
+
+int menuFlatTarget(int index) {
+    for (int row = 0; row < menuRows; row++) {
+        for (int item = 0; item < menuItemCount[row]; item++) {
+            if (menuText(menuItems[row][item])) continue;
+            if (index-- == 0) return menuItems[row][item];
+        }
+    }
+    return -1;
+}
+
+const char *gameName(void) {
+    return variant ? text[S_VARIANT_NAME + variant->shape.kind] : "";
+}
+
+static int titleTexts(Str *lines) {
+    int count = 0;
+    if (variantsOpen) {
+        lines[count++] = format("%s", text[S_VARIANTS]);
+        return count;
+    }
+    if (menuPage == PAGE_SETTINGS) {
+        lines[count++] = format("%s", text[S_SETTINGS]);
+        return count;
+    }
+    if (menuPage == PAGE_LEVELS) {
+        if (dailyMenu) {
+            lines[count++] = format("%s", text[S_DAILY]);
+            Str date = dateText(dailyDay);
+            lines[count++] = daySolved(dailyDay) ? format("%s ✓", date.s) : date;
+        } else {
+            lines[count++] = format("%s", menuKind >= 0 ? text[S_VARIANT_NAME + menuKind] : text[S_NEW]);
+        }
+        return count;
+    }
+    bool solved = game.active && game.solved;
+    Str mistakes = format("%s: %d/%d", text[S_MISTAKES], game.mistakes, GAME_MISTAKES);
+    lines[count++] = game.active && game_lost(&game) ? mistakes : format("%s", solved ? text[S_SOLVED] : text[S_TITLE]);
+    if (solved) {
+        Str level = levelText(), clock = clockString(game_time(&game, 0));
+        lines[count++] = variant ? format("%s · %s  %s", gameName(), level.s, clock.s) : format("%s  %s", level.s, clock.s);
+        if (dailyDate[0]) lines[count++] = dateText(dailyDate);
+    }
+    int best = bestSeconds();
+    if (best > 0) lines[count++] = format("%s: %s", text[S_BEST], clockString((int64_t)best * 1000).s);
+    if (solved) lines[count++] = game.limited ? mistakes : format("%s: %d", text[S_MISTAKES], game.slips);
+    return count;
+}
+
+static bool menuEnabled(int target) {
+    if (target == 415) return strcmp(dailyDay, ARCHIVE_FIRST) > 0;
+    if (target == 416) return strcmp(dailyDay, todayKey().s) < 0;
+    return true;
+}
+
+static const char *glyphless(const char *label, int glyph) {
+    const char *mark = glyph == G_HEART ? "\u2665 " : glyph == G_STAR ? "\u2605 " : NULL;
+    return mark && strncmp(label, mark, strlen(mark)) == 0 ? label + strlen(mark) : label;
+}
+
+void drawLabel(const char *label, int glyph, Box r, float size, uint32_t color, int style) {
+    float maxWidth = r.w * 0.9f, cy = r.y + r.h / 2;
+    if (glyph != G_NONE) {
+        const char *bare = glyphless(label, glyph);
+        float font = fit(bare, size, maxWidth), wide = textWidth(bare, font, style);
+        float s = font * 0.62f, gap = font * 0.42f, room = s * 1.3f + gap;
+        float spare = maxWidth - wide;
+        if (spare < room && spare >= room * 0.6f) {
+            s *= spare / room;
+            gap *= spare / room;
+            room = spare;
+        }
+        if (spare >= room) {
+            float left = r.x + r.w / 2 - (wide + room) / 2;
+            drawGlyph(glyph, left + s * 0.65f, cy, s, color);
+            drawText(bare, left + room + wide / 2, cy, font, color, style);
+            return;
+        }
+    }
+    drawText(label, r.x + r.w / 2, cy, fit(label, size, maxWidth), color, style);
+}
+
+static int menuGlyph(int target) {
+    if (target == 412) return G_SHARE;
+    if (target == MENU_NEW) return G_PLUS;
+    if (target == 411) return G_CHART;
+    if (target == 409) return G_CALENDAR;
+    if (target == MENU_SETTINGS) return G_GEAR;
+    if (target == MENU_CLASSIC) return G_PLAY;
+    if (target == MENU_BACK || target == 407) return G_BACK;
+    if (target == 406) return G_RESTORE;
+    if (target == 405) return G_EYE;
+    if (target == 408) return G_CLOCK;
+    if (target == 419) return G_HEART;
+    return G_NONE;
+}
+
+static Str menuLabel(int target) {
+    if (target < 405) return format("%s", levelName(target - 400));
+    if (target >= 470 && target < 470 + SUDOKU_LEVELS) return format("%s", text[S_RESUME]);
+    if (target == 405) return format("%s: %s", text[S_ERRORS], text[game.showErrors ? S_ON : S_OFF]);
+    if (target == 408) return format("%s: %s", text[S_TIMER], text[showTimer ? S_ON : S_OFF]);
+    if (target == 419) return game.limited ? format("%s: %d", text[S_LIMIT], GAME_MISTAKES) : format("%s: %s", text[S_LIMIT], text[S_OFF]);
+    if (target == 409) return format("%s", text[S_DAILY]);
+    if (target == MENU_CLASSIC) return format("%s", text[S_PLAY]);
+    if (target == MENU_NEW) return format("%s", text[S_NEW]);
+    if (target == MENU_SETTINGS) return format("%s", text[S_SETTINGS]);
+    if (target == MENU_BACK) return format("%s", text[S_CANCEL]);
+    if (target == 417) return format("%s", text[S_VARIANTS]);
+    if (target >= 450 && target <= 452) return format("%s", text[S_VARIANT_NAME + VARIANT_ORDER[target - 450]]);
+    if (target == 411) return format("%s", text[S_STATS]);
+    if (target == 412) return format(shared ? "%s ✓" : "%s", text[S_SHARE]);
+    if (target == 441) return format("%s", text[S_THEME]);
+    if (target >= 460 && target < 460 + THEMES) return format("%s", text[S_THEME_NAME + target - 460]);
+    if (target == 415 || target == 416) return format("%s", text[target == 415 ? S_PREV_DAY : S_NEXT_DAY]);
+    return format("%s", text[target == 406 ? S_RESTART : S_CANCEL]);
+}
+
+void drawRing(Box r) {
+    float w = fmaxf(2, menuRowH * 0.06f);
+    strokeRoundRect(r.x + w * 0.6f, r.y + w * 0.6f, r.x + r.w - w * 0.6f, r.y + r.h - w * 0.6f, w * 1.5f, cAccent, w);
+}
+
+void drawMenu(void) {
+    fillArea(0, 0, viewW, viewH, cDim);
+    layoutMenu();
+    float bottom = menuRowY(menuRows) + menuRowH * 0.4f;
+    fillRect(menuX, menuTop, menuX + menuW, bottom, cPanel, menuRowH * 0.3f);
+    bool solved = game.active && game.solved;
+    float cx = menuX + menuW / 2;
+    Str lines[TITLE_MAX];
+    int count = titleTexts(lines);
+    float y = menuTop + menuRowH * 0.7f;
+    drawText(lines[0].s, cx, y, fit(lines[0].s, menuRowH * 0.5f, menuW * 0.9f), cKeyText, 1);
+    for (int k = 1; k < count; k++) {
+        y += menuRowH * 0.6f;
+        bool result = solved && k == 1;
+        drawText(lines[k].s, cx, y, fit(lines[k].s, menuRowH * (result ? 0.38f : 0.34f), menuW * 0.9f), result ? cAccent : cMuted, 0);
+    }
+    float inset = menuRowH * 0.08f;
+    for (int row = 0; row < menuRows; row++) {
+        if (menuItems[row][0] == 441) {
+            drawThemeRow(menuRowRect(row));
+            continue;
+        }
+        for (int item = 0; item < menuItemCount[row]; item++) {
+            int target = menuItems[row][item];
+            Box r = menuItemRect(row, item);
+            Str label = menuLabel(target);
+            fillRect(r.x, r.y + inset, r.x + r.w, r.y + r.h - inset, cKey, menuRowH * 0.25f);
+            drawLabel(label.s, menuGlyph(target), r, menuRowH * 0.4f, menuEnabled(target) ? cKeyText : cMuted, 0);
+        }
+    }
+    if (keyboardFocus) {
+        if (menuCursor > menuFlatCount() - 1) menuCursor = menuFlatCount() - 1;
+        if (menuCursor < 0) menuCursor = 0;
+        Box r = menuRectOf(menuFlatTarget(menuCursor));
+        drawRing(rectOf(r.x, r.y + inset, r.w, r.h - 2 * inset));
+    }
+}
+
+int menuTargetAt(float px, float py) {
+    layoutMenu();
+    float bottom = menuRowY(menuRows) + menuRowH * 0.4f;
+    if (px < menuX || px > menuX + menuW || py < menuTop || py > bottom) return 499;
+    for (int row = 0; row < menuRows; row++) {
+        for (int item = 0; item < menuItemCount[row]; item++) if (contains(menuItemRect(row, item), px, py)) return menuItems[row][item];
+    }
+    return -1;
+}
+
+void openMenu(void) {
+    menuOpen = true;
+    menuPage = PAGE_MAIN;
+    variantsOpen = false;
+    menuCursor = 0;
+    shared = false;
+    game_pause(&game, nowMs());
+    stopTimer();
+    invalidate();
+}
+
+void closeMenu(void) {
+    menuOpen = false;
+    menuPage = PAGE_MAIN;
+    statsOpen = false;
+    variantsOpen = false;
+    shared = false;
+    idle = false;
+    awake_input(nowMs());
+    resumeIfAllowed();
+}
+
+static void showPage(int page) {
+    menuPage = page;
+    menuCursor = 0;
+    invalidate();
+}
+
+void menuAction(int t) {
+    if (variantsOpen) {
+        if (t >= 450 && t <= 452) {
+            menuKind = VARIANT_ORDER[t - 450];
+            dailyMenu = false;
+        }
+        if ((t >= 450 && t <= 453) || t == 499) {
+            variantsOpen = false;
+            menuPage = PAGE_LEVELS;
+            menuCursor = 0;
+            invalidate();
+        }
+        return;
+    }
+    if (t == MENU_NEW || t == 409) {
+        dailyMenu = t == 409;
+        if (dailyMenu) {
+            menuKind = -1;
+            memcpy(dailyDay, todayKey().s, 11);
+        }
+        showPage(PAGE_LEVELS);
+    } else if (t == MENU_SETTINGS) {
+        showPage(PAGE_SETTINGS);
+    } else if (t == MENU_BACK || (t == 499 && menuPage != PAGE_MAIN)) {
+        showPage(PAGE_MAIN);
+    } else if (t == MENU_CLASSIC) {
+        menuKind = -1;
+        showPage(PAGE_LEVELS);
+    } else if (t >= 400 && t < 405) {
+        startGame(t - 400);
+    } else if (t >= 470 && t < 470 + SUDOKU_LEVELS && menuKind < 0 && !dailyMenu) {
+        resumeHalf(t - 470);
+    } else if (t == 405) {
+        game.showErrors = !game.showErrors;
+        saveGame();
+        invalidate();
+    } else if (t == 419) {
+        game.limited = !game.limited;
+        saveGame();
+        invalidate();
+    } else if (t == 408) {
+        showTimer = !showTimer;
+        prefSet("t", showTimer ? "1" : "0");
+        invalidate();
+    } else if (t == 417) {
+        variantsOpen = true;
+        menuCursor = 0;
+        invalidate();
+    } else if (t >= 460 && t < 460 + THEMES) {
+        setTheme(t - 460);
+    } else if (t == 411) {
+        statsOpen = true;
+        invalidate();
+    } else if (t == 412 && game.active && game.solved) {
+        share();
+    } else if ((t == 415 || t == 416) && menuEnabled(t)) {
+        memcpy(dailyDay, shiftDay(dailyDay, t == 415 ? -1 : 1).s, 11);
+        invalidate();
+    } else if (t == 406 && cancellable()) {
+        game_restart(&game);
+        saveGame();
+        closeMenu();
+    } else if ((t == 407 || t == 499) && cancellable()) {
+        closeMenu();
+    }
+}

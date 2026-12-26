@@ -1,0 +1,328 @@
+#include "app.h"
+
+const char *selftestMode;
+static int selftestStep;
+float shotW, shotH, shotScale = 1;
+static int demoDigit;
+
+static void snapshot(const char *name) {
+    const char *dir = getenv("BARESUDOKU_SHOTS");
+    if (!dir) return;
+    float saveW = viewW, saveH = viewH;
+    if (shotW > 0) {
+        viewW = shotW;
+        viewH = shotH;
+        layoutWidth(viewW, viewH);
+    }
+    int pw = (int)lroundf(viewW * shotScale), ph = (int)lroundf(viewH * shotScale);
+    cairo_surface_t *surface = cairo_image_surface_create(CAIRO_FORMAT_RGB24, pw, ph);
+    cairo_surface_set_device_scale(surface, shotScale, shotScale);
+    cairo_t *target = cairo_create(surface);
+    cairo_t *saved = cr;
+    canvasBegin(target);
+    paintAll();
+    cr = saved;
+    cairo_destroy(target);
+    char *path = g_strdup_printf("%s/%s.png", dir, name);
+    if (cairo_surface_write_to_png(surface, path) != CAIRO_STATUS_SUCCESS) fprintf(stderr, "snapshot %s: png failed\n", name);
+    g_free(path);
+    cairo_surface_destroy(surface);
+    viewW = saveW;
+    viewH = saveH;
+    layoutWidth(viewW, viewH);
+}
+
+static void press(float x, float y) {
+    downAt(x, y);
+    upAt(x, y);
+}
+
+static void pressMenu(int target) {
+    layoutMenu();
+    Box r = menuRectOf(target);
+    if (r.w <= 0 && !variantsOpen) {
+        bool levels = (target >= 400 && target < 405) || (target >= 470 && target < 475) || target == 415 || target == 416 || target == 417 || target == 406 || target == MENU_CLASSIC;
+        bool settings = target == 405 || target == 408 || target == 419 || (target >= 460 && target < 460 + THEMES);
+        menuPage = levels ? PAGE_LEVELS : settings ? PAGE_SETTINGS : PAGE_MAIN;
+        layoutMenu();
+        r = menuRectOf(target);
+    }
+    press(r.x + r.w / 2, r.y + r.h / 2);
+}
+
+static void pressCell(int i) {
+    press(boardX + (i % game.n + 0.5f) * cell, boardY + (i / game.n + 0.5f) * cell);
+}
+
+static void pressKey(int i) {
+    press(keyX[i] + keyW / 2, keyY[i] + keyH / 2);
+}
+
+static void pressTool(int i) {
+    press(toolX[i] + toolW / 2, toolY + toolH / 2);
+}
+
+static void pressMenuButton(void) {
+    press(topX + topW - topH * 0.45f, topY + topH / 2);
+}
+
+static void selftestRun(void);
+
+static gboolean selftestTick(void *data) {
+    selftestRun();
+    return G_SOURCE_REMOVE;
+}
+
+void selftestNext(int delayMs) {
+    runLater(delayMs, selftestTick, NULL);
+}
+
+void selftestStart(void) {
+    selftestNext(800);
+}
+
+static int dailyPhase;
+static int dailyGivens[81];
+
+static bool sameGivens(void) {
+    for (int i = 0; i < 81; i++) if (game.given[i] != dailyGivens[i]) return false;
+    return true;
+}
+
+static void openMenuForTest(void) {
+    if (!menuOpen) pressMenuButton();
+}
+
+static void dailyTest(void) {
+    int delay = 600;
+    int phase = dailyPhase;
+    if (phase == 0) {
+        fprintf(stderr, "dailytest launch: daily=%d date=%s day=%s solved=%d\n", dailyMenu, dailyDate, dailyDay, game.active && game.solved);
+        openMenuForTest();
+        if (!dailyMenu) pressMenu(409);
+        pressMenu(402);
+    } else if (phase == 1 || phase == 4) {
+        if (phase == 1 && dailyGivens[0] == 0 && dailyGivens[80] == 0) for (int i = 0; i < 81; i++) dailyGivens[i] = game.given[i];
+        if (game.active && !game.solved) {
+            pressTool(4);
+            pressTool(4);
+            delay = 20;
+            dailyPhase--;
+        } else {
+            delay = 2200;
+        }
+    } else if (phase == 2) {
+        fprintf(stderr, "dailytest solved: daily=%d date=%s\n", dailyMenu, dailyDate);
+        openMenuForTest();
+        pressMenu(402);
+    } else if (phase == 3) {
+        fprintf(stderr, "dailytest new game: daily=%d date=%s same=%d\n", dailyMenu, dailyDate, sameGivens());
+        openMenuForTest();
+        pressMenu(409);
+        pressMenu(402);
+    } else if (phase == 5) {
+        fprintf(stderr, "dailytest saved: daily=%d date=%s same=%d solved=%d\n", dailyMenu, dailyDate, sameGivens(), game.solved);
+    }
+    dailyPhase++;
+    if (phase < 5) selftestNext(delay);
+    else closeWindow();
+}
+
+static int halfGivens[81];
+
+static int filledCells(void) {
+    int n = 0;
+    for (int i = 0; i < 81; i++) if (game.value[i] != 0) n++;
+    return n;
+}
+
+static void halvesTest(int step) {
+    static int filled, errors;
+    if (step == 0) {
+        openMenuForTest();
+        pressMenu(400);
+    } else if (step == 1) {
+        pressTool(4);
+        pressTool(4);
+        filled = filledCells();
+        memcpy(halfGivens, game.given, sizeof halfGivens);
+        openMenuForTest();
+        pressMenu(401);
+    } else if (step == 2) {
+        fprintf(stderr, "halves medium: level=%d g0=%d g1=%d\n", game.level, prefStr("g0")[0] != 0, prefStr("g1")[0] != 0);
+        openMenuForTest();
+        pressMenu(405);
+        errors = game.showErrors;
+        layoutMenu();
+        fprintf(stderr, "halves menu: row0=%d,%d row1=%d\n", menuItemCount[0], menuItems[0][1], menuItemCount[1]);
+        pressMenu(470);
+    } else if (step == 3) {
+        bool same = memcmp(halfGivens, game.given, sizeof halfGivens) == 0;
+        fprintf(stderr, "halves resumed: level=%d same=%d filled=%d/%d errors=%d/%d g0=%d g1=%d menu=%d\n", game.level, same, filledCells(), filled, game.showErrors, errors, prefStr("g0")[0] != 0, prefStr("g1")[0] != 0, menuOpen);
+        openMenuForTest();
+        pressMenu(400);
+    } else if (step == 4) {
+        bool same = memcmp(halfGivens, game.given, sizeof halfGivens) == 0;
+        fprintf(stderr, "halves new easy: level=%d same=%d g0=%d g1=%d\n", game.level, same, prefStr("g0")[0] != 0, prefStr("g1")[0] != 0);
+        openMenuForTest();
+        pressMenu(409);
+        layoutMenu();
+        int pairs = 0;
+        for (int row = 0; row < menuRows; row++) if (menuItemCount[row] == 2 && menuItems[row][1] >= 470 && menuItems[row][1] < 475) pairs++;
+        fprintf(stderr, "halves daily menu: resume rows=%d\n", pairs);
+        pressMenu(MENU_NEW);
+        pressMenu(471);
+    } else {
+        fprintf(stderr, "halves medium again: level=%d g0=%d g1=%d menu=%d\n", game.level, prefStr("g0")[0] != 0, prefStr("g1")[0] != 0, menuOpen);
+    }
+    if (step < 5) selftestNext(400);
+    else closeWindow();
+}
+
+static void selftestRun(void) {
+    int step = selftestStep++;
+    if (pendingLevel >= 0) {
+        selftestStep = step;
+        selftestNext(300);
+        return;
+    }
+    if (strcmp(selftestMode, "demo") == 0) {
+        int given = 0;
+        while (given < 80 && game.given[given] == 0) given++;
+        if (step == 0) { forcedDark = 0; applyTheme(); pressMenu(402); }
+        else if (step <= 12) pressTool(4);
+        else if (step == 13) { pressCell(given); snapshot("1-board"); }
+        else if (step == 14) {
+            demoDigit = 1;
+            for (int d = 2; d <= 9; d++) if (game_remaining(&game, d) > game_remaining(&game, demoDigit)) demoDigit = d;
+            pressCell(given);
+            pressKey(demoDigit - 1);
+            snapshot("2-lock");
+        }
+        else if (step == 15) { pressKey(demoDigit - 1); pressTool(4); snapshot("3-hint"); }
+        else if (step == 16) { pressMenuButton(); snapshot("4-menu"); }
+        else if (step == 17) pressMenu(407);
+        else if (step == 18) { forcedDark = 1; applyTheme(); snapshot("5-dark"); }
+        fprintf(stderr, "demo %d: sel=%d sticky=%d hint=%d menu=%d size=%.0fx%.0f\n", step, game.selected, game.sticky, game.hintKind, menuOpen, viewW, viewH);
+        if (step < 18) selftestNext(400);
+        else closeWindow();
+        return;
+    }
+    if (strcmp(selftestMode, "solve") == 0) {
+        if (step == 0) pressMenu(400);
+        else if (game.active && !game.solved) {
+            pressTool(4);
+            pressTool(4);
+        }
+        fprintf(stderr, "solvetest %d: active=%d solved=%d\n", step, game.active, game.solved);
+        if (game.solved) {
+            snapshot("solved");
+            layoutMenu();
+            fprintf(stderr, "solved menu rows=%d stats=%s\n", menuRows, prefStr("st"));
+            closeWindow();
+        } else if (step < 400) selftestNext(20);
+        return;
+    }
+    if (strcmp(selftestMode, "variants") == 0) {
+        static const int menuSteps[3][2] = {{450, 401}, {451, 402}, {452, 400}};
+        int round = step / 5, phase = step % 5;
+        if (round < 3) {
+            if (phase == 0) {
+                if (round == 0) {
+                    menuKind = -1;
+                    if (!menuOpen) pressMenuButton();
+                    menuPage = PAGE_LEVELS;
+                    layoutMenu();
+                    fprintf(stderr, "variants open: offered=%d\n", menuRectOf(417).w > 0);
+                }
+                if (!menuOpen) pressMenuButton();
+                pressMenu(417);
+            }
+            else if (phase == 1) pressMenu(menuSteps[round][0]);
+            else if (phase == 2) pressMenu(menuSteps[round][1]);
+            else if (phase == 3) { pressTool(4); char name[32]; snprintf(name, sizeof name, "v%d-hint", round); snapshot(name); }
+            else { pressTool(4); pressTool(3); char name[32]; snprintf(name, sizeof name, "v%d-notes", round); snapshot(name); }
+        }
+        fprintf(stderr, "variants %d: kind=%d size=%d n=%d active=%d hint=%d menu=%d variantsOpen=%d\n", step, variant ? variant->shape.kind : -1, game.size, game.n, game.active, game.hintKind, menuOpen, variantsOpen);
+        if (step < 14) selftestNext(300);
+        else closeWindow();
+        return;
+    }
+    if (strcmp(selftestMode, "themes") == 0) {
+        if (step == 0) pressMenu(400);
+        else if (step == 1) { pressMenuButton(); snapshot("themes-main"); }
+        else if (step == 2) { pressMenu(MENU_NEW); snapshot("themes-new"); }
+        else if (step == 3) { pressMenu(MENU_BACK); pressMenu(MENU_SETTINGS); snapshot("themes-settings"); }
+        else if (step <= 6) {
+            pressMenu(460 + NAVY + step - 4);
+            char name[32];
+            snprintf(name, sizeof name, "themes-menu-%d", NAVY + step - 4);
+            snapshot(name);
+            pressMenu(MENU_BACK);
+            pressMenu(407);
+            pressCell(40);
+            snprintf(name, sizeof name, "themes-%d", NAVY + step - 4);
+            snapshot(name);
+            pressMenuButton();
+            pressMenu(MENU_SETTINGS);
+        }
+        fprintf(stderr, "themestest %d: theme=%d page=%d menu=%d rows=%d\n", step, theme, menuPage, menuOpen, menuRows);
+        if (step < 6) selftestNext(500);
+        else closeWindow();
+        return;
+    }
+    if (strcmp(selftestMode, "daily") == 0) {
+        dailyTest();
+        return;
+    }
+    if (strcmp(selftestMode, "finish") == 0) {
+        float rowX = msgX + msgW / 2, rowY = msgY + msgH / 2;
+        if (step == 0) { forcedDark = 0; applyTheme(); pressMenu(400); }
+        else if (step == 1) {
+            int moves = 0;
+            for (int i = 0; i < game.size && moves < 3; i++) {
+                if (game.value[i] != 0) continue;
+                game_select(&game, i);
+                game_enter(&game, game.solution[i]);
+                moves++;
+            }
+            game_select(&game, GAME_NONE);
+            pressTool(0);
+            pressTool(0);
+            snapshot("redo");
+        } else if (step == 2) { press(rowX, rowY); snapshot("redo-after"); }
+        else if (step == 3) {
+            for (int i = 0; i < game.size && !game_finishable(&game); i++) {
+                if (game.value[i] != 0) continue;
+                game_select(&game, i);
+                game_enter(&game, game.solution[i]);
+            }
+            game_select(&game, GAME_NONE);
+            finish(true);
+            snapshot("finish");
+        } else if (step == 4) { press(rowX, rowY); snapshot("finish-done"); }
+        fprintf(stderr, "finishtest %d: row=%d redo=%d finishable=%d solved=%d hist=%d\n", step, rowAction(), game.redoCount, game_finishable(&game), game.solved, game.histCount);
+        if (step < 4) selftestNext(500);
+        else closeWindow();
+        return;
+    }
+    if (strcmp(selftestMode, "halves") == 0) {
+        halvesTest(step);
+        return;
+    }
+    if (step == 0) pressMenu(400);
+    else if (step == 1) pressKey(2);
+    else if (step == 2) pressCell(0);
+    else if (step == 3) pressTool(2);
+    else if (step == 4) pressCell(1);
+    else if (step == 5) pressTool(4);
+    else if (step == 6) { pressMenuButton(); snapshot("menu"); }
+    else if (step == 7) { handleKey(KEY_DOWN, 0); snapshot("menu-keyboard"); }
+    else if (step == 8) pressMenu(407);
+    else if (step == 9) { pressMenuButton(); pressMenu(411); snapshot("stats"); }
+    else if (step == 10) { closeStats(); pressMenu(409); snapshot("daily"); }
+    else if (step == 11) { pressMenu(415); pressMenu(460 + 2); snapshot("archive-purple"); }
+    fprintf(stderr, "selftest %d: active=%d pending=%d sel=%d sticky=%d note=%d v0=%d given0=%d n1=%d given1=%d hint=%d menu=%d rows=%d theme=%d day=%s\n", step, game.active, pendingLevel, game.selected, game.sticky, game.noteMode, game.value[0], game.given[0], game.notes[1], game.given[1], game.hintKind, menuOpen, menuRows, theme, dailyDay);
+    if (step < 11) selftestNext(400);
+    else closeWindow();
+}
