@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Bare Sudoku
+GenericName=Sudoku
+Comment=Classic sudoku with no ads and no account
+Comment[tr]=Reklamsız ve üyeliksiz klasik sudoku
+Exec=baresudoku
+Icon=com.baresudoku.BareSudoku
+Terminal=false
+Categories=Game;LogicGame;
+Keywords=sudoku;puzzle;logic;numbers;offline;
+StartupNotify=true

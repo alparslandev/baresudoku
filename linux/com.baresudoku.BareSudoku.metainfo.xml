@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.baresudoku.BareSudoku</id>
+  <name>Bare Sudoku</name>
+  <summary>Classic sudoku with no ads and no account</summary>
+  <summary xml:lang="tr">Reklamsız ve üyeliksiz klasik sudoku</summary>
+  <developer id="com.baresudoku">
+    <name>Alparslan Selçuk Develioğlu</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <launchable type="desktop-id">com.baresudoku.BareSudoku.desktop</launchable>
+  <description>
+    <p>Bare Sudoku is a plain sudoku game. No ads, no account, no tracking and no internet needed.</p>
+    <p xml:lang="tr">Bare Sudoku sade bir sudoku oyunu. Reklam yok, üyelik yok, takip yok ve internet gerekmiyor.</p>
+    <p>Features:</p>
+    <p xml:lang="tr">Özellikler:</p>
+    <ul>
+      <li>Five levels from easy to master</li>
+      <li xml:lang="tr">Kolaydan ustaya beş seviye</li>
+      <li>A new daily sudoku every day</li>
+      <li xml:lang="tr">Her gün yeni bir günlük sudoku</li>
+      <li>Notes, corner notes, colors, undo and hints that explain the next step</li>
+      <li xml:lang="tr">Notlar, köşe notları, renkler, geri alma ve sıradaki adımı anlatan ipucu</li>
+      <li>Optional mistake marking, timer and mistake limit</li>
+      <li xml:lang="tr">İsteğe bağlı yanlış gösterme, zamanlayıcı ve yanlış hakkı</li>
+      <li>Full keyboard control</li>
+      <li xml:lang="tr">Klavyeyle tam kontrol</li>
+      <li>Eight color themes and 59 languages</li>
+      <li xml:lang="tr">Sekiz renk teması ve 59 dil</li>
+    </ul>
+  </description>
+  <screenshots>
+    <screenshot type="default">
+      <caption>A puzzle in progress</caption>
+      <image>https://raw.githubusercontent.com/alparslandev/baresudoku/main/linux/screenshots/game.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Menu</caption>
+      <image>https://raw.githubusercontent.com/alparslandev/baresudoku/main/linux/screenshots/menu.png</image>
+    </screenshot>
+  </screenshots>
+  <url type="homepage">https://baresudoku.com</url>
+  <url type="bugtracker">https://github.com/alparslandev/baresudoku/issues</url>
+  <url type="vcs-browser">https://github.com/alparslandev/baresudoku</url>
+  <categories>
+    <category>Game</category>
+    <category>LogicGame</category>
+  </categories>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <branding>
+    <color type="primary" scheme_preference="light">#e8f0fe</color>
+    <color type="primary" scheme_preference="dark">#1a3a6b</color>
+  </branding>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="3.3" date="2026-12-26">
+      <description>
+        <p>First Linux release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

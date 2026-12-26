@@ -1,0 +1,31 @@
+id: com.baresudoku.BareSudoku
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: baresudoku
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+modules:
+  - name: baresudoku
+    buildsystem: simple
+    build-commands:
+      - cc -O2 -Wall -DDATADIR='"/app/share"' main.c -o baresudoku $(pkg-config --cflags --libs gtk4 webkitgtk-6.0)
+      - install -Dm755 baresudoku /app/bin/baresudoku
+      - mkdir -p /app/share/baresudoku && cp -r site /app/share/baresudoku/site
+      - install -Dm644 com.baresudoku.BareSudoku.desktop /app/share/applications/com.baresudoku.BareSudoku.desktop
+      - install -Dm644 com.baresudoku.BareSudoku.metainfo.xml /app/share/metainfo/com.baresudoku.BareSudoku.metainfo.xml
+      - install -Dm644 site/icon.svg /app/share/icons/hicolor/scalable/apps/com.baresudoku.BareSudoku.svg
+      - install -Dm644 site/icon-512.png /app/share/icons/hicolor/512x512/apps/com.baresudoku.BareSudoku.png
+    sources:
+      - type: file
+        path: main.c
+      - type: file
+        path: com.baresudoku.BareSudoku.desktop
+      - type: file
+        path: com.baresudoku.BareSudoku.metainfo.xml
+      - type: dir
+        path: build/site
+        dest: site
