@@ -1,0 +1,60 @@
+name: Snap
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  snap:
+    name: Snap ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: snapcore/action-build@v1
+        id: build
+      - name: Snap metadata
+        run: |
+          ls -la *.snap
+          unsquashfs -cat "${{ steps.build.outputs.snap }}" meta/snap.yaml
+          unsquashfs -l "${{ steps.build.outputs.snap }}" | grep -E "meta/gui|usr/bin|usr/share" || true
+      - name: Install
+        run: |
+          sudo snap install gnome-46-2404 gtk-common-themes mesa-2404
+          sudo snap install --dangerous "${{ steps.build.outputs.snap }}"
+          sudo snap connect bare-sudoku:gnome-46-2404 gnome-46-2404:gnome-46-2404 || true
+          sudo snap connect bare-sudoku:gpu-2404 mesa-2404:gpu-2404 || true
+          for plug in gtk-3-themes icon-themes sound-themes; do sudo snap connect bare-sudoku:$plug gtk-common-themes:$plug || true; done
+          snap connections bare-sudoku
+      - name: Test tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb dbus-daemon >/dev/null
+      - name: Selftests
+        run: sh linux/snap-test.sh "$PWD/snap-test"
+      - name: Review
+        if: always()
+        shell: bash
+        run: |
+          sudo snap install review-tools
+          cp "${{ steps.build.outputs.snap }}" "$HOME/review.snap"
+          review-tools.snap-review "$HOME/review.snap" | tee snap-test/review.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bare-sudoku-${{ matrix.arch }}-snap
+          path: '*.snap'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bare-sudoku-${{ matrix.arch }}-test
+          path: snap-test
