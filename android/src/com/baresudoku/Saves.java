@@ -65,14 +65,13 @@ final class Saves {
         useVariant(null);
         String kindText = MainActivity.prefs.getString("vk", "");
         if (kindText.isEmpty()) return true;
-        if (!Flavor.supporter()) return false;
         int kind;
         try {
             kind = Integer.parseInt(kindText);
         } catch (NumberFormatException e) {
             return false;
         }
-        if (kind < 0 || kind > Variant.KIND_MINI) return false;
+        if (kind < 0 || kind >= Variant.KINDS || !MainActivity.variantOpen(kind)) return false;
         Variant v = new Variant(kind);
         if (kind == Variant.KIND_KILLER && !readCages(v.shape, MainActivity.prefs.getString("vc", ""))) return false;
         useVariant(v);

@@ -60,7 +60,7 @@ final class Words {
     static final int S_REVEAL = S_MASTER + 34;
     static final int S_CAGE = S_MASTER + 35;
     static final int S_VARIANT_NAME = S_MASTER + 36;
-    static final int[] VARIANT_ORDER = {Variant.KIND_KILLER, Variant.KIND_DIAGONAL, Variant.KIND_MINI};
+    static final int[] VARIANT_ORDER = {Variant.KIND_KILLER, Variant.KIND_DIAGONAL, Variant.KIND_MINI, Variant.KIND_TINY};
     static final String SITE = "https://baresudoku.com/";
     static final String[] EN = {"Easy", "Medium", "Hard", "Expert", "Undo", "Erase", "Notes", "Fill notes", "Hint",
         "New game", "Show mistakes", "On", "Off", "Cancel", "Solved!", "Preparing…", "This digit is wrong",
@@ -79,7 +79,7 @@ final class Words {
         "Explain", "Show timer", "Color", "Corner", "★ Rate Bare Sudoku", "Theme", "Blue", "Green", "Purple", "Teal", "Beige",
         "Mistake limit", "Mistakes", "Continue", "Settings", "Navy", "Olive", "Pink", "Finish", "Redo", "Leaderboard",
         "\u2039 Previous day", "Next day \u203a", "Variants", "Only place for # in this diagonal", "This cell is #", "Cage sum: #",
-        "Diagonal Sudoku", "Killer Sudoku", "Mini Sudoku 6\u00d76"};
+        "Diagonal Sudoku", "Killer Sudoku", "Mini Sudoku 6\u00d76", "Mini Sudoku 3\u00d73"};
     static final String[] DIGITS = {"", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
 
     final Game game;

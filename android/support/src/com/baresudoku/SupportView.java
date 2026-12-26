@@ -133,7 +133,7 @@ final class SupportView extends BoardView {
     void storeChanged() {
         if (!Store.supporter()) {
             menu.variantsOpen = false;
-            MainActivity.menuKind = -1;
+            if (!MainActivity.variantOpen(MainActivity.menuKind)) MainActivity.menuKind = -1;
             if (Daily.menu) Daily.day = Daily.today();
         }
         applyColors();

@@ -41,7 +41,7 @@ public class MainActivity extends Activity implements Runnable {
             Daily.menu = !Daily.date.isEmpty() && !game.solved;
             Daily.archive = game.active && prefs.getBoolean("da", false);
             boolean supporter = Flavor.supporter();
-            menuKind = supporter && variant != null ? variant.shape.kind : -1;
+            menuKind = variant != null && variantOpen(variant.shape.kind) ? variant.shape.kind : -1;
             Daily.day = supporter && Daily.menu ? Daily.date : Daily.today();
             Saves.loadHalves();
             showTimer = !"0".equals(prefs.getString("t", "1"));
@@ -137,7 +137,7 @@ public class MainActivity extends Activity implements Runnable {
         int[] puzzle;
         int[] solution;
         int rating = 0;
-        if (kind >= 0 && Flavor.supporter()) {
+        if (variantOpen(kind)) {
             shaped = new Variant(kind);
             puzzle = shaped.generate(level);
             solution = shaped.solution;
@@ -183,6 +183,10 @@ public class MainActivity extends Activity implements Runnable {
         }).start();
     }
 
+    static boolean variantOpen(int kind) {
+        return kind >= 0 && (Flavor.supporter() || Variant.freeKind(kind));
+    }
+
     static boolean themeOpen(int k) {
         return Flavor.supporter() || k == 0 || k == Colors.PAPER;
     }
@@ -194,7 +198,7 @@ public class MainActivity extends Activity implements Runnable {
     void generate(int level) {
         if (pendingLevel >= 0) return;
         boolean supporter = Flavor.supporter();
-        int kind = supporter ? menuKind : -1;
+        int kind = variantOpen(menuKind) ? menuKind : -1;
         pendingDaily = Daily.menu && kind < 0 ? (supporter ? Daily.day : Daily.today()) : "";
         pendingKind = kind;
         pendingLevel = level;

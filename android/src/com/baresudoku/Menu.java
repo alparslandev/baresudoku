@@ -18,8 +18,8 @@ final class Menu {
     static final int PREV_DAY = 415;
     static final int NEXT_DAY = 416;
     static final int VARIANTS = 417;
-    static final int VARIANT_FIRST = 450;
     static final int VARIANT_BACK = 453;
+    static final int[] VARIANT_IDS = {450, 451, 452, 454};
     static final int PAGE_MAIN = 0;
     static final int PAGE_LEVELS = 1;
     static final int PAGE_SETTINGS = 2;
@@ -63,16 +63,17 @@ final class Menu {
         boolean solved = game.active && game.solved;
         java.util.ArrayList<int[]> rows = new java.util.ArrayList<>();
         if (variantsOpen) {
-            for (int k = VARIANT_FIRST; k <= VARIANT_BACK; k++) rows.add(new int[] {k});
+            for (int k = 0; k < VARIANT_IDS.length; k++) if (MainActivity.variantOpen(VARIANT_ORDER[k])) rows.add(new int[] {VARIANT_IDS[k]});
+            rows.add(new int[] {VARIANT_BACK});
             return rows.toArray(new int[0][]);
         }
         boolean supporter = Flavor.supporter();
         if (page == PAGE_LEVELS) {
-            boolean variants = supporter && MainActivity.menuKind >= 0;
+            boolean variants = MainActivity.variantOpen(MainActivity.menuKind);
             int levels = variants ? Variant.LEVELS : Sudoku.LEVELS;
             if (Daily.menu && supporter) rows.add(new int[] {PREV_DAY, NEXT_DAY});
             for (int level = 0; level < levels; level++) rows.add(!variants && !Daily.menu && Saves.hasHalf(level) ? new int[] {400 + level, 470 + level} : new int[] {400 + level});
-            if (supporter && !Daily.menu) rows.add(variants ? new int[] {CLASSIC, VARIANTS} : new int[] {VARIANTS});
+            if (!Daily.menu) rows.add(variants ? new int[] {CLASSIC, VARIANTS} : new int[] {VARIANTS});
             if (cancellable()) rows.add(new int[] {406});
             rows.add(new int[] {BACK});
         } else if (page == PAGE_SETTINGS) {
@@ -157,7 +158,7 @@ final class Menu {
         if (variantsOpen) return new String[] {text[S_VARIANTS]};
         String[] lines = new String[titleLines()];
         int k = 0;
-        if (page == PAGE_LEVELS) lines[k++] = Daily.menu ? text[S_DAILY] : Flavor.supporter() && MainActivity.menuKind >= 0 ? text[S_VARIANT_NAME + MainActivity.menuKind] : text[S_NEW];
+        if (page == PAGE_LEVELS) lines[k++] = Daily.menu ? text[S_DAILY] : MainActivity.variantOpen(MainActivity.menuKind) ? text[S_VARIANT_NAME + MainActivity.menuKind] : text[S_NEW];
         else if (page == PAGE_SETTINGS) lines[k++] = text[S_SETTINGS];
         else lines[k++] = game.active && game.lost() ? words.mistakesLine() : text[solved ? S_SOLVED : S_TITLE];
         if (solved) lines[k++] = (MainActivity.variant != null ? words.gameName() + " \u00b7 " : "") + words.levelText() + "  " + clock(game.time(0));
@@ -273,6 +274,11 @@ final class Menu {
         return true;
     }
 
+    static int variantOf(int id) {
+        for (int k = 0; k < VARIANT_IDS.length; k++) if (VARIANT_IDS[k] == id) return VARIANT_ORDER[k];
+        return -1;
+    }
+
     void closeVariants() {
         variantsOpen = false;
         cursor = 0;
@@ -283,11 +289,12 @@ final class Menu {
 
     void action(int t) {
         if (variantsOpen) {
-            if (t >= VARIANT_FIRST && t < VARIANT_BACK) {
-                MainActivity.menuKind = VARIANT_ORDER[t - VARIANT_FIRST];
+            int kind = variantOf(t);
+            if (MainActivity.variantOpen(kind)) {
+                MainActivity.menuKind = kind;
                 Daily.menu = false;
             }
-            if ((t >= VARIANT_FIRST && t <= VARIANT_BACK) || t == 499) closeVariants();
+            if (kind >= 0 || t == VARIANT_BACK || t == 499) closeVariants();
             return;
         }
         if (t == NEW_GAME) {
@@ -296,7 +303,7 @@ final class Menu {
         } else if (t == CLASSIC) {
             MainActivity.menuKind = -1;
             showPage(PAGE_LEVELS);
-        } else if (t == VARIANTS && Flavor.supporter()) {
+        } else if (t == VARIANTS && !Daily.menu) {
             variantsOpen = true;
             cursor = 0;
             view.invalidate();
@@ -387,7 +394,7 @@ final class Menu {
         if (id == 409) return text[S_DAILY];
         if (id == CLASSIC) return text[S_PLAY];
         if (id == VARIANTS) return text[S_VARIANTS];
-        if (id >= VARIANT_FIRST && id < VARIANT_BACK) return text[S_VARIANT_NAME + VARIANT_ORDER[id - VARIANT_FIRST]];
+        if (variantOf(id) >= 0) return text[S_VARIANT_NAME + variantOf(id)];
         if (id == PREV_DAY || id == NEXT_DAY) return text[id == PREV_DAY ? S_PREV_DAY : S_NEXT_DAY];
         if (id == NEW_GAME) return text[S_NEW];
         if (id == SETTINGS) return text[S_SETTINGS];
