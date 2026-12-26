@@ -13,6 +13,8 @@ export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
 Xvfb :99 -screen 0 1280x1024x24 -ac -nolisten tcp >"$out/xvfb.log" 2>&1 &
 xvfb=$!
 export DISPLAY=:99
+export XDG_CURRENT_DESKTOP=GNOME
+systemctl --user import-environment DISPLAY XDG_CURRENT_DESKTOP
 sleep 2
 failed=0
 
