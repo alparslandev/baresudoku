@@ -18,12 +18,16 @@
     <ul>
       <li>Five levels from easy to master</li>
       <li xml:lang="tr">Kolaydan ustaya beş seviye</li>
-      <li>A new daily sudoku every day</li>
-      <li xml:lang="tr">Her gün yeni bir günlük sudoku</li>
+      <li>A new daily sudoku every day, with an archive of past days</li>
+      <li xml:lang="tr">Her gün yeni bir günlük sudoku ve geçmiş günlerin arşivi</li>
+      <li>Killer, Diagonal and Mini 6x6 variants</li>
+      <li xml:lang="tr">Killer, Diagonal ve Mini 6x6 çeşitleri</li>
       <li>Notes, corner notes, colors, undo and hints that explain the next step</li>
       <li xml:lang="tr">Notlar, köşe notları, renkler, geri alma ve sıradaki adımı anlatan ipucu</li>
       <li>Optional mistake marking, timer and mistake limit</li>
       <li xml:lang="tr">İsteğe bağlı yanlış gösterme, zamanlayıcı ve yanlış hakkı</li>
+      <li>Statistics with best and average times</li>
+      <li xml:lang="tr">En iyi ve ortalama süreli istatistikler</li>
       <li>Full keyboard control</li>
       <li xml:lang="tr">Klavyeyle tam kontrol</li>
       <li>Eight color themes and 59 languages</li>
@@ -32,12 +36,28 @@
   </description>
   <screenshots>
     <screenshot type="default">
-      <caption>A puzzle in progress</caption>
+      <caption>A puzzle in progress with a hint</caption>
       <image>https://raw.githubusercontent.com/alparslandev/baresudoku/main/linux/screenshots/game.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Dark theme</caption>
+      <image>https://raw.githubusercontent.com/alparslandev/baresudoku/main/linux/screenshots/dark.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Killer sudoku with notes</caption>
+      <image>https://raw.githubusercontent.com/alparslandev/baresudoku/main/linux/screenshots/killer.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Paper theme</caption>
+      <image>https://raw.githubusercontent.com/alparslandev/baresudoku/main/linux/screenshots/paper.png</image>
     </screenshot>
     <screenshot>
       <caption>Menu</caption>
       <image>https://raw.githubusercontent.com/alparslandev/baresudoku/main/linux/screenshots/menu.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Settings and color themes</caption>
+      <image>https://raw.githubusercontent.com/alparslandev/baresudoku/main/linux/screenshots/settings.png</image>
     </screenshot>
   </screenshots>
   <url type="homepage">https://baresudoku.com</url>
