@@ -12,20 +12,64 @@ modules:
   - name: baresudoku
     buildsystem: simple
     build-commands:
-      - cc -O2 -Wall -DDATADIR='"/app/share"' main.c -o baresudoku $(pkg-config --cflags --libs gtk4 webkitgtk-6.0)
-      - install -Dm755 baresudoku /app/bin/baresudoku
-      - mkdir -p /app/share/baresudoku && cp -r site /app/share/baresudoku/site
-      - install -Dm644 com.baresudoku.BareSudoku.desktop /app/share/applications/com.baresudoku.BareSudoku.desktop
-      - install -Dm644 com.baresudoku.BareSudoku.metainfo.xml /app/share/metainfo/com.baresudoku.BareSudoku.metainfo.xml
-      - install -Dm644 site/icon.svg /app/share/icons/hicolor/scalable/apps/com.baresudoku.BareSudoku.svg
-      - install -Dm644 site/icon-512.png /app/share/icons/hicolor/512x512/apps/com.baresudoku.BareSudoku.png
+      - sh linux/build.sh
+      - install -Dm755 linux/build/baresudoku /app/bin/baresudoku
+      - install -Dm644 linux/com.baresudoku.BareSudoku.desktop /app/share/applications/com.baresudoku.BareSudoku.desktop
+      - install -Dm644 linux/com.baresudoku.BareSudoku.metainfo.xml /app/share/metainfo/com.baresudoku.BareSudoku.metainfo.xml
+      - install -Dm644 ios/icon.svg /app/share/icons/hicolor/scalable/apps/com.baresudoku.BareSudoku.svg
+      - install -Dm644 linux/icon-512.png /app/share/icons/hicolor/512x512/apps/com.baresudoku.BareSudoku.png
     sources:
+      - type: dir
+        path: src
+        dest: linux/src
       - type: file
-        path: main.c
+        path: build.sh
+        dest: linux
+      - type: file
+        path: texts.sh
+        dest: linux
       - type: file
         path: com.baresudoku.BareSudoku.desktop
+        dest: linux
       - type: file
         path: com.baresudoku.BareSudoku.metainfo.xml
-      - type: dir
-        path: build/site
-        dest: site
+        dest: linux
+      - type: file
+        path: icon-512.png
+        dest: linux
+      - type: file
+        path: ../ios/Sudoku.c
+        dest: ios
+      - type: file
+        path: ../ios/Sudoku.h
+        dest: ios
+      - type: file
+        path: ../ios/Game.c
+        dest: ios
+      - type: file
+        path: ../ios/Game.h
+        dest: ios
+      - type: file
+        path: ../ios/Variant.c
+        dest: ios
+      - type: file
+        path: ../ios/Variant.h
+        dest: ios
+      - type: file
+        path: ../ios/BoardView.h
+        dest: ios
+      - type: file
+        path: ../ios/Theme.m
+        dest: ios
+      - type: file
+        path: ../ios/Menu.m
+        dest: ios
+      - type: file
+        path: ../ios/Language.m
+        dest: ios
+      - type: file
+        path: ../ios/Texts.h
+        dest: ios
+      - type: file
+        path: ../ios/icon.svg
+        dest: ios
