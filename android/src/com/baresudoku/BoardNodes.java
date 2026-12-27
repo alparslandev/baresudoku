@@ -133,7 +133,7 @@ final class BoardNodes extends AccessibilityNodeProvider {
             return ids;
         }
         if (view.why.live()) {
-            int[] ids = new int[4 + game.size];
+            int[] ids = new int[5 + game.size];
             int n = 0;
             ids[n++] = 301;
             ids[n++] = Why.BODY;
