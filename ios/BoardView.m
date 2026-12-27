@@ -60,6 +60,8 @@
     if (cursor < 100 && cursor >= game.size) cursor = game.size / 2;
     if (cursor >= 100 + game.n && cursor < 109) cursor = 99 + game.n;
     if (cursor == ROW_TARGET && [self rowAction] == ROW_NONE) cursor = 200;
+    if (cursor >= WHY_PREV && cursor <= WHY_BODY && ![self whyLive]) cursor = 302;
+    if (cursor == 302 && ![self explainable]) cursor = 204;
 }
 
 - (int)rowAction {
@@ -162,9 +164,13 @@
     } else if (game.active) {
         [self drawBoard];
     }
-    [self drawMessage];
-    [self drawTools];
-    [self drawKeys];
+    if ([self whyLive]) {
+        [self drawWhy];
+    } else {
+        [self drawMessage];
+        [self drawTools];
+        [self drawKeys];
+    }
 #if TARGET_OS_TV
     if (!generating && ![self overlay]) [self drawRing:[self targetRect:cursor]];
 #endif
@@ -181,6 +187,7 @@
     if (x >= boardX && x < boardX + boardSize && y >= boardY && y < boardY + boardSize) {
         return MIN(n - 1, (int)((y - boardY) / cell)) * n + MIN(n - 1, (int)((x - boardX) / cell));
     }
+    if ([self whyLive]) return [self whyTargetAt:p];
     if (x >= msgX && x < msgX + msgW && y >= msgY && y < msgY + msgH && [self rowAction] != ROW_NONE) return ROW_TARGET;
     for (int i = 0; i < n; i++) {
         CGFloat keyLeft = keyX[i] - (i == 0 ? keySlopSide : 0);
@@ -200,6 +207,8 @@
     if (t < 109) return CGRectMake(keyX[t - 100], keyY[t - 100], keyW, keyH);
     if (t < 200 + TOOLS) return CGRectMake(toolX[t - 200], toolY, toolW, toolH);
     if (t == ROW_TARGET) return [self rowRect];
+    if (t >= WHY_PREV && t <= WHY_BODY) return [self whyRect:t];
+    if (t == 302) return CGRectMake(msgX, msgY, msgW, msgH);
     return CGRectMake(topX + topW - topH * 0.9, topY, topH * 0.9, topH);
 }
 

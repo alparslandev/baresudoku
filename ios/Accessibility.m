@@ -95,6 +95,19 @@
     if (game.active && game.limited) top = [NSString stringWithFormat:@"%@, %@", top, [self mistakesLine]];
     [list addObject:[self axElement:301 frame:CGRectMake(topX, topY, topW - topH * 0.9, topH) label:top value:nil traits:UIAccessibilityTraitStaticText | UIAccessibilityTraitUpdatesFrequently]];
     [list addObject:[self axElement:300 frame:[self targetRect:300] label:text[S_NEW] value:nil traits:UIAccessibilityTraitButton]];
+    if ([self whyLive]) {
+        [list addObject:[self axElement:WHY_BODY frame:[self whyRect:WHY_BODY] label:[self whySpoken] value:nil traits:UIAccessibilityTraitStaticText]];
+        for (int i = 0; i < game.size; i++) {
+            NSString *label = [NSString stringWithFormat:@"%@ %d, %@ %d", text[S_ROWLABEL], i / game.n + 1, text[S_COLLABEL], i % game.n + 1];
+            [list addObject:[self axElement:i frame:[self targetRect:i] label:label value:game.active ? [self cellValue:i] : nil traits:UIAccessibilityTraitStaticText]];
+        }
+        for (int t = WHY_PREV; t <= WHY_CLOSE; t++) {
+            UIAccessibilityTraits traits = UIAccessibilityTraitButton;
+            if ((t == WHY_PREV && whyPage == 0) || (t == WHY_NEXT && whyPage >= (int)whyPages.count - 1)) traits |= UIAccessibilityTraitNotEnabled;
+            [list addObject:[self axElement:t frame:[self whyRect:t] label:[self whyLabel:t] value:nil traits:traits]];
+        }
+        return list;
+    }
     if (game.active && game_hint_active(&game)) {
         NSString *message = [self hintMessage];
         if (game.hintKind == HINT_PLACE) message = [NSString stringWithFormat:@"%@. %@", message, text[S_AGAIN]];
@@ -143,6 +156,10 @@
         if (statsOpen) {
             if (t == 431) [self closeStats];
         } else if (t >= 400 && t != 410 && t != 420 && ![self menuText:t]) [self menuAction:t];
+        return;
+    }
+    if (t >= WHY_PREV && t <= WHY_BODY) {
+        if ([self whyLive]) [self act:t];
         return;
     }
     if (t < 100) [self finish:game_tap(&game, t)];

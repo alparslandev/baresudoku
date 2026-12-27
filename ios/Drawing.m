@@ -56,7 +56,7 @@ void strokeSetup(CGContextRef c, UIColor *color, CGFloat width) {
     CGContextSetLineJoin(c, kCGLineJoinRound);
 }
 
-static void drawGlyph(int kind, CGFloat cx, CGFloat cy, CGFloat s, UIColor *color) {
+void drawGlyph(int kind, CGFloat cx, CGFloat cy, CGFloat s, UIColor *color) {
     CGContextRef c = UIGraphicsGetCurrentContext();
     strokeSetup(c, color, s * 0.18);
     CGContextSetFillColorWithColor(c, color.CGColor);

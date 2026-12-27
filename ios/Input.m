@@ -80,7 +80,7 @@
     CGFloat bestScore = 1e9;
     BOOL row = [self rowAction] != ROW_NONE;
     for (int t = 0; t <= ROW_TARGET; t++) {
-        if (t == from || (t >= game.size && t < 100) || (t >= 100 + game.n && t < 200) || (t >= 200 + TOOLS && t < 300) || t == 301 || t == 302 || (t == ROW_TARGET && !row)) continue;
+        if (t == from || (t >= game.size && t < 100) || (t >= 100 + game.n && t < 200) || (t >= 200 + TOOLS && t < 300) || t == 301 || (t == 302 && ![self explainable]) || (t == ROW_TARGET && !row)) continue;
         CGRect b = [self targetRect:t];
         CGFloat dx = CGRectGetMidX(b) - ax, dy = CGRectGetMidY(b) - ay;
         CGFloat primary = dir == 0 ? -dy : dir == 1 ? dy : dir == 2 ? -dx : dx;
@@ -156,6 +156,18 @@
     }
     if (pendingLevel >= 0) return !menu;
     [self input];
+    if (![self overlay] && [self whyLive]) {
+        if (dir == 2 || dir == 3) {
+            [self act:dir == 2 ? WHY_PREV : WHY_NEXT];
+            return YES;
+        }
+        if (select || menu || escape || play) {
+            [self act:WHY_CLOSE];
+            return YES;
+        }
+        if (dir >= 0) return YES;
+        [self hideWhy];
+    }
     if ([self overlay]) {
         if (statsOpen) {
             if (select || menu || escape || play) {

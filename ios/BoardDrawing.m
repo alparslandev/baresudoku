@@ -10,10 +10,15 @@
     int selValue = sel >= 0 && game.value[sel] != 0 ? game.value[sel] : game.sticky;
     int selBit = selValue == 0 ? 0 : sudoku_bit(selValue);
     BOOL crossOn = game.active && game_hint_active(&game) && game.hintKind == HINT_PLACE;
+    const ExplainSection *marks = [self whySection];
     for (int i = 0; i < game.size; i++) {
         int row = i / n, col = i % n;
         UIColor *color = nil;
-        if (game.color[i] != 0) color = palette[game.color[i]];
+        if (marks) {
+            if (i == marks->cell) color = cSelected;
+            else if (marks->key[i]) color = cSame;
+            else if (marks->area[i]) color = cUnit;
+        } else if (game.color[i] != 0) color = palette[game.color[i]];
         else if (i == sel) color = cSelected;
         else if (selValue != 0 && (game.value[i] == selValue || (game.value[i] == 0 && ((game.notes[i] | game.corner[i]) & selBit) != 0))) color = cSame;
         else if (game_lit(&game, shape, i)) color = cUnit;
@@ -37,6 +42,15 @@
             BOOL wrong = game_conflict(&game, i) || game_wrong(&game, i);
             drawText(DIGITS[v], x0 + cell / 2, y0 + cell / 2, cell * 0.62, wrong ? cWrong : given ? cGiven : cEntered, given ? 1 : 3);
             if (wrong) fillRect(x0 + cell * 0.3, y0 + cell * 0.84, x0 + cell * 0.7, y0 + cell * 0.9, cWrong, cell * 0.03);
+        } else if (marks) {
+            for (int d = 1; d <= n; d++) {
+                int b = sudoku_bit(d);
+                if (((marks->cands[i] | marks->elim[i]) & b) == 0) continue;
+                CGFloat nx = x0 + noteL + ((d - 1) % 3 + 0.5) * noteW / 3;
+                CGFloat ny = y0 + noteT + ((d - 1) / 3 + 0.5) * noteH / noteRows;
+                if (marks->elim[i] & b) [self drawCrossed:d x:nx y:ny size:noteSize];
+                else drawText(DIGITS[d], nx, ny, noteSize, i == marks->cell ? cEntered : cNote, i == marks->cell ? 1 : 0);
+            }
         } else if ((game.notes[i] | game.corner[i] | (crossOn ? game.hintCross[i] : 0)) != 0) {
             int cross = crossOn ? game.hintCross[i] : 0;
             for (int d = 1; d <= n; d++) {
@@ -75,7 +89,7 @@
         }
         CGContextStrokePath(c);
     }
-    if (sel >= 0 && (highContrast || game.color[sel] != 0)) {
+    if (sel >= 0 && !marks && (highContrast || game.color[sel] != 0)) {
         CGFloat w = MIN(cell, boardSize / 6) * 0.08;
         CGContextSetStrokeColorWithColor(c, cAccent.CGColor);
         CGContextSetLineWidth(c, w);

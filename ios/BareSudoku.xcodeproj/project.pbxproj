@@ -18,6 +18,10 @@
 		BA000008 /* Assets-tv.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BA00001A /* Assets-tv.xcassets */; };
 		BA000009 /* Variant.c in Sources */ = {isa = PBXBuildFile; fileRef = BA00001C /* Variant.c */; };
 		BA00000A /* Variant.c in Sources */ = {isa = PBXBuildFile; fileRef = BA00001C /* Variant.c */; };
+		BA000137 /* Explain.c in Sources */ = {isa = PBXBuildFile; fileRef = BA00013B /* Explain.c */; };
+		BA000138 /* Explain.c in Sources */ = {isa = PBXBuildFile; fileRef = BA00013B /* Explain.c */; };
+		BA000139 /* Why.m in Sources */ = {isa = PBXBuildFile; fileRef = BA00013C /* Why.m */; };
+		BA00013A /* Why.m in Sources */ = {isa = PBXBuildFile; fileRef = BA00013C /* Why.m */; };
 		BA000080 /* Awake.m in Sources */ = {isa = PBXBuildFile; fileRef = BA000082 /* Awake.m */; };
 		BA000081 /* Awake.m in Sources */ = {isa = PBXBuildFile; fileRef = BA000082 /* Awake.m */; };
 		BA000102 /* Leaderboard.m in Sources */ = {isa = PBXBuildFile; fileRef = BA000101 /* Leaderboard.m */; };
@@ -70,6 +74,8 @@
 		BA00001A /* Assets-tv.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets-tv.xcassets"; sourceTree = "<group>"; };
 		BA00001B /* Info-tv.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-tv.plist"; sourceTree = "<group>"; };
 		BA00001C /* Variant.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = Variant.c; sourceTree = "<group>"; };
+		BA00013B /* Explain.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = Explain.c; sourceTree = "<group>"; };
+		BA00013C /* Why.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Why.m; sourceTree = "<group>"; };
 		BA00001D /* Variant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Variant.h; sourceTree = "<group>"; };
 		BA000082 /* Awake.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Awake.m; sourceTree = "<group>"; };
 		BA000100 /* BoardView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BoardView.h; sourceTree = "<group>"; };
@@ -108,6 +114,8 @@
 				BA000002 /* Sudoku.c in Sources */,
 				BA000003 /* Game.c in Sources */,
 				BA000009 /* Variant.c in Sources */,
+				BA000137 /* Explain.c in Sources */,
+				BA000139 /* Why.m in Sources */,
 				BA000080 /* Awake.m in Sources */,
 				BA000135 /* BoardView.m in Sources */,
 				BA000132 /* Selftest.m in Sources */,
@@ -147,6 +155,8 @@
 				BA000006 /* Sudoku.c in Sources */,
 				BA000007 /* Game.c in Sources */,
 				BA00000A /* Variant.c in Sources */,
+				BA000138 /* Explain.c in Sources */,
+				BA00013A /* Why.m in Sources */,
 				BA000081 /* Awake.m in Sources */,
 				BA000136 /* BoardView.m in Sources */,
 				BA000133 /* Selftest.m in Sources */,
@@ -208,6 +218,8 @@
 				BA000013 /* Game.c */,
 				BA000015 /* Game.h */,
 				BA00001C /* Variant.c */,
+				BA00013B /* Explain.c */,
+				BA00013C /* Why.m */,
 				BA00001D /* Variant.h */,
 				BA000082 /* Awake.m */,
 				BA000134 /* BoardView.m */,

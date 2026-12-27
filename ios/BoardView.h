@@ -5,6 +5,7 @@
 #include "Sudoku.h"
 #include "Game.h"
 #include "Variant.h"
+#include "Explain.h"
 
 #pragma GCC visibility push(hidden)
 
@@ -21,6 +22,7 @@ enum { S_UNDO = 4, S_ERASE, S_NOTE, S_FILL, S_HINT, S_NEW, S_ERRORS, S_ON, S_OFF
     S_VARIANT_NAME, S_LIMIT = S_VARIANT_NAME + 3, S_MISTAKES, S_RESUME, S_SETTINGS, S_FINISH, S_REDO, S_VARIANT_TINY, S_LEADERBOARD };
 enum { MENU_MAX = 14, TOOLS = 6 };
 enum { ROW_NONE, ROW_FINISH, ROW_REDO, ROW_TARGET = 303, REDO_KEY = 304 };
+enum { WHY_PREV = 310, WHY_NEXT, WHY_CLOSE, WHY_BODY };
 enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK, G_SHARE, G_CLOSE, G_TROPHY, G_STAR, G_EYE, G_CLOCK, G_RESTORE };
 
 @interface BoardElement : UIAccessibilityElement
@@ -55,6 +57,11 @@ enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK
     int cursor, menuCursor;
     NSMutableDictionary *axElements;
     NSString *axLastMessage;
+    BOOL whyOpen;
+    int whyPage;
+    NSMutableArray *whyPages;
+    CGFloat whyBuiltW, whyBuiltH, whyHeaderH, whyBodySize, whyRowH;
+    CGRect whyPanel, whyPrev, whyNext, whyClose, whyBody;
 #ifdef SELFTEST
     int demoDigit;
 #endif
@@ -79,6 +86,7 @@ void drawText(NSString *s, CGFloat cx, CGFloat cy, CGFloat size, UIColor *color,
 void fillRect(CGFloat l, CGFloat t, CGFloat r, CGFloat b, UIColor *color, CGFloat radius);
 void strokeSetup(CGContextRef c, UIColor *color, CGFloat width);
 void drawLabel(NSString *label, int glyph, CGRect r, CGFloat size, UIColor *color, int style);
+void drawGlyph(int kind, CGFloat cx, CGFloat cy, CGFloat s, UIColor *color);
 
 extern int theme;
 BOOL themeOpen(int k);
@@ -248,6 +256,20 @@ extern int pendingLevel;
 - (void)share;
 @end
 
+@interface BoardView (Why)
+- (BOOL)showWhy;
+- (void)hideWhy;
+- (BOOL)whyLive;
+- (const ExplainSection *)whySection;
+- (void)drawWhy;
+- (int)whyTargetAt:(CGPoint)p;
+- (CGRect)whyRect:(int)t;
+- (NSString *)whySpoken;
+- (NSString *)whyLabel:(int)t;
+- (BOOL)whyAct:(int)t;
+- (void)turnWhy:(int)step;
+@end
+
 extern BoardView *current;
 
 #ifdef SELFTEST
@@ -264,6 +286,7 @@ extern BoardView *current;
 - (void)snapshot:(NSString *)name;
 - (void)demo:(NSNumber *)stepNumber;
 - (void)crossTest:(NSNumber *)stepNumber;
+- (void)whyTest:(NSNumber *)stepNumber;
 - (void)livesTest:(NSNumber *)stepNumber;
 - (void)finishTest:(NSNumber *)stepNumber;
 - (void)iconsTest:(NSNumber *)stepNumber;

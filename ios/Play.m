@@ -32,6 +32,9 @@ BOOL pricesFetched;
     else if (t == 300) {
         [self openMenu];
         return;
+    } else if (t >= WHY_PREV && t <= WHY_BODY) {
+        [self whyAct:t];
+        return;
     } else if (t == 302) {
         [self explain];
         return;

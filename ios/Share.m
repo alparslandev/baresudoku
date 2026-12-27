@@ -12,6 +12,15 @@ static NSString *digitString(const int *values) {
 @implementation BoardView (Share)
 
 - (void)explain {
+    if ([self showWhy]) {
+#if TARGET_OS_TV
+        cursor = WHY_NEXT;
+#endif
+        [self setNeedsDisplay];
+        UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, nil);
+        UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, [self whySpoken]);
+        return;
+    }
 #if !TARGET_OS_TV
     NSURL *url = [NSURL URLWithString:[NSString stringWithFormat:@"%@%@solver/?p=%@&hint=%d&tech=%d&d=%d", SITE, [self langPath], digitString(game.value), game.hintCell, game.hintTech, game.hintDigit]];
     [[UIApplication sharedApplication] openURL:url options:@{} completionHandler:nil];
@@ -19,11 +28,7 @@ static NSString *digitString(const int *values) {
 }
 
 - (BOOL)explainable {
-#if TARGET_OS_TV
-    return NO;
-#else
     return game.active && !game_over(&game) && game_hint_active(&game) && game.hintKind == HINT_PLACE && !variant;
-#endif
 }
 
 - (NSString *)langPath {
