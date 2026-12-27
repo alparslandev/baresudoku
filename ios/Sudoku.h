@@ -175,5 +175,8 @@ int sudoku_step(Sudoku *s);
 int sudoku_rate(Sudoku *s, const int *puzzle);
 int sudoku_hint(Sudoku *s, const int *values, const int *givens);
 void sudoku_generate(Sudoku *s, int level, int *puzzle);
+void sudoku_prepare_links(Sudoku *s);
+int sudoku_reach_consistent(Sudoku *s, int node);
+int sudoku_branch(Sudoku *s, int level, int from, int cell, int d);
 
 #endif

@@ -212,8 +212,8 @@ final class Sudoku {
         return countSolutions(puzzle, 2) == 1 && (techLimit == TECH_COUNT || rate(puzzle) >= 0);
     }
 
-    private final int[] lv = new int[81];
-    private final int[] lc = new int[81];
+    final int[] lv = new int[81];
+    final int[] lc = new int[81];
     int stepCell;
     int stepDigit;
     int stepUnit;
@@ -1310,22 +1310,22 @@ final class Sudoku {
 
     private final int[] unitPos = new int[243];
     private final int[] digitCells = new int[27];
-    private int groupCount;
+    int groupCount;
     private final int[] groupFirst = new int[11];
-    private final int[] groupDigit = new int[486];
-    private final int[] groupCells = new int[1458];
-    private final int[] groupSize = new int[486];
+    final int[] groupDigit = new int[486];
+    final int[] groupCells = new int[1458];
+    final int[] groupSize = new int[486];
     private final int[] groupBox = new int[486];
     private final int[] groupLine = new int[486];
     private final int[] groupSeen = new int[1458];
     private final int[] groupAt = new int[486];
     private final int[] linkStart = new int[STATES + 1];
     private final int[] linkTo = new int[MAX_LINKS];
-    private final int[] mark = new int[STATES];
-    private int markValue;
+    final int[] mark = new int[STATES];
+    int markValue;
     private final int[] depth = new int[STATES];
-    private final int[] parent = new int[STATES];
-    private final int[] queue = new int[STATES];
+    final int[] parent = new int[STATES];
+    final int[] queue = new int[STATES];
     private final int[] elimTry = new int[81];
     private final int[] elimBest = new int[81];
     private final int[] inter = new int[3];
@@ -1349,7 +1349,7 @@ final class Sudoku {
     private final int[] alsDepth = new int[MAX_ALS * 9];
     private final int[] alsQueue = new int[MAX_ALS * 9];
 
-    private void prepareUnits() {
+    void prepareUnits() {
         for (int u = 0; u < 27; u++) {
             for (int d = 1; d <= 9; d++) unitPos[u * 9 + d - 1] = unitMask(UNITS[u], bit(d));
         }
@@ -1433,7 +1433,7 @@ final class Sudoku {
         return true;
     }
 
-    private void buildLinks(int id) {
+    void buildLinks(int id) {
         boolean grouped = id == 31;
         boolean units = id != 28;
         boolean bivalue = id != 27;
@@ -2004,10 +2004,10 @@ final class Sudoku {
     private final int[] offMask = new int[81];
     private final int[] onMask = new int[81];
     private final int[] union = new int[81];
-    private final int[] sv = new int[81 * (MAX_NEST + 1)];
-    private final int[] sc = new int[81 * (MAX_NEST + 1)];
+    final int[] sv = new int[81 * (MAX_NEST + 1)];
+    final int[] sc = new int[81 * (MAX_NEST + 1)];
 
-    private boolean reachConsistent(int node) {
+    boolean reachConsistent(int node) {
         if (++markValue >= 0x7fffffff) {
             Arrays.fill(mark, 0);
             markValue = 1;
@@ -2196,7 +2196,7 @@ final class Sudoku {
         }
     }
 
-    private boolean branch(int level, int from, int cell, int d) {
+    boolean branch(int level, int from, int cell, int d) {
         int at = level * 81;
         if (from < 0) {
             System.arraycopy(lv, 0, sv, at, 81);
@@ -2302,7 +2302,7 @@ final class Sudoku {
     int hintRating;
     final int[] hintCross = new int[81];
     private final int[] hintBase = new int[81];
-    private final int[] hintBefore = new int[81];
+    final int[] hintBefore = new int[81];
     private final int[] goneStep = new int[729];
     private final int[] stepTechLog = new int[729];
     private final int[] stepRatingLog = new int[729];

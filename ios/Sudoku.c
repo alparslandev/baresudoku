@@ -2389,3 +2389,17 @@ void sudoku_generate(Sudoku *s, int level, int *puzzle) {
         }
     }
 }
+
+void sudoku_prepare_links(Sudoku *s) {
+    prepareUnits(s);
+    s->groupCount = 0;
+    buildLinks(s, 30);
+}
+
+int sudoku_reach_consistent(Sudoku *s, int node) {
+    return reachConsistent(s, node);
+}
+
+int sudoku_branch(Sudoku *s, int level, int from, int cell, int d) {
+    return branch(s, level, from, cell, d);
+}
