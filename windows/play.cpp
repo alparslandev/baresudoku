@@ -58,6 +58,10 @@ void finish(bool changed) {
 }
 
 void openExplain() {
+    if (showWhy()) {
+        invalidate();
+        return;
+    }
     wchar_t digits[82];
     digitString(game.value, digits);
     Str url = format(L"%ls%lssolver/?p=%ls&hint=%d&tech=%d&d=%d", SITE, langPath(), digits, game.hintCell, game.hintTech, game.hintDigit);

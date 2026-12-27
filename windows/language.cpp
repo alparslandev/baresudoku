@@ -90,6 +90,20 @@ static void useLanguagePack(const uint8_t *raw, size_t at, const char *code) {
     MultiByteToWideChar(CP_UTF8, 0, code, -1, langCode, 16);
 }
 
+const char *languageCode() {
+    static char code[16];
+    if (!langCode[0]) return "en";
+    WideCharToMultiByte(CP_UTF8, 0, langCode, -1, code, sizeof(code), NULL, NULL);
+    return code;
+}
+
+bool rightToLeft() {
+    static const char *const RTL[] = {"ar", "fa", "he", "ur", "ug", "azb"};
+    const char *code = languageCode();
+    for (const char *c : RTL) if (!strcmp(code, c)) return true;
+    return false;
+}
+
 void loadTexts() {
     for (int i = 0; i < TEXT_TOTAL; i++) localized[i] = EN[i];
     text = localized;

@@ -62,6 +62,7 @@ static IDWriteTextFormat *formatOf(float size, int style) {
     e->format = NULL;
     dwrite->CreateTextFormat(fontFamily, NULL, style == 1 ? DWRITE_FONT_WEIGHT_BOLD : style == 3 ? DWRITE_FONT_WEIGHT_SEMI_BOLD : DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, key, L"", &e->format);
     if (e->format) e->format->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
+    if (e->format && rightToLeft()) e->format->SetReadingDirection(DWRITE_READING_DIRECTION_RIGHT_TO_LEFT);
     e->size = key;
     e->style = style;
     return e->format;
@@ -208,7 +209,7 @@ void drawText(const wchar_t *s, float cx, float cy, float size, uint32_t color, 
     uint32_t solidColor = (color >> 24) == 255 ? color : blendOver(color, textBackdrop);
     glyphPainter.color = RGB((solidColor >> 16) & 255, (solidColor >> 8) & 255, solidColor & 255);
     GdipFlush(canvas->graphics, FlushIntentionSync);
-    l->Draw(NULL, &glyphPainter, cx - m.widthIncludingTrailingWhitespace / 2, top);
+    l->Draw(NULL, &glyphPainter, cx - m.widthIncludingTrailingWhitespace / 2 - m.left, top);
     l->Release();
 }
 

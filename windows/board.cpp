@@ -1,4 +1,7 @@
 #include "app.h"
+extern "C" {
+#include "Explain.h"
+}
 
 bool explainable() {
     return game.active && !game_over(&game) && game_hint_active(&game) && game.hintKind == HINT_PLACE && !variant;
@@ -52,10 +55,15 @@ static void drawBoard() {
     int selValue = sel >= 0 && game.value[sel] != 0 ? game.value[sel] : game.sticky;
     int selBit = selValue == 0 ? 0 : sudoku_bit(selValue);
     bool crossOn = game.active && game_hint_active(&game) && game.hintKind == HINT_PLACE;
+    const ExplainSection *marks = whySection();
     for (int i = 0; i < game.size; i++) {
         int row = i / n, col = i % n;
         uint32_t color = 0;
-        if (game.color[i] != 0) color = palette[game.color[i]];
+        if (marks) {
+            if (i == marks->cell) color = cSelected;
+            else if (marks->key[i]) color = cSame;
+            else if (marks->area[i]) color = cUnit;
+        } else if (game.color[i] != 0) color = palette[game.color[i]];
         else if (i == sel) color = cSelected;
         else if (selValue != 0 && (game.value[i] == selValue || (game.value[i] == 0 && ((game.notes[i] | game.corner[i]) & selBit) != 0))) color = cSame;
         else if (game_lit(&game, shape, i)) color = cUnit;
@@ -79,6 +87,15 @@ static void drawBoard() {
             bool wrong = game_conflict(&game, i) || game_wrong(&game, i);
             drawText(DIGITS[v], x0 + cell / 2, y0 + cell / 2, cell * 0.62f, wrong ? cWrong : given ? cGiven : cEntered, given ? 1 : 3);
             if (wrong) fillRect(x0 + cell * 0.3f, y0 + cell * 0.84f, x0 + cell * 0.7f, y0 + cell * 0.9f, cWrong, cell * 0.03f);
+        } else if (marks) {
+            for (int d = 1; d <= n; d++) {
+                int b = sudoku_bit(d);
+                if (((marks->cands[i] | marks->elim[i]) & b) == 0) continue;
+                float nx = x0 + noteL + ((d - 1) % 3 + 0.5f) * noteW / 3;
+                float ny = y0 + noteT + ((d - 1) / 3 + 0.5f) * noteH / noteRows;
+                if (marks->elim[i] & b) drawCrossed(d, nx, ny, noteSize);
+                else drawText(DIGITS[d], nx, ny, noteSize, i == marks->cell ? cEntered : cNote, i == marks->cell ? 1 : 0);
+            }
         } else if ((game.notes[i] | game.corner[i] | (crossOn ? game.hintCross[i] : 0)) != 0) {
             int cross = crossOn ? game.hintCross[i] : 0;
             for (int d = 1; d <= n; d++) {
@@ -108,7 +125,7 @@ static void drawBoard() {
             if ((k % boxW == 0) == thick) strokeLine(boardX + p, boardY, boardX + p, boardY + boardSize, color, width);
         }
     }
-    if (sel >= 0 && (highContrast || game.color[sel] != 0)) {
+    if (sel >= 0 && !marks && (highContrast || game.color[sel] != 0)) {
         float w = fminf(cell, boardSize / 6) * 0.08f;
         float x = boardX + (sel % n) * cell, y = boardY + (sel / n) * cell;
         strokeRect(x + w / 2, y + w / 2, x + cell - w / 2, y + cell - w / 2, cAccent, w);
@@ -268,9 +285,12 @@ void paintAll() {
     drawTop(generating);
     if (generating) drawText(text[S_PREPARING], boardX + boardSize / 2, boardY + boardSize / 2, cell * 0.55f, cMuted, 0);
     else if (game.active) drawBoard();
-    drawMessage();
-    drawTools();
-    drawKeys();
+    if (!generating && whyLive()) drawWhy();
+    else {
+        drawMessage();
+        drawTools();
+        drawKeys();
+    }
     if (overlay()) {
         if (statsOpen) drawStats();
         else drawMenu();

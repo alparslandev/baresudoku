@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 OUT="${OUT:-build}"
 CC=x86_64-w64-mingw32-gcc
 CXX=x86_64-w64-mingw32-g++
-UI="main prefs language theme canvas icons layout format daily stats save store timer board menu input play selftest"
+UI="main prefs language theme canvas icons layout format daily stats save store timer board why menu input play selftest"
 mkdir -p "$OUT"
 git show "${TEXTS_REV:-HEAD}:ios/BoardView.h" > "$OUT/BoardView.h"
 git show "${TEXTS_REV:-HEAD}:ios/Language.m" > "$OUT/Language.m"
@@ -26,7 +26,7 @@ cp app.manifest "$OUT/app.manifest"
 cp app.rc "$OUT/app.rc"
 x86_64-w64-mingw32-windres -I "$OUT" "$OUT/app.rc" -O coff -o "$OUT/app.res"
 FLAGS="-Os -ffunction-sections -fno-asynchronous-unwind-tables -fno-unwind-tables -Wall -Wno-unused-parameter -I../ios -I$OUT $EXTRA"
-for f in Sudoku Game Variant; do
+for f in Sudoku Game Variant Explain; do
   $CC -std=c11 -D__USE_MINGW_ANSI_STDIO=1 -Wno-builtin-declaration-mismatch -include compat.h $FLAGS -c ../ios/$f.c -o "$OUT/$f.o"
 done
 $CC -std=c11 $FLAGS -c compat.c -o "$OUT/compat.o"
@@ -40,6 +40,6 @@ done
 for job in "$@"; do wait "$job"; done
 set --
 for f in $UI; do set -- "$@" "$OUT/$f.o"; done
-$CXX -municode -mwindows -static -s -Os -fno-asynchronous-unwind-tables -fno-unwind-tables -flto=auto $EXTRA -Wl,--gc-sections -o "$OUT/BareSudoku.exe" "$@" "$OUT/Sudoku.o" "$OUT/Game.o" "$OUT/Variant.o" "$OUT/compat.o" "$OUT/inflate.o" "$OUT/awake.o" "$OUT/app.res" \
+$CXX -municode -mwindows -static -s -Os -fno-asynchronous-unwind-tables -fno-unwind-tables -flto=auto $EXTRA -Wl,--gc-sections -o "$OUT/BareSudoku.exe" "$@" "$OUT/Sudoku.o" "$OUT/Game.o" "$OUT/Variant.o" "$OUT/Explain.o" "$OUT/compat.o" "$OUT/inflate.o" "$OUT/awake.o" "$OUT/app.res" \
   -lgdiplus -ldwrite -lwindowscodecs -ldwmapi -lshell32 -lole32 -luuid -lbcrypt -ladvapi32 -luser32 -lgdi32
 printf 'exe: %s bayt\n' "$(wc -c < "$OUT/BareSudoku.exe" | tr -d ' ')"

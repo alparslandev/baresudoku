@@ -7,6 +7,8 @@ bool keyboardFocus;
 static int targetAt(float x, float y) {
     syncLayout();
     int n = game.n;
+    int why = whyTargetAt(x, y);
+    if (why >= 0) return why;
     if (x >= boardX && x < boardX + boardSize && y >= boardY && y < boardY + boardSize) {
         int row = (int)((y - boardY) / cell), col = (int)((x - boardX) / cell);
         return (row < n - 1 ? row : n - 1) * n + (col < n - 1 ? col : n - 1);
@@ -50,6 +52,9 @@ static void act(int t) {
     else if (t == 204) changed = variant ? game_hint_variant(&game, variant) : game_hint(&game, &engine);
     else if (t == 300) {
         openMenu();
+        return;
+    } else if (t >= WHY_PREV && t <= WHY_BODY) {
+        whyAct(t);
         return;
     } else if (t == 302) {
         openExplain();
@@ -181,6 +186,19 @@ bool handleKey(WPARAM vk) {
             return true;
         }
         return true;
+    }
+    if (whyLive()) {
+        if (dir == 2 || dir == 3) {
+            act(dir == 2 ? WHY_PREV : WHY_NEXT);
+            return true;
+        }
+        if (select || escape) {
+            act(WHY_CLOSE);
+            return true;
+        }
+        if (dir >= 0) return true;
+        hideWhy();
+        invalidate();
     }
     if (digit) {
         act(99 + digit);

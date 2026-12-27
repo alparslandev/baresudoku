@@ -72,6 +72,7 @@ enum { SUPPORTER_OFFER = 0, OFFERS = TIPS + 1, KINDS = 3 };
 static const int PRICE_FETCH_CELLS_LEFT = 10;
 
 enum { ROW_NONE, ROW_FINISH, ROW_REDO, ROW_TARGET = 303, REDO_KEY = 304 };
+enum { WHY_PREV = 310, WHY_NEXT, WHY_CLOSE, WHY_BODY };
 
 struct Job {
     int kind, level;
@@ -179,6 +180,8 @@ void drawIcon(int kind, float cx, float cy, float s, uint32_t color);
 
 extern const wchar_t *const *text;
 const wchar_t *langPath();
+const char *languageCode();
+bool rightToLeft();
 void loadTexts();
 
 extern int theme;
@@ -228,6 +231,16 @@ Str supportLabel(int target);
 const wchar_t *supportStatus();
 
 bool explainable();
+struct ExplainSection;
+bool showWhy();
+void hideWhy();
+bool whyLive();
+const ExplainSection *whySection();
+void drawWhy();
+int whyTargetAt(float x, float y);
+void whyAct(int t);
+int whyPageNumber();
+int whyPages();
 int rowAction();
 void paintAll();
 
