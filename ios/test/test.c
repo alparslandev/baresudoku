@@ -5,6 +5,10 @@
 #include "../Sudoku.h"
 #include "../Game.h"
 #include "../Awake.h"
+#include "../Explain.h"
+#include "../ExplainTexts.h"
+#include "explain_examples.h"
+#include <zlib.h>
 
 static int failures;
 static const char *LEVEL_NAMES[] = {"Kolay", "Orta", "Zor", "Uzman", "Usta"};
@@ -1004,6 +1008,114 @@ static void assistTests(Sudoku *e) {
     game_free(&idleCopy);
 }
 
+static char *explainRaw(void) {
+    char *raw = malloc(EXPLAIN_RAW + 1);
+    z_stream z;
+    memset(&z, 0, sizeof(z));
+    inflateInit2(&z, -15);
+    z.next_in = (unsigned char *)EXPLAIN_PACK;
+    z.avail_in = sizeof(EXPLAIN_PACK);
+    z.next_out = (unsigned char *)raw;
+    z.avail_out = EXPLAIN_RAW;
+    int done = inflate(&z, Z_FINISH) == Z_STREAM_END && z.total_out == EXPLAIN_RAW;
+    inflateEnd(&z);
+    raw[EXPLAIN_RAW] = 0;
+    check(done, "aciklama metni acilmadi");
+    return raw;
+}
+
+static void digitsOf(const char *text, int *out) {
+    for (int i = 0; i < 81; i++) out[i] = text[i] - '0';
+}
+
+static int lineClean(const char *line) {
+    return !strchr(line, '{') && !strstr(line, "undefined") && !strstr(line, "NaN");
+}
+
+static void explainTests(void) {
+    char *raw = explainRaw();
+    int examples = (int)(sizeof(EXPLAIN_EXAMPLES) / sizeof(EXPLAIN_EXAMPLES[0]));
+    Explainer en;
+    memset(&en, 0, sizeof(en));
+    check(explain_language(&en, raw, EXPLAIN_RAW, "en"), "ingilizce aciklama yok");
+    int sectionsSeen = 0, langs = 0;
+    int counts[64];
+    int techs[64][64];
+    for (int i = 0; i < examples; i++) {
+        int values[81], given[81], solution[81];
+        digitsOf(EXPLAIN_EXAMPLES[i].values, values);
+        digitsOf(EXPLAIN_EXAMPLES[i].given, given);
+        digitsOf(EXPLAIN_EXAMPLES[i].solution, solution);
+        int n = explain_hint(&en, values, given);
+        counts[i] = n;
+        check(n > 0, EXPLAIN_EXAMPLES[i].name);
+        if (n == 0) continue;
+        sectionsSeen += n;
+        int found = 0, worded = !EXPLAIN_EXAMPLES[i].word[0];
+        for (int k = 0; k < n && k < 64; k++) {
+            const ExplainSection *s = &en.sections[k];
+            techs[i][k] = s->tech;
+            check(s->count > 0, "aciklama bolumu bos");
+            int keys = 0, crossed = 0;
+            for (int c = 0; c < 81; c++) {
+                keys += s->key[c];
+                if (s->elim[c]) crossed++;
+                check((s->elim[c] & ~(s->tech ? s->cands[c] : sudoku_candidates(values, c))) == 0, "aciklama olmayan adayi ciziyor");
+            }
+            if (s->tech > 0) check(keys > 0, "aciklama bolumunde anahtar kare yok");
+            if (s->tech > 0) check(crossed > 0, "eleme bolumunde cizik yok");
+            for (int l = 0; l < s->count; l++) {
+                const char *line = en.lines[s->first + l];
+                check(lineClean(line), "aciklama satirinda bos yer tutucu");
+                if (s->tech == EXPLAIN_EXAMPLES[i].tech && EXPLAIN_EXAMPLES[i].word[0] && strstr(line, EXPLAIN_EXAMPLES[i].word)) worded = 1;
+            }
+            if (s->tech == EXPLAIN_EXAMPLES[i].tech) found = 1;
+        }
+        check(found, "ornegin teknigi aciklamada yok");
+        check(worded, "ornegin teknik adi aciklamada yok");
+        const ExplainSection *last = &en.sections[n - 1];
+        check(last->tech == 0 && last->cell >= 0 && values[last->cell] == 0, "son bolum yerlestirme degil");
+        check(last->cell >= 0 && solution[last->cell] == last->digit, "aciklama yanlis rakam yerlestiriyor");
+        Sudoku *fresh = malloc(sizeof(Sudoku));
+        sudoku_init(fresh, 0);
+        check(sudoku_hint(fresh, values, given), "ipucu bulunamadi");
+        check(fresh->stepCell == last->cell && fresh->stepDigit == last->digit, "aciklama ipucuyla ayni kareyi gostermiyor");
+        check(memcmp(fresh->hintCross, last->elim, sizeof(fresh->hintCross)) == 0, "aciklama ipucuyla ayni cizikleri gostermiyor");
+        check(!en.engine->tracing, "aciklama izlemeyi acik birakti");
+        check(sudoku_hint(en.engine, values, given) && en.engine->stepCell == fresh->stepCell && memcmp(fresh->hintCross, en.engine->hintCross, sizeof(fresh->hintCross)) == 0, "aciklamadan sonra ipucu degisti");
+        free(fresh);
+    }
+    for (const char *p = raw; p; p = strchr(p + 1, '\x1e')) {
+        const char *code = *p == '\x1e' ? p + 1 : p;
+        char name[16];
+        int len = 0;
+        while (code[len] && code[len] != '\n' && len < 15) { name[len] = code[len]; len++; }
+        name[len] = 0;
+        if (!len) continue;
+        langs++;
+        Explainer e;
+        memset(&e, 0, sizeof(e));
+        check(explain_language(&e, raw, EXPLAIN_RAW, name), "dil acilmadi");
+        for (int i = 0; i < examples; i++) {
+            int values[81], given[81];
+            digitsOf(EXPLAIN_EXAMPLES[i].values, values);
+            digitsOf(EXPLAIN_EXAMPLES[i].given, given);
+            int n = explain_hint(&e, values, given);
+            check(n == counts[i], "dilde bolum sayisi farkli");
+            for (int k = 0; k < n && k < 64; k++) check(e.sections[k].tech == techs[i][k], "dilde teknik sirasi farkli");
+            for (int l = 0; l < e.lineCount; l++) check(lineClean(e.lines[l]), "dilde aciklama satirinda bos yer tutucu");
+        }
+        explain_free(&e);
+    }
+    Explainer missing;
+    memset(&missing, 0, sizeof(missing));
+    check(explain_language(&missing, raw, EXPLAIN_RAW, "xx") && strcmp(missing.x[0], en.x[0]) == 0, "bilinmeyen dil ingilizceye dusmedi");
+    explain_free(&missing);
+    printf("Aciklama: %d ornek, %d bolum, %d dil\n", examples, sectionsSeen, langs);
+    explain_free(&en);
+    free(raw);
+}
+
 int main(int argc, char **argv) {
     int n = argc > 1 ? atoi(argv[1]) : 100;
     sudoku_init(&engine, 20260929);
@@ -1047,6 +1159,7 @@ int main(int argc, char **argv) {
     variantFinishTests();
     awakeTests();
     assistTests(&engine);
+    explainTests();
     printf("%s\n", failures == 0 ? "TAMAM" : "HATA");
     return failures == 0 ? 0 : 1;
 }

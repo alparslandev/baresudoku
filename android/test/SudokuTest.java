@@ -45,6 +45,7 @@ final class SudokuTest {
         finishTests(engine);
         redoTests(engine);
         assistTests(engine);
+        explainTests();
         variantTests();
         System.out.println(failures == 0 ? "TAMAM" : "HATA: " + failures);
         if (failures != 0) System.exit(1);
@@ -321,6 +322,80 @@ final class SudokuTest {
                 check(g.solved, "3x3 dogru rakamlarla cozulmedi");
             }
         }
+    }
+
+    static int[] digitsOf(String text) {
+        int[] out = new int[81];
+        for (int i = 0; i < 81; i++) out[i] = text.charAt(i) - '0';
+        return out;
+    }
+
+    static boolean lineClean(String line) {
+        return line.indexOf('{') < 0 && !line.contains("undefined") && !line.contains("NaN");
+    }
+
+    static void explainTests() {
+        String[][] list = ExplainExamples.LIST;
+        Explain en = new Explain();
+        check(en.language("en"), "ingilizce aciklama yok");
+        int[] counts = new int[list.length];
+        int[][] techs = new int[list.length][];
+        int seen = 0;
+        for (int i = 0; i < list.length; i++) {
+            String[] ex = list[i];
+            int tech = Integer.parseInt(ex[1]);
+            int[] values = digitsOf(ex[2]), given = digitsOf(ex[3]), solution = digitsOf(ex[4]);
+            int n = en.hint(values, given);
+            counts[i] = n;
+            techs[i] = new int[n];
+            check(n > 0, ex[0]);
+            if (n == 0) continue;
+            seen += n;
+            boolean found = false, worded = ex[5].isEmpty();
+            for (int k = 0; k < n; k++) {
+                Explain.Section s = en.sections.get(k);
+                techs[i][k] = s.tech;
+                check(s.count > 0, "aciklama bolumu bos");
+                int keys = 0, crossed = 0;
+                for (int c = 0; c < 81; c++) {
+                    if (s.key[c]) keys++;
+                    if (s.elim[c] != 0) crossed++;
+                    check((s.elim[c] & ~(s.tech > 0 ? s.cands[c] : Sudoku.candidates(values, c))) == 0, "aciklama olmayan adayi ciziyor");
+                }
+                if (s.tech > 0) check(keys > 0 && crossed > 0, "eleme bolumunde anahtar kare ya da cizik yok");
+                for (int l = 0; l < s.count; l++) {
+                    String line = en.lines.get(s.first + l);
+                    check(lineClean(line), "aciklama satirinda bos yer tutucu");
+                    if (s.tech == tech && !ex[5].isEmpty() && line.contains(ex[5])) worded = true;
+                }
+                if (s.tech == tech) found = true;
+            }
+            check(found, ex[0] + " teknigi aciklamada yok");
+            check(worded, ex[0] + " teknik adi aciklamada yok");
+            Explain.Section last = en.sections.get(n - 1);
+            check(last.tech == 0 && last.cell >= 0 && values[last.cell] == 0, "son bolum yerlestirme degil");
+            check(last.cell >= 0 && solution[last.cell] == last.digit, "aciklama yanlis rakam yerlestiriyor");
+            Sudoku fresh = new Sudoku();
+            check(fresh.hint(values, given), "ipucu bulunamadi");
+            check(fresh.stepCell == last.cell && fresh.stepDigit == last.digit, "aciklama ipucuyla ayni kareyi gostermiyor");
+            check(Arrays.equals(fresh.hintCross, last.elim), "aciklama ipucuyla ayni cizikleri gostermiyor");
+            check(!en.engine.tracing, "aciklama izlemeyi acik birakti");
+            check(en.engine.hint(values, given) && en.engine.stepCell == fresh.stepCell && Arrays.equals(fresh.hintCross, en.engine.hintCross), "aciklamadan sonra ipucu degisti");
+        }
+        for (String code : ExplainTexts.CODES) {
+            Explain e = new Explain();
+            check(e.language(code), code + " dili acilmadi");
+            for (int i = 0; i < list.length; i++) {
+                int n = e.hint(digitsOf(list[i][2]), digitsOf(list[i][3]));
+                check(n == counts[i], code + " dilinde bolum sayisi farkli");
+                for (int k = 0; k < n && k < techs[i].length; k++) check(e.sections.get(k).tech == techs[i][k], code + " dilinde teknik sirasi farkli");
+                for (String line : e.lines) check(lineClean(line), code + " dilinde aciklama satirinda bos yer tutucu");
+            }
+        }
+        Explain missing = new Explain();
+        int[] firstValues = digitsOf(list[0][2]), firstGiven = digitsOf(list[0][3]);
+        check(missing.language("xx") && missing.hint(firstValues, firstGiven) == en.hint(firstValues, firstGiven) && missing.lines.equals(en.lines), "bilinmeyen dil ingilizceye dusmedi");
+        System.out.println("Aciklama: " + list.length + " ornek, " + seen + " bolum, " + ExplainTexts.CODES.length + " dil");
     }
 
     static void check(boolean ok, String what) {
