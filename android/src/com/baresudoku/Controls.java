@@ -237,6 +237,7 @@ final class Controls {
             int col = Math.min(n - 1, (int) ((x - layout.boardX) / layout.cell));
             return row * n + col;
         }
+        if (view.why.live()) return view.why.target(x, y);
         if (rowAction() != ROW_NONE && x >= layout.msgX && x < layout.msgX + layout.msgW && y >= layout.msgY && y < layout.msgY + layout.msgH) return ROW_TARGET;
         for (int i = 0; i < game.n; i++) {
             float keyLeft = layout.keyX[i] - (i == 0 ? layout.keySlopSide : 0);

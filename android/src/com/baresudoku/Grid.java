@@ -15,7 +15,10 @@ final class Grid {
     DashPathEffect cageDash;
     float cageDashCell;
 
+    final Why why;
+
     Grid(BoardView view) {
+        why = view.why;
         game = view.game;
         pen = view.pen;
         colors = view.colors;
@@ -53,10 +56,15 @@ final class Grid {
         int selBit = selValue == 0 ? 0 : Sudoku.bit(selValue);
         boolean crossOn = game.active && game.hintActive() && game.hintKind == Game.HINT_PLACE;
         int focus = crossOn && game.hintUnit != Variant.UNIT_NAKED && game.hintUnit != Variant.UNIT_REVEAL ? game.hintUnit : -1;
+        Explain.Section marks = why.section();
         for (int i = 0; i < game.size; i++) {
             int row = i / n, col = i % n;
             int color = 0;
-            if (game.color[i] != 0) color = colors.palette[game.color[i]];
+            if (marks != null) {
+                if (i == marks.cell) color = colors.selected;
+                else if (marks.key[i]) color = colors.same;
+                else if (marks.area[i]) color = colors.unit;
+            } else if (game.color[i] != 0) color = colors.palette[game.color[i]];
             else if (i == sel) color = colors.selected;
             else if (selValue != 0 && (game.value[i] == selValue || (game.value[i] == 0 && ((game.notes[i] | game.corner[i]) & selBit) != 0))) color = colors.same;
             else if (sel >= 0 && lit(i, sel, focus, shape)) color = colors.unit;
@@ -81,6 +89,15 @@ final class Grid {
                 boolean wrong = game.conflict(i) || game.wrong(i);
                 pen.drawText(c, DIGITS[v], cx, cy, cell * 0.62f, wrong ? colors.wrong : given ? colors.given : colors.entered, given ? Typeface.DEFAULT_BOLD : Pen.ENTERED_FACE);
                 if (wrong) pen.fillRect(c, cx - cell * 0.2f, cy + cell * 0.34f, cx + cell * 0.2f, cy + cell * 0.4f, colors.wrong, cell * 0.03f);
+            } else if (marks != null) {
+                for (int d = 1; d <= n; d++) {
+                    int b = Sudoku.bit(d);
+                    if (((marks.cands[i] | marks.elim[i]) & b) == 0) continue;
+                    float nx = x0 + noteL + ((d - 1) % 3 + 0.5f) * noteW / 3;
+                    float ny = y0 + noteT + ((d - 1) / 3 + 0.5f) * noteH / noteRows;
+                    if ((marks.elim[i] & b) != 0) drawCrossed(c, d, nx, ny, noteSize);
+                    else pen.drawText(c, DIGITS[d], nx, ny, noteSize, i == marks.cell ? colors.entered : colors.note, i == marks.cell ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+                }
             } else if ((game.notes[i] | game.corner[i] | (crossOn ? game.hintCross[i] : 0)) != 0) {
                 int cross = crossOn ? game.hintCross[i] : 0;
                 for (int d = 1; d <= n; d++) {
@@ -113,7 +130,7 @@ final class Grid {
                 if ((k % boxW == 0) == thick) c.drawLine(layout.boardX + p, layout.boardY, layout.boardX + p, layout.boardY + layout.boardSize, pen.paint);
             }
         }
-        if (sel >= 0 && (colors.highContrast || game.color[sel] != 0)) {
+        if (sel >= 0 && marks == null && (colors.highContrast || game.color[sel] != 0)) {
             float w = Math.min(cell, layout.boardSize / 6) * 0.08f;
             float x = layout.boardX + (sel % n) * cell;
             float y = layout.boardY + (sel / n) * cell;

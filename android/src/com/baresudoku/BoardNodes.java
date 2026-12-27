@@ -132,6 +132,17 @@ final class BoardNodes extends AccessibilityNodeProvider {
             for (int[] row : menu.spec) for (int id : row) ids[k++] = id;
             return ids;
         }
+        if (view.why.live()) {
+            int[] ids = new int[4 + game.size];
+            int n = 0;
+            ids[n++] = 301;
+            ids[n++] = Why.BODY;
+            for (int i = 0; i < game.size; i++) ids[n++] = i;
+            ids[n++] = Why.PREV;
+            ids[n++] = Why.NEXT;
+            ids[n++] = Why.CLOSE;
+            return ids;
+        }
         boolean hint = game.active && game.hintActive();
         boolean row = controls.rowAction() != Controls.ROW_NONE;
         int[] ids = new int[(hint || row ? 3 : 2) + game.size + game.n + Layout.TOOLS];
@@ -151,6 +162,8 @@ final class BoardNodes extends AccessibilityNodeProvider {
     }
 
     boolean canClick(int id) {
+        if (id == Why.BODY) return false;
+        if (id >= Why.PREV && id <= Why.CLOSE) return true;
         if (id == 302) return controls.explainable();
         if (id == Controls.ROW_TARGET) return controls.rowAction() != Controls.ROW_NONE;
         return id != 301 && id != 410 && id != 420 && id != 430 && id != 441 && !view.menuText(id);
@@ -169,6 +182,10 @@ final class BoardNodes extends AccessibilityNodeProvider {
             String label = controls.rowLabel();
             return label == null ? "" : label;
         }
+        if (id == Why.BODY) return view.why.spoken();
+        if (id == Why.PREV) return "\u2039 " + view.why.page + "/" + view.why.pages.size();
+        if (id == Why.NEXT) return (view.why.page + 2) + "/" + view.why.pages.size() + " \u203a";
+        if (id == Why.CLOSE) return text[S_CANCEL];
         if (id == 302) {
             String message = words.hintMessage();
             if (game.hintKind != Game.HINT_PLACE) return message;
@@ -204,6 +221,8 @@ final class BoardNodes extends AccessibilityNodeProvider {
     }
 
     boolean canUse(int id) {
+        if (id == Why.PREV) return view.why.page > 0;
+        if (id == Why.NEXT) return view.why.page < view.why.pages.size() - 1;
         boolean playable = game.active && !game.over();
         if (id < 100) return playable;
         if (id < 109) return playable && id - 99 <= game.n && (view.colorMode ? id - 99 <= 7 : game.remaining(id - 99) > 0);
@@ -238,6 +257,10 @@ final class BoardNodes extends AccessibilityNodeProvider {
         }
         if (id == 301) return new Rect((int) layout.topX, (int) layout.topY, (int) (layout.topX + layout.topW - layout.topH * 0.9f), (int) (layout.topY + layout.topH));
         if (id == 300) return new Rect((int) (layout.topX + layout.topW - layout.topH * 0.9f), (int) layout.topY, (int) (layout.topX + layout.topW), (int) (layout.topY + layout.topH));
+        if (id >= Why.PREV && id <= Why.BODY) {
+            RectF r = view.why.bounds(id);
+            return new Rect((int) r.left, (int) r.top, (int) r.right, (int) r.bottom);
+        }
         if (id == 302 || id == Controls.ROW_TARGET) return new Rect((int) layout.msgX, (int) layout.msgY, (int) (layout.msgX + layout.msgW), (int) (layout.msgY + layout.msgH));
         if (id >= 200) return new Rect((int) layout.toolX[id - 200], (int) layout.toolY, (int) (layout.toolX[id - 200] + layout.toolW), (int) (layout.toolY + layout.toolH));
         if (id >= 100) return new Rect((int) layout.keyX[id - 100], (int) layout.keyY[id - 100], (int) (layout.keyX[id - 100] + layout.keyW), (int) (layout.keyY[id - 100] + layout.keyH));

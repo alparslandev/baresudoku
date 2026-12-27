@@ -85,11 +85,13 @@ final class Words {
     final Game game;
     final String[] text;
     final String langPath;
+    final String lang;
 
     Words(Game game) {
         this.game = game;
         String[] chosen = EN;
         String path = "";
+        String code = "en";
         LocaleList locales = LocaleList.getDefault();
         int found = -1;
         for (int i = 0; i < locales.size() && found == -1; i++) found = Lang.index(locales.get(i));
@@ -98,9 +100,11 @@ final class Words {
             String[] parts = Texts.PACKS[found].split("\n");
             for (int i = 0; i < Texts.KEYS; i++) chosen[textSlot(i)] = parts[i];
             path = Texts.CODES[found] + "/";
+            code = Texts.CODES[found];
         }
         text = chosen;
         langPath = path;
+        lang = code;
     }
 
     static int textSlot(int key) {

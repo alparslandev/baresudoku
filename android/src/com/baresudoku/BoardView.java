@@ -29,6 +29,7 @@ class BoardView extends View {
     final Stats stats = new Stats(this);
     final Grid grid;
     final Controls controls;
+    final Why why;
     boolean colorMode;
     final Timer timer;
     final Menu menu;
@@ -47,6 +48,7 @@ class BoardView extends View {
         words = new Words(game);
         text = words.text;
         menu = new Menu(this);
+        why = new Why(this);
         grid = new Grid(this);
         controls = new Controls(this);
         applyColors();
@@ -87,9 +89,13 @@ class BoardView extends View {
         } else if (game.active) {
             grid.draw(c);
         }
-        controls.drawMessage(c);
-        controls.drawTools(c);
-        controls.drawKeys(c);
+        if (why.live()) {
+            why.draw(c);
+        } else {
+            controls.drawMessage(c);
+            controls.drawTools(c);
+            controls.drawKeys(c);
+        }
         if (overlay()) {
             if (stats.open) stats.draw(c);
             else menu.draw(c);
@@ -169,6 +175,17 @@ class BoardView extends View {
         else return false;
         if (MainActivity.pendingLevel >= 0) return true;
         timer.input();
+        if (!overlay() && why.live()) {
+            if (dir == 2 || dir == 3) {
+                act(dir == 2 ? Why.PREV : Why.NEXT);
+                return true;
+            }
+            if (escape || select || dir >= 0) {
+                if (escape || select) act(Why.CLOSE);
+                return true;
+            }
+            why.hide();
+        }
         if (overlay()) {
             if (stats.open) {
                 if (select || escape) stats.close();
@@ -244,7 +261,21 @@ class BoardView extends View {
         else if (t == 300) {
             menu.show();
             return;
+        } else if (t == Why.PREV || t == Why.NEXT) {
+            why.turn(t == Why.PREV ? -1 : 1);
+            finish(false);
+            return;
+        } else if (t == Why.CLOSE) {
+            why.hide();
+            finish(false);
+            return;
+        } else if (t == Why.BODY) {
+            return;
         } else if (t == 302) {
+            if (why.show()) {
+                finish(false);
+                return;
+            }
             host.open(SITE + words.langPath + "solver/?p=" + digits(game.value) + "&hint=" + game.hintCell + "&tech=" + game.hintTech + "&d=" + game.hintDigit);
             return;
         }
@@ -273,7 +304,7 @@ class BoardView extends View {
         }
         if (changed) Saves.save();
         invalidate();
-        String message = game.active && game.hintActive() ? words.hintMessage() : null;
+        String message = why.live() ? why.spoken() : game.active && game.hintActive() ? words.hintMessage() : null;
         if (message != null && !message.equals(axLastMessage)) announceForAccessibility(message);
         axLastMessage = message;
         sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
@@ -347,10 +378,16 @@ class BoardView extends View {
         if (t < 81) finish(game.tap(t));
         else if (t >= 100 && t <= 300) act(t);
         else if (t == 302 && controls.explainable()) act(t);
+        else if (t >= Why.PREV && t <= Why.CLOSE && why.live()) act(t);
         else if (t == Controls.ROW_TARGET && controls.rowAction() != Controls.ROW_NONE) act(t);
     }
 
     boolean back() {
+        if (!overlay() && why.live()) {
+            why.hide();
+            finish(false);
+            return true;
+        }
         if (stats.open) {
             stats.close();
             return true;
