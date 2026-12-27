@@ -44,6 +44,10 @@ void finish(bool changed) {
 }
 
 void openExplain(void) {
+    if (showWhy()) {
+        invalidate();
+        return;
+    }
     char digits[82];
     digitString(game.value, digits);
     Str url = format("%s%ssolver/?p=%s&hint=%d&tech=%d&d=%d", SITE, langPath(), digits, game.hintCell, game.hintTech, game.hintDigit);

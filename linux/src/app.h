@@ -37,6 +37,7 @@ static inline bool contains(Box r, float px, float py) {
 enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK, G_SHARE, G_CLOSE, G_TROPHY, G_STAR, G_EYE, G_CLOCK, G_RESTORE };
 
 enum { ROW_NONE, ROW_FINISH, ROW_REDO, ROW_TARGET = 303, REDO_KEY = 304 };
+enum { WHY_PREV = 310, WHY_NEXT, WHY_CLOSE, WHY_BODY };
 
 typedef struct Job {
     int kind, level;
@@ -133,6 +134,8 @@ void drawIcon(int kind, float cx, float cy, float s, uint32_t color);
 
 extern const char *const *text;
 const char *langPath(void);
+const char *languageCode(void);
+bool rightToLeft(void);
 void loadTexts(void);
 
 extern int theme;
@@ -171,6 +174,16 @@ bool focused(void);
 void inhibitIdle(bool on);
 
 bool explainable(void);
+struct ExplainSection;
+bool showWhy(void);
+void hideWhy(void);
+bool whyLive(void);
+const struct ExplainSection *whySection(void);
+void drawWhy(void);
+int whyTargetAt(float x, float y);
+void whyAct(int t);
+int whyPageNumber(void);
+int whyPages(void);
 int rowAction(void);
 void paintAll(void);
 

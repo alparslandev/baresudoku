@@ -1124,7 +1124,7 @@ static int byRole(const Fig *const *list, int n, const Fig **out) {
 }
 
 static void als(Explainer *e, const Sudoku *s, const Fig *figs, int nfig, int t) {
-    const Fig *groups[64];
+    const Fig *groups[64] = {0};
     int ng = 0;
     for (int i = 0; i < nfig; i++) if (figs[i].kind == SUDOKU_FIG_ALS) groups[ng++] = &figs[i];
     Elims el;

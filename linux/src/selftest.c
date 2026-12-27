@@ -179,11 +179,59 @@ static void halvesTest(int step) {
     else closeWindow();
 }
 
-static void selftestRun(void) {
+static const char *const WHY_PUZZLES[2][3] = {
+    {"000912475149758263257000189000009050905070600030805920600090502014023890092080000", "000010070009750260207000009000009050005070600030800000600000502014023800090080000", "368912475149758263257634189876249351925371648431865927683497512714523896592186734"},
+    {"307560082060032005025070630080356027652147398703298560090625003571983246236714859", "007500082060030005000000030080006007050107090700200060090000000500080040230004800", "347561982169832475825479631984356127652147398713298564498625713571983246236714859"}
+};
+
+static void whyTest(int step) {
+    int pick = getenv("BARESUDOKU_WHY") && strcmp(getenv("BARESUDOKU_WHY"), "swordfish") == 0;
+    if (step == 0) {
+        forcedDark = getenv("BARESUDOKU_DARK") ? 1 : 0;
+        applyTheme();
+        int given[81], full[81];
+        for (int i = 0; i < 81; i++) {
+            given[i] = WHY_PUZZLES[pick][1][i] - '0';
+            full[i] = WHY_PUZZLES[pick][2][i] - '0';
+        }
+        useVariant(NULL);
+        game_start(&game, given, full, 3);
+        for (int i = 0; i < 81; i++) game.value[i] = WHY_PUZZLES[pick][0][i] - '0';
+        menuOpen = false;
+        invalidate();
+    } else if (step == 1) {
+        pressTool(4);
+        snapshot("why-0-hint");
+    } else if (step == 2) {
+        press(msgX + msgW / 2, msgY + msgH / 2);
+        snapshot("why-1");
+    } else if (whyLive() && whyPageNumber() < whyPages() - 1) {
+        whyAct(WHY_NEXT);
+        char name[16];
+        snprintf(name, sizeof name, "why-%d", whyPageNumber() + 1);
+        snapshot(name);
+    } else {
+        whyAct(WHY_CLOSE);
+        snapshot("why-closed");
+        pressTool(4);
+        snapshot("why-placed");
+        fprintf(stderr, "whytest done: pages=%d placed=%d\n", whyPages(), game.value[game.hintCell]);
+        closeWindow();
+        return;
+    }
+    fprintf(stderr, "whytest %d: open=%d page=%d pages=%d hint=%d tech=%d\n", step, whyLive(), whyPageNumber(), whyPages(), game.hintKind, game.hintTech);
+    selftestNext(400);
+}
+
+void selftestRun(void) {
     int step = selftestStep++;
     if (pendingLevel >= 0) {
         selftestStep = step;
         selftestNext(300);
+        return;
+    }
+    if (strcmp(selftestMode, "why") == 0) {
+        whyTest(step);
         return;
     }
     if (strcmp(selftestMode, "demo") == 0) {

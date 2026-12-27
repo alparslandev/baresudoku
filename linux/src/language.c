@@ -78,6 +78,16 @@ static void useLanguagePack(char *raw, size_t at, const char *code) {
     snprintf(langCode, sizeof langCode, "%s", code);
 }
 
+const char *languageCode(void) {
+    return langCode[0] ? langCode : "en";
+}
+
+bool rightToLeft(void) {
+    static const char *const RTL[] = {"ar", "fa", "he", "ur", "ug", "azb"};
+    for (size_t i = 0; i < sizeof RTL / sizeof RTL[0]; i++) if (!strcmp(languageCode(), RTL[i])) return true;
+    return false;
+}
+
 void loadTexts(void) {
     for (int i = 0; i < TEXT_TOTAL; i++) localized[i] = EN[i];
     text = localized;
