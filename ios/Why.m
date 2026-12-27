@@ -123,7 +123,9 @@ static BOOL rightToLeft(NSString *code) {
 - (void)arrangeWhy {
     [self measureWhy];
     if (whyPages.count && whyBuiltW == whyBody.size.width && whyBuiltH == whyBody.size.height) return;
-    int keep = whyPages.count ? [whyPages[MIN(whyPage, (int)whyPages.count - 1)][@"section"] intValue] : -1;
+    int at = MIN(whyPage, (int)whyPages.count - 1);
+    int keep = whyPages.count ? [whyPages[at][@"section"] intValue] : -1, within = 0;
+    for (int i = at - 1; keep >= 0 && i >= 0 && [whyPages[i][@"section"] intValue] == keep; i--) within++;
     whyBuiltW = whyBody.size.width;
     whyBuiltH = whyBody.size.height;
     whyPages = [NSMutableArray array];
@@ -160,6 +162,7 @@ static BOOL rightToLeft(NSString *code) {
     for (int i = 0; keep >= 0 && i < (int)whyPages.count; i++) {
         if ([whyPages[i][@"section"] intValue] == keep) {
             whyPage = i;
+            while (within-- > 0 && whyPage + 1 < (int)whyPages.count && [whyPages[whyPage + 1][@"section"] intValue] == keep) whyPage++;
             break;
         }
     }

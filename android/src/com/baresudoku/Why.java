@@ -140,7 +140,9 @@ final class Why {
         if (builtWidth == body.width() && builtHeight == body.height() && !pages.isEmpty()) return;
         builtWidth = body.width();
         builtHeight = body.height();
-        int keep = pages.isEmpty() ? -1 : pages.get(Math.min(page, pages.size() - 1)).section;
+        int at = Math.min(page, pages.size() - 1);
+        int keep = pages.isEmpty() ? -1 : pages.get(at).section, within = 0;
+        for (int i = at - 1; keep >= 0 && i >= 0 && pages.get(i).section == keep; i--) within++;
         pages.clear();
         pen.paint.setTextSize(bodySize);
         pen.paint.setTypeface(Typeface.DEFAULT);
@@ -183,6 +185,7 @@ final class Why {
         page = 0;
         if (keep >= 0) for (int i = 0; i < pages.size(); i++) if (pages.get(i).section == keep) {
             page = i;
+            while (within-- > 0 && page + 1 < pages.size() && pages.get(page + 1).section == keep) page++;
             break;
         }
     }
