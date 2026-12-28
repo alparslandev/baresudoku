@@ -38,6 +38,11 @@ final class Daily {
         return dateKey(c);
     }
 
+    static boolean inArchive(String day, String today) {
+        if (!day.matches("\\d{4}-\\d{2}-\\d{2}") || !dateKey(parseDate(day)).equals(day)) return false;
+        return day.compareTo(ARCHIVE_FIRST) >= 0 && day.compareTo(today) < 0;
+    }
+
     static ArrayList<String> log() {
         return log("dl");
     }

@@ -54,6 +54,37 @@ public class MainActivity extends Activity implements Runnable {
         view = Flavor.view(this);
         current = view;
         setContentView(view);
+        if (state == null) Links.open(this, getIntent());
+    }
+
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        Links.open(this, intent);
+    }
+
+    static boolean playing(int[] given) {
+        return game.active && !game.over() && variant == null && Arrays.equals(given, game.given);
+    }
+
+    void startShared(SharedPuzzle shared) {
+        synchronized (game) {
+            Saves.stashHalf();
+            Saves.putHalf(shared.level, null);
+            Saves.useVariant(null);
+            game.start(shared.given, shared.solution, shared.level);
+            game.rating = shared.rating;
+        }
+        Daily.date = "";
+        Daily.menu = false;
+        Daily.archive = false;
+        menuKind = -1;
+        ranked = false;
+        recorded = false;
+        Stats.recordStart(shared.level);
+        Saves.save();
+        view.menu.hide();
+        view.invalidate();
     }
 
     @SuppressWarnings("deprecation")

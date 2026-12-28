@@ -13,6 +13,7 @@ final class SudokuTest {
         registryTests();
         seedTests();
         languageTests();
+        sharedPuzzleTests();
         for (int level = 0; level < Sudoku.LEVELS; level++) {
             long start = System.nanoTime();
             int clues = 0;
@@ -911,6 +912,25 @@ final class SudokuTest {
         q.select(a);
         check(q.key(d) && q.notes[a] != 0 && !q.tap(a) && q.selected == Game.NONE && q.erase() && q.notes[a] == 0 && q.undo() && q.notes[a] != 0, "secim yokken sil notlari temizlemedi");
         System.out.println("Rakam once testleri gecti");
+    }
+
+    static void sharedPuzzleTests() {
+        Sudoku engine = new Sudoku(20261229);
+        for (int level = 0; level < Sudoku.LEVELS; level++) {
+            int[] puzzle = engine.generate(level);
+            String text = digits(puzzle);
+            int[] parsed = SharedPuzzle.parse(text);
+            check(Arrays.equals(parsed, puzzle) && Arrays.equals(SharedPuzzle.parse(text.replace('0', '.')), puzzle), "paylasilan bulmaca okunamadi");
+            SharedPuzzle shared = SharedPuzzle.read(parsed);
+            check(shared != null && Arrays.equals(shared.solution, engine.solution) && shared.level == level, "paylasilan bulmacanin cozumu ya da seviyesi farkli: " + level);
+        }
+        check(SharedPuzzle.parse("") == null && SharedPuzzle.parse("12") == null, "kisa metin bulmaca sayildi");
+        check(SharedPuzzle.parse(digits(new int[82])) == null, "uzun metin bulmaca sayildi");
+        int[] clash = new int[81];
+        clash[0] = clash[8] = 5;
+        check(SharedPuzzle.parse(digits(clash)) == null, "cakisan rakamlar kabul edildi");
+        check(SharedPuzzle.read(new int[81]) == null, "cok cozumlu bulmaca kabul edildi");
+        System.out.println("Paylasilan bulmaca testleri gecti");
     }
 
     static int firstEmpty(int[] values) {

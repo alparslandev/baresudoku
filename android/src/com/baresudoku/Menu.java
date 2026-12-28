@@ -326,10 +326,7 @@ final class Menu {
         } else if (Settings.owns(t)) {
             settings.act(t);
         } else if (t == 409) {
-            Daily.menu = true;
-            MainActivity.menuKind = -1;
-            Daily.day = Daily.today();
-            showPage(PAGE_LEVELS);
+            openDaily(Daily.today());
         } else if (t == 411) {
             view.stats.show();
         } else if (t == 412 && game.active && game.solved) {
@@ -375,6 +372,19 @@ final class Menu {
         view.timer.stop();
         view.invalidate();
         view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
+    }
+
+    private void openDaily(String day) {
+        Daily.menu = true;
+        MainActivity.menuKind = -1;
+        Daily.day = day;
+        showPage(PAGE_LEVELS);
+    }
+
+    void showDaily(String day) {
+        view.stats.open = false;
+        show();
+        openDaily(day);
     }
 
     void hide() {

@@ -13,10 +13,38 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="baresudoku.com"/>
+                <data android:path="/"/>
+                <data android:pathPattern="/../"/>
+                <data android:path="/kaa/"/>
+                <data android:path="/crh/"/>
+                <data android:path="/sah/"/>
+                <data android:path="/kum/"/>
+                <data android:path="/azb/"/>
+                <data android:path="/qxq/"/>
+                <data android:path="/zh-Hans/"/>
+                <data android:path="/zh-Hant/"/>
+                <data android:path="/daily/"/>
+                <data android:pathPattern="/../daily/"/>
+                <data android:path="/kaa/daily/"/>
+                <data android:path="/crh/daily/"/>
+                <data android:path="/sah/daily/"/>
+                <data android:path="/kum/daily/"/>
+                <data android:path="/azb/daily/"/>
+                <data android:path="/qxq/daily/"/>
+                <data android:path="/zh-Hans/daily/"/>
+                <data android:path="/zh-Hant/daily/"/>
             </intent-filter>
         </activity>
     </application>
