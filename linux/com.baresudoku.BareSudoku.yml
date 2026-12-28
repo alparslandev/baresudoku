@@ -56,6 +56,15 @@ modules:
         path: ../ios/Variant.h
         dest: ios
       - type: file
+        path: ../ios/Explain.c
+        dest: ios
+      - type: file
+        path: ../ios/Explain.h
+        dest: ios
+      - type: file
+        path: ../ios/ExplainTexts.h
+        dest: ios
+      - type: file
         path: ../ios/Awake.h
         dest: ios
       - type: file
