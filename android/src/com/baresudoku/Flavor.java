@@ -18,6 +18,10 @@ final class Flavor {
         return true;
     }
 
+    static boolean linksToPlay() {
+        return true;
+    }
+
     static boolean board() {
         return false;
     }

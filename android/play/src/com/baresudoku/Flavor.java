@@ -19,6 +19,10 @@ final class Flavor {
         return Store.supporter();
     }
 
+    static boolean linksToPlay() {
+        return true;
+    }
+
     static boolean board() {
         return Board.started;
     }

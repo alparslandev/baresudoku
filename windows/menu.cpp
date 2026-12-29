@@ -1,6 +1,7 @@
 #include "app.h"
 
 static const char ARCHIVE_FIRST[] = "2025-01-01";
+static const wchar_t CARDS_URL[] = L"https://baresolitaire.com/";
 enum { WEEK = 7 };
 int menuKind = -1;
 
@@ -134,6 +135,7 @@ static void buildMenu() {
     addMenuRow(&n, 411, -1);
     addMenuRow(&n, 409, -1);
     addMenuRow(&n, MENU_SETTINGS, -1);
+    addMenuRow(&n, MENU_CARDS, -1);
     if (cancellable()) addMenuRow(&n, 407, -1);
     menuRows = n;
 }
@@ -367,6 +369,7 @@ static Str menuLabel(int target) {
     if (target == MENU_CLASSIC) return format(L"%ls", text[S_PLAY]);
     if (target == MENU_NEW) return format(L"%ls", text[S_NEW]);
     if (target == MENU_SETTINGS) return format(L"%ls", text[S_SETTINGS]);
+    if (target == MENU_CARDS) return format(L"Bare Solitaire");
     if (target == MENU_BACK) return format(L"%ls", text[S_CANCEL]);
     if (target == 417) return format(L"%ls", text[S_VARIANTS]);
     if (variantOfTarget(target) >= 0) return format(L"%ls", variantName(variantOfTarget(target)));
@@ -518,6 +521,8 @@ void menuAction(int t) {
         if (dailyMenu) menuCursor = atoi(dailyDay + 8) + 1;
     } else if (t == MENU_SETTINGS) {
         showPage(PAGE_SETTINGS);
+    } else if (t == MENU_CARDS) {
+        openUrl(CARDS_URL);
     } else if (t == MENU_BACK || (t == 499 && menuPage != PAGE_MAIN)) {
         showPage(PAGE_MAIN);
     } else if (t == MENU_CLASSIC) {

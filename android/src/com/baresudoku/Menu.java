@@ -15,6 +15,10 @@ final class Menu {
     static final int BACK = 422;
     static final int BOARD = 424;
     static final int CLASSIC = 425;
+    static final int CAT = 436;
+    static final int CARDS = 437;
+    static final String CAT_URL = "https://play.google.com/store/apps/details?id=com.devdiscipline.kediyapmadi";
+    static final String CARDS_URL = "https://baresolitaire.com/";
     static final int PREV_DAY = 415;
     static final int NEXT_DAY = 416;
     static final int VARIANTS = 417;
@@ -93,9 +97,14 @@ final class Menu {
             rows.add(new int[] {411});
             rows.add(new int[] {409});
             rows.add(new int[] {SETTINGS});
+            rows.add(linksToPlay() ? new int[] {CAT, CARDS} : new int[] {CARDS});
             if (cancellable()) rows.add(new int[] {407});
         }
         return rows.toArray(new int[0][]);
+    }
+
+    private static boolean linksToPlay() {
+        return Flavor.linksToPlay() && !MainActivity.questBuild;
     }
 
     private static void addMonth(java.util.ArrayList<int[]> rows) {
@@ -385,6 +394,8 @@ final class Menu {
             view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
         } else if (t == SETTINGS) {
             showPage(PAGE_SETTINGS);
+        } else if (t == CAT || t == CARDS) {
+            view.host.open(t == CAT ? CAT_URL : CARDS_URL);
         } else if (t == BOARD) {
             Flavor.openBoard(view.host);
         } else if (t == BACK || (t == 499 && page != PAGE_MAIN)) {
@@ -485,6 +496,8 @@ final class Menu {
         if (id == SETTINGS) return text[S_SETTINGS];
         if (id == BACK) return text[S_CANCEL];
         if (id == BOARD) return text[S_LEADERBOARD];
+        if (id == CAT) return words.langPath.equals("tr/") ? "Kedi Yapmad\u0131" : "Cat Didn\u2019t Do It";
+        if (id == CARDS) return "Bare Solitaire";
         if (id == 411) return text[S_STATS];
         if (id == 412) return text[S_SHARE];
         if (id == 413) return text[S_RATE];

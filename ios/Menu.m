@@ -5,6 +5,10 @@ static const int VARIANT_ORDER[VARIANT_KINDS] = {VARIANT_KIND_KILLER, VARIANT_KI
 static const int VARIANT_ORDER_IDS[VARIANT_KINDS] = {450, 451, 452, 454};
 static const int WEEK = 7;
 static const CGFloat TEXT_ROW_SCALE = 0.62;
+#if !TARGET_OS_TV
+static NSString *const CAT_URL = @"https://apps.apple.com/app/id6835234160";
+static NSString *const CARDS_URL = @"https://baresolitaire.com/";
+#endif
 
 int menuKind = -1;
 
@@ -84,6 +88,9 @@ static int variantOfTarget(int target) {
     [self addMenuRow:411 second:0];
     [self addMenuRow:409 second:0];
     [self addMenuRow:MENU_SETTINGS second:0];
+#if !TARGET_OS_TV
+    [self addMenuRow:MENU_CAT second:MENU_CARDS];
+#endif
     if ([self cancellable]) [self addMenuRow:407 second:0];
 }
 
@@ -327,6 +334,10 @@ static int variantOfTarget(int target) {
         if (dailyMenu) menuCursor = [dailyDay substringFromIndex:8].intValue + 1;
     } else if (t == MENU_SETTINGS) {
         [self showPage:PAGE_SETTINGS];
+#if !TARGET_OS_TV
+    } else if (t == MENU_CAT || t == MENU_CARDS) {
+        [[UIApplication sharedApplication] openURL:[NSURL URLWithString:t == MENU_CAT ? CAT_URL : CARDS_URL] options:@{} completionHandler:nil];
+#endif
     } else if (t == MENU_BACK || (t == 499 && menuPage != PAGE_MAIN)) {
         [self showPage:PAGE_MAIN];
     } else if (t == MENU_CLASSIC) {
@@ -449,6 +460,8 @@ static int variantOfTarget(int target) {
     if (target == MENU_SETTINGS) return text[S_SETTINGS];
     if (target == MENU_BACK) return text[S_CANCEL];
     if (target == MENU_BOARD) return text[S_LEADERBOARD];
+    if (target == MENU_CAT) return [langCode isEqualToString:@"tr"] ? @"Kedi Yapmad\u0131" : @"Cat Didn\u2019t Do It";
+    if (target == MENU_CARDS) return @"Bare Solitaire";
     if (target == 417) return text[S_VARIANTS];
     if (variantOfTarget(target) >= 0) return [self variantName:variantOfTarget(target)];
     if (target == 411) return text[S_STATS];
