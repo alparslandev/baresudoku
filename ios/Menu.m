@@ -288,6 +288,7 @@ static int variantOfTarget(int target) {
         UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, nil);
     } else if (t == 406 && [self cancellable]) {
         game_restart(&game);
+        ranked = NO;
         saveGame();
         [self closeMenu];
     } else if ((t == 407 || t == 499) && [self cancellable]) {

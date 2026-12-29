@@ -12,6 +12,7 @@ import com.google.android.gms.tasks.Task;
 final class Board {
     static final int REQUEST = 41;
     static final int[] TABLES = {R.string.board_level1, R.string.board_level2, R.string.board_level3, R.string.board_level4, R.string.board_level5};
+    static final int[] FASTEST_BELIEVABLE_SECONDS = {1, 1, 1, 1, 180};
     static boolean started;
 
     interface Signed {
@@ -72,7 +73,7 @@ final class Board {
     }
 
     static void post(final Activity host, final int level, final int seconds) {
-        if (!started || level < 0 || level >= TABLES.length || seconds <= 0) return;
+        if (!started || level < 0 || level >= TABLES.length || seconds < FASTEST_BELIEVABLE_SECONDS[level]) return;
         signedIn(host, false, new Signed() {
             public void done(boolean ok) {
                 if (ok) PlayGames.getLeaderboardsClient(host).submitScore(host.getString(TABLES[level]), seconds * 1000L);

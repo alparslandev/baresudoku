@@ -335,6 +335,7 @@ final class Menu {
             Review.tapped(view.host);
         } else if (t == 406 && cancellable()) {
             game.restart();
+            MainActivity.ranked = false;
             Saves.save();
             hide();
         } else if ((t == 407 || t == 499) && cancellable()) {

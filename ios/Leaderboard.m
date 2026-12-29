@@ -3,6 +3,7 @@
 
 static UIViewController *boardLogin;
 static BOOL boardWanted;
+static const int fastestBelievableSeconds[] = {1, 1, 1, 1, 180};
 
 static void showBoard(void) {
     [[GKAccessPoint shared] triggerAccessPointWithState:GKGameCenterViewControllerStateLeaderboards handler:^{}];
@@ -18,7 +19,7 @@ void startBoard(void) {
 }
 
 void postScore(int level, int seconds) {
-    if (![GKLocalPlayer localPlayer].isAuthenticated || seconds <= 0) return;
+    if (![GKLocalPlayer localPlayer].isAuthenticated || seconds < fastestBelievableSeconds[level]) return;
     NSString *board = [NSString stringWithFormat:@"com.baresudoku.level%d", level + 1];
     [GKLeaderboard submitScore:seconds context:0 player:[GKLocalPlayer localPlayer] leaderboardIDs:@[board] completionHandler:^(NSError *error) {
         if (error) NSLog(@"[board:post] %@", error.localizedDescription);

@@ -51,7 +51,7 @@ BOOL pricesFetched;
             recorded = YES;
             int seconds = (int)(game_time(&game, now) / 1000);
             if (!variant) recordSolved(game.level, seconds, dailyDate, dailyArchive);
-            if (ranked && !variant && !dailyDate.length && !game.assisted) postScore(game.level, seconds);
+            if (ranked && !variant && !dailyDate.length && !game.assisted && game.slips <= GAME_MISTAKES) postScore(game.level, seconds);
             dailyMenu = NO;
             [self requestReviewIfDue];
             loadStore();

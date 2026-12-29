@@ -292,7 +292,7 @@ class BoardView extends View {
                 int seconds = (int) (game.time(now) / 1000);
                 if (MainActivity.variant == null) {
                     Stats.recordSolved(game.level, seconds, Daily.date, Daily.archive);
-                    if (MainActivity.ranked && Daily.date.isEmpty() && !game.assisted) Flavor.postScore(host, game.level, seconds);
+                    if (MainActivity.ranked && Daily.date.isEmpty() && !game.assisted && game.slips <= Game.MISTAKE_LIMIT) Flavor.postScore(host, game.level, seconds);
                 }
                 Daily.menu = false;
                 Review.askIfDue(host, this);
