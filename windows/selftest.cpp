@@ -80,7 +80,7 @@ static void pressMenu(int target) {
     layoutMenu();
     Box r = menuRectOf(target);
     if (r.w <= 0 && !variantsOpen) {
-        bool levels = (target >= 400 && target < 405) || (target >= 470 && target < 475) || target == 415 || target == 416 || target == 417 || target == 406 || target == MENU_CLASSIC;
+        bool levels = (target >= 400 && target < 405) || (target >= 470 && target < 475) || target == 415 || target == 416 || target > MENU_DAY || target == 417 || target == 406 || target == MENU_CLASSIC;
         bool settings = target == 405 || target == 408 || target == 419 || (target >= 460 && target < 460 + THEMES);
         menuPage = levels ? PAGE_LEVELS : settings ? PAGE_SETTINGS : PAGE_MAIN;
         layoutMenu();
@@ -129,11 +129,20 @@ static void supportTest() {
         snapshot("support-0-locked-themes");
         menuAction(409);
         layoutMenu();
-        bool archive = menuRectOf(415).w > 0;
+        bool calendar = menuRectOf(415).w > 0 && menuRectOf(MENU_DAY + monthLength()).w > 0 && menuRectOf(400).w > 0;
+        snapshot("support-0-daily");
+        menuAction(415);
+        menuAction(MENU_DAY + 1);
+        layoutMenu();
+        bool offered = menuRectOf(MENU_BUY).w > 0 && menuRectOf(MENU_PERKS).w > 0, archive = menuRectOf(400).w > 0;
         snapshot("support-0-locked-daily");
+        menuAction(416);
+        menuAction(MENU_DAY + atoi(todayKey().s + 8));
+        layoutMenu();
+        bool back = menuRectOf(400).w > 0 && !menuRectOf(MENU_BUY).w;
         dailyMenu = false;
         menuPage = PAGE_MAIN;
-        fprintf(stderr, "support locked: perks=%d navy=%d paper=%d active=%d archive=%d\n", perks, navy, paper, activeTheme(), archive);
+        fprintf(stderr, "support locked: perks=%d navy=%d paper=%d active=%d calendar=%d offered=%d archive=%d back=%d\n", perks, navy, paper, activeTheme(), calendar, offered, archive, back);
     } else if (phase == 1) {
         pressMenu(MENU_BUY);
         pressMenu(MENU_TIP);

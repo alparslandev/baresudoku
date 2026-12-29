@@ -55,7 +55,7 @@ final class Stats {
         return level == priorLevel ? priorBest : stored;
     }
 
-    static void recordSolved(int level, int seconds, String day, boolean archived) {
+    static void recordSolved(int level, int seconds, String day, boolean archived, boolean clean) {
         int[] a = read();
         a[level * 4 + 1]++;
         a[level * 4 + 2] += seconds;
@@ -63,7 +63,7 @@ final class Stats {
         priorBest = a[level * 4 + 3];
         if (a[level * 4 + 3] == 0 || seconds < a[level * 4 + 3]) a[level * 4 + 3] = seconds;
         write(a);
-        if (!day.isEmpty()) Daily.record(day, archived);
+        if (!day.isEmpty()) Daily.record(day, archived, clean);
     }
 
     private void layout(int width, int height) {

@@ -82,11 +82,37 @@ bool daySolved(const char *day) {
     return dayLogged("dl", day) || dayLogged("dx", day);
 }
 
+bool dayClean(const char *day) {
+    return dayLogged("ds", day);
+}
+
+void selectDay(const char *day) {
+    memcpy(dailyDay, day, 11);
+    memcpy(dailyMonth, day, 11);
+    memcpy(dailyMonth + 8, "01", 2);
+}
+
+Day dayAt(int number) {
+    return shiftDay(dailyMonth, number - 1);
+}
+
+int monthLength() {
+    int n = 28;
+    while (strncmp(dayAt(n + 1).s, dailyMonth, 7) == 0) n++;
+    return n;
+}
+
+int monthSolved() {
+    int n = 0;
+    for (int d = 1, last = monthLength(); d <= last; d++) if (daySolved(dayAt(d).s)) n++;
+    return n;
+}
+
 int dailyStreak() {
     Day d = todayKey();
-    if (!dayLogged("dl", d.s)) d = shiftDay(d.s, -1);
+    if (!daySolved(d.s)) d = shiftDay(d.s, -1);
     int n = 0;
-    while (dayLogged("dl", d.s)) {
+    while (daySolved(d.s)) {
         n++;
         d = shiftDay(d.s, -1);
     }

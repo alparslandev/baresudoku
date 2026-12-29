@@ -16,7 +16,7 @@ final class Links {
         String day = link.getQueryParameter("d");
         String today = Daily.today();
         boolean archived = day != null && Daily.inArchive(day, today);
-        if (link.getQueryParameter("w") != null || archived && !Flavor.supporter()) {
+        if (link.getQueryParameter("w") != null) {
             openInBrowser(host, link);
             return;
         }

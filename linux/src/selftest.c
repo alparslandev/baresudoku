@@ -41,7 +41,7 @@ static void pressMenu(int target) {
     layoutMenu();
     Box r = menuRectOf(target);
     if (r.w <= 0 && !variantsOpen) {
-        bool levels = (target >= 400 && target < 405) || (target >= 470 && target < 475) || target == 415 || target == 416 || target == 417 || target == 406 || target == MENU_CLASSIC;
+        bool levels = (target >= 400 && target < 405) || (target >= 470 && target < 475) || target == 415 || target == 416 || target > MENU_DAY || target == 417 || target == 406 || target == MENU_CLASSIC;
         bool settings = target == 405 || target == 408 || target == 419 || (target >= 460 && target < 460 + THEMES);
         menuPage = levels ? PAGE_LEVELS : settings ? PAGE_SETTINGS : PAGE_MAIN;
         layoutMenu();

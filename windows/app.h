@@ -34,7 +34,7 @@ extern "C" {
 #include "win_texts.h"
 #include "inflate.h"
 
-enum { MENU_MAX = 13, TOOLS = 6, TITLE_MAX = 6 };
+enum { MENU_MAX = 20, TOOLS = 6, TITLE_MAX = 6 };
 enum { WM_GENERATED = WM_APP + 1 };
 enum { TIMER_CLOCK = 1, TIMER_SELFTEST = 2, TIMER_STORE = 3 };
 
@@ -98,6 +98,7 @@ Str clockString(int64_t ms);
 const wchar_t *levelName(int level);
 Str levelText();
 Str dateText(const char *day);
+Str monthText(const char *day);
 Str hintMessage();
 
 Day todayKey();
@@ -106,10 +107,15 @@ Day shiftDay(const char *day, int days);
 int dailySeed(const char *day, int level);
 void logDay(const char *key, const char *day);
 bool daySolved(const char *day);
+bool dayClean(const char *day);
+void selectDay(const char *day);
+int monthLength();
+Day dayAt(int number);
+int monthSolved();
 int dailyStreak();
 
 void recordStart(int level);
-void recordSolved(int level, int seconds, const char *day, bool archive);
+void recordSolved(int level, int seconds, const char *day, bool archive, bool clean);
 bool reviewDue();
 extern bool statsOpen;
 int bestSeconds();
@@ -247,7 +253,7 @@ void paintAll();
 extern int menuKind;
 bool variantOpen(int kind);
 extern bool dailyMenu;
-extern char dailyDay[11];
+extern char dailyDay[11], dailyMonth[11];
 extern bool menuOpen, variantsOpen;
 extern int menuRows;
 extern int menuItems[MENU_MAX][THEMES + 1], menuItemCount[MENU_MAX];
@@ -259,6 +265,7 @@ void layoutMenu();
 Box menuRectOf(int target);
 int menuFlatCount();
 int menuFlatTarget(int index);
+int menuStep(int from, int dir);
 const wchar_t *gameName();
 void drawLabel(const wchar_t *label, int glyph, Box r, float size, uint32_t color, int style);
 void drawRing(Box r);

@@ -62,15 +62,24 @@ static const char *longDatePattern(void) {
     return "%-d %B %Y";
 }
 
-Str dateText(const char *day) {
+static Str dateAs(const char *day, const char *pattern) {
     int y, m, d;
     dayParts(day, &y, &m, &d);
     GDateTime *t = g_date_time_new_local(y, m, d, 12, 0, 0);
-    char *s = t ? g_date_time_format(t, longDatePattern()) : NULL;
+    char *s = t ? g_date_time_format(t, pattern) : NULL;
     Str out = format("%s", s ? s : day);
     g_free(s);
     if (t) g_date_time_unref(t);
     return out;
+}
+
+Str dateText(const char *day) {
+    return dateAs(day, longDatePattern());
+}
+
+Str monthText(const char *day) {
+    const char *order = longDatePattern();
+    return dateAs(day, strpbrk(order, "yYC") < strpbrk(order, "mbB") ? "%Y %OB" : "%OB %Y");
 }
 
 Str hintMessage(void) {

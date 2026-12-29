@@ -81,7 +81,8 @@
                 UIAccessibilityTraits traits = [self menuText:target] ? UIAccessibilityTraitStaticText : [self menuEnabled:target] ? UIAccessibilityTraitButton : UIAccessibilityTraitButton | UIAccessibilityTraitNotEnabled;
                 if (target == MENU_STATUS) traits |= UIAccessibilityTraitUpdatesFrequently;
                 if (target == 460 + activeTheme()) traits |= UIAccessibilityTraitSelected;
-                NSString *label = target >= 470 && target < 470 + SUDOKU_LEVELS ? [NSString stringWithFormat:@"%@, %@", text[S_RESUME], [self levelName:target - 470]] : target >= MENU_TIP && target < MENU_TIP + TIPS ? [self supportLabel:target spoken:YES] : [self menuLabel:target];
+                if (target > MENU_DAY && [dayAt(target - MENU_DAY) isEqualToString:dailyDay]) traits |= UIAccessibilityTraitSelected;
+                NSString *label = target == 415 || target == 416 || target > MENU_DAY ? [self dailySpoken:target] : target >= 470 && target < 470 + SUDOKU_LEVELS ? [NSString stringWithFormat:@"%@, %@", text[S_RESUME], [self levelName:target - 470]] : target >= MENU_TIP && target < MENU_TIP + TIPS ? [self supportLabel:target spoken:YES] : [self menuLabel:target];
                 CGRect frame = target == MENU_PERKS || target == MENU_STATUS ? [self menuRowRect:row] : [self menuItemRect:row item:item];
                 [list addObject:[self axElement:target frame:frame label:label value:nil traits:traits]];
             }

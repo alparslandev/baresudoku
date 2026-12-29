@@ -291,7 +291,7 @@ class BoardView extends View {
                 MainActivity.recorded = true;
                 int seconds = (int) (game.time(now) / 1000);
                 if (MainActivity.variant == null) {
-                    Stats.recordSolved(game.level, seconds, Daily.date, Daily.archive);
+                    Stats.recordSolved(game.level, seconds, Daily.date, Daily.archive, !game.assisted && game.slips == 0);
                     if (MainActivity.ranked && Daily.date.isEmpty() && !game.assisted && game.slips <= Game.MISTAKE_LIMIT) Flavor.postScore(host, game.level, seconds);
                 }
                 Daily.menu = false;
@@ -335,15 +335,15 @@ class BoardView extends View {
     }
 
     boolean menuText(int id) {
-        return false;
+        return id == Menu.MONTH;
     }
 
     int menuTextColor(int id) {
-        return colors.muted;
+        return id == Menu.MONTH ? colors.keyText : colors.muted;
     }
 
     boolean menuStrong(int id) {
-        return false;
+        return id >= Menu.DAY && Daily.dayAt(id - Menu.DAY).equals(Daily.day);
     }
 
     BoardNodes nodes() {

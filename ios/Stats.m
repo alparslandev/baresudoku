@@ -24,7 +24,7 @@ int bestBefore(int level, int stored) {
     return level == priorLevel ? priorBest : stored;
 }
 
-void recordSolved(int level, int seconds, NSString *day, BOOL archive) {
+void recordSolved(int level, int seconds, NSString *day, BOOL archive, BOOL clean) {
     int a[SUDOKU_LEVELS * 4];
     loadStats(a);
     a[level * 4 + 1]++;
@@ -34,6 +34,7 @@ void recordSolved(int level, int seconds, NSString *day, BOOL archive) {
     if (a[level * 4 + 3] == 0 || seconds < a[level * 4 + 3]) a[level * 4 + 3] = seconds;
     storeStats(a);
     if (day.length) logDay(archive ? @"dx" : @"dl", day);
+    if (day.length && clean) logDay(@"ds", day);
 }
 
 @implementation BoardView (Stats)

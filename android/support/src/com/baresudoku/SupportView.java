@@ -51,6 +51,18 @@ final class SupportView extends BoardView {
             out[rows.length] = rows[rows.length - 1];
             return out;
         }
+        if (menu.page == Menu.PAGE_LEVELS && Daily.menu && !menu.variantsOpen && Daily.locked()) {
+            java.util.ArrayList<int[]> offer = new java.util.ArrayList<>();
+            for (int[] row : rows) {
+                if (row[0] == Menu.BACK) {
+                    offer.add(new int[] {PERKS});
+                    offer.add(new int[] {BUY});
+                    if (supportStatus() != null) offer.add(new int[] {STATUS});
+                }
+                offer.add(row);
+            }
+            return offer.toArray(new int[0][]);
+        }
         if (!supportShown()) return rows;
         java.util.ArrayList<int[]> out = new java.util.ArrayList<>();
         if (!Store.supporter()) {
@@ -134,7 +146,6 @@ final class SupportView extends BoardView {
         if (!Store.supporter()) {
             menu.variantsOpen = false;
             if (!MainActivity.variantOpen(MainActivity.menuKind)) MainActivity.menuKind = -1;
-            if (Daily.menu) Daily.day = Daily.today();
         }
         applyColors();
         invalidate();

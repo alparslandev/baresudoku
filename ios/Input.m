@@ -108,7 +108,7 @@
     if ([self overlay]) {
         if (statsOpen) return;
         [self layoutMenu];
-        menuCursor = MAX(0, MIN([self menuFlatCount] - 1, menuCursor + (dir == 0 || dir == 2 ? -1 : 1)));
+        menuCursor = MAX(0, MIN([self menuFlatCount] - 1, [self menuStep:menuCursor dir:dir]));
     } else {
         cursor = [self neighborOf:cursor dir:dir];
     }

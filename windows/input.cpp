@@ -121,7 +121,7 @@ static void moveMenuCursor(int dir) {
     if (!keyboardFocus) {
         keyboardFocus = true;
     } else {
-        menuCursor += dir == 0 || dir == 2 ? -1 : 1;
+        menuCursor = menuStep(menuCursor, dir);
     }
     if (menuCursor < 0) menuCursor = 0;
     if (menuCursor > last) menuCursor = last;

@@ -1,6 +1,7 @@
 #include "app.h"
 
 static const char ARCHIVE_FIRST[] = "2025-01-01";
+enum { WEEK = 7 };
 int menuKind = -1;
 
 bool variantOpen(int kind) {
@@ -16,7 +17,7 @@ static const wchar_t *variantName(int kind) {
     return text[kind == VARIANT_KIND_TINY ? S_VARIANT_TINY : S_VARIANT_NAME + kind];
 }
 bool dailyMenu;
-char dailyDay[11];
+char dailyDay[11], dailyMonth[11];
 bool menuOpen, variantsOpen;
 static float menuX, menuW, menuTop, menuRowH, menuTitleH;
 int menuRows;
@@ -54,6 +55,27 @@ static int themeAt(int slot) {
     return supporter || slot == 0 ? slot : PAPER;
 }
 
+static void addMonth(int *n) {
+    addMenuRow(n, 415, MENU_MONTH);
+    menuItems[*n - 1][2] = 416;
+    menuItemCount[*n - 1] = 3;
+    for (int first = 1, last = monthLength(); first <= last; first += WEEK) {
+        int count = last - first + 1 < WEEK ? last - first + 1 : WEEK;
+        addMenuRow(n, MENU_DAY + first, -1);
+        for (int k = 1; k < count; k++) menuItems[*n - 1][k] = MENU_DAY + first + k;
+        menuItemCount[*n - 1] = count;
+    }
+}
+
+static bool monthTurns(int way) {
+    if (way < 0) return strcmp(dailyMonth, ARCHIVE_FIRST) > 0;
+    return strncmp(shiftDay(dailyMonth, 31).s, todayKey().s, 7) <= 0;
+}
+
+static const wchar_t *dayMark(const char *day) {
+    return dayClean(day) ? L" ★" : daySolved(day) ? L" ✓" : L"";
+}
+
 static void buildMenu() {
     int n = 0;
     if (variantsOpen) {
@@ -66,10 +88,16 @@ static void buildMenu() {
     bool variants = menuKind >= 0;
     if (menuPage == PAGE_LEVELS) {
         int levels = variants ? VARIANT_LEVELS : SUDOKU_LEVELS;
-        if (dailyMenu && supporter) addMenuRow(&n, 415, 416);
-        for (int level = 0; level < levels; level++) addMenuRow(&n, 400 + level, !variants && !dailyMenu && hasHalf(level) ? 470 + level : -1);
+        bool locked = dailyMenu && !supporter && strcmp(dailyDay, todayKey().s) != 0;
+        if (dailyMenu) addMonth(&n);
+        if (!locked) for (int level = 0; level < levels; level++) addMenuRow(&n, 400 + level, !variants && !dailyMenu && hasHalf(level) ? 470 + level : -1);
         if (!dailyMenu) addMenuRow(&n, variants ? MENU_CLASSIC : 417, variants ? 417 : -1);
-        if (cancellable()) addMenuRow(&n, 406, -1);
+        if (cancellable() && !locked) addMenuRow(&n, 406, -1);
+        if (locked) {
+            addMenuRow(&n, MENU_PERKS, -1);
+            addMenuRow(&n, MENU_BUY, -1);
+            if (supportStatus()) addMenuRow(&n, MENU_STATUS, -1);
+        }
         addMenuRow(&n, MENU_BACK, -1);
         menuRows = n;
         return;
@@ -138,7 +166,7 @@ static float menuRowY(int row) {
 }
 
 static bool menuText(int target) {
-    return target == 441 || target == MENU_PERKS || target == MENU_STATUS;
+    return target == 441 || target == MENU_MONTH || target == MENU_PERKS || target == MENU_STATUS;
 }
 
 static Box menuRowRect(int row) {
@@ -161,6 +189,11 @@ static Box menuItemRect(int row, int item) {
     int n = menuItemCount[row];
     float side = menuRowH * 0.4f, gap = menuRowH * 0.12f;
     if (menuItems[row][0] == 441) return themeRect(item, menuRowRect(row));
+    if (menuItems[row][0] == 415) {
+        float arrow = menuRowH * 1.4f, wide = menuW - 2 * side, x = menuX + side, y = menuRowY(row);
+        return item == 0 ? rectOf(x, y, arrow, menuRowH) : item == 1 ? rectOf(x + arrow, y, wide - 2 * arrow, menuRowH) : rectOf(x + wide - arrow, y, arrow, menuRowH);
+    }
+    if (menuItems[row][0] > MENU_DAY) n = WEEK;
     float w = (menuW - 2 * side - gap * (n - 1)) / n;
     return rectOf(menuX + side + item * (w + gap), menuRowY(row), w, menuRowH * menuScale[row]);
 }
@@ -209,6 +242,25 @@ int menuFlatTarget(int index) {
     return -1;
 }
 
+int menuStep(int from, int dir) {
+    int next = from + (dir == 0 || dir == 2 ? -1 : 1), count = menuFlatCount();
+    if (dir > 1 || !dailyMenu || menuPage != PAGE_LEVELS || variantsOpen || from < 0 || from >= count) return next;
+    Box here = menuRectOf(menuFlatTarget(from));
+    float nearest = 1e9f;
+    next = from;
+    for (int k = 0; k < count; k++) {
+        Box there = menuRectOf(menuFlatTarget(k));
+        float down = dir == 1 ? there.y - here.y : here.y - there.y;
+        if (down < 1) continue;
+        float apart = down * 1000 + fabsf(there.x + there.w / 2 - here.x - here.w / 2);
+        if (apart < nearest) {
+            nearest = apart;
+            next = k;
+        }
+    }
+    return next;
+}
+
 const wchar_t *gameName() {
     return variant ? variantName(variant->shape.kind) : L"";
 }
@@ -227,7 +279,7 @@ static int titleTexts(Str *lines) {
         if (dailyMenu) {
             lines[count++] = format(L"%ls", text[S_DAILY]);
             Str date = dateText(dailyDay);
-            lines[count++] = daySolved(dailyDay) ? format(L"%ls ✓", date.s) : date;
+            lines[count++] = format(L"%ls%ls", date.s, dayMark(dailyDay));
         } else {
             lines[count++] = format(L"%ls", menuKind >= 0 ? variantName(menuKind) : text[S_NEW]);
         }
@@ -239,7 +291,7 @@ static int titleTexts(Str *lines) {
     if (solved) {
         Str level = levelText(), clock = clockString(game_time(&game, 0));
         lines[count++] = variant ? format(L"%ls · %ls  %ls", gameName(), level.s, clock.s) : format(L"%ls  %ls", level.s, clock.s);
-        if (dailyDate[0]) lines[count++] = dateText(dailyDate);
+        if (dailyDate[0]) lines[count++] = format(L"%ls%ls", dateText(dailyDate).s, dayMark(dailyDate));
     }
     int best = bestSeconds();
     if (best > 0) lines[count++] = format(L"%ls: %ls", text[S_BEST], clockString((int64_t)best * 1000).s);
@@ -248,8 +300,9 @@ static int titleTexts(Str *lines) {
 }
 
 static bool menuEnabled(int target) {
-    if (target == 415) return strcmp(dailyDay, ARCHIVE_FIRST) > 0;
-    if (target == 416) return strcmp(dailyDay, todayKey().s) < 0;
+    if (target == 415) return monthTurns(-1);
+    if (target == 416) return monthTurns(1);
+    if (target > MENU_DAY) return strcmp(dayAt(target - MENU_DAY).s, todayKey().s) <= 0;
     return true;
 }
 
@@ -322,13 +375,26 @@ static Str menuLabel(int target) {
     if (target == 413) return format(L"%ls", text[S_RATE]);
     if (target == 441) return format(L"%ls", text[S_THEME]);
     if (target >= 460 && target < 460 + THEMES) return format(L"%ls", text[S_THEME_NAME + target - 460]);
-    if (target == 415 || target == 416) return format(L"%ls", text[target == 415 ? S_PREV_DAY : S_NEXT_DAY]);
+    if (target == 415 || target == 416) return format(L"%ls", target == 415 ? L"\u2039" : L"\u203a");
+    if (target == MENU_MONTH) return format(L"%ls · %d/%d", monthText(dailyMonth).s, monthSolved(), monthLength());
+    if (target > MENU_DAY) return format(L"%d", target - MENU_DAY);
     return format(L"%ls", text[target == 406 ? S_RESTART : S_CANCEL]);
 }
 
 void drawRing(Box r) {
     float w = fmaxf(2, menuRowH * 0.06f);
     strokeRoundRect(r.x + w * 0.6f, r.y + w * 0.6f, r.x + r.w - w * 0.6f, r.y + r.h - w * 0.6f, w * 1.5f, cAccent, w);
+}
+
+static void drawDay(int target, Box r, float inset) {
+    Day day = dayAt(target - MENU_DAY);
+    bool on = menuEnabled(target), chosen = strcmp(day.s, dailyDay) == 0, today = strcmp(day.s, todayKey().s) == 0;
+    const wchar_t *mark = dayMark(day.s);
+    float cx = r.x + r.w / 2, cy = r.y + r.h / 2, round = menuRowH * 0.2f;
+    if (on) fillRect(r.x, r.y + inset, r.x + r.w, r.y + r.h - inset, chosen ? cAccent : cKey, round);
+    if (today && !chosen) strokeRoundRect(r.x, r.y + inset, r.x + r.w, r.y + r.h - inset, round, cAccent, fmaxf(1, menuRowH * 0.04f));
+    drawText(menuLabel(target).s, cx, cy - (mark[0] ? menuRowH * 0.13f : 0), menuRowH * 0.36f, chosen ? cBg : on ? cKeyText : cMuted, today ? 1 : 0);
+    if (mark[0]) drawText(mark + 1, cx, cy + menuRowH * 0.22f, menuRowH * 0.27f, chosen ? cBg : cAccent, 1);
 }
 
 void drawMenu() {
@@ -357,6 +423,14 @@ void drawMenu() {
             int target = menuItems[row][item];
             Box r = menuItemRect(row, item);
             Str label = menuLabel(target);
+            if (target > MENU_DAY) {
+                drawDay(target, r, inset);
+                continue;
+            }
+            if (target == MENU_MONTH) {
+                drawText(label.s, cx, r.y + r.h / 2, fit(label.s, menuRowH * 0.4f, r.w), cKeyText, 1);
+                continue;
+            }
             if (target == MENU_PERKS) {
                 drawText(label.s, cx, r.y + r.h / 2, fit(label.s, menuRowH * 0.36f, menuW * 0.9f), cKeyText, 0);
                 continue;
@@ -438,9 +512,10 @@ void menuAction(int t) {
         dailyMenu = t == 409;
         if (dailyMenu) {
             menuKind = -1;
-            memcpy(dailyDay, todayKey().s, 11);
+            selectDay(todayKey().s);
         }
         showPage(PAGE_LEVELS);
+        if (dailyMenu) menuCursor = atoi(dailyDay + 8) + 1;
     } else if (t == MENU_SETTINGS) {
         showPage(PAGE_SETTINGS);
     } else if (t == MENU_BACK || (t == 499 && menuPage != PAGE_MAIN)) {
@@ -486,8 +561,11 @@ void menuAction(int t) {
     } else if (t == MENU_RESTORE) {
         storeRestore();
         invalidate();
-    } else if ((t == 415 || t == 416) && supporter && menuEnabled(t)) {
-        memcpy(dailyDay, shiftDay(dailyDay, t == 415 ? -1 : 1).s, 11);
+    } else if ((t == 415 || t == 416) && dailyMenu && menuEnabled(t)) {
+        memcpy(dailyMonth, shiftDay(dailyMonth, t == 415 ? -1 : 31).s, 8);
+        invalidate();
+    } else if (t > MENU_DAY && dailyMenu && menuEnabled(t)) {
+        memcpy(dailyDay, dayAt(t - MENU_DAY).s, 11);
         invalidate();
     } else if (t == 406 && cancellable()) {
         game_restart(&game);

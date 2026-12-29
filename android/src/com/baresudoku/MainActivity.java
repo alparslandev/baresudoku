@@ -42,7 +42,7 @@ public class MainActivity extends Activity implements Runnable {
             Daily.archive = game.active && prefs.getBoolean("da", false);
             boolean supporter = Flavor.supporter();
             menuKind = variant != null && variantOpen(variant.shape.kind) ? variant.shape.kind : -1;
-            Daily.day = supporter && Daily.menu ? Daily.date : Daily.today();
+            Daily.select(supporter && Daily.menu ? Daily.date : Daily.today());
             Saves.loadHalves();
             showTimer = !"0".equals(prefs.getString("t", "1"));
             theme = Math.max(0, Math.min(Colors.THEMES - 1, prefs.getInt("th", 0)));

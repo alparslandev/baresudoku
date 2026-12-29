@@ -3,7 +3,7 @@
 
 static const int VARIANT_ORDER[VARIANT_KINDS] = {VARIANT_KIND_KILLER, VARIANT_KIND_DIAGONAL, VARIANT_KIND_MINI, VARIANT_KIND_TINY};
 static const int VARIANT_ORDER_IDS[VARIANT_KINDS] = {450, 451, 452, 454};
-static NSString *const ARCHIVE_FIRST = @"2025-01-01";
+static const int WEEK = 7;
 static const CGFloat TEXT_ROW_SCALE = 0.62;
 
 int menuKind = -1;
@@ -30,6 +30,18 @@ static int variantOfTarget(int target) {
     menuItemCount[menuRows++] = b ? 2 : 1;
 }
 
+- (void)addMonth {
+    [self addMenuRow:415 second:MENU_MONTH];
+    menuItems[menuRows - 1][2] = 416;
+    menuItemCount[menuRows - 1] = 3;
+    for (int first = 1, last = monthLength(); first <= last; first += WEEK) {
+        int count = MIN(WEEK, last - first + 1);
+        [self addMenuRow:MENU_DAY + first second:0];
+        for (int k = 1; k < count; k++) menuItems[menuRows - 1][k] = MENU_DAY + first + k;
+        menuItemCount[menuRows - 1] = count;
+    }
+}
+
 - (void)buildMenu {
     menuRows = 0;
     if (variantsOpen) {
@@ -41,10 +53,16 @@ static int variantOfTarget(int target) {
     BOOL variants = menuKind >= 0;
     if (menuPage == PAGE_LEVELS) {
         int levels = variants ? VARIANT_LEVELS : SUDOKU_LEVELS;
-        if (dailyMenu && supporter) [self addMenuRow:415 second:416];
-        for (int level = 0; level < levels; level++) [self addMenuRow:400 + level second:!variants && !dailyMenu && hasHalf(level) ? 470 + level : 0];
+        BOOL locked = dailyLocked();
+        if (dailyMenu) [self addMonth];
+        if (!locked) for (int level = 0; level < levels; level++) [self addMenuRow:400 + level second:!variants && !dailyMenu && hasHalf(level) ? 470 + level : 0];
         if (!dailyMenu) [self addMenuRow:variants ? MENU_CLASSIC : 417 second:variants ? 417 : 0];
-        if ([self cancellable]) [self addMenuRow:406 second:0];
+        if ([self cancellable] && !locked) [self addMenuRow:406 second:0];
+        if (locked) {
+            [self addMenuRow:MENU_PERKS second:0];
+            [self addMenuRow:MENU_BUY second:0];
+            if ([self supportStatus]) [self addMenuRow:MENU_STATUS second:0];
+        }
         [self addMenuRow:MENU_BACK second:0];
         return;
     }
@@ -116,6 +134,11 @@ static int variantOfTarget(int target) {
     int n = menuItemCount[row];
     CGFloat side = menuRowH * 0.4, gap = menuRowH * 0.12;
     if (menuItems[row][0] == 441) return [self themeRect:item inRow:[self menuRowRect:row]];
+    if (menuItems[row][0] == 415) {
+        CGFloat arrow = menuRowH * 1.4, wide = menuW - 2 * side, x = menuX + side, y = [self menuRowY:row];
+        return item == 0 ? CGRectMake(x, y, arrow, menuRowH) : item == 1 ? CGRectMake(x + arrow, y, wide - 2 * arrow, menuRowH) : CGRectMake(x + wide - arrow, y, arrow, menuRowH);
+    }
+    if (menuItems[row][0] > MENU_DAY) n = WEEK;
     CGFloat w = (menuW - 2 * side - gap * (n - 1)) / n;
     return CGRectMake(menuX + side + item * (w + gap), [self menuRowY:row], w, menuRowH * menuScale[row]);
 }
@@ -126,7 +149,7 @@ static int variantOfTarget(int target) {
 }
 
 - (BOOL)menuText:(int)target {
-    return target == 441 || target == MENU_PERKS || target == MENU_STATUS;
+    return target == 441 || target == MENU_MONTH || target == MENU_PERKS || target == MENU_STATUS;
 }
 
 - (CGRect)menuRectOf:(int)target {
@@ -152,6 +175,30 @@ static int variantOfTarget(int target) {
     return -1;
 }
 
+- (int)menuStep:(int)from dir:(int)dir {
+    int next = from + (dir == 0 || dir == 2 ? -1 : 1), count = [self menuFlatCount];
+    if (dir > 1 || !dailyMenu || menuPage != PAGE_LEVELS || variantsOpen || from < 0 || from >= count) return next;
+    CGRect here = [self menuRectOf:[self menuFlatTarget:from]];
+    CGFloat nearest = CGFLOAT_MAX;
+    next = from;
+    for (int k = 0; k < count; k++) {
+        CGRect there = [self menuRectOf:[self menuFlatTarget:k]];
+        CGFloat down = dir == 1 ? there.origin.y - here.origin.y : here.origin.y - there.origin.y;
+        if (down < 1) continue;
+        CGFloat apart = down * 1000 + fabs(CGRectGetMidX(there) - CGRectGetMidX(here));
+        if (apart < nearest) {
+            nearest = apart;
+            next = k;
+        }
+    }
+    return next;
+}
+
+- (NSString *)datedText:(NSString *)day {
+    NSString *mark = dayMark(day);
+    return mark.length ? [NSString stringWithFormat:@"%@ %@", [self dateText:day], mark] : [self dateText:day];
+}
+
 - (NSString *)gameName {
     return variant ? [self variantName:variant->shape.kind] : @"";
 }
@@ -164,18 +211,31 @@ static int variantOfTarget(int target) {
     if (variantsOpen) return @[text[S_VARIANTS]];
     if (menuPage == PAGE_SETTINGS) return @[text[S_SETTINGS]];
     if (menuPage == PAGE_LEVELS) {
-        if (dailyMenu) return @[text[S_DAILY], daySolved(dailyDay) ? [NSString stringWithFormat:@"%@ \u2713", [self dateText:dailyDay]] : [self dateText:dailyDay]];
+        if (dailyMenu) return @[text[S_DAILY], [self datedText:dailyDay]];
         return @[menuKind >= 0 ? [self variantName:menuKind] : text[S_NEW]];
     }
     BOOL solved = game.active && game.solved;
     NSMutableArray *lines = [NSMutableArray array];
     [lines addObject:game.active && game_lost(&game) ? [self mistakesLine] : solved ? text[S_SOLVED] : text[S_TITLE]];
     if (solved) [lines addObject:[NSString stringWithFormat:@"%@%@  %@", variant ? [[self gameName] stringByAppendingString:@" \u00b7 "] : @"", [self levelText], [self clockString:game_time(&game, 0)]]];
-    if (solved && dailyDate.length) [lines addObject:[self dateText:dailyDate]];
+    if (solved && dailyDate.length) [lines addObject:[self datedText:dailyDate]];
     NSString *best = [self bestLine];
     if (best) [lines addObject:best];
     if (solved) [lines addObject:game.limited ? [self mistakesLine] : [NSString stringWithFormat:@"%@: %d", text[S_MISTAKES], game.slips]];
     return lines;
+}
+
+- (void)drawDay:(int)target rect:(CGRect)r inset:(CGFloat)inset {
+    NSString *day = dayAt(target - MENU_DAY), *mark = dayMark(day);
+    BOOL on = [self menuEnabled:target], chosen = [day isEqualToString:dailyDay], today = [day isEqualToString:todayKey()];
+    CGFloat cx = CGRectGetMidX(r), cy = CGRectGetMidY(r), corner = menuRowH * 0.2;
+    if (today && !chosen) {
+        CGFloat edge = menuRowH * 0.05;
+        fillRect(r.origin.x - edge, r.origin.y + inset - edge, CGRectGetMaxX(r) + edge, CGRectGetMaxY(r) - inset + edge, cAccent, corner + edge);
+    }
+    if (on) fillRect(r.origin.x, r.origin.y + inset, CGRectGetMaxX(r), CGRectGetMaxY(r) - inset, chosen ? cAccent : cKey, corner);
+    drawText([self menuLabel:target], cx, cy - (mark.length ? menuRowH * 0.13 : 0), menuRowH * 0.36, chosen ? cBg : on ? cKeyText : cMuted, today ? 1 : 0);
+    if (mark.length) drawText(mark, cx, cy + menuRowH * 0.22, menuRowH * 0.27, chosen ? cBg : cAccent, 1);
 }
 
 - (void)drawMenu {
@@ -211,7 +271,15 @@ static int variantOfTarget(int target) {
         for (int item = 0; item < menuItemCount[row]; item++) {
             int target = menuItems[row][item];
             CGRect r = [self menuItemRect:row item:item];
+            if (target > MENU_DAY) {
+                [self drawDay:target rect:r inset:inset];
+                continue;
+            }
             NSString *label = [self menuLabel:target];
+            if (target == MENU_MONTH) {
+                drawText(label, cx, CGRectGetMidY(r), fit(label, menuRowH * 0.4, r.size.width), cKeyText, 1);
+                continue;
+            }
             BOOL buy = target == MENU_BUY;
             fillRect(r.origin.x, r.origin.y + inset, CGRectGetMaxX(r), CGRectGetMaxY(r) - inset, buy ? cAccent : cKey, menuRowH * 0.25);
             drawLabel(label, [self menuGlyph:target], r, menuRowH * 0.4, buy ? cBg : [self menuEnabled:target] ? cKeyText : cMuted, buy ? 1 : 0);
@@ -253,9 +321,10 @@ static int variantOfTarget(int target) {
         dailyMenu = t == 409;
         if (dailyMenu) {
             menuKind = -1;
-            dailyDay = todayKey();
+            selectDay(todayKey());
         }
         [self showPage:PAGE_LEVELS];
+        if (dailyMenu) menuCursor = [dailyDay substringFromIndex:8].intValue + 1;
     } else if (t == MENU_SETTINGS) {
         [self showPage:PAGE_SETTINGS];
     } else if (t == MENU_BACK || (t == 499 && menuPage != PAGE_MAIN)) {
@@ -282,8 +351,10 @@ static int variantOfTarget(int target) {
         [self share];
     } else if (t == MENU_BOARD) {
         [self openBoard];
-    } else if ((t == 415 || t == 416) && supporter && [self menuEnabled:t]) {
-        dailyDay = shiftDay(dailyDay, t == 415 ? -1 : 1);
+    } else if ((t == 415 || t == 416 || t > MENU_DAY) && dailyMenu) {
+        if (![self menuEnabled:t]) return;
+        if (t > MENU_DAY) dailyDay = dayAt(t - MENU_DAY);
+        else turnMonth(t == 415 ? -1 : 1);
         [self setNeedsDisplay];
         UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, nil);
     } else if (t == 406 && [self cancellable]) {
@@ -307,8 +378,9 @@ static int variantOfTarget(int target) {
 }
 
 - (BOOL)menuEnabled:(int)target {
-    if (target == 415) return [dailyDay compare:ARCHIVE_FIRST] == NSOrderedDescending;
-    if (target == 416) return [dailyDay compare:todayKey()] == NSOrderedAscending;
+    if (target == 415) return monthTurns(-1);
+    if (target == 416) return monthTurns(1);
+    if (target > MENU_DAY) return [dayAt(target - MENU_DAY) compare:todayKey()] != NSOrderedDescending;
     return YES;
 }
 
@@ -388,7 +460,9 @@ static int variantOfTarget(int target) {
     if (target == 418) return text[S_RATE];
     if (target == 441) return text[S_THEME];
     if (target >= 460 && target < 460 + THEMES) return text[S_THEME_NAME + target - 460];
-    if (target == 415 || target == 416) return text[target == 415 ? S_PREV_DAY : S_NEXT_DAY];
+    if (target == 415 || target == 416) return target == 415 ? @"\u2039" : @"\u203a";
+    if (target == MENU_MONTH) return [NSString stringWithFormat:@"%@ \u00b7 %d/%d", [self monthText:dailyMonth], monthSolved(), monthLength()];
+    if (target > MENU_DAY) return [NSString stringWithFormat:@"%d", target - MENU_DAY];
     return text[target == 406 ? S_RESTART : S_CANCEL];
 }
 

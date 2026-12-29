@@ -104,7 +104,7 @@ final class BoardNodes extends AccessibilityNodeProvider {
         if (view.overlay()) {
             if (stats.open) return stats.target(x, y);
             int t = menu.target(x, y);
-            return t >= 400 && t < 499 ? t : -1;
+            return t >= 400 && t != 499 ? t : -1;
         }
         return controls.target(x, y);
     }
@@ -175,6 +175,7 @@ final class BoardNodes extends AccessibilityNodeProvider {
         if (id == 431) return text[S_CANCEL];
         if (id == 410) return String.join(". ", menu.titleTexts());
         if (id >= 470 && id < 475) return text[S_RESUME] + ", " + words.levelName(id - 470);
+        if (menu.daily(id)) return menu.dailySpoken(id);
         if (id >= 400) return view.menuLabel(id);
         if (id == 301) return game.active ? (MainActivity.showTimer ? levelLabel() + ", " + clock(game.time(SystemClock.elapsedRealtime())) : levelLabel()) + (game.limited ? ", " + words.mistakesLine() : "") : "";
         if (id == 300) return text[S_NEW];

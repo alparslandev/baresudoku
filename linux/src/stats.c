@@ -26,7 +26,7 @@ void recordStart(int level) {
 
 static int priorLevel = -1, priorBest;
 
-void recordSolved(int level, int seconds, const char *day, bool archive) {
+void recordSolved(int level, int seconds, const char *day, bool archive, bool clean) {
     int a[SUDOKU_LEVELS * 4];
     loadStats(a);
     a[level * 4 + 1]++;
@@ -36,6 +36,7 @@ void recordSolved(int level, int seconds, const char *day, bool archive) {
     if (a[level * 4 + 3] == 0 || seconds < a[level * 4 + 3]) a[level * 4 + 3] = seconds;
     storeStats(a);
     if (day[0]) logDay(archive ? "dx" : "dl", day);
+    if (day[0] && clean) logDay("ds", day);
 }
 
 bool statsOpen;

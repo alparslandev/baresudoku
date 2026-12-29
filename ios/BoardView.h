@@ -12,7 +12,7 @@
 enum { THEMES = 8, PAPER = 4, NAVY = 5, OLIVE = 6, PINK = 7, TIPS = 3 };
 enum { PAGE_MAIN, PAGE_LEVELS, PAGE_SETTINGS };
 enum { MENU_SETTINGS = 421, MENU_BACK = 422, MENU_NEW = 423, MENU_BOARD = 424, MENU_CLASSIC = 425, MENU_PERKS = 426,
-    MENU_TIP = 442, MENU_RESTORE = 445, MENU_STATUS = 447, MENU_BUY = 448 };
+    MENU_TIP = 442, MENU_RESTORE = 445, MENU_STATUS = 447, MENU_BUY = 448, MENU_MONTH = 490, MENU_DAY = 500 };
 enum { S_UNDO = 4, S_ERASE, S_NOTE, S_FILL, S_HINT, S_NEW, S_ERRORS, S_ON, S_OFF, S_CANCEL, S_SOLVED, S_PREPARING,
     S_WRONG, S_NAKED, S_ROW, S_COL, S_BOX, S_AGAIN, S_TECH, S_TITLE = 28, S_RESTART = 29, S_ROWLABEL = 30, S_COLLABEL = 31, S_LEFT = 32, S_TECH_EXTRA = 33,
     S_MASTER = S_TECH_EXTRA + SUDOKU_TECH_COUNT - 7, S_DAILY, S_SHARE, S_PLAY, S_STATS, S_PLAYED, S_BEST, S_AVERAGE, S_STREAK,
@@ -20,7 +20,7 @@ enum { S_UNDO = 4, S_ERASE, S_NOTE, S_FILL, S_HINT, S_NEW, S_ERRORS, S_ON, S_OFF
     S_TIP, S_RESTORE, S_THANKS, S_STORE_WAIT, S_STORE_FAIL, S_STORE_OFF, S_NOTHING, S_THEME, S_THEME_NAME,
     S_PREV_DAY = S_THEME_NAME + THEMES, S_NEXT_DAY, S_VARIANTS, S_DIAG, S_REVEAL, S_CAGE, S_STORE_WAIT_ANY, S_STORE_OFF_ANY,
     S_VARIANT_NAME, S_LIMIT = S_VARIANT_NAME + 3, S_MISTAKES, S_RESUME, S_SETTINGS, S_FINISH, S_REDO, S_VARIANT_TINY, S_LEADERBOARD };
-enum { MENU_MAX = 14, TOOLS = 6 };
+enum { MENU_MAX = 20, TOOLS = 6 };
 enum { ROW_NONE, ROW_FINISH, ROW_REDO, ROW_TARGET = 303, REDO_KEY = 304 };
 enum { WHY_PREV = 310, WHY_NEXT, WHY_CLOSE, WHY_BODY };
 enum { G_NONE = -1, G_HEART, G_PLUS, G_PLAY, G_CHART, G_CALENDAR, G_GEAR, G_BACK, G_SHARE, G_CLOSE, G_TROPHY, G_STAR, G_EYE, G_CLOCK, G_RESTORE };
@@ -121,21 +121,31 @@ void loadHalves(NSUserDefaults *defaults);
 @end
 
 extern BOOL dailyMenu;
-extern NSString *dailyDay;
+extern NSString *dailyDay, *dailyMonth;
 NSString *todayKey(void);
 NSString *shiftDay(NSString *day, int days);
 int dailySeed(NSString *day, int level);
 void logDay(NSString *key, NSString *day);
 BOOL daySolved(NSString *day);
+NSString *dayMark(NSString *day);
+void selectDay(NSString *day);
+void turnMonth(int way);
+BOOL monthTurns(int way);
+int monthLength(void);
+int monthSolved(void);
+NSString *dayAt(int number);
+BOOL dailyLocked(void);
 int dailyStreak(void);
 
 @interface BoardView (Daily)
 - (NSString *)dateText:(NSString *)day;
+- (NSString *)monthText:(NSString *)day;
+- (NSString *)dailySpoken:(int)target;
 @end
 
 void loadStats(int *a);
 void recordStart(int level);
-void recordSolved(int level, int seconds, NSString *day, BOOL archive);
+void recordSolved(int level, int seconds, NSString *day, BOOL archive, BOOL clean);
 int bestBefore(int level, int stored);
 
 @interface BoardView (Stats)
@@ -192,6 +202,7 @@ extern int menuKind;
 - (CGRect)menuRectOf:(int)target;
 - (int)menuFlatCount;
 - (int)menuFlatTarget:(int)index;
+- (int)menuStep:(int)from dir:(int)dir;
 - (NSString *)gameName;
 - (NSString *)variantName:(int)kind;
 - (NSArray *)titleTexts;

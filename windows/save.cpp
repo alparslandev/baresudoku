@@ -123,7 +123,7 @@ void restoreState() {
     if (theme > THEMES - 1) theme = THEMES - 1;
     dailyArchive = game.active && strcmp(prefStr("da"), "1") == 0;
     loadHalves();
-    memcpy(dailyDay, supporter && dailyMenu ? dailyDate : todayKey().s, 11);
+    selectDay(supporter && dailyMenu ? dailyDate : todayKey().s);
     recorded = game.solved;
     if (game.active && !variant) game.rating = sudoku_rate(&engine, game.given);
     menuOpen = !game.active && pendingLevel < 0;

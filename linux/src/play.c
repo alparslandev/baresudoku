@@ -31,7 +31,7 @@ void finish(bool changed) {
         if (!recorded) {
             recorded = true;
             shared = false;
-            if (!variant) recordSolved(game.level, (int)(game_time(&game, now) / 1000), dailyDate, dailyArchive);
+            if (!variant) recordSolved(game.level, (int)(game_time(&game, now) / 1000), dailyDate, dailyArchive, !game.assisted && !game.slips);
             dailyMenu = false;
         }
     } else if (game.active && game_lost(&game)) {

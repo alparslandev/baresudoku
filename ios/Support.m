@@ -174,7 +174,6 @@ BOOL pricesDue(void) {
     if (!supporter) {
         variantsOpen = NO;
         if (!variantOpen(menuKind)) menuKind = -1;
-        if (dailyMenu) dailyDay = todayKey();
         menuCursor = 0;
     }
     [self applyTheme];

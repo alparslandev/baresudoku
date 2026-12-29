@@ -18,6 +18,9 @@ final class Menu {
     static final int PREV_DAY = 415;
     static final int NEXT_DAY = 416;
     static final int VARIANTS = 417;
+    static final int MONTH = 490;
+    static final int DAY = 500;
+    static final int WEEK = 7;
     static final int VARIANT_BACK = 453;
     static final int[] VARIANT_IDS = {450, 451, 452, 454};
     static final int PAGE_MAIN = 0;
@@ -67,14 +70,13 @@ final class Menu {
             rows.add(new int[] {VARIANT_BACK});
             return rows.toArray(new int[0][]);
         }
-        boolean supporter = Flavor.supporter();
         if (page == PAGE_LEVELS) {
             boolean variants = MainActivity.variantOpen(MainActivity.menuKind);
             int levels = variants ? Variant.LEVELS : Sudoku.LEVELS;
-            if (Daily.menu && supporter) rows.add(new int[] {PREV_DAY, NEXT_DAY});
-            for (int level = 0; level < levels; level++) rows.add(!variants && !Daily.menu && Saves.hasHalf(level) ? new int[] {400 + level, 470 + level} : new int[] {400 + level});
+            if (Daily.menu) addMonth(rows);
+            if (!Daily.menu || !Daily.locked()) for (int level = 0; level < levels; level++) rows.add(!variants && !Daily.menu && Saves.hasHalf(level) ? new int[] {400 + level, 470 + level} : new int[] {400 + level});
             if (!Daily.menu) rows.add(variants ? new int[] {CLASSIC, VARIANTS} : new int[] {VARIANTS});
-            if (cancellable()) rows.add(new int[] {406});
+            if (cancellable() && !(Daily.menu && Daily.locked())) rows.add(new int[] {406});
             rows.add(new int[] {BACK});
         } else if (page == PAGE_SETTINGS) {
             settings.addRows(rows);
@@ -94,6 +96,34 @@ final class Menu {
             if (cancellable()) rows.add(new int[] {407});
         }
         return rows.toArray(new int[0][]);
+    }
+
+    private static void addMonth(java.util.ArrayList<int[]> rows) {
+        rows.add(new int[] {PREV_DAY, MONTH, NEXT_DAY});
+        for (int first = 1, last = Daily.monthLength(); first <= last; first += WEEK) {
+            int[] row = new int[Math.min(WEEK, last - first + 1)];
+            for (int k = 0; k < row.length; k++) row[k] = DAY + first + k;
+            rows.add(row);
+        }
+    }
+
+    boolean daily(int id) {
+        return id == PREV_DAY || id == NEXT_DAY || id > DAY;
+    }
+
+    String dailySpoken(int id) {
+        if (id < DAY) return monthText(Daily.shift(Daily.month, id == PREV_DAY ? -1 : 31));
+        String day = Daily.dayAt(id - DAY), mark = Daily.mark(day);
+        return mark.isEmpty() ? dateText(day) : dateText(day) + " " + mark;
+    }
+
+    private static String monthText(String day) {
+        Locale locale = Locale.getDefault();
+        return new java.text.SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMMM"), locale).format(Daily.parseDate(day).getTime());
+    }
+
+    private static String marked(String line, String mark) {
+        return mark.isEmpty() ? line : line + " " + mark;
     }
 
     private boolean titleDated() {
@@ -142,6 +172,11 @@ final class Menu {
         float side = rowH * 0.4f;
         if (spec[row][0] == 441) return settings.themeItemRect(row, item, side);
         float gap = rowH * 0.12f;
+        if (spec[row][0] == PREV_DAY) {
+            float arrow = rowH * 1.4f, left = panelX + side, right = panelX + panelW - side, y = rowY(row);
+            return item == 0 ? new RectF(left, y, left + arrow, y + rowH) : item == 1 ? new RectF(left + arrow, y, right - arrow, y + rowH) : new RectF(right - arrow, y, right, y + rowH);
+        }
+        if (spec[row][0] > DAY) n = WEEK;
         float itemW = (panelW - 2 * side - gap * (n - 1)) / n;
         float itemX = panelX + side + item * (itemW + gap);
         float ry = rowY(row);
@@ -162,7 +197,7 @@ final class Menu {
         else if (page == PAGE_SETTINGS) lines[k++] = text[S_SETTINGS];
         else lines[k++] = game.active && game.lost() ? words.mistakesLine() : text[solved ? S_SOLVED : S_TITLE];
         if (solved) lines[k++] = (MainActivity.variant != null ? words.gameName() + " \u00b7 " : "") + words.levelText() + "  " + clock(game.time(0));
-        if (titleDated()) lines[k++] = solved ? dateText(Daily.date) : Daily.solved(Daily.day) ? dateText(Daily.day) + " \u2713" : dateText(Daily.day);
+        if (titleDated()) lines[k++] = marked(dateText(solved ? Daily.date : Daily.day), Daily.mark(solved ? Daily.date : Daily.day));
         String best = main ? bestLine() : null;
         if (best != null) lines[k++] = best;
         if (solved) lines[k++] = game.limited ? words.mistakesLine() : text[S_MISTAKES] + ": " + game.slips;
@@ -195,10 +230,14 @@ final class Menu {
                 RectF r = itemRect(row, item);
                 String label = view.menuLabel(id);
                 if (view.menuText(id)) {
-                    if (label != null) pen.drawText(c, label, cx, r.centerY(), pen.fit(label, r.height() * 0.5f, panelW * 0.9f), view.menuTextColor(id), Typeface.DEFAULT);
+                    if (label != null) pen.drawText(c, label, cx, r.centerY(), pen.fit(label, r.height() * (id == MONTH ? 0.4f : 0.5f), Math.min(panelW * 0.9f, r.width())), view.menuTextColor(id), id == MONTH ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
                     continue;
                 }
                 boolean strong = view.menuStrong(id);
+                if (id > DAY) {
+                    drawDay(c, id, r, inset, strong);
+                    continue;
+                }
                 pen.fillRect(c, r.left, r.top + inset, r.right, r.bottom - inset, strong ? colors.accent : colors.key, rowH * 0.25f);
                 pen.drawLabel(c, label, view.menuGlyph(id), r, rowH * 0.4f, strong ? colors.bg : enabled(id) ? colors.keyText : colors.muted, strong ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             }
@@ -208,6 +247,35 @@ final class Menu {
             RectF ring = flatRect(cursor);
             if (ring != null) pen.strokeRect(c, new RectF(ring.left, ring.top + inset, ring.right, ring.bottom - inset), colors.accent, rowH * 0.06f, rowH * 0.25f);
         }
+    }
+
+    private void drawDay(Canvas c, int id, RectF r, float inset, boolean strong) {
+        String day = Daily.dayAt(id - DAY), mark = Daily.mark(day), number = Integer.toString(id - DAY);
+        boolean on = enabled(id), today = day.equals(Daily.today());
+        int ink = strong ? colors.bg : on ? colors.keyText : colors.muted;
+        if (on) pen.fillRect(c, r.left, r.top + inset, r.right, r.bottom - inset, strong ? colors.accent : colors.key, rowH * 0.2f);
+        pen.drawText(c, number, r.centerX(), r.centerY() - (mark.isEmpty() ? 0 : rowH * 0.13f), rowH * 0.36f, ink, today ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        if (!mark.isEmpty()) pen.drawText(c, mark, r.centerX(), r.centerY() + rowH * 0.22f, rowH * 0.27f, strong ? colors.bg : colors.accent, Typeface.DEFAULT_BOLD);
+        if (today && !strong) pen.strokeRect(c, new RectF(r.left, r.top + inset, r.right, r.bottom - inset), colors.accent, rowH * 0.04f, rowH * 0.2f);
+    }
+
+    private int step(int from, int dir) {
+        int next = from + (dir == 0 || dir == 2 ? -1 : 1);
+        RectF here = dir < 2 && page == PAGE_LEVELS && Daily.menu ? flatRect(from) : null;
+        if (here == null) return next;
+        float nearest = Float.MAX_VALUE;
+        next = from;
+        for (int k = 0, n = flatCount(); k < n; k++) {
+            RectF there = flatRect(k);
+            float down = dir == 1 ? there.top - here.top : here.top - there.top;
+            if (down < 1) continue;
+            float far = down * 1000 + Math.abs(there.centerX() - here.centerX());
+            if (far < nearest) {
+                nearest = far;
+                next = k;
+            }
+        }
+        return next;
     }
 
     int flatCount() {
@@ -238,7 +306,7 @@ final class Menu {
 
     void moveCursor(int dir) {
         arrange(view.getWidth(), view.getHeight());
-        cursor = Math.max(0, Math.min(flatCount() - 1, cursor + (dir == 0 || dir == 2 ? -1 : 1)));
+        cursor = Math.max(0, Math.min(flatCount() - 1, step(cursor, dir)));
         cursorShown = true;
         view.invalidate();
     }
@@ -269,8 +337,9 @@ final class Menu {
     }
 
     boolean enabled(int id) {
-        if (id == PREV_DAY) return Daily.day.compareTo(Daily.ARCHIVE_FIRST) > 0;
-        if (id == NEXT_DAY) return Daily.day.compareTo(Daily.today()) < 0;
+        if (id == PREV_DAY) return Daily.canTurn(-1);
+        if (id == NEXT_DAY) return Daily.canTurn(1);
+        if (id > DAY) return Daily.dayAt(id - DAY).compareTo(Daily.today()) <= 0;
         return true;
     }
 
@@ -308,8 +377,10 @@ final class Menu {
             cursor = 0;
             view.invalidate();
             view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
-        } else if ((t == PREV_DAY || t == NEXT_DAY) && Flavor.supporter() && enabled(t)) {
-            Daily.day = Daily.shift(Daily.day, t == PREV_DAY ? -1 : 1);
+        } else if (Daily.menu && daily(t)) {
+            if (!enabled(t)) return;
+            if (t > DAY) Daily.day = Daily.dayAt(t - DAY);
+            else Daily.turn(t == PREV_DAY ? -1 : 1);
             view.invalidate();
             view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
         } else if (t == SETTINGS) {
@@ -378,8 +449,9 @@ final class Menu {
     private void openDaily(String day) {
         Daily.menu = true;
         MainActivity.menuKind = -1;
-        Daily.day = day;
+        Daily.select(day);
         showPage(PAGE_LEVELS);
+        cursor = Integer.parseInt(day.substring(8)) + 1;
     }
 
     void showDaily(String day) {
@@ -406,7 +478,9 @@ final class Menu {
         if (id == CLASSIC) return text[S_PLAY];
         if (id == VARIANTS) return text[S_VARIANTS];
         if (variantOf(id) >= 0) return text[S_VARIANT_NAME + variantOf(id)];
-        if (id == PREV_DAY || id == NEXT_DAY) return text[id == PREV_DAY ? S_PREV_DAY : S_NEXT_DAY];
+        if (id == PREV_DAY || id == NEXT_DAY) return id == PREV_DAY ? "\u2039" : "\u203a";
+        if (id == MONTH) return monthText(Daily.month) + " \u00b7 " + Daily.monthSolved() + "/" + Daily.monthLength();
+        if (id > DAY) return Integer.toString(id - DAY);
         if (id == NEW_GAME) return text[S_NEW];
         if (id == SETTINGS) return text[S_SETTINGS];
         if (id == BACK) return text[S_CANCEL];

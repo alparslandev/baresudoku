@@ -83,7 +83,7 @@ BoardView *current;
     ranked = game.active && [defaults boolForKey:@"gr"];
     loadHalves(defaults);
     startBoard();
-    dailyDay = supporter && dailyMenu ? dailyDate : todayKey();
+    selectDay(supporter && dailyMenu ? dailyDate : todayKey());
     startStore();
     recorded = game.solved;
     if (game.active && !variant) game.rating = sudoku_rate(&engine, game.given);

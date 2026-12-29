@@ -71,6 +71,19 @@ Str dateText(const char *day) {
     return out;
 }
 
+Str monthText(const char *day) {
+    Str out;
+    SYSTEMTIME st;
+    memset(&st, 0, sizeof st);
+    int y, m, d;
+    dayParts(day, &y, &m, &d);
+    st.wYear = (WORD)y;
+    st.wMonth = (WORD)m;
+    st.wDay = 1;
+    if (!GetDateFormatEx(LOCALE_NAME_USER_DEFAULT, DATE_YEARMONTH, &st, NULL, out.s, 512, NULL)) out = format(L"%d/%d", m, y);
+    return out;
+}
+
 Str hintMessage() {
     if (game.hintKind == HINT_WRONG) return format(L"%ls", text[S_WRONG]);
     int u = game.hintUnit;

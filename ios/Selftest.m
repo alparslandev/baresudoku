@@ -8,7 +8,7 @@
     [self layoutMenu];
     CGRect r = [self menuRectOf:target];
     if (CGRectIsEmpty(r) && !variantsOpen) {
-        BOOL levels = (target >= 400 && target < 405) || (target >= 470 && target < 475) || target == 415 || target == 416 || target == 417 || target == 406 || target == MENU_CLASSIC;
+        BOOL levels = (target >= 400 && target < 405) || (target >= 470 && target < 475) || target == 415 || target == 416 || target > MENU_DAY || target == 417 || target == 406 || target == MENU_CLASSIC;
         BOOL settings = target == 405 || target == 408 || target == 419 || target == MENU_RESTORE || (target >= 460 && target < 460 + THEMES);
         menuPage = levels ? PAGE_LEVELS : settings ? PAGE_SETTINGS : PAGE_MAIN;
         [self layoutMenu];
@@ -76,11 +76,19 @@
 - (void)supportTest:(NSNumber *)stepNumber {
     int step = stepNumber.intValue;
     CGPoint menuButton = CGPointMake(topX + topW - topH * 0.45, topY + topH / 2);
-    if (step == 0) [self snapshot:@"support-0-menu"];
+    if (step == 0) {
+        [self snapshot:@"support-0-menu"];
+        [self press:[self menuPointOf:409]];
+        [self snapshot:@"support-0-daily"];
+        [self press:[self menuPointOf:MENU_DAY + 1]];
+        [self snapshot:@"support-0-locked-daily"];
+        NSLog(@"supporttest locked: buy=%d levels=%d", !CGRectIsEmpty([self menuRectOf:MENU_BUY]), !CGRectIsEmpty([self menuRectOf:400]));
+        [self press:[self menuPointOf:MENU_BACK]];
+    }
     else if (step == 1) { [self press:[self menuPointOf:MENU_TIP]]; [self snapshot:@"support-1"]; }
     else if (step == 2) { setSupporter(YES); [self applyTheme]; [self setNeedsDisplay]; [self snapshot:@"support-2-supporter"]; }
     else if (step == 3) { [self press:[self menuPointOf:MENU_SETTINGS]]; [self press:[self menuPointOf:461]]; [self snapshot:@"support-2-settings"]; [self press:[self menuPointOf:MENU_BACK]]; }
-    else if (step == 4) { [self press:[self menuPointOf:409]]; [self press:[self menuPointOf:415]]; [self snapshot:@"support-3-archive"]; }
+    else if (step == 4) { [self press:[self menuPointOf:409]]; [self press:[self menuPointOf:MENU_DAY + 1]]; [self snapshot:@"support-3-archive"]; }
     else if (step == 5) [self press:[self menuPointOf:401]];
     else if (step == 6) [self snapshot:@"support-4-board"];
     else if (step == 7) { [self press:menuButton]; [self snapshot:@"support-5-menu"]; }
