@@ -48,7 +48,7 @@ EOF
 python3 -I manifest.py AndroidManifest.xml "$OUT/manifest.xml" "" "" play/AndroidManifest.xml
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
 "$BT/aapt2" compile --dir play/res -o "$OUT/res-play.zip"
-"$BT/aapt2" link --proto-format -o "$OUT/linked.zip" -I "$JAR" --manifest "$OUT/manifest.xml" --proguard "$OUT/aapt.pro" \
+"$BT/aapt2" link --proto-format -o "$OUT/linked.zip" -A assets -I "$JAR" --manifest "$OUT/manifest.xml" --proguard "$OUT/aapt.pro" \
   --java "$OUT/gen" --extra-packages "${PACKAGES#:}" --auto-add-overlay "$OUT/res.zip" $OVERLAYS -R "$OUT/res-play.zip"
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" -cp "$(echo $LIBS | tr ' ' ':')" -d "$OUT/classes" $(find src support/src play/src "$OUT/gen" -name '*.java' ! -path src/com/baresudoku/Flavor.java | sort)
 if ! java -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 --release --min-api 26 --lib "$JAR" --pg-conf proguard.pro --pg-conf play/proguard.pro $RULES --pg-conf "$OUT/aapt.pro" --output "$OUT/base/dex" $(find "$OUT/classes" -name '*.class' | sort) $LIBS > "$OUT/r8.log" 2>&1; then
@@ -58,7 +58,7 @@ fi
 find "$OUT/base/dex" -mindepth 1 ! -name '*.dex' -prune -exec rm -rf {} +
 unzip -q "$OUT/linked.zip" -d "$OUT/linked"
 mv "$OUT/linked/AndroidManifest.xml" "$OUT/base/manifest/"
-mv "$OUT/linked/resources.pb" "$OUT/linked/res" "$OUT/base/"
+mv "$OUT/linked/resources.pb" "$OUT/linked/res" "$OUT/linked/assets" "$OUT/base/"
 (cd "$OUT/base" && zip -q -r -D -X ../base.zip .)
 java -jar "$BUNDLETOOL" build-bundle --modules="$OUT/base.zip" --config=BundleConfig.json --output="$OUT/baresudoku.aab"
 jarsigner -keystore "$KS" -storepass "$PW" -keypass "$PW" -sigalg SHA256withRSA -digestalg SHA-256 "$OUT/baresudoku.aab" "$ALIAS" > /dev/null

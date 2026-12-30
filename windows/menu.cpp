@@ -1,12 +1,21 @@
 #include "app.h"
 
 static const char ARCHIVE_FIRST[] = "2025-01-01";
-static const wchar_t CARDS_URL[] = L"https://baresolitaire.com/";
+static const wchar_t *const GAME_URLS[] = {L"https://links.devdiscipline.com/kediyapmadi", L"https://links.devdiscipline.com/baresolitaire", L"https://links.devdiscipline.com/nowormeow"};
+static const uint32_t SCENE_LIGHT[] = {0xFFFDE7CF, 0xFFD3EBDC, 0xFFE2F1D5};
+static const uint32_t SCENE_LIGHT_EDGE[] = {0xFFF3D3B0, 0xFFA9D3B9, 0xFFCDE3BB};
+static const uint32_t SCENE_DARK[] = {0xFF3A2815, 0xFF0F3324, 0xFF1F3018};
+static const uint32_t SCENE_DARK_EDGE[] = {0xFF573E24, 0xFF1F5640, 0xFF33492A};
+static const float GAME_ROW_SCALE = 2.3f;
 enum { WEEK = 7 };
 int menuKind = -1;
 
 bool variantOpen(int kind) {
     return kind >= 0 && kind < VARIANT_KINDS && (supporter || variant_free_kind(kind));
+}
+
+static bool gameTarget(int target) {
+    return target >= MENU_CAT && target <= MENU_MEOW;
 }
 
 static int variantOfTarget(int target) {
@@ -40,7 +49,7 @@ static const float TEXT_ROW_SCALE = 0.62f;
 static void addMenuRow(int *n, int a, int b) {
     menuItems[*n][0] = a;
     menuItemCount[*n] = 1;
-    menuScale[*n] = a == MENU_PERKS || a == MENU_STATUS ? TEXT_ROW_SCALE : 1;
+    menuScale[*n] = a == MENU_PERKS || a == MENU_STATUS ? TEXT_ROW_SCALE : gameTarget(a) ? GAME_ROW_SCALE : a == MENU_SETTINGS ? 0 : 1;
     if (b >= 0) {
         menuItems[*n][1] = b;
         menuItemCount[*n] = 2;
@@ -131,12 +140,15 @@ static void buildMenu() {
         menuRows = n;
         return;
     }
+    addMenuRow(&n, MENU_SETTINGS, -1);
     addMenuRow(&n, MENU_NEW, -1);
     addMenuRow(&n, 411, -1);
     addMenuRow(&n, 409, -1);
-    addMenuRow(&n, MENU_SETTINGS, -1);
-    addMenuRow(&n, MENU_CARDS, -1);
     if (cancellable()) addMenuRow(&n, 407, -1);
+    addMenuRow(&n, MENU_MORE, -1);
+    addMenuRow(&n, MENU_CAT, MENU_CARDS);
+    menuItems[n - 1][2] = MENU_MEOW;
+    menuItemCount[n - 1] = 3;
     menuRows = n;
 }
 
@@ -168,7 +180,7 @@ static float menuRowY(int row) {
 }
 
 static bool menuText(int target) {
-    return target == 441 || target == MENU_MONTH || target == MENU_PERKS || target == MENU_STATUS;
+    return target == 441 || target == MENU_MONTH || target == MENU_PERKS || target == MENU_STATUS || target == MENU_MORE;
 }
 
 static Box menuRowRect(int row) {
@@ -189,7 +201,8 @@ static Box themeRect(int item, Box row) {
 
 static Box menuItemRect(int row, int item) {
     int n = menuItemCount[row];
-    float side = menuRowH * 0.4f, gap = menuRowH * 0.12f;
+    float side = menuRowH * 0.4f, gap = menuRowH * (gameTarget(menuItems[row][0]) ? 0.24f : 0.12f);
+    if (menuItems[row][0] == MENU_SETTINGS) return rectOf(menuX, menuTop, menuRowH * 1.5f, menuTitleH);
     if (menuItems[row][0] == 441) return themeRect(item, menuRowRect(row));
     if (menuItems[row][0] == 415) {
         float arrow = menuRowH * 1.4f, wide = menuW - 2 * side, x = menuX + side, y = menuRowY(row);
@@ -369,7 +382,10 @@ static Str menuLabel(int target) {
     if (target == MENU_CLASSIC) return format(L"%ls", text[S_PLAY]);
     if (target == MENU_NEW) return format(L"%ls", text[S_NEW]);
     if (target == MENU_SETTINGS) return format(L"%ls", text[S_SETTINGS]);
+    if (target == MENU_CAT) return format(L"%ls", strcmp(languageCode(), "tr") == 0 ? L"Kedi Yapmad\u0131" : L"Cat Didn\u2019t Do It");
     if (target == MENU_CARDS) return format(L"Bare Solitaire");
+    if (target == MENU_MEOW) return format(L"Now or Meow");
+    if (target == MENU_MORE) return format(L"%ls", text[S_MORE]);
     if (target == MENU_BACK) return format(L"%ls", text[S_CANCEL]);
     if (target == 417) return format(L"%ls", text[S_VARIANTS]);
     if (variantOfTarget(target) >= 0) return format(L"%ls", variantName(variantOfTarget(target)));
@@ -400,6 +416,16 @@ static void drawDay(int target, Box r, float inset) {
     if (mark[0]) drawText(mark + 1, cx, cy + menuRowH * 0.22f, menuRowH * 0.27f, chosen ? cBg : cAccent, 1);
 }
 
+static void drawGame(int target, Box r) {
+    int k = target - MENU_CAT;
+    float radius = menuRowH * 0.3f, nameH = menuRowH * 0.68f;
+    fillRect(r.x, r.y, r.x + r.w, r.y + r.h, (dark ? SCENE_DARK : SCENE_LIGHT)[k], radius);
+    drawScene(k, r, r.h - nameH, radius);
+    strokeRoundRect(r.x, r.y, r.x + r.w, r.y + r.h, radius, (dark ? SCENE_DARK_EDGE : SCENE_LIGHT_EDGE)[k], menuRowH * 0.03f);
+    Str name = menuLabel(target);
+    drawText(name.s, r.x + r.w / 2, r.y + r.h - nameH / 2, fit(name.s, menuRowH * 0.34f, r.w * 0.84f), dark ? 0xFFF1F3F5 : 0xFF191C20, 1);
+}
+
 void drawMenu() {
     fillArea(0, 0, viewW, viewH, cDim);
     layoutMenu();
@@ -428,6 +454,18 @@ void drawMenu() {
             Str label = menuLabel(target);
             if (target > MENU_DAY) {
                 drawDay(target, r, inset);
+                continue;
+            }
+            if (target == MENU_SETTINGS) {
+                drawGlyph(G_GEAR, menuX + menuRowH * 0.7f, menuTop + menuRowH * 0.7f, menuRowH * 0.34f, cKeyText);
+                continue;
+            }
+            if (gameTarget(target)) {
+                drawGame(target, r);
+                continue;
+            }
+            if (target == MENU_MORE) {
+                drawText(label.s, cx, r.y + r.h / 2, fit(label.s, menuRowH * 0.4f, r.w), cKeyText, 0);
                 continue;
             }
             if (target == MENU_MONTH) {
@@ -521,8 +559,8 @@ void menuAction(int t) {
         if (dailyMenu) menuCursor = atoi(dailyDay + 8) + 1;
     } else if (t == MENU_SETTINGS) {
         showPage(PAGE_SETTINGS);
-    } else if (t == MENU_CARDS) {
-        openUrl(CARDS_URL);
+    } else if (gameTarget(t)) {
+        openUrl(GAME_URLS[t - MENU_CAT]);
     } else if (t == MENU_BACK || (t == 499 && menuPage != PAGE_MAIN)) {
         showPage(PAGE_MAIN);
     } else if (t == MENU_CLASSIC) {

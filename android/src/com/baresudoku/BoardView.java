@@ -331,15 +331,17 @@ class BoardView extends View {
     }
 
     float rowScale(int id) {
-        return 1;
+        if (Menu.game(id)) return Menu.GAME_SCALE;
+        if (id == Menu.SETTINGS) return 0;
+        return id == Menu.MORE ? Menu.MORE_SCALE : 1;
     }
 
     boolean menuText(int id) {
-        return id == Menu.MONTH;
+        return id == Menu.MONTH || id == Menu.MORE;
     }
 
     int menuTextColor(int id) {
-        return id == Menu.MONTH ? colors.keyText : colors.muted;
+        return id == Menu.MONTH || id == Menu.MORE ? colors.keyText : colors.muted;
     }
 
     boolean menuStrong(int id) {

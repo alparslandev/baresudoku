@@ -1,4 +1,5 @@
 #include "app.h"
+#include "Scenes.h"
 
 cairo_t *cr;
 static PangoContext *measure;
@@ -160,6 +161,44 @@ void strokeCircle(float cx, float cy, float r, uint32_t color, float width) {
     cairo_new_sub_path(cr);
     cairo_arc(cr, cx, cy, r, 0, 2 * G_PI);
     strokeWith(color, width, true);
+}
+
+static cairo_surface_t *sceneOf(int k) {
+    static const struct { const unsigned char *bytes; gsize size; } FILES[] = {{SCENE_CAT, sizeof SCENE_CAT}, {SCENE_SOLITAIRE, sizeof SCENE_SOLITAIRE}, {SCENE_MEOW, sizeof SCENE_MEOW}};
+    static cairo_surface_t *scenes[3];
+    static bool opened[3];
+    if (!opened[k]) {
+        opened[k] = true;
+        GBytes *bytes = g_bytes_new_static(FILES[k].bytes, FILES[k].size);
+        GdkTexture *texture = gdk_texture_new_from_bytes(bytes, NULL);
+        g_bytes_unref(bytes);
+        if (texture) {
+            cairo_surface_t *surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, gdk_texture_get_width(texture), gdk_texture_get_height(texture));
+            gdk_texture_download(texture, cairo_image_surface_get_data(surface), (gsize)cairo_image_surface_get_stride(surface));
+            cairo_surface_mark_dirty(surface);
+            g_object_unref(texture);
+            scenes[k] = surface;
+        }
+    }
+    return scenes[k];
+}
+
+void drawScene(int k, Box r, float h, float radius) {
+    cairo_surface_t *scene = sceneOf(k);
+    if (!scene) return;
+    float w = (float)cairo_image_surface_get_width(scene), tall = (float)cairo_image_surface_get_height(scene);
+    float zoom = fmaxf(r.w / w, h / tall);
+    cairo_save(cr);
+    roundedPath(r.x, r.y, r.x + r.w, r.y + r.h, radius);
+    cairo_clip(cr);
+    cairo_rectangle(cr, r.x, r.y, r.w, h);
+    cairo_clip(cr);
+    cairo_translate(cr, r.x + (r.w - w * zoom) / 2, r.y + (h - tall * zoom) / 2);
+    cairo_scale(cr, zoom, zoom);
+    cairo_set_source_surface(cr, scene, 0, 0);
+    cairo_pattern_set_filter(cairo_get_source(cr), CAIRO_FILTER_GOOD);
+    cairo_paint(cr);
+    cairo_restore(cr);
 }
 
 void pathBegin(void) {

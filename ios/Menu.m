@@ -5,10 +5,22 @@ static const int VARIANT_ORDER[VARIANT_KINDS] = {VARIANT_KIND_KILLER, VARIANT_KI
 static const int VARIANT_ORDER_IDS[VARIANT_KINDS] = {450, 451, 452, 454};
 static const int WEEK = 7;
 static const CGFloat TEXT_ROW_SCALE = 0.62;
+static const CGFloat GAME_ROW_SCALE = 2.3;
 #if !TARGET_OS_TV
 static NSString *const CAT_URL = @"https://apps.apple.com/app/id6835234160";
-static NSString *const CARDS_URL = @"https://baresolitaire.com/";
+static NSString *const CARDS_URL = @"https://links.devdiscipline.com/baresolitaire?from=sudoku";
+static NSString *const MEOW_URL = @"https://apps.apple.com/app/id6837762272";
+static NSString *const SCENES[] = {@"cat", @"solitaire", @"meow"};
+static const uint32_t SCENE_LIGHT[] = {0xFFFDE7CF, 0xFFD3EBDC, 0xFFE2F1D5};
+static const uint32_t SCENE_LIGHT_EDGE[] = {0xFFF3D3B0, 0xFFA9D3B9, 0xFFCDE3BB};
+static const uint32_t SCENE_DARK[] = {0xFF3A2815, 0xFF0F3324, 0xFF1F3018};
+static const uint32_t SCENE_DARK_EDGE[] = {0xFF573E24, 0xFF1F5640, 0xFF33492A};
+static const uint32_t SCENE_INK[] = {0xFF191C20, 0xFFF1F3F5};
 #endif
+
+static BOOL gameTarget(int target) {
+    return target >= MENU_CAT && target <= MENU_MEOW;
+}
 
 int menuKind = -1;
 
@@ -30,7 +42,7 @@ static int variantOfTarget(int target) {
 - (void)addMenuRow:(int)a second:(int)b {
     menuItems[menuRows][0] = a;
     menuItems[menuRows][1] = b;
-    menuScale[menuRows] = a == MENU_PERKS || a == MENU_STATUS ? TEXT_ROW_SCALE : 1;
+    menuScale[menuRows] = a == MENU_PERKS || a == MENU_STATUS ? TEXT_ROW_SCALE : gameTarget(a) ? GAME_ROW_SCALE : a == MENU_SETTINGS ? 0 : 1;
     menuItemCount[menuRows++] = b ? 2 : 1;
 }
 
@@ -83,15 +95,18 @@ static int variantOfTarget(int target) {
         [self addMenuRow:411 second:0];
         return;
     }
+    [self addMenuRow:MENU_SETTINGS second:0];
     [self addMenuRow:MENU_NEW second:0];
     [self addMenuRow:MENU_BOARD second:0];
     [self addMenuRow:411 second:0];
     [self addMenuRow:409 second:0];
-    [self addMenuRow:MENU_SETTINGS second:0];
-#if !TARGET_OS_TV
-    [self addMenuRow:MENU_CAT second:MENU_CARDS];
-#endif
     if ([self cancellable]) [self addMenuRow:407 second:0];
+#if !TARGET_OS_TV
+    [self addMenuRow:MENU_MORE second:0];
+    [self addMenuRow:MENU_CAT second:MENU_CARDS];
+    menuItems[menuRows - 1][2] = MENU_MEOW;
+    menuItemCount[menuRows - 1] = 3;
+#endif
 }
 
 - (int)titleLines {
@@ -139,7 +154,8 @@ static int variantOfTarget(int target) {
 
 - (CGRect)menuItemRect:(int)row item:(int)item {
     int n = menuItemCount[row];
-    CGFloat side = menuRowH * 0.4, gap = menuRowH * 0.12;
+    CGFloat side = menuRowH * 0.4, gap = menuRowH * (gameTarget(menuItems[row][0]) ? 0.24 : 0.12);
+    if (menuItems[row][0] == MENU_SETTINGS) return CGRectMake(menuX, menuTop, menuRowH * 1.5, menuTitleH);
     if (menuItems[row][0] == 441) return [self themeRect:item inRow:[self menuRowRect:row]];
     if (menuItems[row][0] == 415) {
         CGFloat arrow = menuRowH * 1.4, wide = menuW - 2 * side, x = menuX + side, y = [self menuRowY:row];
@@ -156,7 +172,7 @@ static int variantOfTarget(int target) {
 }
 
 - (BOOL)menuText:(int)target {
-    return target == 441 || target == MENU_MONTH || target == MENU_PERKS || target == MENU_STATUS;
+    return target == 441 || target == MENU_MONTH || target == MENU_PERKS || target == MENU_STATUS || target == MENU_MORE;
 }
 
 - (CGRect)menuRectOf:(int)target {
@@ -245,6 +261,32 @@ static int variantOfTarget(int target) {
     if (mark.length) drawText(mark, cx, cy + menuRowH * 0.22, menuRowH * 0.27, chosen ? cBg : cAccent, 1);
 }
 
+#if !TARGET_OS_TV
+- (void)drawGame:(int)target rect:(CGRect)r {
+    int k = target - MENU_CAT;
+    CGFloat radius = menuRowH * 0.3, nameH = menuRowH * 0.68;
+    CGRect scene = CGRectMake(r.origin.x, r.origin.y, r.size.width, r.size.height - nameH);
+    CGContextRef c = UIGraphicsGetCurrentContext();
+    UIBezierPath *outline = [UIBezierPath bezierPathWithRoundedRect:r cornerRadius:radius];
+    CGContextSaveGState(c);
+    [outline addClip];
+    [rgb((dark ? SCENE_DARK : SCENE_LIGHT)[k]) setFill];
+    UIRectFill(r);
+    UIImage *picture = [UIImage imageNamed:SCENES[k]];
+    CGFloat zoom = MAX(scene.size.width / picture.size.width, scene.size.height / picture.size.height);
+    CGFloat w = picture.size.width * zoom, h = picture.size.height * zoom;
+    CGContextClipToRect(c, scene);
+    CGContextSetInterpolationQuality(c, kCGInterpolationHigh);
+    [picture drawInRect:CGRectMake(CGRectGetMidX(scene) - w / 2, CGRectGetMidY(scene) - h / 2, w, h)];
+    CGContextRestoreGState(c);
+    [rgb((dark ? SCENE_DARK_EDGE : SCENE_LIGHT_EDGE)[k]) setStroke];
+    outline.lineWidth = menuRowH * 0.03;
+    [outline stroke];
+    NSString *name = [self menuLabel:target];
+    drawText(name, CGRectGetMidX(r), CGRectGetMaxY(r) - nameH / 2, fit(name, menuRowH * 0.34, r.size.width * 0.84), rgb(SCENE_INK[dark]), 1);
+}
+#endif
+
 - (void)drawMenu {
     [cDim setFill];
     UIRectFillUsingBlendMode(self.bounds, kCGBlendModeNormal);
@@ -275,9 +317,25 @@ static int variantOfTarget(int target) {
             drawText(line, CGRectGetMidX(r), CGRectGetMidY(r), fit(line, menuRowH * (first == MENU_PERKS ? 0.36 : 0.3), r.size.width), thanks ? cAccent : first == MENU_PERKS ? cKeyText : cMuted, 0);
             continue;
         }
+        if (first == MENU_SETTINGS) {
+            drawGlyph(G_GEAR, menuX + menuRowH * 0.7, menuTop + menuRowH * 0.7, menuRowH * 0.34, cKeyText);
+            continue;
+        }
+        if (first == MENU_MORE) {
+            CGRect r = [self menuRowRect:row];
+            NSString *line = [self menuLabel:first];
+            drawText(line, CGRectGetMidX(r), CGRectGetMidY(r), fit(line, menuRowH * 0.4, r.size.width), cKeyText, 0);
+            continue;
+        }
         for (int item = 0; item < menuItemCount[row]; item++) {
             int target = menuItems[row][item];
             CGRect r = [self menuItemRect:row item:item];
+#if !TARGET_OS_TV
+            if (gameTarget(target)) {
+                [self drawGame:target rect:r];
+                continue;
+            }
+#endif
             if (target > MENU_DAY) {
                 [self drawDay:target rect:r inset:inset];
                 continue;
@@ -335,8 +393,8 @@ static int variantOfTarget(int target) {
     } else if (t == MENU_SETTINGS) {
         [self showPage:PAGE_SETTINGS];
 #if !TARGET_OS_TV
-    } else if (t == MENU_CAT || t == MENU_CARDS) {
-        [[UIApplication sharedApplication] openURL:[NSURL URLWithString:t == MENU_CAT ? CAT_URL : CARDS_URL] options:@{} completionHandler:nil];
+    } else if (gameTarget(t)) {
+        [[UIApplication sharedApplication] openURL:[NSURL URLWithString:t == MENU_CAT ? CAT_URL : t == MENU_CARDS ? CARDS_URL : MEOW_URL] options:@{} completionHandler:nil];
 #endif
     } else if (t == MENU_BACK || (t == 499 && menuPage != PAGE_MAIN)) {
         [self showPage:PAGE_MAIN];
@@ -462,6 +520,8 @@ static int variantOfTarget(int target) {
     if (target == MENU_BOARD) return text[S_LEADERBOARD];
     if (target == MENU_CAT) return [langCode isEqualToString:@"tr"] ? @"Kedi Yapmad\u0131" : @"Cat Didn\u2019t Do It";
     if (target == MENU_CARDS) return @"Bare Solitaire";
+    if (target == MENU_MEOW) return @"Now or Meow";
+    if (target == MENU_MORE) return text[S_MORE];
     if (target == 417) return text[S_VARIANTS];
     if (variantOfTarget(target) >= 0) return [self variantName:variantOfTarget(target)];
     if (target == 411) return text[S_STATS];

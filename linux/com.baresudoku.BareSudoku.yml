@@ -38,6 +38,9 @@ modules:
         path: icon-512.png
         dest: linux
       - type: file
+        path: ../ios/Scenes.h
+        dest: ios
+      - type: file
         path: ../ios/Sudoku.c
         dest: ios
       - type: file

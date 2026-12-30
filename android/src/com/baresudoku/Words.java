@@ -59,7 +59,8 @@ final class Words {
     static final int S_DIAG = S_MASTER + 33;
     static final int S_REVEAL = S_MASTER + 34;
     static final int S_CAGE = S_MASTER + 35;
-    static final int S_VARIANT_NAME = S_MASTER + 36;
+    static final int S_MORE = S_MASTER + 36;
+    static final int S_VARIANT_NAME = S_MASTER + 37;
     static final int[] VARIANT_ORDER = {Variant.KIND_KILLER, Variant.KIND_DIAGONAL, Variant.KIND_MINI, Variant.KIND_TINY};
     static final String SITE = "https://baresudoku.com/";
     static final String[] EN = {"Easy", "Medium", "Hard", "Expert", "Undo", "Erase", "Notes", "Fill notes", "Hint",
@@ -78,7 +79,7 @@ final class Words {
         "Daily Sudoku", "Share", "Play Sudoku", "Statistics", "Solved", "Best time", "Average time", "Daily streak",
         "Explain", "Show timer", "Color", "Corner", "★ Rate Bare Sudoku", "Theme", "Blue", "Green", "Purple", "Teal", "Beige",
         "Mistake limit", "Mistakes", "Continue", "Settings", "Navy", "Olive", "Pink", "Finish", "Redo", "Leaderboard",
-        "\u2039 Previous day", "Next day \u203a", "Variants", "Only place for # in this diagonal", "This cell is #", "Cage sum: #",
+        "\u2039 Previous day", "Next day \u203a", "Variants", "Only place for # in this diagonal", "This cell is #", "Cage sum: #", "Want to try our other games?",
         "Diagonal Sudoku", "Killer Sudoku", "Mini Sudoku 6\u00d76", "Mini Sudoku 3\u00d73"};
     static final String[] DIGITS = {"", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
 

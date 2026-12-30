@@ -169,6 +169,7 @@ void fillCircle(float cx, float cy, float r, uint32_t color);
 void strokeLine(float x1, float y1, float x2, float y2, uint32_t color, float width);
 void strokeRect(float l, float t, float r, float b, uint32_t color, float width);
 void strokeRoundRect(float l, float t, float r, float b, float radius, uint32_t color, float width);
+void drawScene(int k, Box r, float h, float radius);
 void strokeCircle(float cx, float cy, float r, uint32_t color, float width);
 extern GpPath *path;
 void pathBegin();

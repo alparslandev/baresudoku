@@ -1,4 +1,5 @@
 #include "app.h"
+#include "Scenes.h"
 
 IDWriteFactory *dwrite;
 static IDWriteGdiInterop *gdiInterop;
@@ -289,6 +290,42 @@ void strokeCircle(float cx, float cy, float r, uint32_t color, float width) {
     if (!pen) return;
     GdipDrawEllipse(canvas->graphics, pen, cx - r, cy - r, r * 2, r * 2);
     GdipDeletePen(pen);
+}
+
+static GpImage *sceneOf(int k) {
+    static const struct { const unsigned char *bytes; UINT size; } FILES[] = {{SCENE_CAT, sizeof SCENE_CAT}, {SCENE_SOLITAIRE, sizeof SCENE_SOLITAIRE}, {SCENE_MEOW, sizeof SCENE_MEOW}};
+    static GpImage *scenes[3];
+    static bool opened[3];
+    if (!opened[k]) {
+        opened[k] = true;
+        HGLOBAL memory = GlobalAlloc(GMEM_MOVEABLE, FILES[k].size);
+        void *room = memory ? GlobalLock(memory) : NULL;
+        IStream *stream = NULL;
+        if (room) {
+            memcpy(room, FILES[k].bytes, FILES[k].size);
+            GlobalUnlock(memory);
+            if (CreateStreamOnHGlobal(memory, TRUE, &stream) == S_OK && GdipLoadImageFromStream(stream, &scenes[k]) != Ok) scenes[k] = NULL;
+        }
+        if (stream) stream->Release();
+    }
+    return scenes[k];
+}
+
+void drawScene(int k, Box r, float h, float radius) {
+    GpImage *scene = sceneOf(k);
+    GpPath *outline = NULL;
+    if (!scene || GdipCreatePath(FillModeAlternate, &outline) != Ok) return;
+    REAL w = 0, tall = 0;
+    GdipGetImageDimension(scene, &w, &tall);
+    float zoom = fmaxf(r.w / w, h / tall), cutW = r.w / zoom, cutH = h / zoom;
+    GraphicsState state = 0;
+    GdipSaveGraphics(canvas->graphics, &state);
+    roundedPath(outline, r.x, r.y, r.x + r.w, r.y + r.h, radius);
+    GdipSetClipPath(canvas->graphics, outline, CombineModeIntersect);
+    GdipSetInterpolationMode(canvas->graphics, InterpolationModeHighQualityBicubic);
+    GdipDrawImageRectRect(canvas->graphics, scene, r.x, r.y, r.w, h, (w - cutW) / 2, (tall - cutH) / 2, cutW, cutH, UnitPixel, NULL, NULL, NULL);
+    GdipRestoreGraphics(canvas->graphics, state);
+    GdipDeletePath(outline);
 }
 
 GpPath *path;

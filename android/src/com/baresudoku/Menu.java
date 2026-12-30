@@ -17,8 +17,13 @@ final class Menu {
     static final int CLASSIC = 425;
     static final int CAT = 436;
     static final int CARDS = 437;
+    static final int MEOW = 438;
+    static final int MORE = 439;
+    static final float MORE_SCALE = 1;
+    static final float GAME_SCALE = 2.3f;
     static final String CAT_URL = "https://play.google.com/store/apps/details?id=com.devdiscipline.kediyapmadi";
-    static final String CARDS_URL = "https://baresolitaire.com/";
+    static final String CARDS_URL = "https://links.devdiscipline.com/baresolitaire";
+    static final String MEOW_URL = "https://links.devdiscipline.com/nowormeow";
     static final int PREV_DAY = 415;
     static final int NEXT_DAY = 416;
     static final int VARIANTS = 417;
@@ -50,6 +55,7 @@ final class Menu {
     int rowCount;
     int[][] spec = new int[0][];
     final Settings settings;
+    final OtherGames others;
 
     Menu(BoardView view) {
         this.view = view;
@@ -60,6 +66,7 @@ final class Menu {
         colors = view.colors;
         layout = view.layout;
         settings = new Settings(this);
+        others = new OtherGames(view);
     }
 
     boolean cancellable() {
@@ -92,13 +99,14 @@ final class Menu {
             if (Flavor.board()) rows.add(new int[] {BOARD});
             rows.add(new int[] {411});
         } else {
+            rows.add(new int[] {SETTINGS});
             rows.add(new int[] {NEW_GAME});
             if (Flavor.board()) rows.add(new int[] {BOARD});
             rows.add(new int[] {411});
             rows.add(new int[] {409});
-            rows.add(new int[] {SETTINGS});
-            rows.add(linksToPlay() ? new int[] {CAT, CARDS} : new int[] {CARDS});
             if (cancellable()) rows.add(new int[] {407});
+            rows.add(new int[] {MORE});
+            rows.add(linksToPlay() ? new int[] {CAT, CARDS, MEOW} : new int[] {CARDS, MEOW});
         }
         return rows.toArray(new int[0][]);
     }
@@ -114,6 +122,10 @@ final class Menu {
             for (int k = 0; k < row.length; k++) row[k] = DAY + first + k;
             rows.add(row);
         }
+    }
+
+    static boolean game(int id) {
+        return id >= CAT && id <= MEOW;
     }
 
     boolean daily(int id) {
@@ -180,7 +192,8 @@ final class Menu {
         int n = spec[row].length;
         float side = rowH * 0.4f;
         if (spec[row][0] == 441) return settings.themeItemRect(row, item, side);
-        float gap = rowH * 0.12f;
+        if (spec[row][0] == SETTINGS) return new RectF(panelX, top, panelX + rowH * 1.5f, top + titleH);
+        float gap = rowH * (game(spec[row][0]) ? 0.24f : 0.12f);
         if (spec[row][0] == PREV_DAY) {
             float arrow = rowH * 1.4f, left = panelX + side, right = panelX + panelW - side, y = rowY(row);
             return item == 0 ? new RectF(left, y, left + arrow, y + rowH) : item == 1 ? new RectF(left + arrow, y, right - arrow, y + rowH) : new RectF(right - arrow, y, right, y + rowH);
@@ -239,7 +252,15 @@ final class Menu {
                 RectF r = itemRect(row, item);
                 String label = view.menuLabel(id);
                 if (view.menuText(id)) {
-                    if (label != null) pen.drawText(c, label, cx, r.centerY(), pen.fit(label, r.height() * (id == MONTH ? 0.4f : 0.5f), Math.min(panelW * 0.9f, r.width())), view.menuTextColor(id), id == MONTH ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+                    if (label != null) pen.drawText(c, label, cx, r.centerY(), pen.fit(label, r.height() * (id == MONTH || id == MORE ? 0.4f : 0.5f), Math.min(panelW * 0.9f, r.width())), view.menuTextColor(id), id == MONTH ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+                    continue;
+                }
+                if (id == SETTINGS) {
+                    pen.drawGlyph(c, Pen.G_GEAR, r.left + rowH * 0.7f, top + rowH * 0.7f, rowH * 0.34f, colors.keyText);
+                    continue;
+                }
+                if (game(id)) {
+                    others.draw(c, id - CAT, label, r, rowH);
                     continue;
                 }
                 boolean strong = view.menuStrong(id);
@@ -394,8 +415,8 @@ final class Menu {
             view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
         } else if (t == SETTINGS) {
             showPage(PAGE_SETTINGS);
-        } else if (t == CAT || t == CARDS) {
-            view.host.open(t == CAT ? CAT_URL : CARDS_URL);
+        } else if (game(t)) {
+            view.host.open(t == CAT ? CAT_URL : (t == CARDS ? CARDS_URL : MEOW_URL) + (linksToPlay() ? "?from=sudoku" : ""));
         } else if (t == BOARD) {
             Flavor.openBoard(view.host);
         } else if (t == BACK || (t == 499 && page != PAGE_MAIN)) {
@@ -498,6 +519,8 @@ final class Menu {
         if (id == BOARD) return text[S_LEADERBOARD];
         if (id == CAT) return words.langPath.equals("tr/") ? "Kedi Yapmad\u0131" : "Cat Didn\u2019t Do It";
         if (id == CARDS) return "Bare Solitaire";
+        if (id == MEOW) return "Now or Meow";
+        if (id == MORE) return text[S_MORE];
         if (id == 411) return text[S_STATS];
         if (id == 412) return text[S_SHARE];
         if (id == 413) return text[S_RATE];

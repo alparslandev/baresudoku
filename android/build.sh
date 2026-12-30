@@ -20,7 +20,7 @@ OUT="${OUT:-build}"
 rm -rf "$OUT"
 mkdir -p "$OUT/classes" "$OUT/dex"
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
-"$BT/aapt2" link -o "$OUT/linked.apk" -I "$JAR" --manifest "$MANIFEST" --proguard "$OUT/aapt.pro" "$OUT/res.zip"
+"$BT/aapt2" link -o "$OUT/linked.apk" -A assets -I "$JAR" --manifest "$MANIFEST" --proguard "$OUT/aapt.pro" "$OUT/res.zip"
 "$BT/aapt2" optimize -o "$OUT/optimized.apk" --shorten-resource-paths --collapse-resource-names "$OUT/linked.apk"
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" -d "$OUT/classes" $(find src -name '*.java' | sort)
 java -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 --release --min-api "$MINAPI" --lib "$JAR" --pg-conf proguard.pro --pg-conf "$OUT/aapt.pro" --output "$OUT/dex" $(find "$OUT/classes" -name '*.class' | sort)

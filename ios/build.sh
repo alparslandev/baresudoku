@@ -25,6 +25,7 @@ xcrun -sdk "$SDK" swiftc -target "$TARGET" -Osize -parse-as-library -emit-execut
   -framework UIKit -framework Foundation -framework CoreGraphics -framework StoreKit -framework GameKit -Xlinker -dead_strip -Xlinker -no_data_const -Xlinker -no_function_starts \
   -o "$APP/BareSudoku"
 strip "$APP/BareSudoku"
+cp -R Assets.xcassets/cat.imageset Assets.xcassets/solitaire.imageset Assets.xcassets/meow.imageset "$OUT/icon/A.xcassets/"
 rsvg-convert -w 1024 -h 1024 icon.svg -o "$OUT/icon/A.xcassets/AppIcon.appiconset/icon.png"
 printf '{"info":{"version":1,"author":"xcode"}}' > "$OUT/icon/A.xcassets/Contents.json"
 printf '{"images":[{"filename":"icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"version":1,"author":"xcode"}}' > "$OUT/icon/A.xcassets/AppIcon.appiconset/Contents.json"

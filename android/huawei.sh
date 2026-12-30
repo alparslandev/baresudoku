@@ -83,7 +83,7 @@ while read -r COORD SUM; do
 done < huawei/hms.lock
 python3 -I manifest.py AndroidManifest.xml "$OUT/manifest.xml" "$HMS_APP_ID" "$HMS_IAP_KEY" $MANIFESTS
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
-"$BT/aapt2" link -o "$OUT/linked.apk" -I "$JAR" --manifest "$OUT/manifest.xml" --proguard "$OUT/aapt.pro" --auto-add-overlay -A "$OUT/assets" $OVERLAYS -R "$OUT/res.zip"
+"$BT/aapt2" link -o "$OUT/linked.apk" -A assets -I "$JAR" --manifest "$OUT/manifest.xml" --proguard "$OUT/aapt.pro" --auto-add-overlay -A "$OUT/assets" $OVERLAYS -R "$OUT/res.zip"
 "$BT/aapt2" optimize -o "$OUT/optimized.apk" --shorten-resource-paths "$OUT/linked.apk"
 CLASSPATH_JARS=$(echo $LIBS | tr ' ' ':')
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" -cp "$CLASSPATH_JARS" -d "$OUT/classes" $(find src support/src huawei/src -name '*.java' ! -path src/com/baresudoku/Flavor.java | sort)
