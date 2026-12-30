@@ -1,5 +1,8 @@
 #include "app.h"
 
+enum { DAILY_HALVES = 40 };
+static const char DAILY_PREFIX[] = "d2";
+
 static void cageText(const VariantShape *shape, char *out, size_t cap) {
     size_t n = 0;
     for (int c = 0; c < shape->size && n < cap; c++) n += (size_t)snprintf(out + n, cap - n, c ? ",%d" : "%d", shape->cageOf[c]);
@@ -77,30 +80,85 @@ void saveGame(void) {
     prefSet("da", dailyArchive ? "1" : "0");
 }
 
-const char *halfKey(int level) {
-    static char key[8];
-    snprintf(key, sizeof key, "g%d", level);
+HalfKey halfKey(int kind, const char *day, int level) {
+    HalfKey key;
+    if (kind >= 0) snprintf(key.s, sizeof key.s, "v%d%d", kind, level);
+    else if (day[0]) snprintf(key.s, sizeof key.s, "d%.10s.%d", day, level);
+    else snprintf(key.s, sizeof key.s, "g%d", level);
     return key;
 }
 
-bool playingHalf(void) {
-    return game.active && !game_over(&game) && !variant && !dailyDate[0];
+static HalfKey playingKey(void) {
+    if (game.active && !game_over(&game)) return halfKey(variant ? variant->shape.kind : -1, dailyDate, game.level);
+    HalfKey none;
+    none.s[0] = 0;
+    return none;
+}
+
+HalfKey menuKey(int level) {
+    return halfKey(menuKind, dailyMenu ? dailyDay : "", level);
+}
+
+bool playingHalf(int level) {
+    return strcmp(menuKey(level).s, playingKey().s) == 0;
 }
 
 bool hasHalf(int level) {
-    return prefStr(halfKey(level))[0] != 0 || (playingHalf() && game.level == level);
+    return prefStr(menuKey(level).s)[0] != 0 || playingHalf(level);
 }
 
 void stashHalf(void) {
-    if (!playingHalf()) return;
+    HalfKey key = playingKey();
+    if (!key.s[0]) return;
+    static char cages[2048];
+    cages[0] = 0;
+    if (variant && variant->shape.kind == VARIANT_KIND_KILLER) {
+        cageText(&variant->shape, cages, sizeof cages - 1);
+        strcat(cages, "#");
+    }
     char *encoded = game_encode(&game, nowMs());
-    prefSet(halfKey(game.level), encoded);
+    size_t size = strlen(cages) + strlen(encoded) + 1;
+    char *half = malloc(size);
+    snprintf(half, size, "%s%s", cages, encoded);
+    prefSet(key.s, half);
+    free(half);
     free(encoded);
+    if (strncmp(key.s, DAILY_PREFIX, strlen(DAILY_PREFIX)) == 0) prefDropOldest(DAILY_PREFIX, key.s, DAILY_HALVES);
+}
+
+bool loadHalf(int kind, const char *half, int level) {
+    Variant *shaped = NULL;
+    bool caged = true;
+    const char *end = strchr(half, '#');
+    if (kind >= 0) {
+        shaped = malloc(sizeof(Variant));
+        variant_init(shaped, kind, random32());
+        if (kind == VARIANT_KIND_KILLER) {
+            char cages[2048];
+            size_t length = end ? (size_t)(end - half) : 0;
+            caged = length > 0 && length < sizeof cages;
+            if (caged) {
+                memcpy(cages, half, length);
+                cages[length] = 0;
+                caged = readCages(&shaped->shape, cages);
+            }
+        }
+    }
+    const char *moves = end ? end + 1 : half;
+    const VariantShape *shape = shaped ? &shaped->shape : NULL;
+    if (!caged || !game_half(moves, level, shape)) {
+        free(shaped);
+        return false;
+    }
+    stashHalf();
+    useVariant(shaped);
+    return game_load_half(&game, moves, level, shape);
 }
 
 static void loadHalves(void) {
     for (int level = 0; level < SUDOKU_LEVELS; level++) {
-        if (!game_half(prefStr(halfKey(level)), level) || (playingHalf() && game.level == level)) prefSet(halfKey(level), "");
+        HalfKey key = halfKey(-1, "", level);
+        if (!game_half(prefStr(key.s), level, NULL) || strcmp(key.s, playingKey().s) == 0) prefSet(key.s, "");
     }
 }
 

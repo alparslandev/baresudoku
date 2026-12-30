@@ -71,7 +71,7 @@ static int variantOfTarget(int target) {
         int levels = variants ? VARIANT_LEVELS : SUDOKU_LEVELS;
         BOOL locked = dailyLocked();
         if (dailyMenu) [self addMonth];
-        if (!locked) for (int level = 0; level < levels; level++) [self addMenuRow:400 + level second:!variants && !dailyMenu && hasHalf(level) ? 470 + level : 0];
+        if (!locked) for (int level = 0; level < levels; level++) [self addMenuRow:400 + level second:hasHalf(level) ? 470 + level : 0];
         if (!dailyMenu) [self addMenuRow:variants ? MENU_CLASSIC : 417 second:variants ? 417 : 0];
         if ([self cancellable] && !locked) [self addMenuRow:406 second:0];
         if (locked) {
@@ -93,6 +93,8 @@ static int variantOfTarget(int target) {
         [self addMenuRow:MENU_NEW second:0];
         [self addMenuRow:MENU_BOARD second:0];
         [self addMenuRow:411 second:0];
+        [self addMenuRow:409 second:0];
+        [self addMenuRow:MENU_SETTINGS second:0];
         return;
     }
     [self addMenuRow:MENU_NEW second:0];
@@ -398,7 +400,7 @@ static int variantOfTarget(int target) {
         [self showPage:PAGE_LEVELS];
     } else if (t >= 400 && t < 405) {
         [self startGame:t - 400];
-    } else if (t >= 470 && t < 470 + SUDOKU_LEVELS && menuKind < 0 && !dailyMenu) {
+    } else if (t >= 470 && t < 470 + SUDOKU_LEVELS) {
         [self resumeHalf:t - 470];
     } else if (t == 417 && !dailyMenu) {
         variantsOpen = YES;

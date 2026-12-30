@@ -85,7 +85,7 @@ final class Menu {
             boolean variants = MainActivity.variantOpen(MainActivity.menuKind);
             int levels = variants ? Variant.LEVELS : Sudoku.LEVELS;
             if (Daily.menu) addMonth(rows);
-            if (!Daily.menu || !Daily.locked()) for (int level = 0; level < levels; level++) rows.add(!variants && !Daily.menu && Saves.hasHalf(level) ? new int[] {400 + level, 470 + level} : new int[] {400 + level});
+            if (!Daily.menu || !Daily.locked()) for (int level = 0; level < levels; level++) rows.add(Saves.hasHalf(level) ? new int[] {400 + level, 470 + level} : new int[] {400 + level});
             if (!Daily.menu) rows.add(variants ? new int[] {CLASSIC, VARIANTS} : new int[] {VARIANTS});
             if (cancellable() && !(Daily.menu && Daily.locked())) rows.add(new int[] {406});
             rows.add(new int[] {BACK});
@@ -98,6 +98,8 @@ final class Menu {
             rows.add(new int[] {NEW_GAME});
             if (Flavor.board()) rows.add(new int[] {BOARD});
             rows.add(new int[] {411});
+            rows.add(new int[] {409});
+            rows.add(new int[] {SETTINGS});
         } else {
             rows.add(new int[] {NEW_GAME});
             if (Flavor.board()) rows.add(new int[] {BOARD});
@@ -418,7 +420,7 @@ final class Menu {
             showPage(PAGE_MAIN);
         } else if (t >= 400 && t < 405) {
             startGame(t - 400);
-        } else if (t >= 470 && t < 475 && !Daily.menu && MainActivity.menuKind < 0) {
+        } else if (t >= 470 && t < 475) {
             if (Saves.resumeHalf(t - 470)) hide();
             else view.invalidate();
         } else if (Settings.owns(t)) {

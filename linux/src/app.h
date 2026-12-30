@@ -52,6 +52,7 @@ const char *prefStr(const char *key);
 int prefInt(const char *key);
 void prefSet(const char *key, const char *value);
 void prefSetInt(const char *key, int value);
+void prefDropOldest(const char *prefix, const char *kept, int most);
 void prefsOpen(void);
 void prefsFlush(void);
 
@@ -87,10 +88,13 @@ int statsTargetAt(float px, float py);
 void closeStats(void);
 
 void saveGame(void);
-const char *halfKey(int level);
-bool playingHalf(void);
+typedef struct HalfKey { char s[24]; } HalfKey;
+HalfKey halfKey(int kind, const char *day, int level);
+HalfKey menuKey(int level);
+bool playingHalf(int level);
 bool hasHalf(int level);
 void stashHalf(void);
+bool loadHalf(int kind, const char *half, int level);
 void restoreState(void);
 
 uint32_t random32(void);

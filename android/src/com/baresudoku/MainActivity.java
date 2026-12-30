@@ -70,7 +70,7 @@ public class MainActivity extends Activity implements Runnable {
     void startShared(SharedPuzzle shared) {
         synchronized (game) {
             Saves.stashHalf();
-            Saves.putHalf(shared.level, null);
+            Saves.dropHalf(-1, "", shared.level);
             Saves.useVariant(null);
             game.start(shared.given, shared.solution, shared.level);
             game.rating = shared.rating;
@@ -181,7 +181,7 @@ public class MainActivity extends Activity implements Runnable {
         }
         synchronized (game) {
             Saves.stashHalf();
-            if (shaped == null && day.isEmpty()) Saves.putHalf(level, null);
+            Saves.dropHalf(shaped == null ? -1 : kind, day, level);
             Saves.useVariant(shaped);
             game.start(puzzle, solution, level);
             game.rating = rating;

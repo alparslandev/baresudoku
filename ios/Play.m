@@ -103,7 +103,7 @@ BOOL pricesFetched;
         }
         dispatch_async(dispatch_get_main_queue(), ^{
             stashHalf();
-            if (!shaped && !day.length) putHalf(level, nil);
+            dropHalf(kind, day, level);
             useVariant(shaped);
             game_start(&game, puzzle, shaped ? shaped->solution : worker->solution, level);
             game.rating = shaped ? 0 : worker->rating;

@@ -858,6 +858,33 @@ static void awakeTests(void) {
     awake_release();
 }
 
+static void variantHalfTests(void) {
+    for (int kind = 0; kind < VARIANT_KINDS; kind++) {
+        Variant *v = &variantA;
+        variant_init(v, kind, 91);
+        int puzzle[81] = {0};
+        variant_generate(v, 1, puzzle);
+        Game g;
+        game_init(&g);
+        game_set_shape(&g, &v->shape);
+        game_start(&g, puzzle, v->solution, 1);
+        int cell = 0;
+        while (puzzle[cell] != 0) cell++;
+        game_select(&g, cell);
+        check(game_enter(&g, v->solution[cell]), "varyant yarim oyuna rakam girilmedi");
+        char *half = game_encode(&g, 0);
+        check(game_half(half, 1, &v->shape) && !game_half(half, 2, &v->shape), "varyant yarim oyun tanimi yanlis");
+        Game h;
+        game_init(&h);
+        check(!game_load_half(&h, "bozuk", 1, &v->shape) && !h.shaped && h.size == 81, "bozuk varyant kaydi sekli degistirdi");
+        check(game_load_half(&h, half, 1, &v->shape) && h.size == v->shape.size && h.value[cell] == v->solution[cell] && h.histCount == 1, "varyant yarim oyun yuklenmedi");
+        check(memcmp(h.given, puzzle, sizeof(int) * (size_t)h.size) == 0, "varyant yarim oyun verilenleri degisti");
+        free(half);
+        game_free(&g);
+        game_free(&h);
+    }
+}
+
 static void variantFinishTests(void) {
     for (int kind = 0; kind < VARIANT_KINDS; kind++) {
         Variant *v = &variantA;
@@ -902,22 +929,22 @@ static void halfTests(Sudoku *e) {
     check(game_enter(&g, e->solution[cell]), "yarim oyuna rakam girilmedi");
     g.elapsed = 5000;
     char *half = game_encode(&g, 0);
-    check(game_half(half, 2) && !game_half(half, 1) && !game_half(NULL, 2) && !game_half("", 2) && !game_half("bozuk", 2), "yarim oyun tanimi yanlis");
+    check(game_half(half, 2, NULL) && !game_half(half, 1, NULL) && !game_half(NULL, 2, NULL) && !game_half("", 2, NULL) && !game_half("bozuk", 2, NULL), "yarim oyun tanimi yanlis");
     Game h;
     game_init(&h);
     h.showErrors = 1;
     h.limited = 0;
-    check(game_load_half(&h, half, 2) && h.active && h.level == 2 && h.value[cell] == e->solution[cell] && h.elapsed == 5000, "yarim oyun yuklenmedi");
+    check(game_load_half(&h, half, 2, NULL) && h.active && h.level == 2 && h.value[cell] == e->solution[cell] && h.elapsed == 5000, "yarim oyun yuklenmedi");
     check(h.showErrors && !h.limited, "yarim oyun ayarlari ezdi");
     int before[81];
     memcpy(before, h.value, sizeof(before));
-    check(!game_load_half(&h, half, 3) && !game_load_half(&h, "bozuk", 2) && h.active && memcmp(before, h.value, sizeof(before)) == 0, "gecersiz yarim oyun mevcut oyunu bozdu");
+    check(!game_load_half(&h, half, 3, NULL) && !game_load_half(&h, "bozuk", 2, NULL) && h.active && memcmp(before, h.value, sizeof(before)) == 0, "gecersiz yarim oyun mevcut oyunu bozdu");
     for (int i = 0; i < 81; i++) if (g.value[i] == 0) {
         game_select(&g, i);
         game_enter(&g, e->solution[i]);
     }
     char *solved = game_encode(&g, 0);
-    check(g.solved && !game_half(solved, 2), "cozulen oyun yarim sayildi");
+    check(g.solved && !game_half(solved, 2, NULL), "cozulen oyun yarim sayildi");
     Game lost;
     game_init(&lost);
     game_start(&lost, puzzle, e->solution, 2);
@@ -930,11 +957,11 @@ static void halfTests(Sudoku *e) {
         if (!game_lost(&lost)) game_erase(&lost);
     }
     char *lostText = game_encode(&lost, 0);
-    check(game_lost(&lost) && !game_half(lostText, 2), "kaybedilen oyun yarim sayildi");
+    check(game_lost(&lost) && !game_half(lostText, 2, NULL), "kaybedilen oyun yarim sayildi");
     Game idle;
     game_init(&idle);
     char *idleText = game_encode(&idle, 0);
-    check(!game_half(idleText, 0), "oyunsuz kayit yarim sayildi");
+    check(!game_half(idleText, 0, NULL), "oyunsuz kayit yarim sayildi");
     free(half);
     free(solved);
     free(lostText);
@@ -975,10 +1002,10 @@ static void assistTests(Sudoku *e) {
     check(game_decode(&legacy, old) && legacy.active && !legacy.assisted && legacy.limited && legacy.mistakes == 1, "ipucu alansiz eski kayit okunmadi");
     game_restart(&g);
     check(g.assisted, "bastan baslatma ipucu isaretini sildi");
-    check(game_half(aided, 2), "ipuclu yarim oyun taninmadi");
+    check(game_half(aided, 2, NULL), "ipuclu yarim oyun taninmadi");
     Game half;
     game_init(&half);
-    check(game_load_half(&half, aided, 2) && half.assisted, "yarim oyun ipucu isaretini kaybetti");
+    check(game_load_half(&half, aided, 2, NULL) && half.assisted, "yarim oyun ipucu isaretini kaybetti");
     game_start(&g, puzzle, e->solution, 2);
     check(!g.assisted, "yeni oyun ipucu isaretini tasidi");
     Game wrongHint;
@@ -1154,6 +1181,7 @@ int main(int argc, char **argv) {
     stickyTests(&engine);
     cornerTests(&engine);
     variantTests();
+    variantHalfTests();
     finishTests(&engine);
     redoTests(&engine);
     variantFinishTests();

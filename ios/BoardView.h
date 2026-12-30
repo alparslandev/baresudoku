@@ -112,7 +112,7 @@ void useVariant(Variant *next);
 BOOL restoreVariant(NSUserDefaults *defaults);
 void saveGame(void);
 BOOL hasHalf(int level);
-void putHalf(int level, NSString *half);
+void dropHalf(int kind, NSString *day, int level);
 void stashHalf(void);
 void loadHalves(NSUserDefaults *defaults);
 

@@ -6,7 +6,8 @@ Variant *variant;
 NSString *dailyDate = @"";
 BOOL dailyArchive;
 BOOL ranked;
-static NSString *halves[SUDOKU_LEVELS];
+enum { DAILY_HALVES = 40 };
+static NSString *const CAGES_END = @"#", *const DAILY_PREFIX = @"d2";
 
 int64_t nowMs(void) {
     struct timespec ts;
@@ -81,56 +82,96 @@ void saveGame(void) {
     free(encoded);
 }
 
-static BOOL playingHalf(void) {
-    return game.active && !game_over(&game) && !variant && dailyDate.length == 0;
+static NSString *halfKey(int kind, NSString *day, int level) {
+    if (kind >= 0) return [NSString stringWithFormat:@"v%d%d", kind, level];
+    return day.length ? [NSString stringWithFormat:@"d%@.%d", day, level] : [NSString stringWithFormat:@"g%d", level];
+}
+
+static NSString *playingKey(void) {
+    if (!game.active || game_over(&game)) return @"";
+    return halfKey(variant ? variant->shape.kind : -1, dailyDate, game.level);
+}
+
+static NSString *menuKey(int level) {
+    return halfKey(menuKind, dailyMenu ? dailyDay : @"", level);
 }
 
 BOOL hasHalf(int level) {
-    return halves[level] != nil || (playingHalf() && game.level == level);
+    NSString *key = menuKey(level);
+    return [key isEqualToString:playingKey()] || [[NSUserDefaults standardUserDefaults] stringForKey:key];
 }
 
-void putHalf(int level, NSString *half) {
-    halves[level] = half;
-    NSString *key = [NSString stringWithFormat:@"g%d", level];
-    if (half) [[NSUserDefaults standardUserDefaults] setObject:half forKey:key];
-    else [[NSUserDefaults standardUserDefaults] removeObjectForKey:key];
+void dropHalf(int kind, NSString *day, int level) {
+    [[NSUserDefaults standardUserDefaults] removeObjectForKey:halfKey(kind, day, level)];
+}
+
+static void dropOldestDaily(NSString *kept) {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    int count = 0;
+    NSString *oldest = nil;
+    for (NSString *key in [defaults dictionaryRepresentation]) {
+        if (![key hasPrefix:DAILY_PREFIX]) continue;
+        count++;
+        if (![key isEqualToString:kept] && (!oldest || [key compare:oldest] == NSOrderedAscending)) oldest = key;
+    }
+    if (count > DAILY_HALVES) [defaults removeObjectForKey:oldest];
 }
 
 void stashHalf(void) {
-    if (!playingHalf()) return;
+    NSString *key = playingKey();
+    if (!key.length) return;
     char *encoded = game_encode(&game, nowMs());
-    putHalf(game.level, [NSString stringWithUTF8String:encoded]);
+    NSString *cages = variant && variant->shape.kind == VARIANT_KIND_KILLER ? [cageText(&variant->shape) stringByAppendingString:CAGES_END] : @"";
+    [[NSUserDefaults standardUserDefaults] setObject:[cages stringByAppendingString:[NSString stringWithUTF8String:encoded]] forKey:key];
     free(encoded);
+    if ([key hasPrefix:DAILY_PREFIX]) dropOldestDaily(key);
 }
 
 void loadHalves(NSUserDefaults *defaults) {
     for (int level = 0; level < SUDOKU_LEVELS; level++) {
-        NSString *half = [defaults stringForKey:[NSString stringWithFormat:@"g%d", level]];
-        halves[level] = half && game_half(half.UTF8String, level) && !(playingHalf() && game.level == level) ? half : nil;
+        NSString *key = halfKey(-1, @"", level);
+        if ([key isEqualToString:playingKey()] || !game_half([defaults stringForKey:key].UTF8String, level, NULL)) dropHalf(-1, @"", level);
     }
+}
+
+static BOOL loadHalf(int kind, NSString *half, int level) {
+    Variant *shaped = NULL;
+    BOOL caged = YES;
+    NSRange end = [half rangeOfString:CAGES_END];
+    if (kind >= 0) {
+        shaped = malloc(sizeof(Variant));
+        variant_init(shaped, kind, arc4random());
+        if (kind == VARIANT_KIND_KILLER) caged = end.length && readCages(&shaped->shape, [half substringToIndex:end.location]);
+    }
+    NSString *moves = end.length ? [half substringFromIndex:NSMaxRange(end)] : half;
+    const VariantShape *shape = shaped ? &shaped->shape : NULL;
+    if (!caged || !game_half(moves.UTF8String, level, shape)) {
+        free(shaped);
+        return NO;
+    }
+    stashHalf();
+    useVariant(shaped);
+    return game_load_half(&game, moves.UTF8String, level, shape);
 }
 
 @implementation BoardView (Save)
 
 - (void)resumeHalf:(int)level {
-    if (!(playingHalf() && game.level == level)) {
-        NSString *half = halves[level];
-        if (!half || !game_half(half.UTF8String, level)) {
-            putHalf(level, nil);
+    NSString *key = menuKey(level), *day = dailyMenu ? dailyDay : @"";
+    if (![key isEqualToString:playingKey()]) {
+        BOOL loaded = loadHalf(menuKind, [[NSUserDefaults standardUserDefaults] stringForKey:key] ?: @"", level);
+        dropHalf(menuKind, day, level);
+        if (!loaded) {
             [self setNeedsDisplay];
             UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, nil);
             return;
         }
-        stashHalf();
-        useVariant(NULL);
-        game_load_half(&game, half.UTF8String, level);
-        putHalf(level, nil);
-        dailyDate = @"";
-        dailyArchive = NO;
+        dailyDate = day;
+        dailyArchive = day.length > 0 && ![day isEqualToString:todayKey()];
         ranked = NO;
         recorded = NO;
         pricesFetched = NO;
-        game.rating = sudoku_rate(&engine, game.given);
+        game.rating = variant ? 0 : sudoku_rate(&engine, game.given);
         saveGame();
     }
     [self closeMenu];

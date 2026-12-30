@@ -3,7 +3,9 @@ package com.baresudoku;
 import android.os.SystemClock;
 
 final class Saves {
-    static final String[] halves = new String[Sudoku.LEVELS];
+    private static final char CAGES_END = '#';
+    private static final String DAILY_PREFIX = "d2";
+    private static final int DAILY_HALVES = 40;
 
     static void save() {
         synchronized (MainActivity.game) {
@@ -78,52 +80,91 @@ final class Saves {
         return true;
     }
 
-    static boolean playingHalf() {
+    private static String halfKey(int kind, String day, int level) {
+        return kind >= 0 ? "v" + kind + level : day.isEmpty() ? "g" + level : "d" + day + "." + level;
+    }
+
+    private static String playingKey() {
         Game game = MainActivity.game;
-        return game.active && !game.over() && MainActivity.variant == null && Daily.date.isEmpty();
+        if (!game.active || game.over()) return "";
+        return halfKey(MainActivity.variant == null ? -1 : MainActivity.variant.shape.kind, Daily.date, game.level);
+    }
+
+    private static int menuKind() {
+        return MainActivity.variantOpen(MainActivity.menuKind) ? MainActivity.menuKind : -1;
+    }
+
+    private static String menuKey(int level) {
+        return halfKey(menuKind(), Daily.menu ? Daily.day : "", level);
     }
 
     static boolean hasHalf(int level) {
-        return halves[level] != null || (playingHalf() && MainActivity.game.level == level);
+        String key = menuKey(level);
+        return key.equals(playingKey()) || MainActivity.prefs.contains(key);
     }
 
     static void loadHalves() {
         for (int level = 0; level < Sudoku.LEVELS; level++) {
-            String s = MainActivity.prefs.getString("g" + level, null);
-            halves[level] = Game.half(s, level) && !(playingHalf() && MainActivity.game.level == level) ? s : null;
+            String key = halfKey(-1, "", level);
+            if (key.equals(playingKey()) || !Game.half(MainActivity.prefs.getString(key, null), level, null)) dropHalf(key);
         }
     }
 
-    static void putHalf(int level, String s) {
-        halves[level] = s;
-        if (s == null) MainActivity.prefs.edit().remove("g" + level).apply();
-        else MainActivity.prefs.edit().putString("g" + level, s).apply();
+    private static void dropHalf(String key) {
+        if (MainActivity.prefs.contains(key)) MainActivity.prefs.edit().remove(key).apply();
+    }
+
+    static void dropHalf(int kind, String day, int level) {
+        dropHalf(halfKey(kind, day, level));
     }
 
     static void stashHalf() {
-        if (playingHalf()) putHalf(MainActivity.game.level, MainActivity.game.encode(SystemClock.elapsedRealtime()));
+        String key = playingKey();
+        if (key.isEmpty()) return;
+        Variant v = MainActivity.variant;
+        String cages = v != null && v.shape.kind == Variant.KIND_KILLER ? cageText(v.shape) + CAGES_END : "";
+        MainActivity.prefs.edit().putString(key, cages + MainActivity.game.encode(SystemClock.elapsedRealtime())).apply();
+        if (key.startsWith(DAILY_PREFIX)) dropOldestDaily(key);
+    }
+
+    private static void dropOldestDaily(String kept) {
+        int count = 0;
+        String oldest = null;
+        for (String key : MainActivity.prefs.getAll().keySet()) {
+            if (!key.startsWith(DAILY_PREFIX)) continue;
+            count++;
+            if (!key.equals(kept) && (oldest == null || key.compareTo(oldest) < 0)) oldest = key;
+        }
+        if (count > DAILY_HALVES) dropHalf(oldest);
     }
 
     static boolean resumeHalf(int level) {
         Game game = MainActivity.game;
+        String key = menuKey(level), day = Daily.menu ? Daily.day : "";
+        int kind = menuKind();
         synchronized (game) {
-            if (playingHalf() && game.level == level) return true;
-            String s = halves[level];
-            if (!Game.half(s, level)) {
-                putHalf(level, null);
+            if (key.equals(playingKey())) return true;
+            String s = MainActivity.prefs.getString(key, "");
+            Variant v = kind < 0 ? null : new Variant(kind);
+            Variant.Shape shape = v == null ? null : v.shape;
+            int cut = s.indexOf(CAGES_END);
+            boolean caged = kind != Variant.KIND_KILLER || cut > 0 && readCages(shape, s.substring(0, cut));
+            s = s.substring(cut + 1);
+            if (!caged || !Game.half(s, level, shape)) {
+                dropHalf(key);
                 return false;
             }
             stashHalf();
-            useVariant(null);
-            game.loadHalf(s, level);
-            putHalf(level, null);
+            useVariant(v);
+            game.loadHalf(s, level, shape);
+            dropHalf(key);
         }
-        Daily.date = "";
-        Daily.archive = false;
+        Daily.date = day;
+        Daily.archive = !day.isEmpty() && !day.equals(Daily.today());
         MainActivity.ranked = false;
         MainActivity.recorded = false;
         save();
-        MainActivity.rateSaved();
+        if (kind < 0) MainActivity.rateSaved();
         return true;
     }
 }

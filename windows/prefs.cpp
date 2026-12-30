@@ -1,9 +1,7 @@
 #include "app.h"
 
-enum { PREF_MAX = 32 };
-
-static char *prefKey[PREF_MAX], *prefValue[PREF_MAX];
-static int prefCount;
+static char **prefKey, **prefValue;
+static int prefCount, prefRoom;
 static bool prefDirty;
 static wchar_t prefPath[MAX_PATH + 32], prefTemp[MAX_PATH + 32];
 
@@ -21,16 +19,44 @@ int prefInt(const char *key) {
     return atoi(prefStr(key));
 }
 
+static void prefDrop(int i) {
+    free(prefKey[i]);
+    free(prefValue[i]);
+    prefCount--;
+    prefKey[i] = prefKey[prefCount];
+    prefValue[i] = prefValue[prefCount];
+    prefDirty = true;
+}
+
+void prefDropOldest(const char *prefix, const char *kept, int most) {
+    int count = 0, oldest = -1;
+    for (int i = 0; i < prefCount; i++) {
+        if (strncmp(prefKey[i], prefix, strlen(prefix)) != 0) continue;
+        count++;
+        if (strcmp(prefKey[i], kept) != 0 && (oldest < 0 || strcmp(prefKey[i], prefKey[oldest]) < 0)) oldest = i;
+    }
+    if (count > most && oldest >= 0) prefDrop(oldest);
+}
+
 void prefSet(const char *key, const char *value) {
     for (int i = 0; i < prefCount; i++) {
         if (strcmp(prefKey[i], key) != 0) continue;
         if (strcmp(prefValue[i], value) == 0) return;
+        if (!value[0]) {
+            prefDrop(i);
+            return;
+        }
         free(prefValue[i]);
         prefValue[i] = _strdup(value);
         prefDirty = true;
         return;
     }
-    if (prefCount == PREF_MAX) return;
+    if (!value[0]) return;
+    if (prefCount == prefRoom) {
+        prefRoom += 32;
+        prefKey = (char **)realloc(prefKey, sizeof(char *) * (size_t)prefRoom);
+        prefValue = (char **)realloc(prefValue, sizeof(char *) * (size_t)prefRoom);
+    }
     prefKey[prefCount] = _strdup(key);
     prefValue[prefCount++] = _strdup(value);
     prefDirty = true;

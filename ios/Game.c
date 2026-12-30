@@ -784,18 +784,20 @@ done:
     return ok;
 }
 
-int game_half(const char *text, int level) {
+int game_half(const char *text, int level, const VariantShape *shape) {
     if (text == NULL || *text == 0) return 0;
     Game *probe = malloc(sizeof(Game));
     game_init(probe);
+    game_set_shape(probe, shape);
     int ok = game_decode(probe, text) && probe->active && !game_over(probe) && probe->level == level;
     game_free(probe);
     free(probe);
     return ok;
 }
 
-int game_load_half(Game *g, const char *text, int level) {
-    if (g->shaped || !game_half(text, level)) return 0;
+int game_load_half(Game *g, const char *text, int level, const VariantShape *shape) {
+    if (!game_half(text, level, shape)) return 0;
+    game_set_shape(g, shape);
     int showErrors = g->showErrors, limited = g->limited;
     int ok = game_decode(g, text);
     g->showErrors = showErrors;

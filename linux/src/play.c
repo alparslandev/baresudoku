@@ -77,7 +77,7 @@ void share(void) {
 
 static void generated(Job *job) {
     stashHalf();
-    if (!job->shaped && !job->day[0]) prefSet(halfKey(job->level), "");
+    prefSet(halfKey(job->shaped ? job->kind : -1, job->day, job->level).s, "");
     useVariant(job->shaped);
     game_start(&game, job->puzzle, job->shaped ? job->shaped->solution : job->worker->solution, job->level);
     game.rating = job->shaped ? 0 : job->worker->rating;
@@ -137,23 +137,20 @@ void startGame(int level) {
 }
 
 void resumeHalf(int level) {
-    if (!(playingHalf() && game.level == level)) {
-        char *half = g_strdup(prefStr(halfKey(level)));
-        if (!game_half(half, level)) {
-            g_free(half);
-            prefSet(halfKey(level), "");
+    if (!playingHalf(level)) {
+        HalfKey key = menuKey(level);
+        char *half = g_strdup(prefStr(key.s));
+        bool loaded = loadHalf(menuKind, half, level);
+        g_free(half);
+        prefSet(key.s, "");
+        if (!loaded) {
             invalidate();
             return;
         }
-        stashHalf();
-        useVariant(NULL);
-        game_load_half(&game, half, level);
-        g_free(half);
-        prefSet(halfKey(level), "");
-        dailyDate[0] = 0;
-        dailyArchive = false;
+        memcpy(dailyDate, dailyMenu ? dailyDay : "", dailyMenu ? 11 : 1);
+        dailyArchive = dailyDate[0] && strcmp(dailyDate, todayKey().s) != 0;
         recorded = false;
-        game.rating = sudoku_rate(&engine, game.given);
+        game.rating = variant ? 0 : sudoku_rate(&engine, game.given);
         saveGame();
     }
     closeMenu();

@@ -100,7 +100,7 @@ static void buildMenu() {
         int levels = variants ? VARIANT_LEVELS : SUDOKU_LEVELS;
         bool locked = dailyMenu && !supporter && strcmp(dailyDay, todayKey().s) != 0;
         if (dailyMenu) addMonth(&n);
-        if (!locked) for (int level = 0; level < levels; level++) addMenuRow(&n, 400 + level, !variants && !dailyMenu && hasHalf(level) ? 470 + level : -1);
+        if (!locked) for (int level = 0; level < levels; level++) addMenuRow(&n, 400 + level, hasHalf(level) ? 470 + level : -1);
         if (!dailyMenu) addMenuRow(&n, variants ? MENU_CLASSIC : 417, variants ? 417 : -1);
         if (cancellable() && !locked) addMenuRow(&n, 406, -1);
         if (locked) {
@@ -137,6 +137,8 @@ static void buildMenu() {
         if (reviewOffered) addMenuRow(&n, 413, -1);
         addMenuRow(&n, MENU_NEW, -1);
         addMenuRow(&n, 411, -1);
+        addMenuRow(&n, 409, -1);
+        addMenuRow(&n, MENU_SETTINGS, -1);
         menuRows = n;
         return;
     }
@@ -563,7 +565,7 @@ void menuAction(int t) {
         showPage(PAGE_LEVELS);
     } else if (t >= 400 && t < 405) {
         startGame(t - 400);
-    } else if (t >= 470 && t < 470 + SUDOKU_LEVELS && menuKind < 0 && !dailyMenu) {
+    } else if (t >= 470 && t < 470 + SUDOKU_LEVELS) {
         resumeHalf(t - 470);
     } else if (t == 405) {
         game.showErrors = !game.showErrors;

@@ -325,6 +325,89 @@ static const char *const WHY_PUZZLES[2][3] = {
     if (step < 6) [self performSelector:@selector(iconsTest:) withObject:@(step + 1) afterDelay:1.0];
 }
 
+static int keptGivens[81], keptValues[81];
+
+- (void)keepMove {
+    CGPoint hint = CGPointMake(toolX[4] + toolW / 2, toolY + toolH / 2);
+    [self press:hint];
+    [self press:hint];
+    memcpy(keptGivens, game.given, sizeof keptGivens);
+    memcpy(keptValues, game.value, sizeof keptValues);
+}
+
+- (void)pressAll:(NSArray<NSNumber *> *)targets {
+    if (!menuOpen && !game.solved) [self openMenu];
+    for (NSNumber *target in targets) [self press:[self menuPointOf:target.intValue]];
+}
+
+- (int)resumeRows {
+    int pairs = 0;
+    [self layoutMenu];
+    for (int row = 0; row < menuRows; row++) if (menuItemCount[row] == 2 && menuItems[row][1] >= 470 && menuItems[row][1] < 475) pairs++;
+    return pairs;
+}
+
+- (void)keptReport:(NSString *)name {
+    size_t bytes = sizeof(int) * (size_t)game.size;
+    NSLog(@"kept %@: kind=%d level=%d date=%@ same=%d filled=%d menu=%d", name, variant ? variant->shape.kind : -1, game.level, dailyDate, memcmp(keptGivens, game.given, bytes) == 0, memcmp(keptValues, game.value, bytes) == 0, menuOpen);
+}
+
+- (void)keptTest:(NSNumber *)stepNumber {
+    int step = stepNumber.intValue, kind = step / 4 - 1, phase = step % 4;
+    static const int KINDS_SHOWN[4] = {450, 451, 452, 454};
+    if (pendingLevel >= 0) {
+        [self performSelector:@selector(keptTest:) withObject:stepNumber afterDelay:0.3];
+        return;
+    }
+    if (step == 0) {
+        setSupporter(YES);
+        self.window.overrideUserInterfaceStyle = UIUserInterfaceStyleLight;
+        [self applyTheme];
+        [self pressAll:@[@409, @401]];
+    } else if (step == 1) {
+        [self keepMove];
+        [self pressAll:@[@(MENU_NEW), @402]];
+    } else if (step == 2) {
+        [self pressAll:@[@409]];
+        NSLog(@"kept daily rows=%d", [self resumeRows]);
+        [self snapshot:@"kept-daily"];
+        [self axDump:step];
+        [self pressAll:@[@471]];
+    } else if (step == 3) {
+        [self keptReport:@"daily"];
+    } else if (kind < 4 && phase == 0) {
+        [self pressAll:@[@(MENU_NEW), @417, @(KINDS_SHOWN[kind]), @400]];
+    } else if (kind < 4 && phase == 1) {
+        [self keepMove];
+        [self pressAll:@[@(MENU_NEW), @(MENU_CLASSIC), @402]];
+    } else if (kind < 4 && phase == 2) {
+        [self pressAll:@[@(MENU_NEW), @417, @(KINDS_SHOWN[kind])]];
+        NSLog(@"kept variant rows=%d", [self resumeRows]);
+        if (kind == 2) [self snapshot:@"kept-mini"];
+        [self pressAll:@[@470]];
+    } else if (kind < 4) {
+        [self keptReport:@"variant"];
+        [self pressAll:@[@(MENU_NEW), @(MENU_CLASSIC), @402]];
+    } else {
+        for (int i = 0; i < game.size; i++) {
+            if (game.value[i] != 0) continue;
+            game_select(&game, i);
+            game_enter(&game, game.solution[i]);
+        }
+        [self finish:YES];
+        [self layoutMenu];
+        BOOL daily = !CGRectIsEmpty([self menuRectOf:409]), settings = !CGRectIsEmpty([self menuRectOf:MENU_SETTINGS]);
+        [self snapshot:@"kept-solved"];
+        [self axDump:step];
+        [self pressAll:@[@(MENU_SETTINGS)]];
+        BOOL settingsOpened = menuPage == PAGE_SETTINGS;
+        [self pressAll:@[@(MENU_BACK), @409]];
+        NSLog(@"kept solved: daily=%d settings=%d opened=%d,%d solved=%d", daily, settings, settingsOpened, menuPage == PAGE_LEVELS && dailyMenu, game.solved);
+        return;
+    }
+    [self performSelector:@selector(keptTest:) withObject:@(step + 1) afterDelay:0.4];
+}
+
 - (void)colorTest:(NSNumber *)stepNumber {
     int step = stepNumber.intValue;
     int empty[3] = {0, 0, 0}, found = 0;

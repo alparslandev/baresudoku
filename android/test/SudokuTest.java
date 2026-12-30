@@ -48,6 +48,7 @@ final class SudokuTest {
         assistTests(engine);
         explainTests();
         variantTests();
+        variantHalfTests();
         System.out.println(failures == 0 ? "TAMAM" : "HATA: " + failures);
         if (failures != 0) System.exit(1);
     }
@@ -63,20 +64,20 @@ final class SudokuTest {
         check(g.enter(e.solution[cell]), "yarim oyuna rakam girilmedi");
         g.elapsed = 5000;
         String half = g.encode(0);
-        check(Game.half(half, 2) && !Game.half(half, 1) && !Game.half(null, 2) && !Game.half("", 2) && !Game.half("bozuk", 2), "yarim oyun tanimi yanlis");
+        check(Game.half(half, 2, null) && !Game.half(half, 1, null) && !Game.half(null, 2, null) && !Game.half("", 2, null) && !Game.half("bozuk", 2, null), "yarim oyun tanimi yanlis");
         Game h = new Game();
         h.showErrors = true;
         h.limited = false;
-        check(h.loadHalf(half, 2) && h.active && h.level == 2 && h.value[cell] == e.solution[cell] && h.elapsed == 5000, "yarim oyun yuklenmedi");
+        check(h.loadHalf(half, 2, null) && h.active && h.level == 2 && h.value[cell] == e.solution[cell] && h.elapsed == 5000, "yarim oyun yuklenmedi");
         check(h.showErrors && !h.limited, "yarim oyun ayarlari ezdi");
         int[] before = h.value.clone();
-        check(!h.loadHalf(half, 3) && !h.loadHalf("bozuk", 2) && h.active && Arrays.equals(before, h.value), "gecersiz yarim oyun mevcut oyunu bozdu");
+        check(!h.loadHalf(half, 3, null) && !h.loadHalf("bozuk", 2, null) && h.active && Arrays.equals(before, h.value), "gecersiz yarim oyun mevcut oyunu bozdu");
         for (int i = 0; i < 81; i++) {
             if (g.value[i] != 0) continue;
             g.select(i);
             g.enter(e.solution[i]);
         }
-        check(g.solved && !Game.half(g.encode(0), 2), "cozulen oyun yarim sayildi");
+        check(g.solved && !Game.half(g.encode(0), 2, null), "cozulen oyun yarim sayildi");
         Game lost = new Game();
         lost.start(puzzle, e.solution, 2);
         lost.limited = true;
@@ -86,8 +87,8 @@ final class SudokuTest {
             lost.enter(e.solution[c] == 9 ? 1 : e.solution[c] + 1);
             if (!lost.lost()) lost.erase();
         }
-        check(lost.lost() && !Game.half(lost.encode(0), 2), "kaybedilen oyun yarim sayildi");
-        check(!Game.half(new Game().encode(0), 0), "oyunsuz kayit yarim sayildi");
+        check(lost.lost() && !Game.half(lost.encode(0), 2, null), "kaybedilen oyun yarim sayildi");
+        check(!Game.half(new Game().encode(0), 0, null), "oyunsuz kayit yarim sayildi");
     }
 
     static int verifiedRate(Sudoku e, int[] puzzle, int[] solution) {
@@ -231,6 +232,25 @@ final class SudokuTest {
         return true;
     }
 
+    static void variantHalfTests() {
+        for (int kind = 0; kind < Variant.KINDS; kind++) {
+            Variant v = new Variant(kind, 91);
+            int[] puzzle = v.generate(1);
+            Game g = new Game();
+            g.setShape(v.shape);
+            g.start(puzzle, v.solution, 1);
+            int cell = firstEmpty(puzzle);
+            g.select(cell);
+            check(g.enter(v.solution[cell]), "varyant yarim oyuna rakam girilmedi");
+            String half = g.encode(0);
+            check(Game.half(half, 1, v.shape) && !Game.half(half, 2, v.shape), "varyant yarim oyun tanimi yanlis");
+            Game h = new Game();
+            check(!h.loadHalf("bozuk", 1, v.shape) && h.size == 81, "bozuk varyant kaydi sekli degistirdi");
+            check(h.loadHalf(half, 1, v.shape) && h.size == v.shape.size && h.value[cell] == v.solution[cell] && h.history.size() == 1, "varyant yarim oyun yuklenmedi");
+            check(Arrays.equals(Arrays.copyOf(h.given, h.size), puzzle), "varyant yarim oyun verilenleri degisti");
+        }
+    }
+
     static void variantTests() {
         for (int kind = 0; kind < Variant.KINDS; kind++) {
             for (int level = 0; level < Variant.LEVELS; level++) {
@@ -275,7 +295,7 @@ final class SudokuTest {
             h.setShape(v.shape);
             check(h.decode(saved) && Arrays.equals(Arrays.copyOf(h.value, size), solution), "varyant kaydi geri yuklenmedi");
             if (size != 81) check(!new Game().decode(saved), "6x6 kaydi klasik oyuna yuklendi");
-            check(!Game.half(saved, 1) || size == 81, "varyant kaydi klasik yarim oyun sayildi");
+            check(!Game.half(saved, 1, null) || size == 81, "varyant kaydi klasik yarim oyun sayildi");
             check(h.assisted, "varyant ipucu isareti kayitta yok");
         }
         Variant a = new Variant(Variant.KIND_MINI), b = new Variant(Variant.KIND_MINI);
@@ -662,9 +682,9 @@ final class SudokuTest {
         check(legacy.decode(aided.substring(0, aided.lastIndexOf('|', aided.lastIndexOf('|') - 1))) && legacy.active && !legacy.assisted && legacy.limited && legacy.mistakes == 1, "ipucu alansiz eski kayit okunmadi");
         g.restart();
         check(g.assisted, "bastan baslatma ipucu isaretini sildi");
-        check(Game.half(aided, 2), "ipuclu yarim oyun taninmadi");
+        check(Game.half(aided, 2, null), "ipuclu yarim oyun taninmadi");
         Game half = new Game();
-        check(half.loadHalf(aided, 2) && half.assisted, "yarim oyun ipucu isaretini kaybetti");
+        check(half.loadHalf(aided, 2, null) && half.assisted, "yarim oyun ipucu isaretini kaybetti");
         g.start(puzzle, e.solution, 2);
         check(!g.assisted, "yeni oyun ipucu isaretini tasidi");
         Game wrongHint = new Game();

@@ -223,6 +223,97 @@ static void whyTest(int step) {
     selftestNext(400);
 }
 
+static int keptGivens[81], keptFilled;
+
+static void keepMove(void) {
+    pressTool(4);
+    pressTool(4);
+    memcpy(keptGivens, game.given, sizeof keptGivens);
+    keptFilled = filledCells();
+}
+
+static int resumeRows(void) {
+    int pairs = 0;
+    layoutMenu();
+    for (int row = 0; row < menuRows; row++) if (menuItemCount[row] == 2 && menuItems[row][1] >= 470 && menuItems[row][1] < 475) pairs++;
+    return pairs;
+}
+
+static void keptReport(const char *name) {
+    fprintf(stderr, "kept %s: kind=%d level=%d date=%d same=%d filled=%d menu=%d\n", name, variant ? variant->shape.kind : -1, game.level, (int)strlen(dailyDate), memcmp(keptGivens, game.given, sizeof keptGivens) == 0, filledCells() == keptFilled, menuOpen);
+}
+
+static void keptTest(int step) {
+    static const int KINDS_SHOWN[4] = {450, 451, 452, 454};
+    int kind = step / 4 - 1, phase = step % 4;
+    if (step == 0) {
+        openMenuForTest();
+        pressMenu(409);
+        pressMenu(401);
+    } else if (step == 1) {
+        keepMove();
+        openMenuForTest();
+        pressMenu(MENU_NEW);
+        pressMenu(402);
+    } else if (step == 2) {
+        openMenuForTest();
+        pressMenu(409);
+        fprintf(stderr, "kept daily rows=%d\n", resumeRows());
+        snapshot("kept-daily");
+        pressMenu(471);
+    } else if (step == 3) {
+        keptReport("daily");
+    } else if (kind < 4 && phase == 0) {
+        openMenuForTest();
+        pressMenu(MENU_NEW);
+        pressMenu(417);
+        pressMenu(KINDS_SHOWN[kind]);
+        pressMenu(400);
+    } else if (kind < 4 && phase == 1) {
+        keepMove();
+        openMenuForTest();
+        pressMenu(MENU_NEW);
+        pressMenu(MENU_CLASSIC);
+        pressMenu(402);
+    } else if (kind < 4 && phase == 2) {
+        openMenuForTest();
+        pressMenu(MENU_NEW);
+        pressMenu(417);
+        pressMenu(KINDS_SHOWN[kind]);
+        fprintf(stderr, "kept variant rows=%d\n", resumeRows());
+        if (kind == 2) snapshot("kept-mini");
+        pressMenu(470);
+    } else if (kind < 4) {
+        keptReport("variant");
+        openMenuForTest();
+        pressMenu(MENU_NEW);
+        if (menuKind >= 0) pressMenu(MENU_CLASSIC);
+        pressMenu(402);
+    } else {
+        for (int i = 0; i < game.size; i++) {
+            if (game.value[i] != 0) continue;
+            game_select(&game, i);
+            game_enter(&game, game.solution[i]);
+        }
+        finish(true);
+        layoutMenu();
+        bool daily = false, settings = false;
+        for (int row = 0; row < menuRows; row++) {
+            daily = daily || menuItems[row][0] == 409;
+            settings = settings || menuItems[row][0] == MENU_SETTINGS;
+        }
+        snapshot("kept-solved");
+        pressMenu(MENU_SETTINGS);
+        int settingsPage = menuPage;
+        pressMenu(MENU_BACK);
+        pressMenu(409);
+        fprintf(stderr, "kept solved: daily=%d settings=%d opened=%d,%d solved=%d\n", daily, settings, settingsPage == PAGE_SETTINGS, menuPage == PAGE_LEVELS && dailyMenu, game.solved);
+        closeWindow();
+        return;
+    }
+    selftestNext(400);
+}
+
 void selftestRun(void) {
     int step = selftestStep++;
     if (pendingLevel >= 0) {
@@ -352,6 +443,10 @@ void selftestRun(void) {
         fprintf(stderr, "finishtest %d: row=%d redo=%d finishable=%d solved=%d hist=%d\n", step, rowAction(), game.redoCount, game_finishable(&game), game.solved, game.histCount);
         if (step < 4) selftestNext(500);
         else closeWindow();
+        return;
+    }
+    if (strcmp(selftestMode, "kept") == 0) {
+        keptTest(step);
         return;
     }
     if (strcmp(selftestMode, "halves") == 0) {
