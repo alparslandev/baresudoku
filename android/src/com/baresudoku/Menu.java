@@ -99,11 +99,11 @@ final class Menu {
             if (Flavor.board()) rows.add(new int[] {BOARD});
             rows.add(new int[] {411});
         } else {
-            rows.add(new int[] {SETTINGS});
             rows.add(new int[] {NEW_GAME});
             if (Flavor.board()) rows.add(new int[] {BOARD});
             rows.add(new int[] {411});
             rows.add(new int[] {409});
+            rows.add(new int[] {SETTINGS});
             if (cancellable()) rows.add(new int[] {407});
             rows.add(new int[] {MORE});
             rows.add(linksToPlay() ? new int[] {CAT, CARDS, MEOW} : new int[] {CARDS, MEOW});
@@ -192,7 +192,6 @@ final class Menu {
         int n = spec[row].length;
         float side = rowH * 0.4f;
         if (spec[row][0] == 441) return settings.themeItemRect(row, item, side);
-        if (spec[row][0] == SETTINGS) return new RectF(panelX, top, panelX + rowH * 1.5f, top + titleH);
         float gap = rowH * (game(spec[row][0]) ? 0.24f : 0.12f);
         if (spec[row][0] == PREV_DAY) {
             float arrow = rowH * 1.4f, left = panelX + side, right = panelX + panelW - side, y = rowY(row);
@@ -253,10 +252,6 @@ final class Menu {
                 String label = view.menuLabel(id);
                 if (view.menuText(id)) {
                     if (label != null) pen.drawText(c, label, cx, r.centerY(), pen.fit(label, r.height() * (id == MONTH || id == MORE ? 0.4f : 0.5f), Math.min(panelW * 0.9f, r.width())), view.menuTextColor(id), id == MONTH ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-                    continue;
-                }
-                if (id == SETTINGS) {
-                    pen.drawGlyph(c, Pen.G_GEAR, r.left + rowH * 0.7f, top + rowH * 0.7f, rowH * 0.34f, colors.keyText);
                     continue;
                 }
                 if (game(id)) {

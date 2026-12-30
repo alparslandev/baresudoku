@@ -49,7 +49,7 @@ static const float TEXT_ROW_SCALE = 0.62f;
 static void addMenuRow(int *n, int a, int b) {
     menuItems[*n][0] = a;
     menuItemCount[*n] = 1;
-    menuScale[*n] = a == MENU_PERKS || a == MENU_STATUS ? TEXT_ROW_SCALE : gameTarget(a) ? GAME_ROW_SCALE : a == MENU_SETTINGS ? 0 : 1;
+    menuScale[*n] = a == MENU_PERKS || a == MENU_STATUS ? TEXT_ROW_SCALE : gameTarget(a) ? GAME_ROW_SCALE : 1;
     if (b >= 0) {
         menuItems[*n][1] = b;
         menuItemCount[*n] = 2;
@@ -140,10 +140,10 @@ static void buildMenu() {
         menuRows = n;
         return;
     }
-    addMenuRow(&n, MENU_SETTINGS, -1);
     addMenuRow(&n, MENU_NEW, -1);
     addMenuRow(&n, 411, -1);
     addMenuRow(&n, 409, -1);
+    addMenuRow(&n, MENU_SETTINGS, -1);
     if (cancellable()) addMenuRow(&n, 407, -1);
     addMenuRow(&n, MENU_MORE, -1);
     addMenuRow(&n, MENU_CAT, MENU_CARDS);
@@ -202,7 +202,6 @@ static Box themeRect(int item, Box row) {
 static Box menuItemRect(int row, int item) {
     int n = menuItemCount[row];
     float side = menuRowH * 0.4f, gap = menuRowH * (gameTarget(menuItems[row][0]) ? 0.24f : 0.12f);
-    if (menuItems[row][0] == MENU_SETTINGS) return rectOf(menuX, menuTop, menuRowH * 1.5f, menuTitleH);
     if (menuItems[row][0] == 441) return themeRect(item, menuRowRect(row));
     if (menuItems[row][0] == 415) {
         float arrow = menuRowH * 1.4f, wide = menuW - 2 * side, x = menuX + side, y = menuRowY(row);
@@ -454,10 +453,6 @@ void drawMenu() {
             Str label = menuLabel(target);
             if (target > MENU_DAY) {
                 drawDay(target, r, inset);
-                continue;
-            }
-            if (target == MENU_SETTINGS) {
-                drawGlyph(G_GEAR, menuX + menuRowH * 0.7f, menuTop + menuRowH * 0.7f, menuRowH * 0.34f, cKeyText);
                 continue;
             }
             if (gameTarget(target)) {

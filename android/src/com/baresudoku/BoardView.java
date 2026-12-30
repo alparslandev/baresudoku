@@ -332,7 +332,6 @@ class BoardView extends View {
 
     float rowScale(int id) {
         if (Menu.game(id)) return Menu.GAME_SCALE;
-        if (id == Menu.SETTINGS) return 0;
         return id == Menu.MORE ? Menu.MORE_SCALE : 1;
     }
 

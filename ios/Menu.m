@@ -42,7 +42,7 @@ static int variantOfTarget(int target) {
 - (void)addMenuRow:(int)a second:(int)b {
     menuItems[menuRows][0] = a;
     menuItems[menuRows][1] = b;
-    menuScale[menuRows] = a == MENU_PERKS || a == MENU_STATUS ? TEXT_ROW_SCALE : gameTarget(a) ? GAME_ROW_SCALE : a == MENU_SETTINGS ? 0 : 1;
+    menuScale[menuRows] = a == MENU_PERKS || a == MENU_STATUS ? TEXT_ROW_SCALE : gameTarget(a) ? GAME_ROW_SCALE : 1;
     menuItemCount[menuRows++] = b ? 2 : 1;
 }
 
@@ -95,11 +95,11 @@ static int variantOfTarget(int target) {
         [self addMenuRow:411 second:0];
         return;
     }
-    [self addMenuRow:MENU_SETTINGS second:0];
     [self addMenuRow:MENU_NEW second:0];
     [self addMenuRow:MENU_BOARD second:0];
     [self addMenuRow:411 second:0];
     [self addMenuRow:409 second:0];
+    [self addMenuRow:MENU_SETTINGS second:0];
     if ([self cancellable]) [self addMenuRow:407 second:0];
 #if !TARGET_OS_TV
     [self addMenuRow:MENU_MORE second:0];
@@ -155,7 +155,6 @@ static int variantOfTarget(int target) {
 - (CGRect)menuItemRect:(int)row item:(int)item {
     int n = menuItemCount[row];
     CGFloat side = menuRowH * 0.4, gap = menuRowH * (gameTarget(menuItems[row][0]) ? 0.24 : 0.12);
-    if (menuItems[row][0] == MENU_SETTINGS) return CGRectMake(menuX, menuTop, menuRowH * 1.5, menuTitleH);
     if (menuItems[row][0] == 441) return [self themeRect:item inRow:[self menuRowRect:row]];
     if (menuItems[row][0] == 415) {
         CGFloat arrow = menuRowH * 1.4, wide = menuW - 2 * side, x = menuX + side, y = [self menuRowY:row];
@@ -315,10 +314,6 @@ static int variantOfTarget(int target) {
             NSString *line = [self menuLabel:first];
             BOOL thanks = first == MENU_STATUS && storeStatus == S_THANKS;
             drawText(line, CGRectGetMidX(r), CGRectGetMidY(r), fit(line, menuRowH * (first == MENU_PERKS ? 0.36 : 0.3), r.size.width), thanks ? cAccent : first == MENU_PERKS ? cKeyText : cMuted, 0);
-            continue;
-        }
-        if (first == MENU_SETTINGS) {
-            drawGlyph(G_GEAR, menuX + menuRowH * 0.7, menuTop + menuRowH * 0.7, menuRowH * 0.34, cKeyText);
             continue;
         }
         if (first == MENU_MORE) {
